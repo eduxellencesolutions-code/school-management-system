@@ -1,6 +1,8 @@
 import Image from 'next/image'
+import { getTranslations } from 'next-intl/server'
 import { getPortalContext } from '@/lib/domains/portalContext'
 import DeveloperCredit from '@/components/brand/DeveloperCredit'
+import LocaleSwitcher from '@/components/i18n/LocaleSwitcher'
 
 // Converts a hex color to an rgba() string at a given opacity, for a soft
 // background tint that doesn't fight with the white sign-in card's contrast.
@@ -15,6 +17,7 @@ function hexToRgba(hex: string | undefined, alpha: number): string | undefined {
 }
 
 export default async function AuthLayout({ children }: { children: React.ReactNode }) {
+  const t = await getTranslations('auth.layout')
   const portal = await getPortalContext()
   const showInstitutionBranding = !!portal.organizationId
   const primaryColor = portal.colors?.primary
@@ -33,6 +36,9 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
       style={pageBackground}
     >
       <div className="w-full max-w-md">
+        <div className="flex justify-end mb-4">
+          <LocaleSwitcher />
+        </div>
         <div className="text-center mb-8">
           {showInstitutionBranding ? (
             <>
@@ -40,7 +46,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
                 <div className="flex justify-center mb-3">
                   <Image
                     src={portal.logoUrl}
-                    alt={portal.orgName ?? 'Institution logo'}
+                    alt={portal.orgName ?? t('logoAlt')}
                     width={56}
                     height={56}
                     className="rounded object-contain"
@@ -53,16 +59,14 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
               >
                 {portal.orgName}
               </h1>
-              <p className="text-sm text-ink-muted mt-1">
-                Powered by Eduxellence Results
-              </p>
+              <p className="text-sm text-ink-muted mt-1">{t('poweredBy')}</p>
             </>
           ) : (
             <>
               <h1 className="text-2xl font-bold text-ink">
                 Eduxellence <span className="text-brand-500">Results</span>
               </h1>
-              <p className="text-sm text-ink-muted mt-1">Smart academic result management</p>
+              <p className="text-sm text-ink-muted mt-1">{t('tagline')}</p>
             </>
           )}
         </div>
