@@ -88,9 +88,336 @@
     }
   },
   "landing": {
+    "pricing": "Pricing",
+    "hero": {
+      "badge": "Free to start for schools — no credit card required",
+      "title1": "The academic operating system",
+      "title2": "for modern education institutions",
+      "sub": "Manage students, academic structures, courses, registration, results, attendance, fees, communication and institutional workflows from one connected platform — built for schools and higher institutions alike.",
+      "startFree": "Start for free",
+      "exploreHE": "Explore Higher Education"
+    },
+    "audience": {
+      "schools": "Schools",
+      "universities": "Universities",
+      "polytechnics": "Polytechnics",
+      "colleges": "Colleges of Education",
+      "providers": "Education Providers"
+    },
+    "platform": {
+      "title": "One platform. Different institutions.",
+      "sub": "The same connected core — academic structure, records, approvals and reporting — adapts to how a school runs a term and how a university runs a semester.",
+      "schoolItems": [
+        "Admissions & student records",
+        "Classes & subjects",
+        "Scores, results & report cards",
+        "Attendance & homework",
+        "Fee ledger",
+        "Parent portal",
+        "Promotion engine",
+        "Staff roles & permissions"
+      ],
+      "heLabel": "Higher Institutions",
+      "heItems": [
+        "Faculties & departments",
+        "Programmes & course catalogue",
+        "Student admissions & bulk import",
+        "Academic cohorts & curriculum versions",
+        "Course registration & lecturer assignment",
+        "Departmental review -> Senate approval",
+        "CGPA & academic records",
+        "Institutional reporting"
+      ]
+    },
+    "connected": {
+      "title": "Academic operations, connected",
+      "sub": "Not a collection of disconnected tools — one workflow, start to finish.",
+      "steps": [
+        "Admission",
+        "Onboarding",
+        "Curriculum",
+        "Registration",
+        "Attendance",
+        "Assessment",
+        "Results",
+        "Review",
+        "Approval",
+        "Academic Record"
+      ]
+    },
+    "he": {
+      "badge": "HIGHER EDUCATION",
+      "title": "An academic operating system for universities, polytechnics and colleges",
+      "sub": "From faculty structure to Senate approval — the full tertiary academic lifecycle, connected.",
+      "pricingCta": "View Higher Institutions Pricing"
+    },
+    "tertiary": {
+      "faculty": {
+        "title": "Faculty & department structure",
+        "description": "Model your institution's real academic structure — faculties, departments and programmes."
+      },
+      "programmes": {
+        "title": "Programmes & course catalogue",
+        "description": "Maintain your full course catalogue with curriculum versions over time."
+      },
+      "admission": {
+        "title": "Admission & bulk import",
+        "description": "Import entire cohorts with duplicate detection, or admit students one at a time."
+      },
+      "cohorts": {
+        "title": "Cohorts & curriculum versions",
+        "description": "Track students through intakes, tracking which curriculum version applies to each."
+      },
+      "registration": {
+        "title": "Course registration",
+        "description": "Self-service registration against deadlines, with elective groups and lecturer assignment."
+      },
+      "approval": {
+        "title": "Departmental review → Senate approval",
+        "description": "A real multi-stage approval chain — departmental, faculty, registry, then Senate."
+      },
+      "gpa": {
+        "title": "GPA, CGPA & academic history",
+        "description": "Automatic GPA/CGPA calculation with a full academic record per student."
+      },
+      "deadlines": {
+        "title": "Registration deadlines & reminders",
+        "description": "Configurable deadlines with automated student reminders."
+      },
+      "publication": {
+        "title": "Result publication & transcripts",
+        "description": "Publish results to students, with PDF export for official records."
+      }
+    },
+    "schoolSection": {
+      "title": "Everything a school needs, in one place",
+      "sub": "From continuous score entry to promotion decisions to parents checking results on their phone — one connected system, not a dozen spreadsheets."
+    },
+    "features": {
+      "autosave": {
+        "title": "Auto-save as you type",
+        "description": "Every keystroke is saved automatically. No save button. No lost work. Ever."
+      },
+      "calc": {
+        "title": "Instant calculations",
+        "description": "Totals, averages, percentages, grades, and class positions compute the moment a score is entered."
+      },
+      "broadsheet": {
+        "title": "Broadsheet in one click",
+        "description": "Generate the complete class broadsheet as a formatted Excel file whenever you need it."
+      },
+      "reports": {
+        "title": "Professional report cards",
+        "description": "Branded PDF report cards with your school logo, motto, and principal signature."
+      },
+      "bulk": {
+        "title": "Bulk CSV upload",
+        "description": "Enrol your entire class at once by uploading a spreadsheet. Duplicates are detected automatically."
+      },
+      "ai": {
+        "title": "AI-generated remarks",
+        "description": "Context-aware comments for each student — generated automatically, editable anytime."
+      },
+      "attendance": {
+        "title": "Attendance tracking",
+        "description": "Mark daily attendance in seconds. Rates calculate automatically and feed straight into report cards."
+      },
+      "affective": {
+        "title": "Affective & psychomotor ratings",
+        "description": "Track character and skill development — punctuality, leadership, neatness, and more — all term long."
+      },
+      "homework": {
+        "title": "Homework tracking",
+        "description": "Assign homework and track submissions per student, with completion rates that show up on report cards."
+      },
+      "fees": {
+        "title": "Fee ledger",
+        "description": "A real fee account per student per term — charges, payments, receipts, and outstanding balances, always accurate."
+      },
+      "parent": {
+        "title": "Parent portal, no password needed",
+        "description": "Parents get a simple access code — no username, no password — to see every child's results, attendance, and homework in one place."
+      },
+      "promotion": {
+        "title": "Promotion engine",
+        "description": "Set your promotion rules once, preview recommendations for the whole class, then confirm with one click — with full academic history preserved."
+      },
+      "lock": {
+        "title": "Lock Results governance",
+        "description": "Publish results for parents, then formally lock them as the official record — no accidental edits after the fact."
+      },
+      "roles": {
+        "title": "Staff roles & permissions",
+        "description": "Create custom roles — Bursar, Examination Officer, Academic Coordinator — and grant exactly the access each person needs."
+      },
+      "announcements": {
+        "title": "Announcements",
+        "description": "Post school-wide updates to staff or parents, with automatic expiry — no more chasing people on WhatsApp."
+      }
+    },
+    "scale": {
+      "title": "Built for institutional scale",
+      "sub": "The infrastructure institutions actually need, not just a prettier spreadsheet.",
+      "items": [
+        "Multi-tenant architecture",
+        "Role-based permissions",
+        "Secure institutional data isolation",
+        "Audit trails",
+        "Configurable academic workflows",
+        "Institution branding",
+        "Custom institutional domains",
+        "Bulk operations",
+        "Automated workflows & reminders",
+        "Notifications",
+        "Institutional reporting",
+        "Secure session-based authentication"
+      ]
+    },
+    "chaos": {
+      "title": "From spreadsheet chaos to a connected academic system",
+      "without": "Without Eduxellence",
+      "with": "With Eduxellence",
+      "withoutItems": [
+        "Fragmented spreadsheets across departments",
+        "Manual result calculations and collation",
+        "Disconnected student records",
+        "Registration bottlenecks every semester",
+        "Admission data cleanup after every intake",
+        "Missing or informal approvals",
+        "Poor visibility into institutional status",
+        "Manual, scattered communication"
+      ],
+      "withItems": [
+        "One academic structure, one source of truth",
+        "Results calculated and reviewed automatically",
+        "Every student record connected end-to-end",
+        "Self-service course registration with deadlines",
+        "Bulk admission import with duplicate detection",
+        "Structured review → approval workflow",
+        "Real-time dashboards for every role",
+        "Built-in notifications and announcements"
+      ]
+    },
+    "ecosystem": {
+      "title": "A full feature ecosystem"
+    },
+    "security": {
+      "title": "Security & governance",
+      "sub": "Institutional software needs institutional-grade data protection — not an afterthought.",
+      "isolation": {
+        "title": "Row-level data isolation",
+        "description": "Every institution's data is isolated at the database level — not just filtered in the app."
+      },
+      "roles": {
+        "title": "Role-based permissions",
+        "description": "Granular, assignable roles — grant exactly the access each staff member needs."
+      },
+      "audit": {
+        "title": "Audit trails",
+        "description": "Sensitive actions are logged with who, what and when — not just the final state."
+      },
+      "lock": {
+        "title": "Lock Results governance",
+        "description": "Publish, then formally lock results as the official record — no silent edits after the fact."
+      },
+      "domains": {
+        "title": "Custom institutional domains",
+        "description": "Run your portal on your own domain, with verified SSL."
+      },
+      "auth": {
+        "title": "Secure authentication",
+        "description": "Session-based authentication with server-verified authorization on every request."
+      }
+    },
+    "pricingSection": {
+      "title": "Simple, transparent pricing",
+      "sub": "Choose the path that fits your institution.",
+      "popular": "Most popular",
+      "startFree": "Start free",
+      "getStarted": "Get started",
+      "heLabel": "Higher Institutions",
+      "heTitle": "Per-student, per-term pricing that scales with you",
+      "heSub": "From a single-faculty pilot to a large university, with a dedicated negotiated tier for the largest institutions.",
+      "heCta": "See Higher Institutions Pricing"
+    },
+    "plans": {
+      "free": {
+        "name": "Free",
+        "period": " ",
+        "description": "For teachers who want to try before they commit.",
+        "features": [
+          "1 class",
+          "Up to 30 students",
+          "Auto calculations",
+          "PDF reports",
+          "Excel export"
+        ]
+      },
+      "solo": {
+        "name": "Solo Teacher Pro",
+        "period": "per term",
+        "description": "For individual teachers managing any number of classes.",
+        "features": [
+          "Unlimited classes",
+          "Up to 150 students",
+          "PDF reports",
+          "AI remarks",
+          "Broadsheet generation"
+        ]
+      },
+      "small": {
+        "name": "Small School",
+        "period": "per term",
+        "description": "For very small schools just getting started.",
+        "features": [
+          "Up to 100 students",
+          "Attendance & affective/psychomotor",
+          "Parent portal with access codes",
+          "Promotion engine",
+          "School logo & branding"
+        ]
+      },
+      "standard": {
+        "name": "Standard School",
+        "period": "per term",
+        "description": "For growing schools — our best value per student.",
+        "features": [
+          "Up to 300 students",
+          "Everything in Small School",
+          "Homework tracking",
+          "Advanced audit logs",
+          "Priority support"
+        ]
+      },
+      "premium": {
+        "name": "Premium School",
+        "period": "per term",
+        "description": "For established schools. Capacity scales as you grow.",
+        "features": [
+          "Up to 500 students (capacity extendable)",
+          "Everything in Standard School",
+          "Fee ledger with receipts",
+          "Custom staff roles & permissions",
+          "Dedicated support"
+        ]
+      }
+    },
+    "finalCta": {
+      "title": "Ready to modernize your institution?",
+      "sub": "Explore Eduxellence Results or talk to us about your institution.",
+      "start": "Start for free",
+      "explore": "Explore Higher Education",
+      "talk": "Talk to Eduxellence"
+    },
+    "contactSection": {
+      "badge": "CONTACT & SUPPORT",
+      "title": "Need help or have a question?",
+      "sub": "Contact our support team for assistance, enquiries or feedback.",
+      "phone": "Phone",
+      "email": "Email"
+    },
     "schools": "Schools",
     "higherEducation": "Higher Education",
-    "pricing": "Pricing",
     "contact": "Contact",
     "signIn": "Sign in",
     "getStarted": "Get started free"
