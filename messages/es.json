@@ -88,9 +88,336 @@
     }
   },
   "landing": {
+    "pricing": "Precios",
+    "hero": {
+      "badge": "Gratis para escuelas — no se requiere tarjeta de crédito",
+      "title1": "El sistema operativo académico",
+      "title2": "para instituciones educativas modernas",
+      "sub": "Gestione estudiantes, estructuras académicas, cursos, inscripciones, resultados, asistencia, tarifas, comunicación y procesos institucionales desde una sola plataforma conectada — creada tanto para escuelas como para instituciones de educación superior.",
+      "startFree": "Empezar gratis",
+      "exploreHE": "Explorar la educación superior"
+    },
+    "audience": {
+      "schools": "Escuelas",
+      "universities": "Universidades",
+      "polytechnics": "Politécnicos",
+      "colleges": "Colegios de educación",
+      "providers": "Proveedores educativos"
+    },
+    "platform": {
+      "title": "Una plataforma. Instituciones diferentes.",
+      "sub": "El mismo núcleo conectado — estructura académica, registros, aprobaciones e informes — se adapta a cómo una escuela gestiona un trimestre y una universidad un semestre.",
+      "schoolItems": [
+        "Admisiones y registros de estudiantes",
+        "Clases y asignaturas",
+        "Calificaciones, resultados y boletines",
+        "Asistencia y tareas",
+        "Libro de tarifas",
+        "Portal de padres",
+        "Motor de promoción",
+        "Roles y permisos del personal"
+      ],
+      "heLabel": "Instituciones de educación superior",
+      "heItems": [
+        "Facultades y departamentos",
+        "Programas y catálogo de cursos",
+        "Admisiones de estudiantes e importación masiva",
+        "Cohortes académicas y versiones del plan de estudios",
+        "Inscripción en cursos y asignación de profesores",
+        "Revisión departamental -> Aprobación del Senado",
+        "CGPA y registros académicos",
+        "Informes institucionales"
+      ]
+    },
+    "connected": {
+      "title": "Operaciones académicas conectadas",
+      "sub": "No un conjunto de herramientas desconectadas — un solo flujo de trabajo, de principio a fin.",
+      "steps": [
+        "Admisión",
+        "Incorporación",
+        "Plan de estudios",
+        "Inscripción",
+        "Asistencia",
+        "Evaluación",
+        "Resultados",
+        "Revisión",
+        "Aprobación",
+        "Expediente académico"
+      ]
+    },
+    "he": {
+      "badge": "EDUCACIÓN SUPERIOR",
+      "title": "Un sistema operativo académico para universidades, politécnicos y colegios",
+      "sub": "De la estructura de facultades a la aprobación del Senado — todo el ciclo académico superior, conectado.",
+      "pricingCta": "Ver precios para educación superior"
+    },
+    "tertiary": {
+      "faculty": {
+        "title": "Estructura de facultades y departamentos",
+        "description": "Modele la estructura académica real de su institución — facultades, departamentos y programas."
+      },
+      "programmes": {
+        "title": "Programas y catálogo de cursos",
+        "description": "Mantenga todo su catálogo de cursos con versiones del plan de estudios a lo largo del tiempo."
+      },
+      "admission": {
+        "title": "Admisión e importación masiva",
+        "description": "Importe cohortes completas con detección de duplicados, o admita estudiantes uno por uno."
+      },
+      "cohorts": {
+        "title": "Cohortes y versiones del plan de estudios",
+        "description": "Siga a los estudiantes por promoción y sepa qué versión del plan de estudios se aplica a cada uno."
+      },
+      "registration": {
+        "title": "Inscripción en cursos",
+        "description": "Inscripción autogestionada con plazos, grupos de optativas y asignación de profesores."
+      },
+      "approval": {
+        "title": "Revisión departamental → Aprobación del Senado",
+        "description": "Una cadena de aprobación real de varias etapas — departamento, facultad, registro y luego Senado."
+      },
+      "gpa": {
+        "title": "GPA, CGPA e historial académico",
+        "description": "Cálculo automático de GPA/CGPA con un expediente académico completo por estudiante."
+      },
+      "deadlines": {
+        "title": "Plazos de inscripción y recordatorios",
+        "description": "Plazos configurables con recordatorios automáticos para los estudiantes."
+      },
+      "publication": {
+        "title": "Publicación de resultados y certificados",
+        "description": "Publique los resultados a los estudiantes, con exportación a PDF para registros oficiales."
+      }
+    },
+    "schoolSection": {
+      "title": "Todo lo que una escuela necesita, en un solo lugar",
+      "sub": "Desde el ingreso continuo de calificaciones hasta las decisiones de promoción y los padres que consultan resultados en su teléfono — un sistema conectado, no una docena de hojas de cálculo."
+    },
+    "features": {
+      "autosave": {
+        "title": "Guardado automático al escribir",
+        "description": "Cada pulsación se guarda automáticamente. Sin botón de guardar. Sin trabajo perdido. Nunca."
+      },
+      "calc": {
+        "title": "Cálculos instantáneos",
+        "description": "Totales, promedios, porcentajes, notas y posiciones de clase se calculan en el momento en que se ingresa una calificación."
+      },
+      "broadsheet": {
+        "title": "Cuadro de clase en un clic",
+        "description": "Genere el cuadro completo de la clase en un archivo Excel con formato cuando lo necesite."
+      },
+      "reports": {
+        "title": "Boletines profesionales",
+        "description": "Boletines en PDF personalizados con el logotipo de la escuela, el lema y la firma del director."
+      },
+      "bulk": {
+        "title": "Carga masiva por CSV",
+        "description": "Inscriba a toda su clase de una vez subiendo una hoja de cálculo. Los duplicados se detectan automáticamente."
+      },
+      "ai": {
+        "title": "Comentarios generados por IA",
+        "description": "Comentarios adaptados a cada estudiante — generados automáticamente, editables en cualquier momento."
+      },
+      "attendance": {
+        "title": "Control de asistencia",
+        "description": "Pase lista en segundos. Los porcentajes se calculan automáticamente y pasan directo a los boletines."
+      },
+      "affective": {
+        "title": "Valoraciones afectivas y psicomotoras",
+        "description": "Haga seguimiento del desarrollo del carácter y las habilidades — puntualidad, liderazgo, orden y más — durante todo el trimestre."
+      },
+      "homework": {
+        "title": "Seguimiento de tareas",
+        "description": "Asigne tareas y siga las entregas por estudiante, con tasas de cumplimiento que aparecen en los boletines."
+      },
+      "fees": {
+        "title": "Libro de tarifas",
+        "description": "Una cuenta de tarifas real por estudiante y trimestre — cargos, pagos, recibos y saldos pendientes, siempre exactos."
+      },
+      "parent": {
+        "title": "Portal de padres, sin contraseña",
+        "description": "Los padres reciben un código de acceso sencillo — sin usuario ni contraseña — para ver los resultados, la asistencia y las tareas de cada hijo en un solo lugar."
+      },
+      "promotion": {
+        "title": "Motor de promoción",
+        "description": "Defina sus reglas de promoción una vez, previsualice las recomendaciones de toda la clase y confirme con un clic — conservando todo el historial académico."
+      },
+      "lock": {
+        "title": "Bloqueo de resultados",
+        "description": "Publique los resultados para los padres y luego bóquelos formalmente como registro oficial — sin ediciones accidentales después."
+      },
+      "roles": {
+        "title": "Roles y permisos del personal",
+        "description": "Cree roles personalizados — Tesorero, Oficial de Exámenes, Coordinador Académico — y otorgue exactamente el acceso que cada persona necesita."
+      },
+      "announcements": {
+        "title": "Anuncios",
+        "description": "Publique avisos para todo el personal o los padres, con caducidad automática — sin tener que perseguir a la gente por WhatsApp."
+      }
+    },
+    "scale": {
+      "title": "Creado para la escala institucional",
+      "sub": "La infraestructura que las instituciones realmente necesitan, no solo una hoja de cálculo más bonita.",
+      "items": [
+        "Arquitectura multiinquilino",
+        "Permisos basados en roles",
+        "Aislamiento seguro de datos institucionales",
+        "Registros de auditoría",
+        "Flujos de trabajo académicos configurables",
+        "Marca de la institución",
+        "Dominios institucionales personalizados",
+        "Operaciones masivas",
+        "Flujos de trabajo y recordatorios automatizados",
+        "Notificaciones",
+        "Informes institucionales",
+        "Autenticación segura basada en sesión"
+      ]
+    },
+    "chaos": {
+      "title": "Del caos de hojas de cálculo a un sistema académico conectado",
+      "without": "Sin Eduxellence",
+      "with": "Con Eduxellence",
+      "withoutItems": [
+        "Hojas de cálculo fragmentadas entre departamentos",
+        "Cálculo y recopilación manual de resultados",
+        "Registros de estudiantes desconectados",
+        "Cuellos de botella de inscripción cada semestre",
+        "Limpieza de datos de admisión tras cada ingreso",
+        "Aprobaciones ausentes o informales",
+        "Poca visibilidad del estado institucional",
+        "Comunicación manual y dispersa"
+      ],
+      "withItems": [
+        "Una estructura académica, una fuente de verdad",
+        "Resultados calculados y revisados automáticamente",
+        "Cada registro de estudiante conectado de extremo a extremo",
+        "Inscripción autogestionada con plazos",
+        "Importación masiva de admisiones con detección de duplicados",
+        "Flujo estructurado de revisión → aprobación",
+        "Paneles en tiempo real para cada rol",
+        "Notificaciones y anuncios integrados"
+      ]
+    },
+    "ecosystem": {
+      "title": "Un ecosistema completo de funciones"
+    },
+    "security": {
+      "title": "Seguridad y gobernanza",
+      "sub": "El software institucional necesita protección de datos de nivel institucional — no una ocurrencia tardía.",
+      "isolation": {
+        "title": "Aislamiento de datos a nivel de fila",
+        "description": "Los datos de cada institución están aislados a nivel de base de datos — no solo filtrados en la aplicación."
+      },
+      "roles": {
+        "title": "Permisos basados en roles",
+        "description": "Roles granulares y asignables — otorgue exactamente el acceso que necesita cada miembro del personal."
+      },
+      "audit": {
+        "title": "Registros de auditoría",
+        "description": "Las acciones sensibles se registran con quién, qué y cuándo — no solo el estado final."
+      },
+      "lock": {
+        "title": "Bloqueo de resultados",
+        "description": "Publique y luego bloquee formalmente los resultados como registro oficial — sin ediciones silenciosas después."
+      },
+      "domains": {
+        "title": "Dominios institucionales personalizados",
+        "description": "Ejecute su portal en su propio dominio, con SSL verificado."
+      },
+      "auth": {
+        "title": "Autenticación segura",
+        "description": "Autenticación basada en sesión con autorización verificada en el servidor en cada solicitud."
+      }
+    },
+    "pricingSection": {
+      "title": "Precios simples y transparentes",
+      "sub": "Elija el camino que mejor se adapte a su institución.",
+      "popular": "Más popular",
+      "startFree": "Empezar gratis",
+      "getStarted": "Comenzar",
+      "heLabel": "Instituciones de educación superior",
+      "heTitle": "Precios por estudiante y por trimestre que crecen con usted",
+      "heSub": "Desde un piloto en una sola facultad hasta una gran universidad, con un nivel negociado exclusivo para las instituciones más grandes.",
+      "heCta": "Ver precios para educación superior"
+    },
+    "plans": {
+      "free": {
+        "name": "Gratis",
+        "period": " ",
+        "description": "Para docentes que quieren probar antes de comprometerse.",
+        "features": [
+          "1 clase",
+          "Hasta 30 estudiantes",
+          "Cálculos automáticos",
+          "Boletines en PDF",
+          "Exportación a Excel"
+        ]
+      },
+      "solo": {
+        "name": "Docente Solo Pro",
+        "period": "por trimestre",
+        "description": "Para docentes que gestionan cualquier número de clases.",
+        "features": [
+          "Clases ilimitadas",
+          "Hasta 150 estudiantes",
+          "Boletines en PDF",
+          "Comentarios con IA",
+          "Generación del cuadro de clase"
+        ]
+      },
+      "small": {
+        "name": "Escuela pequeña",
+        "period": "por trimestre",
+        "description": "Para escuelas muy pequeñas que están empezando.",
+        "features": [
+          "Hasta 100 estudiantes",
+          "Asistencia y valoraciones afectivas/psicomotoras",
+          "Portal de padres con códigos de acceso",
+          "Motor de promoción",
+          "Logotipo y marca de la escuela"
+        ]
+      },
+      "standard": {
+        "name": "Escuela estándar",
+        "period": "por trimestre",
+        "description": "Para escuelas en crecimiento — nuestro mejor valor por estudiante.",
+        "features": [
+          "Hasta 300 estudiantes",
+          "Todo lo de Escuela pequeña",
+          "Seguimiento de tareas",
+          "Registros de auditoría avanzados",
+          "Soporte prioritario"
+        ]
+      },
+      "premium": {
+        "name": "Escuela premium",
+        "period": "por trimestre",
+        "description": "Para escuelas consolidadas. La capacidad crece con usted.",
+        "features": [
+          "Hasta 500 estudiantes (capacidad ampliable)",
+          "Todo lo de Escuela estándar",
+          "Libro de tarifas con recibos",
+          "Roles y permisos de personal personalizados",
+          "Soporte dedicado"
+        ]
+      }
+    },
+    "finalCta": {
+      "title": "¿Listo para modernizar su institución?",
+      "sub": "Explore Eduxellence Results o háblenos de su institución.",
+      "start": "Empezar gratis",
+      "explore": "Explorar la educación superior",
+      "talk": "Hablar con Eduxellence"
+    },
+    "contactSection": {
+      "badge": "CONTACTO Y SOPORTE",
+      "title": "¿Necesita ayuda o tiene una pregunta?",
+      "sub": "Contacte a nuestro equipo de soporte para asistencia, consultas o comentarios.",
+      "phone": "Teléfono",
+      "email": "Correo electrónico"
+    },
     "schools": "Escuelas",
     "higherEducation": "Educación superior",
-    "pricing": "Precios",
     "contact": "Contacto",
     "signIn": "Iniciar sesión",
     "getStarted": "Comenzar gratis"
