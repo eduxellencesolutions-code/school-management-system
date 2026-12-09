@@ -185,9 +185,9 @@ export default async function UniversityDashboard({ organizationId, userId, isAd
     .order('name')
 
   const courseIds = (assignedCourses ?? []).map(c => c.id)
-  let studentCountByCourse = new Map<string, number>()
-  let missingScoresByCourse = new Map<string, number>()
-  let submissionStatusByCourse = new Map<string, string>()
+  const studentCountByCourse = new Map<string, number>()
+  const missingScoresByCourse = new Map<string, number>()
+  const submissionStatusByCourse = new Map<string, string>()
 
   if (courseIds.length > 0) {
     const { data: registrations } = await supabase

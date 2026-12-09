@@ -17,7 +17,7 @@ export default async function MyTrainingModulesPage() {
   // trainer-to-batch assignment in the schema (a module belongs to a
   // programme; any batch of that programme is a valid submission target).
   const programmeIds = [...new Set((modules ?? []).map(m => m.training_programme_id))]
-  let batchesByProgramme = new Map<string, { id: string; name: string }[]>()
+  const batchesByProgramme = new Map<string, { id: string; name: string }[]>()
 
   if (programmeIds.length > 0) {
     const { data: enrolments } = await supabase

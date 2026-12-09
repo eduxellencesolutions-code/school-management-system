@@ -151,7 +151,7 @@ export async function forcePasswordReset(formData: FormData) {
     .eq('id', targetUserId)
     .single()
 
-  let targetEmail = userRow?.email
+  const targetEmail = userRow?.email
 
   if (!targetEmail) {
     return { success: false, message: 'Could not resolve an email address for this user' }

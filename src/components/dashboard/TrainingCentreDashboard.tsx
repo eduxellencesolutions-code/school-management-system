@@ -60,8 +60,8 @@ export default async function TrainingCentreDashboard({ organizationId, userId, 
 
     // Per-programme module/batch/learner counts, for the recent-programmes list
     const programmeIds = (recentProgrammes ?? []).map(p => p.id)
-    let moduleCountByProgramme = new Map<string, number>()
-    let learnerCountByProgramme = new Map<string, number>()
+    const moduleCountByProgramme = new Map<string, number>()
+    const learnerCountByProgramme = new Map<string, number>()
     if (programmeIds.length > 0) {
       const { data: modulesForProgrammes } = await supabase
         .from('training_modules').select('training_programme_id').in('training_programme_id', programmeIds)
@@ -170,9 +170,9 @@ export default async function TrainingCentreDashboard({ organizationId, userId, 
   const moduleIds = (assignedModules ?? []).map(m => m.id)
   const programmeIds = [...new Set((assignedModules ?? []).map(m => m.training_programme_id))]
 
-  let completionsByModule = new Map<string, { draft: number; trainer_submitted: number; confirmed: number }>()
-  let learnersByProgramme = new Map<string, number>()
-  let batchesByProgramme = new Map<string, Set<string>>()
+  const completionsByModule = new Map<string, { draft: number; trainer_submitted: number; confirmed: number }>()
+  const learnersByProgramme = new Map<string, number>()
+  const batchesByProgramme = new Map<string, Set<string>>()
 
   if (moduleIds.length > 0) {
     const { data: completions } = await supabase

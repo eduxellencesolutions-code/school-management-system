@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import { Plus, Trash2, GripVertical, AlertCircle } from 'lucide-react'
 
 interface Component {
@@ -259,7 +260,7 @@ export default function TemplateBuilder({
         >
           {submitting ? 'Saving…' : submitLabel}
         </button>
-        <a href="/settings/templates" className="btn-secondary btn">Cancel</a>
+        <Link href="/settings/templates" className="btn-secondary btn">Cancel</Link>
       </div>
     </form>
   )

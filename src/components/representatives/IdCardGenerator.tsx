@@ -92,7 +92,11 @@ function drawStar(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: numb
     const angle = (Math.PI / 5) * i - Math.PI / 2
     const radius = i % 2 === 0 ? r : r * 0.45
     const x = cx + radius * Math.cos(angle), y = cy + radius * Math.sin(angle)
-    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)
+    if (i === 0) {
+      ctx.moveTo(x, y)
+    } else {
+      ctx.lineTo(x, y)
+    }
   }
   ctx.closePath()
   ctx.fillStyle = color

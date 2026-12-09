@@ -15,7 +15,11 @@ export default function ClassFilter({ groups, selectedClass }: Props) {
 
   function handleChange(val: string) {
     const url = new URL(window.location.href)
-    val ? url.searchParams.set('class', val) : url.searchParams.delete('class')
+    if (val) {
+      url.searchParams.set('class', val)
+    } else {
+      url.searchParams.delete('class')
+    }
     router.push(`${pathname}?${url.searchParams.toString()}`)
   }
 

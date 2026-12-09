@@ -102,7 +102,7 @@ export async function POST(request: Request) {
     }
   } else {
     // Org-scoped: only users within this organization
-    let orgUsersQuery = admin.from('users').select('id').eq('organization_id', organizationId);
+    const orgUsersQuery = admin.from('users').select('id').eq('organization_id', organizationId);
     const { data: orgUsers } = await orgUsersQuery;
     targetUserIds = (orgUsers ?? []).map(u => u.id);
 
