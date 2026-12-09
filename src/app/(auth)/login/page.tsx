@@ -1,8 +1,9 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import { useTranslations } from 'next-intl'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -13,13 +14,16 @@ import { Eye, EyeOff } from 'lucide-react'
 import MFAChallenge from '@/components/auth/MFAChallenge'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 
-const schema = z.object({
-  email:    z.string().email('Enter a valid email'),
-  password: z.string().min(6, 'Password must be at least 6 characters'),
-})
-type FormData = z.infer<typeof schema>
+function makeSchema(t: (key: string) => string) {
+  return z.object({
+    email:    z.string().email(t('invalidEmail')),
+    password: z.string().min(6, t('passwordMin')),
+  })
+}
+type FormData = z.infer<ReturnType<typeof makeSchema>>
 
 export default function LoginPage() {
+  const t = useTranslations('auth.login')
   const router = useRouter()
   const supabase = createClient()
   const [loading, setLoading] = useState(false)
@@ -28,12 +32,13 @@ export default function LoginPage() {
   const [captchaToken, setCaptchaToken] = useState<string | undefined>()
   const captcha = useRef<TurnstileInstance>(null)
 
+  const schema = useMemo(() => makeSchema(t), [t])
   const { register, handleSubmit, formState: { errors } } = useForm<FormData>({
     resolver: zodResolver(schema),
   })
 
   async function afterFullyAuthenticated() {
-    toast.success('Welcome back!')
+    toast.success(t('welcomeBack'))
     await new Promise(resolve => setTimeout(resolve, 500))
     router.refresh()
 
@@ -63,7 +68,7 @@ export default function LoginPage() {
       setCaptchaToken(undefined)
 
       if (error) {
-        // ── Record failed login attempt (fire-and-forget) ──
+        // Record failed login attempt (fire-and-forget)
         fetch('/api/auth/record-login', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -71,7 +76,7 @@ export default function LoginPage() {
         }).catch(() => {})
 
         if (error.message.includes('Email not confirmed')) {
-          toast.error('Please confirm your email address before logging in.')
+          toast.error(t('confirmEmail'))
         } else {
           toast.error(error.message)
         }
@@ -79,7 +84,7 @@ export default function LoginPage() {
         return
       }
 
-      // ── Record successful login attempt ──
+      // Record successful login attempt
       const { user } = await getAuthenticatedUser(supabase)
       fetch('/api/auth/record-login', {
         method: 'POST',
@@ -87,13 +92,13 @@ export default function LoginPage() {
         body: JSON.stringify({ userId: user?.id, success: true }),
       }).catch(() => {})
 
-      // ── Check if this account needs a 2FA step before granting full access ──
+      // Check if this account needs a 2FA step before granting full access
       const { data: aal, error: aalError } =
         await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
 
       if (aalError) {
         console.error('AAL check failed:', aalError.message)
-        // Fail open here (don't block login on a transient AAL check error) —
+        // Fail open here (don't block login on a transient AAL check error);
         // the super-admin layout gate still protects sensitive routes.
         await afterFullyAuthenticated()
         return
@@ -114,7 +119,7 @@ export default function LoginPage() {
       console.error('Login error:', err)
       captcha.current?.reset()
       setCaptchaToken(undefined)
-      toast.error('Something went wrong. Please try again.')
+      toast.error(t('somethingWrong'))
       setLoading(false)
     }
   }
@@ -130,17 +135,17 @@ export default function LoginPage() {
 
   return (
     <div className="card p-8 max-w-md mx-auto">
-      <h2 className="text-lg font-semibold text-ink mb-1">Sign in to your account</h2>
+      <h2 className="text-lg font-semibold text-ink mb-1">{t('title')}</h2>
       <p className="text-sm text-ink-muted mb-6">
-        Don&apos;t have an account?{' '}
+        {t('noAccount')}{' '}
         <Link href="/signup" className="text-brand-500 hover:underline font-medium">
-          Create one free
+          {t('createFree')}
         </Link>
       </p>
 
       <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
         <div>
-          <label className="block text-sm font-medium text-ink mb-1">Email</label>
+          <label className="block text-sm font-medium text-ink mb-1">{t('email')}</label>
           <input
             type="email"
             placeholder="you@school.com"
@@ -149,18 +154,17 @@ export default function LoginPage() {
           />
           {errors.email && <p className="text-xs text-red-500 mt-1">{errors.email.message}</p>}
         </div>
-
         <div>
           <div className="flex items-center justify-between mb-1">
-            <label className="block text-sm font-medium text-ink">Password</label>
+            <label className="block text-sm font-medium text-ink">{t('password')}</label>
             <Link href="/forgot-password" className="text-xs text-brand-500 hover:underline">
-              Forgot password?
+              {t('forgot')}
             </Link>
           </div>
           <div className="relative">
             <input
               type={showPassword ? 'text' : 'password'}
-              placeholder="••••••••"
+              placeholder={'\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022'}
               className="input pr-10"
               {...register('password')}
             />
@@ -183,7 +187,7 @@ export default function LoginPage() {
         />
 
         <button type="submit" disabled={loading || !captchaToken} className="btn-primary btn mt-2">
-          {loading ? 'Signing in…' : 'Sign in'}
+          {loading ? t('signingIn') : t('signIn')}
         </button>
       </form>
     </div>
