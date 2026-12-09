@@ -40,3 +40,8 @@ platform-routes-audit.csv
 round6.txt
 .vercel
 .env*
+
+# Local debugging artifacts
+check-keys.js
+current-page.txt
+old-page.txt

@@ -10,6 +10,7 @@ import ExpiringSoonBanner from '@/components/billing/ExpiringSoonBanner'
 import NotificationBell from '@/components/notifications/NotificationBell'
 import RepresentativeBanner from '@/components/dashboard/RepresentativeBanner'
 import FoundingBanner from '@/components/founding-500/FoundingBanner'
+import LocaleSwitcher from '@/components/i18n/LocaleSwitcher'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 import { getPortalContext, comparePortalToSession } from '@/lib/domains/portalContext'
 import WrongPortalNotice from '@/components/domains/WrongPortalNotice'
@@ -94,22 +95,23 @@ export default async function DashboardLayout({ children }: { children: React.Re
         permissions={permissions}
       />
       <main className="flex-1 overflow-y-auto">
+        {/* Sticky top bar: language selector + notifications, always visible */}
+        <div className="sticky top-0 z-30 flex items-center justify-end gap-3 px-6 py-2 bg-surface-50/95 backdrop-blur border-b border-surface-200 print:hidden">
+          <LocaleSwitcher />
+          <NotificationBell />
+        </div>
+
         <div className="max-w-7xl mx-auto px-6 py-6">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex-1">
-              {!existingRep && <RepresentativeBanner />}
-              <FoundingBanner />
-              {subState.isGracePeriod && subState.daysRemaining !== null && (
-                <GracePeriodBanner daysRemaining={subState.daysRemaining} />
-              )}
-              {subState.isExpired && <ExpiredBanner />}
-              {subState.isExpiringSoon && subState.daysUntilExpiry !== null && (
-                <ExpiringSoonBanner daysUntilExpiry={subState.daysUntilExpiry} />
-              )}
-            </div>
-            <div className="ml-4 shrink-0">
-              <NotificationBell />
-            </div>
+          <div className="mb-4">
+            {!existingRep && <RepresentativeBanner />}
+            <FoundingBanner />
+            {subState.isGracePeriod && subState.daysRemaining !== null && (
+              <GracePeriodBanner daysRemaining={subState.daysRemaining} />
+            )}
+            {subState.isExpired && <ExpiredBanner />}
+            {subState.isExpiringSoon && subState.daysUntilExpiry !== null && (
+              <ExpiringSoonBanner daysUntilExpiry={subState.daysUntilExpiry} />
+            )}
           </div>
           {children}
         </div>
