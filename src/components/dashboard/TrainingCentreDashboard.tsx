@@ -1,6 +1,7 @@
 // FILE: src/components/dashboard/TrainingCentreDashboard.tsx
 import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
+import { getTranslations, getLocale } from 'next-intl/server'
 import {
   Workflow, BookMarked, Layers, Users, ClipboardList,
   Award, ArrowRight, CheckSquare,
@@ -15,16 +16,23 @@ interface Props {
 
 export default async function TrainingCentreDashboard({ organizationId, userId, isTrainingAdmin, userName }: Props) {
   const supabase = await createClient()
+  const t = await getTranslations('train')
+  const td = await getTranslations('dash')
+  const locale = await getLocale()
 
   const greeting = (() => {
     const h = new Date().getHours()
-    if (h < 12) return 'Good morning'
-    if (h < 17) return 'Good afternoon'
-    return 'Good evening'
+    if (h < 12) return td('morning')
+    if (h < 17) return td('afternoon')
+    return td('evening')
   })()
 
+  const wave = '\uD83D\uDC4B'
+  const dot = '\u2022'
+  const mid = '\u00B7'
+
   if (isTrainingAdmin) {
-    // ── ORG-WIDE METRICS (Training Admin / centre admin) ──
+    // ORG-WIDE METRICS (Training Admin / centre admin)
     const [
       { count: programmesCount },
       { count: modulesCount },
@@ -51,14 +59,12 @@ export default async function TrainingCentreDashboard({ organizationId, userId, 
         .limit(5),
     ])
 
-    // Distinct counts computed client-side — Supabase's count:'exact' counts
-    // rows, not distinct values, so trainer/learner headcounts need dedup here.
+    // Distinct counts computed here: count:'exact' counts rows, not distinct values.
     const trainersCount = new Set((trainerRows ?? []).map(r => r.trainer_id)).size
     const learnersCount = new Set((enrolledLearnerRows ?? []).map(r => r.learner_id)).size
     const completedProgrammesCount = (programmeCompletionRows ?? []).filter(r => r.status === 'completed').length
-    const inProgressProgrammesCount = (programmeCompletionRows ?? []).filter(r => r.status === 'in_progress').length
 
-    // Per-programme module/batch/learner counts, for the recent-programmes list
+    // Per-programme module/learner counts, for the recent-programmes list
     const programmeIds = (recentProgrammes ?? []).map(p => p.id)
     const moduleCountByProgramme = new Map<string, number>()
     const learnerCountByProgramme = new Map<string, number>()
@@ -80,21 +86,21 @@ export default async function TrainingCentreDashboard({ organizationId, userId, 
     }
 
     const stats = [
-      { label: 'Programmes', value: programmesCount ?? 0, icon: Workflow, href: '/training/programmes', color: 'text-brand-500', bg: 'bg-brand-50' },
-      { label: 'Modules', value: modulesCount ?? 0, icon: BookMarked, href: '/training/modules', color: 'text-green-600', bg: 'bg-green-50' },
-      { label: 'Batches', value: batchesCount ?? 0, icon: Layers, href: '/training/batches', color: 'text-amber-600', bg: 'bg-amber-50' },
-      { label: 'Trainers', value: trainersCount, icon: Users, href: '/training/modules', color: 'text-purple-600', bg: 'bg-purple-50' },
-      { label: 'Learners', value: learnersCount, icon: Users, href: '/training/enrolments', color: 'text-blue-600', bg: 'bg-blue-50' },
-      { label: 'Enrolments', value: enrolmentsCount ?? 0, icon: ClipboardList, href: '/training/enrolments', color: 'text-indigo-600', bg: 'bg-indigo-50' },
-      { label: 'Awaiting confirmation', value: pendingSubmissionsCount ?? 0, icon: CheckSquare, href: '/training/completions', color: 'text-orange-600', bg: 'bg-orange-50' },
-      { label: 'Programmes completed', value: completedProgrammesCount, icon: Award, href: '/training/programmes', color: 'text-teal-600', bg: 'bg-teal-50' },
+      { label: t('programmes'), value: programmesCount ?? 0, icon: Workflow, href: '/training/programmes', color: 'text-brand-500', bg: 'bg-brand-50' },
+      { label: t('modules'), value: modulesCount ?? 0, icon: BookMarked, href: '/training/modules', color: 'text-green-600', bg: 'bg-green-50' },
+      { label: t('batches'), value: batchesCount ?? 0, icon: Layers, href: '/training/batches', color: 'text-amber-600', bg: 'bg-amber-50' },
+      { label: t('trainers'), value: trainersCount, icon: Users, href: '/training/modules', color: 'text-purple-600', bg: 'bg-purple-50' },
+      { label: t('learners'), value: learnersCount, icon: Users, href: '/training/enrolments', color: 'text-blue-600', bg: 'bg-blue-50' },
+      { label: t('enrolments'), value: enrolmentsCount ?? 0, icon: ClipboardList, href: '/training/enrolments', color: 'text-indigo-600', bg: 'bg-indigo-50' },
+      { label: t('awaitingConfirmation'), value: pendingSubmissionsCount ?? 0, icon: CheckSquare, href: '/training/completions', color: 'text-orange-600', bg: 'bg-orange-50' },
+      { label: t('programmesCompleted'), value: completedProgrammesCount, icon: Award, href: '/training/programmes', color: 'text-teal-600', bg: 'bg-teal-50' },
     ]
 
     return (
       <div className="flex flex-col gap-6">
         <div>
-          <h1 className="page-title">{greeting}, {userName.split(' ')[0]} 👋</h1>
-          <p className="page-subtitle">Training Admin • Here's what's happening at your centre today.</p>
+          <h1 className="page-title">{greeting}, {userName.split(' ')[0]} {wave}</h1>
+          <p className="page-subtitle">{t('roleAdmin')} {dot} {t('subtitleAdmin')}</p>
         </div>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -103,10 +109,10 @@ export default async function TrainingCentreDashboard({ organizationId, userId, 
               <div className={`w-9 h-9 rounded ${bg} flex items-center justify-center mb-2`}>
                 <Icon size={18} className={color} />
               </div>
-              <div className="stat-value">{value.toLocaleString()}</div>
+              <div className="stat-value">{value.toLocaleString(locale)}</div>
               <div className="stat-label">{label}</div>
               <div className="flex items-center gap-1 text-xs text-ink-faint mt-1 group-hover:text-brand-500 transition-colors">
-                View all <ArrowRight size={10} />
+                {td('viewAll')} <ArrowRight size={10} />
               </div>
             </Link>
           ))}
@@ -114,8 +120,8 @@ export default async function TrainingCentreDashboard({ organizationId, userId, 
 
         <div className="card">
           <div className="card-header flex items-center justify-between">
-            <h2 className="font-semibold text-sm text-ink">Recent Programmes</h2>
-            <Link href="/training/programmes" className="text-xs text-brand-500 hover:underline">View all</Link>
+            <h2 className="font-semibold text-sm text-ink">{t('recentProgrammes')}</h2>
+            <Link href="/training/programmes" className="text-xs text-brand-500 hover:underline">{td('viewAll')}</Link>
           </div>
           <div className="divide-y divide-surface-200">
             {recentProgrammes && recentProgrammes.length > 0 ? (
@@ -128,18 +134,18 @@ export default async function TrainingCentreDashboard({ organizationId, userId, 
                     <div>
                       <p className="text-sm font-medium text-ink">{p.name}</p>
                       <p className="text-xs text-ink-muted">
-                        {moduleCountByProgramme.get(p.id) ?? 0} module{(moduleCountByProgramme.get(p.id) ?? 0) !== 1 ? 's' : ''} · {learnerCountByProgramme.get(p.id) ?? 0} learner{(learnerCountByProgramme.get(p.id) ?? 0) !== 1 ? 's' : ''}
+                        {t('moduleCount', { count: moduleCountByProgramme.get(p.id) ?? 0 })} {mid} {t('learnerCount', { count: learnerCountByProgramme.get(p.id) ?? 0 })}
                       </p>
                     </div>
                   </div>
-                  <Link href={`/training/modules?programme_id=${p.id}`} className="btn-secondary btn-sm btn">View modules</Link>
+                  <Link href={`/training/modules?programme_id=${p.id}`} className="btn-secondary btn-sm btn">{t('viewModules')}</Link>
                 </div>
               ))
             ) : (
               <div className="px-5 py-10 text-center">
                 <Workflow size={32} className="text-surface-200 mx-auto mb-3" />
-                <p className="text-sm text-ink-muted mb-3">No training programmes yet.</p>
-                <Link href="/training/programmes/new" className="btn-primary btn-sm btn">Create your first programme</Link>
+                <p className="text-sm text-ink-muted mb-3">{t('noProgrammes')}</p>
+                <Link href="/training/programmes/new" className="btn-primary btn-sm btn">{t('createFirst')}</Link>
               </div>
             )}
           </div>
@@ -148,8 +154,8 @@ export default async function TrainingCentreDashboard({ organizationId, userId, 
         {pendingSubmissionsCount !== null && pendingSubmissionsCount > 0 && (
           <div className="card p-5 bg-orange-50 border-orange-200">
             <p className="text-sm text-orange-800">
-              <strong>{pendingSubmissionsCount}</strong> module submission{pendingSubmissionsCount !== 1 ? 's are' : ' is'} awaiting your confirmation.{' '}
-              <Link href="/training/completions" className="underline font-medium">Review now →</Link>
+              {t.rich('pendingNotice', { count: pendingSubmissionsCount, b: (chunks) => <strong>{chunks}</strong> })}{' '}
+              <Link href="/training/completions" className="underline font-medium">{t('reviewNow')}</Link>
             </p>
           </div>
         )}
@@ -157,10 +163,9 @@ export default async function TrainingCentreDashboard({ organizationId, userId, 
     )
   }
 
-  // ── TRAINER'S OWN DASHBOARD (non-admin, own assignments only) ──
+  // TRAINER'S OWN DASHBOARD (non-admin, own assignments only)
   // RLS already scopes training_modules/module_completions to trainer_id =
-  // auth.uid() — the .eq() filters here are explicit defense-in-depth, not
-  // the actual security boundary.
+  // auth.uid(); the .eq() filters here are defense-in-depth.
   const { data: assignedModules } = await supabase
     .from('training_modules')
     .select('id, name, sequence, training_programme_id, training_programmes(name)')
@@ -179,8 +184,6 @@ export default async function TrainingCentreDashboard({ organizationId, userId, 
       .from('module_completions')
       .select('training_module_id, status')
       .in('training_module_id', moduleIds)
-    // RLS already restricts these rows to modules this trainer owns —
-    // this .in() is scoping which modules to summarize, not a security check.
     ;(completions ?? []).forEach(c => {
       const entry = completionsByModule.get(c.training_module_id) ?? { draft: 0, trainer_submitted: 0, confirmed: 0 }
       entry[c.status as 'draft' | 'trainer_submitted' | 'confirmed'] += 1
@@ -207,21 +210,20 @@ export default async function TrainingCentreDashboard({ organizationId, userId, 
 
   const totalLearners = [...learnersByProgramme.values()].reduce((sum, n) => sum + n, 0)
   const totalPendingSubmission = [...completionsByModule.values()].reduce((sum, c) => sum + c.trainer_submitted, 0)
-  const totalDraft = [...completionsByModule.values()].reduce((sum, c) => sum + c.draft, 0)
   const totalConfirmed = [...completionsByModule.values()].reduce((sum, c) => sum + c.confirmed, 0)
 
   const stats = [
-    { label: 'Assigned Modules', value: assignedModules?.length ?? 0, icon: BookMarked, color: 'text-brand-500', bg: 'bg-brand-50' },
-    { label: 'Learners', value: totalLearners, icon: Users, color: 'text-blue-600', bg: 'bg-blue-50' },
-    { label: 'Awaiting confirmation', value: totalPendingSubmission, icon: CheckSquare, color: 'text-orange-600', bg: 'bg-orange-50' },
-    { label: 'Confirmed', value: totalConfirmed, icon: Award, color: 'text-teal-600', bg: 'bg-teal-50' },
+    { label: t('assignedModules'), value: assignedModules?.length ?? 0, icon: BookMarked, color: 'text-brand-500', bg: 'bg-brand-50' },
+    { label: t('learners'), value: totalLearners, icon: Users, color: 'text-blue-600', bg: 'bg-blue-50' },
+    { label: t('awaitingConfirmation'), value: totalPendingSubmission, icon: CheckSquare, color: 'text-orange-600', bg: 'bg-orange-50' },
+    { label: t('confirmed'), value: totalConfirmed, icon: Award, color: 'text-teal-600', bg: 'bg-teal-50' },
   ]
 
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="page-title">{greeting}, {userName.split(' ')[0]} 👋</h1>
-        <p className="page-subtitle">Trainer • Here's the status of your assigned modules.</p>
+        <h1 className="page-title">{greeting}, {userName.split(' ')[0]} {wave}</h1>
+        <p className="page-subtitle">{t('roleTrainer')} {dot} {t('subtitleTrainer')}</p>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -230,7 +232,7 @@ export default async function TrainingCentreDashboard({ organizationId, userId, 
             <div className={`w-9 h-9 rounded ${bg} flex items-center justify-center mb-2`}>
               <Icon size={18} className={color} />
             </div>
-            <div className="stat-value">{value.toLocaleString()}</div>
+            <div className="stat-value">{value.toLocaleString(locale)}</div>
             <div className="stat-label">{label}</div>
           </div>
         ))}
@@ -238,8 +240,8 @@ export default async function TrainingCentreDashboard({ organizationId, userId, 
 
       <div className="card">
         <div className="card-header flex items-center justify-between">
-          <h2 className="font-semibold text-sm text-ink">My Modules</h2>
-          <Link href="/training/my-modules" className="text-xs text-brand-500 hover:underline">View all</Link>
+          <h2 className="font-semibold text-sm text-ink">{t('myModules')}</h2>
+          <Link href="/training/my-modules" className="text-xs text-brand-500 hover:underline">{td('viewAll')}</Link>
         </div>
         <div className="divide-y divide-surface-200">
           {assignedModules && assignedModules.length > 0 ? (
@@ -256,18 +258,18 @@ export default async function TrainingCentreDashboard({ organizationId, userId, 
                     <div>
                       <p className="text-sm font-medium text-ink">{m.name}</p>
                       <p className="text-xs text-ink-muted">
-                        {m.training_programmes?.name} · {batchCount} batch{batchCount !== 1 ? 'es' : ''} · {learnerCount} learner{learnerCount !== 1 ? 's' : ''}
+                        {m.training_programmes?.name} {mid} {t('batchCount', { count: batchCount })} {mid} {t('learnerCount', { count: learnerCount })}
                       </p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
                     {completion.trainer_submitted > 0 && (
-                      <span className="badge badge-blue text-[10px]">{completion.trainer_submitted} pending review</span>
+                      <span className="badge badge-blue text-[10px]">{t('pendingReview', { count: completion.trainer_submitted })}</span>
                     )}
                     {completion.confirmed > 0 && (
-                      <span className="badge badge-gray text-[10px]">{completion.confirmed} confirmed</span>
+                      <span className="badge badge-gray text-[10px]">{t('confirmedBadge', { count: completion.confirmed })}</span>
                     )}
-                    <Link href={`/training/my-modules?module=${m.id}`} className="btn-primary btn-sm btn">Enter scores</Link>
+                    <Link href={`/training/my-modules?module=${m.id}`} className="btn-primary btn-sm btn">{td('enterScores')}</Link>
                   </div>
                 </div>
               )
@@ -275,7 +277,7 @@ export default async function TrainingCentreDashboard({ organizationId, userId, 
           ) : (
             <div className="px-5 py-10 text-center">
               <BookMarked size={32} className="text-surface-200 mx-auto mb-3" />
-              <p className="text-sm text-ink-muted">No modules assigned to you yet.</p>
+              <p className="text-sm text-ink-muted">{t('noModules')}</p>
             </div>
           )}
         </div>

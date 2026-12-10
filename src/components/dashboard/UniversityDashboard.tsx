@@ -1,6 +1,7 @@
 // FILE: src/components/dashboard/UniversityDashboard.tsx
 import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
+import { getTranslations, getLocale } from 'next-intl/server'
 import {
   Building2, Building, GraduationCap, Layers, BookMarked,
   Users, CheckSquare, ArrowRight, AlertTriangle, Undo2,
@@ -15,13 +16,20 @@ interface Props {
 
 export default async function UniversityDashboard({ organizationId, userId, isAdmin, userName }: Props) {
   const supabase = await createClient()
+  const t = await getTranslations('uni')
+  const td = await getTranslations('dash')
+  const locale = await getLocale()
 
   const greeting = (() => {
     const h = new Date().getHours()
-    if (h < 12) return 'Good morning'
-    if (h < 17) return 'Good afternoon'
-    return 'Good evening'
+    if (h < 12) return td('morning')
+    if (h < 17) return td('afternoon')
+    return td('evening')
   })()
+
+  const wave = '\uD83D\uDC4B'
+  const dot = '\u2022'
+  const dash = '\u2014'
 
   if (isAdmin) {
     const [
@@ -60,32 +68,28 @@ export default async function UniversityDashboard({ organizationId, userId, isAd
     const gapsData = setupGapsResult.data as { gaps: any[]; gap_count: number } | null
     const gaps = gapsData?.gaps ?? []
 
-    const stageLabels: Record<string, string> = {
-      lecturer_submitted: 'Awaiting Department Review',
-      pending_faculty: 'Awaiting Faculty Review',
-      pending_registry: 'Awaiting Registry Review',
-      pending_senate: 'Awaiting Senate Approval',
-      senate_approved: 'Approved — Awaiting Publication',
-    }
+    const stageLabel = (status: string) => (t.has(`stage.${status}`) ? t(`stage.${status}`) : status)
+    const severityLabel = (s: string) => (t.has(`severity.${s}`) ? t(`severity.${s}`) : s)
+
     const totalPending = (pendingSubmissions ?? []).length
     const totalReturned = (returnedSubmissions ?? []).length
 
     const stats = [
-      { label: 'Faculties', value: facultiesCount ?? 0, icon: Building2, href: '/faculties', color: 'text-brand-500', bg: 'bg-brand-50' },
-      { label: 'Departments', value: departmentsCount ?? 0, icon: Building, href: '/departments', color: 'text-green-600', bg: 'bg-green-50' },
-      { label: 'Programmes', value: programmesCount ?? 0, icon: GraduationCap, href: '/programmes', color: 'text-amber-600', bg: 'bg-amber-50' },
-      { label: 'Cohorts', value: cohortsCount ?? 0, icon: Layers, href: '/cohorts', color: 'text-purple-600', bg: 'bg-purple-50' },
-      { label: 'Courses', value: coursesCount ?? 0, icon: BookMarked, href: '/courses', color: 'text-blue-600', bg: 'bg-blue-50' },
-      { label: 'Lecturers', value: lecturersCount, icon: Users, href: '/courses', color: 'text-indigo-600', bg: 'bg-indigo-50' },
-      { label: 'Pending Review', value: totalPending, icon: CheckSquare, href: '/results/review', color: 'text-orange-600', bg: 'bg-orange-50' },
-      { label: 'Returned to Lecturer', value: totalReturned, icon: Undo2, href: '/results/review', color: 'text-red-500', bg: 'bg-red-50' },
+      { label: t('faculties'), value: facultiesCount ?? 0, icon: Building2, href: '/faculties', color: 'text-brand-500', bg: 'bg-brand-50' },
+      { label: t('departments'), value: departmentsCount ?? 0, icon: Building, href: '/departments', color: 'text-green-600', bg: 'bg-green-50' },
+      { label: t('programmes'), value: programmesCount ?? 0, icon: GraduationCap, href: '/programmes', color: 'text-amber-600', bg: 'bg-amber-50' },
+      { label: t('cohorts'), value: cohortsCount ?? 0, icon: Layers, href: '/cohorts', color: 'text-purple-600', bg: 'bg-purple-50' },
+      { label: t('courses'), value: coursesCount ?? 0, icon: BookMarked, href: '/courses', color: 'text-blue-600', bg: 'bg-blue-50' },
+      { label: t('lecturers'), value: lecturersCount, icon: Users, href: '/courses', color: 'text-indigo-600', bg: 'bg-indigo-50' },
+      { label: t('pendingReview'), value: totalPending, icon: CheckSquare, href: '/results/review', color: 'text-orange-600', bg: 'bg-orange-50' },
+      { label: t('returnedToLecturer'), value: totalReturned, icon: Undo2, href: '/results/review', color: 'text-red-500', bg: 'bg-red-50' },
     ]
 
     return (
       <div className="flex flex-col gap-6">
         <div>
-          <h1 className="page-title">{greeting}, {userName.split(' ')[0]} 👋</h1>
-          <p className="page-subtitle">Academic Admin • Here's the state of your institution today.</p>
+          <h1 className="page-title">{greeting}, {userName.split(' ')[0]} {wave}</h1>
+          <p className="page-subtitle">{t('roleAdmin')} {dot} {t('subtitleAdmin')}</p>
         </div>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -94,10 +98,10 @@ export default async function UniversityDashboard({ organizationId, userId, isAd
               <div className={`w-9 h-9 rounded ${bg} flex items-center justify-center mb-2`}>
                 <Icon size={18} className={color} />
               </div>
-              <div className="stat-value">{value.toLocaleString()}</div>
+              <div className="stat-value">{value.toLocaleString(locale)}</div>
               <div className="stat-label">{label}</div>
               <div className="flex items-center gap-1 text-xs text-ink-faint mt-1 group-hover:text-brand-500 transition-colors">
-                View all <ArrowRight size={10} />
+                {td('viewAll')} <ArrowRight size={10} />
               </div>
             </Link>
           ))}
@@ -107,19 +111,19 @@ export default async function UniversityDashboard({ organizationId, userId, isAd
           <div className="card">
             <div className="card-header flex items-center gap-2">
               <AlertTriangle size={16} className="text-amber-500" />
-              <h2 className="font-semibold text-sm text-ink">Setup Gaps</h2>
+              <h2 className="font-semibold text-sm text-ink">{t('setupGaps')}</h2>
             </div>
             <div className="divide-y divide-surface-200">
               {gaps.map((g: any, i: number) => (
                 <div key={i} className="px-5 py-3 flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className={`badge text-[10px] ${g.severity === 'blocking' ? 'badge-red' : g.severity === 'warning' ? 'badge-gold' : 'badge-gray'}`}>
-                      {g.severity}
+                      {severityLabel(g.severity)}
                     </span>
                     <p className="text-sm text-ink">{g.message}</p>
                   </div>
                   {g.action_href && (
-                    <Link href={g.action_href} className="text-xs text-brand-500 hover:underline shrink-0 ml-3">Fix →</Link>
+                    <Link href={g.action_href} className="text-xs text-brand-500 hover:underline shrink-0 ml-3">{t('fix')}</Link>
                   )}
                 </div>
               ))}
@@ -130,19 +134,19 @@ export default async function UniversityDashboard({ organizationId, userId, isAd
         {totalPending > 0 && (
           <div className="card">
             <div className="card-header flex items-center justify-between">
-              <h2 className="font-semibold text-sm text-ink">Results Awaiting Review</h2>
-              <Link href="/results/review" className="text-xs text-brand-500 hover:underline">View all</Link>
+              <h2 className="font-semibold text-sm text-ink">{t('awaitingReview')}</h2>
+              <Link href="/results/review" className="text-xs text-brand-500 hover:underline">{td('viewAll')}</Link>
             </div>
             <div className="divide-y divide-surface-200">
               {(pendingSubmissions ?? []).map((s: any) => (
                 <div key={s.id} className="px-5 py-3 flex items-center justify-between">
                   <div>
                     <p className="text-sm font-medium text-ink">
-                      {s.subjects?.code ? `${s.subjects.code} — ` : ''}{s.subjects?.name}
+                      {s.subjects?.code ? `${s.subjects.code} ${dash} ` : ''}{s.subjects?.name}
                     </p>
-                    <p className="text-xs text-ink-muted">{stageLabels[s.status] ?? s.status}</p>
+                    <p className="text-xs text-ink-muted">{stageLabel(s.status)}</p>
                   </div>
-                  <Link href="/results/review" className="btn-secondary btn-sm btn">Review</Link>
+                  <Link href="/results/review" className="btn-secondary btn-sm btn">{t('review')}</Link>
                 </div>
               ))}
             </div>
@@ -153,20 +157,20 @@ export default async function UniversityDashboard({ organizationId, userId, isAd
           <div className="card">
             <div className="card-header flex items-center justify-between">
               <h2 className="font-semibold text-sm text-ink flex items-center gap-2">
-                <Undo2 size={15} className="text-red-500" /> Returned to Lecturer
+                <Undo2 size={15} className="text-red-500" /> {t('returnedToLecturer')}
               </h2>
-              <Link href="/results/review" className="text-xs text-brand-500 hover:underline">View all</Link>
+              <Link href="/results/review" className="text-xs text-brand-500 hover:underline">{td('viewAll')}</Link>
             </div>
             <div className="divide-y divide-surface-200">
               {(returnedSubmissions ?? []).map((s: any) => (
                 <div key={s.id} className="px-5 py-3 flex items-center justify-between">
                   <div>
                     <p className="text-sm font-medium text-ink">
-                      {s.subjects?.code ? `${s.subjects.code} — ` : ''}{s.subjects?.name}
+                      {s.subjects?.code ? `${s.subjects.code} ${dash} ` : ''}{s.subjects?.name}
                     </p>
                     {s.return_reason && <p className="text-xs text-ink-muted">{s.return_reason}</p>}
                   </div>
-                  <span className="badge badge-red text-[10px]">Awaiting resubmission</span>
+                  <span className="badge badge-red text-[10px]">{t('awaitingResub')}</span>
                 </div>
               ))}
             </div>
@@ -176,7 +180,7 @@ export default async function UniversityDashboard({ organizationId, userId, isAd
     )
   }
 
-  // ── LECTURER'S OWN DASHBOARD (unchanged from previous version) ──
+  // LECTURER'S OWN DASHBOARD
   const { data: assignedCourses } = await supabase
     .from('subjects')
     .select('id, name, code, group_id, groups(name), template_id')
@@ -226,18 +230,20 @@ export default async function UniversityDashboard({ organizationId, userId, isAd
   const totalMissingScores = [...missingScoresByCourse.values()].reduce((sum, n) => sum + n, 0)
   const submittedCount = [...submissionStatusByCourse.values()].filter(s => s !== 'draft' && s !== 'returned').length
 
+  const badgeLabel = (status: string) => (t.has(`badge.${status}`) ? t(`badge.${status}`) : status.replace(/_/g, ' '))
+
   const stats = [
-    { label: 'My Courses', value: assignedCourses?.length ?? 0, icon: BookMarked, color: 'text-brand-500', bg: 'bg-brand-50' },
-    { label: 'Students', value: totalStudents, icon: Users, color: 'text-blue-600', bg: 'bg-blue-50' },
-    { label: 'Missing scores', value: totalMissingScores, icon: AlertTriangle, color: 'text-orange-600', bg: 'bg-orange-50' },
-    { label: 'Submitted for review', value: submittedCount, icon: CheckSquare, color: 'text-teal-600', bg: 'bg-teal-50' },
+    { label: t('myCourses'), value: assignedCourses?.length ?? 0, icon: BookMarked, color: 'text-brand-500', bg: 'bg-brand-50' },
+    { label: t('students'), value: totalStudents, icon: Users, color: 'text-blue-600', bg: 'bg-blue-50' },
+    { label: t('missingScores'), value: totalMissingScores, icon: AlertTriangle, color: 'text-orange-600', bg: 'bg-orange-50' },
+    { label: t('submittedForReview'), value: submittedCount, icon: CheckSquare, color: 'text-teal-600', bg: 'bg-teal-50' },
   ]
 
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="page-title">{greeting}, {userName.split(' ')[0]} 👋</h1>
-        <p className="page-subtitle">Lecturer • Here's the status of your courses.</p>
+        <h1 className="page-title">{greeting}, {userName.split(' ')[0]} {wave}</h1>
+        <p className="page-subtitle">{t('roleLecturer')} {dot} {t('subtitleLecturer')}</p>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -246,7 +252,7 @@ export default async function UniversityDashboard({ organizationId, userId, isAd
             <div className={`w-9 h-9 rounded ${bg} flex items-center justify-center mb-2`}>
               <Icon size={18} className={color} />
             </div>
-            <div className="stat-value">{value.toLocaleString()}</div>
+            <div className="stat-value">{value.toLocaleString(locale)}</div>
             <div className="stat-label">{label}</div>
           </div>
         ))}
@@ -254,8 +260,8 @@ export default async function UniversityDashboard({ organizationId, userId, isAd
 
       <div className="card">
         <div className="card-header flex items-center justify-between">
-          <h2 className="font-semibold text-sm text-ink">My Courses</h2>
-          <Link href="/lecturer/courses" className="text-xs text-brand-500 hover:underline">View all</Link>
+          <h2 className="font-semibold text-sm text-ink">{t('myCourses')}</h2>
+          <Link href="/lecturer/courses" className="text-xs text-brand-500 hover:underline">{td('viewAll')}</Link>
         </div>
         <div className="divide-y divide-surface-200">
           {assignedCourses && assignedCourses.length > 0 ? (
@@ -265,15 +271,15 @@ export default async function UniversityDashboard({ organizationId, userId, isAd
               return (
                 <div key={c.id} className="px-5 py-3 flex items-center justify-between hover:bg-surface-50 transition-colors">
                   <div>
-                    <p className="text-sm font-medium text-ink">{c.code ? `${c.code} — ` : ''}{c.name}</p>
+                    <p className="text-sm font-medium text-ink">{c.code ? `${c.code} ${dash} ` : ''}{c.name}</p>
                     <p className="text-xs text-ink-muted">
-                      {c.groups?.name} · {studentCountByCourse.get(c.id) ?? 0} student{(studentCountByCourse.get(c.id) ?? 0) !== 1 ? 's' : ''}
+                      {c.groups?.name} {'\u00B7'} {t('studentCount', { count: studentCountByCourse.get(c.id) ?? 0 })}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
-                    {missing > 0 && <span className="badge badge-gold text-[10px]">{missing} missing score{missing !== 1 ? 's' : ''}</span>}
-                    {status && status !== 'draft' && <span className="badge badge-blue text-[10px]">{status.replace(/_/g, ' ')}</span>}
-                    <Link href={`/lecturer/courses/${c.id}/scores`} className="btn-primary btn-sm btn">Enter scores</Link>
+                    {missing > 0 && <span className="badge badge-gold text-[10px]">{t('missingCount', { count: missing })}</span>}
+                    {status && status !== 'draft' && <span className="badge badge-blue text-[10px]">{badgeLabel(status)}</span>}
+                    <Link href={`/lecturer/courses/${c.id}/scores`} className="btn-primary btn-sm btn">{td('enterScores')}</Link>
                   </div>
                 </div>
               )
@@ -281,7 +287,7 @@ export default async function UniversityDashboard({ organizationId, userId, isAd
           ) : (
             <div className="px-5 py-10 text-center">
               <BookMarked size={32} className="text-surface-200 mx-auto mb-3" />
-              <p className="text-sm text-ink-muted">No courses assigned to you yet.</p>
+              <p className="text-sm text-ink-muted">{t('noCourses')}</p>
             </div>
           )}
         </div>

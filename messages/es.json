@@ -742,5 +742,148 @@
     "scoreGrid": "Cuadro de calificaciones: {name}",
     "classFallback": "Clase",
     "showing": "Mostrando {students, plural, one {# estudiante} other {# estudiantes}} y {subjects, plural, one {# asignatura} other {# asignaturas}}"
+  },
+  "featureCards": {
+    "title": "Gestione su escuela",
+    "included": "Incluido con Founding 500",
+    "higherPlan": "un plan superior",
+    "lockedTitle": "Esta función está disponible en el plan {plan}",
+    "lockedBody": "Actualmente está en el plan <b>{current}</b>. Mejore su suscripción para desbloquear: {feature}.",
+    "maybeLater": "Quizás más tarde",
+    "viewPlans": "Ver planes",
+    "cards": {
+      "attendance": {
+        "label": "Asistencia",
+        "desc": "Registre la asistencia diaria de su clase"
+      },
+      "psychomotor": {
+        "label": "Afectivo y psicomotriz",
+        "desc": "Registre las valoraciones de carácter y habilidades"
+      },
+      "homework": {
+        "label": "Tareas",
+        "desc": "Cree tareas y siga las entregas"
+      },
+      "fees": {
+        "label": "Pagos",
+        "desc": "Siga los saldos de pagos de cada estudiante"
+      },
+      "lockResults": {
+        "label": "Bloquear resultados",
+        "desc": "Finalice los resultados antes de la promoción"
+      },
+      "promotionCenter": {
+        "label": "Centro de promoción",
+        "desc": "Revise y confirme las promociones de estudiantes"
+      },
+      "parentManagement": {
+        "label": "Gestión de padres",
+        "desc": "Vea y gestione el acceso al portal de padres"
+      },
+      "announcements": {
+        "label": "Anuncios",
+        "desc": "Publique comunicados para todos los padres de la escuela"
+      },
+      "promotionRules": {
+        "label": "Reglas de promoción",
+        "desc": "Defina los criterios de las recomendaciones de promoción"
+      }
+    }
+  },
+  "onboarding": {
+    "welcomeSchool": "¡Bienvenido de nuevo! La configuración de su escuela está completa al {percent} %.",
+    "welcomeClassroom": "¡Bienvenido de nuevo! La configuración de su aula está completa al {percent} %.",
+    "steps": "{completed} de {total} pasos completados — continúe donde lo dejó.",
+    "continue": "Continuar la configuración →",
+    "dismiss": "Cerrar el recordatorio de configuración"
+  },
+  "announce": {
+    "platformWide": "Toda la plataforma",
+    "dismiss": "Cerrar"
+  },
+  "upgrade": {
+    "termly": "Por trimestre",
+    "annualSave": "Anual · Ahorre {percent} %",
+    "perYear": "año",
+    "perTerm": "trimestre",
+    "solo": "Continuar a la facturación para docentes",
+    "flutterwave": "Pagar con Flutterwave",
+    "paystack": "Pagar con Paystack",
+    "failed": "No se pudo iniciar el pago"
+  },
+  "uni": {
+    "roleAdmin": "Administrador académico",
+    "subtitleAdmin": "Este es el estado de su institución hoy.",
+    "roleLecturer": "Docente",
+    "subtitleLecturer": "Este es el estado de sus cursos.",
+    "faculties": "Facultades",
+    "departments": "Departamentos",
+    "programmes": "Programas",
+    "cohorts": "Cohortes",
+    "courses": "Cursos",
+    "lecturers": "Docentes",
+    "pendingReview": "Pendientes de revisión",
+    "returnedToLecturer": "Devueltos al docente",
+    "setupGaps": "Pendientes de configuración",
+    "fix": "Corregir →",
+    "awaitingReview": "Resultados pendientes de revisión",
+    "review": "Revisar",
+    "awaitingResub": "A la espera de reenvío",
+    "severity": {
+      "blocking": "bloqueante",
+      "warning": "advertencia",
+      "info": "información"
+    },
+    "stage": {
+      "lecturer_submitted": "Pendiente de revisión del departamento",
+      "pending_faculty": "Pendiente de revisión de la facultad",
+      "pending_registry": "Pendiente de revisión de secretaría académica",
+      "pending_senate": "Pendiente de aprobación del Senado",
+      "senate_approved": "Aprobado — pendiente de publicación"
+    },
+    "badge": {
+      "lecturer_submitted": "Enviado",
+      "pending_faculty": "Facultad pendiente",
+      "pending_registry": "Secretaría pendiente",
+      "pending_senate": "Senado pendiente",
+      "senate_approved": "Aprobado por el Senado",
+      "published": "Publicado"
+    },
+    "myCourses": "Mis cursos",
+    "students": "Estudiantes",
+    "missingScores": "Calificaciones faltantes",
+    "submittedForReview": "Enviados a revisión",
+    "studentCount": "{count, plural, one {# estudiante} other {# estudiantes}}",
+    "missingCount": "{count, plural, one {# calificación faltante} other {# calificaciones faltantes}}",
+    "noCourses": "Aún no tiene cursos asignados."
+  },
+  "train": {
+    "roleAdmin": "Administrador de formación",
+    "subtitleAdmin": "Esto es lo que está pasando hoy en su centro.",
+    "roleTrainer": "Formador",
+    "subtitleTrainer": "Este es el estado de sus módulos asignados.",
+    "programmes": "Programas",
+    "modules": "Módulos",
+    "batches": "Grupos",
+    "trainers": "Formadores",
+    "learners": "Aprendices",
+    "enrolments": "Matrículas",
+    "awaitingConfirmation": "Pendientes de confirmación",
+    "programmesCompleted": "Programas completados",
+    "recentProgrammes": "Programas recientes",
+    "viewModules": "Ver módulos",
+    "noProgrammes": "Aún no hay programas de formación.",
+    "createFirst": "Cree su primer programa",
+    "moduleCount": "{count, plural, one {# módulo} other {# módulos}}",
+    "learnerCount": "{count, plural, one {# aprendiz} other {# aprendices}}",
+    "batchCount": "{count, plural, one {# grupo} other {# grupos}}",
+    "pendingNotice": "{count, plural, one {<b>#</b> envío de módulo espera su confirmación.} other {<b>#</b> envíos de módulo esperan su confirmación.}}",
+    "reviewNow": "Revisar ahora →",
+    "assignedModules": "Módulos asignados",
+    "confirmed": "Confirmados",
+    "myModules": "Mis módulos",
+    "pendingReview": "{count} pendientes de revisión",
+    "confirmedBadge": "{count} confirmados",
+    "noModules": "Aún no tiene módulos asignados."
   }
 }

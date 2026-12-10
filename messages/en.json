@@ -742,5 +742,148 @@
     "scoreGrid": "Score Grid: {name}",
     "classFallback": "Class",
     "showing": "Showing {students, plural, one {# student} other {# students}} and {subjects, plural, one {# subject} other {# subjects}}"
+  },
+  "featureCards": {
+    "title": "Manage Your School",
+    "included": "Included with Founding 500",
+    "higherPlan": "a higher plan",
+    "lockedTitle": "This feature is available on the {plan} plan",
+    "lockedBody": "You're currently on the <b>{current}</b> plan. Upgrade your subscription to unlock {feature}.",
+    "maybeLater": "Maybe later",
+    "viewPlans": "View Plans",
+    "cards": {
+      "attendance": {
+        "label": "Attendance",
+        "desc": "Mark daily attendance for your class"
+      },
+      "psychomotor": {
+        "label": "Affective & Psychomotor",
+        "desc": "Record character and skill ratings"
+      },
+      "homework": {
+        "label": "Homework",
+        "desc": "Create assignments and track submissions"
+      },
+      "fees": {
+        "label": "Fees",
+        "desc": "Track fee balances per student"
+      },
+      "lockResults": {
+        "label": "Lock Results",
+        "desc": "Finalize results before promotion"
+      },
+      "promotionCenter": {
+        "label": "Promotion Center",
+        "desc": "Review and confirm student promotions"
+      },
+      "parentManagement": {
+        "label": "Parent Management",
+        "desc": "View and manage parent portal access"
+      },
+      "announcements": {
+        "label": "Announcements",
+        "desc": "Post school-wide updates to parents"
+      },
+      "promotionRules": {
+        "label": "Promotion Rules",
+        "desc": "Set criteria for promotion recommendations"
+      }
+    }
+  },
+  "onboarding": {
+    "welcomeSchool": "Welcome back! Your school setup is {percent}% complete.",
+    "welcomeClassroom": "Welcome back! Your classroom setup is {percent}% complete.",
+    "steps": "{completed} of {total} steps done — continue where you stopped.",
+    "continue": "Continue Setup →",
+    "dismiss": "Dismiss setup reminder"
+  },
+  "announce": {
+    "platformWide": "Platform-wide",
+    "dismiss": "Dismiss"
+  },
+  "upgrade": {
+    "termly": "Termly",
+    "annualSave": "Annual · Save {percent}%",
+    "perYear": "year",
+    "perTerm": "term",
+    "solo": "Continue to Solo billing",
+    "flutterwave": "Pay with Flutterwave",
+    "paystack": "Pay with Paystack",
+    "failed": "Failed to start checkout"
+  },
+  "uni": {
+    "roleAdmin": "Academic Admin",
+    "subtitleAdmin": "Here's the state of your institution today.",
+    "roleLecturer": "Lecturer",
+    "subtitleLecturer": "Here's the status of your courses.",
+    "faculties": "Faculties",
+    "departments": "Departments",
+    "programmes": "Programmes",
+    "cohorts": "Cohorts",
+    "courses": "Courses",
+    "lecturers": "Lecturers",
+    "pendingReview": "Pending Review",
+    "returnedToLecturer": "Returned to Lecturer",
+    "setupGaps": "Setup Gaps",
+    "fix": "Fix →",
+    "awaitingReview": "Results Awaiting Review",
+    "review": "Review",
+    "awaitingResub": "Awaiting resubmission",
+    "severity": {
+      "blocking": "blocking",
+      "warning": "warning",
+      "info": "info"
+    },
+    "stage": {
+      "lecturer_submitted": "Awaiting Department Review",
+      "pending_faculty": "Awaiting Faculty Review",
+      "pending_registry": "Awaiting Registry Review",
+      "pending_senate": "Awaiting Senate Approval",
+      "senate_approved": "Approved — Awaiting Publication"
+    },
+    "badge": {
+      "lecturer_submitted": "Submitted",
+      "pending_faculty": "Pending faculty",
+      "pending_registry": "Pending registry",
+      "pending_senate": "Pending senate",
+      "senate_approved": "Senate approved",
+      "published": "Published"
+    },
+    "myCourses": "My Courses",
+    "students": "Students",
+    "missingScores": "Missing scores",
+    "submittedForReview": "Submitted for review",
+    "studentCount": "{count, plural, one {# student} other {# students}}",
+    "missingCount": "{count, plural, one {# missing score} other {# missing scores}}",
+    "noCourses": "No courses assigned to you yet."
+  },
+  "train": {
+    "roleAdmin": "Training Admin",
+    "subtitleAdmin": "Here's what's happening at your centre today.",
+    "roleTrainer": "Trainer",
+    "subtitleTrainer": "Here's the status of your assigned modules.",
+    "programmes": "Programmes",
+    "modules": "Modules",
+    "batches": "Batches",
+    "trainers": "Trainers",
+    "learners": "Learners",
+    "enrolments": "Enrolments",
+    "awaitingConfirmation": "Awaiting confirmation",
+    "programmesCompleted": "Programmes completed",
+    "recentProgrammes": "Recent Programmes",
+    "viewModules": "View modules",
+    "noProgrammes": "No training programmes yet.",
+    "createFirst": "Create your first programme",
+    "moduleCount": "{count, plural, one {# module} other {# modules}}",
+    "learnerCount": "{count, plural, one {# learner} other {# learners}}",
+    "batchCount": "{count, plural, one {# batch} other {# batches}}",
+    "pendingNotice": "{count, plural, one {<b>#</b> module submission is awaiting your confirmation.} other {<b>#</b> module submissions are awaiting your confirmation.}}",
+    "reviewNow": "Review now →",
+    "assignedModules": "Assigned Modules",
+    "confirmed": "Confirmed",
+    "myModules": "My Modules",
+    "pendingReview": "{count} pending review",
+    "confirmedBadge": "{count} confirmed",
+    "noModules": "No modules assigned to you yet."
   }
 }

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { useTranslations } from 'next-intl'
 import { Megaphone, X } from 'lucide-react'
 
 interface Announcement {
@@ -13,6 +14,7 @@ interface Announcement {
 }
 
 export default function AnnouncementBanner() {
+  const t = useTranslations('announce')
   const [announcements, setAnnouncements] = useState<Announcement[]>([])
   const [dismissed, setDismissed] = useState<Set<string>>(new Set())
   const [loading, setLoading] = useState(true)
@@ -60,7 +62,7 @@ export default function AnnouncementBanner() {
               {a.title}
               {a.organization_id === null && (
                 <span className="text-[10px] font-medium text-white bg-brand-500 px-1.5 py-0.5 rounded">
-                  Platform-wide
+                  {t('platformWide')}
                 </span>
               )}
             </p>
@@ -69,7 +71,7 @@ export default function AnnouncementBanner() {
           <button
             onClick={() => dismiss(a.id)}
             className="text-ink-faint hover:text-ink shrink-0"
-            aria-label="Dismiss"
+            aria-label={t('dismiss')}
           >
             <X size={15} />
           </button>

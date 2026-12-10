@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { useTranslations } from 'next-intl'
 import {
   CalendarCheck, Smile, ClipboardCheck, Wallet,
   Lock, TrendingUp, Users, Megaphone, Settings, ArrowRight, Sparkles,
@@ -16,15 +17,9 @@ interface Props {
   requiredPlanMap: Record<string, InstitutionPlanKey | null>
 }
 
-const PLAN_LABELS: Record<string, string> = {
-  free: 'Free',
-  small_school: 'Small School',
-  standard_school: 'Standard School',
-  premium_school: 'Premium',
-  founding_500: 'Founding 500 Promo',
-}
-
 export default function FeatureCards({ isAdmin, isSoloTeacher, planFeatures, currentPlanKey, requiredPlanMap }: Props) {
+  const t = useTranslations('featureCards')
+  const tn = useTranslations('nav')
   const router = useRouter()
   const [lockedFeature, setLockedFeature] = useState<{ label: string; requiredPlan: string } | null>(null)
 
@@ -32,98 +27,21 @@ export default function FeatureCards({ isAdmin, isSoloTeacher, planFeatures, cur
 
   if (isSoloTeacher) return null
 
+  const planName = (key: string) => (tn.has(`plans.${key}`) ? tn(`plans.${key}`) : key)
+
   const allCards = [
-    {
-      key: 'basic_attendance',
-      label: 'Attendance',
-      description: 'Mark daily attendance for your class',
-      href: '/attendance',
-      icon: CalendarCheck,
-      color: 'text-blue-600',
-      bg: 'bg-blue-50',
-      adminOnly: false,
-    },
-    {
-      key: 'affective_psychomotor',
-      label: 'Affective & Psychomotor',
-      description: 'Record character and skill ratings',
-      href: '/psychomotor',
-      icon: Smile,
-      color: 'text-pink-600',
-      bg: 'bg-pink-50',
-      adminOnly: false,
-    },
-    {
-      key: 'homework',
-      label: 'Homework',
-      description: 'Create assignments and track submissions',
-      href: '/homework',
-      icon: ClipboardCheck,
-      color: 'text-indigo-600',
-      bg: 'bg-indigo-50',
-      adminOnly: false,
-    },
-    {
-      key: 'fees',
-      label: 'Fees',
-      description: 'Track fee balances per student',
-      href: '/fees',
-      icon: Wallet,
-      color: 'text-emerald-600',
-      bg: 'bg-emerald-50',
-      adminOnly: false,
-    },
-    {
-      key: 'lock_results',
-      label: 'Lock Results',
-      description: 'Finalize results before promotion',
-      href: '/reports/lock',
-      icon: Lock,
-      color: 'text-amber-600',
-      bg: 'bg-amber-50',
-      adminOnly: true,
-    },
-    {
-      key: 'promotion_wizard',
-      label: 'Promotion Center',
-      description: 'Review and confirm student promotions',
-      href: '/promotion',
-      icon: TrendingUp,
-      color: 'text-purple-600',
-      bg: 'bg-purple-50',
-      adminOnly: true,
-    },
-    {
-      key: 'parent_management',
-      label: 'Parent Management',
-      description: 'View and manage parent portal access',
-      href: '/parents',
-      icon: Users,
-      color: 'text-brand-600',
-      bg: 'bg-brand-50',
-      adminOnly: true,
-    },
-    {
-      key: 'announcements',
-      label: 'Announcements',
-      description: 'Post school-wide updates to parents',
-      href: '/announcements',
-      icon: Megaphone,
-      color: 'text-orange-600',
-      bg: 'bg-orange-50',
-      adminOnly: true,
-    },
-    {
-      key: 'promotion_wizard',
-      label: 'Promotion Rules',
-      description: 'Set criteria for promotion recommendations',
-      href: '/promotion/rules',
-      icon: Settings,
-      color: 'text-slate-600',
-      bg: 'bg-slate-50',
-      adminOnly: true,
-    },
+    { id: 'attendance', key: 'basic_attendance', href: '/attendance', icon: CalendarCheck, color: 'text-blue-600', bg: 'bg-blue-50', adminOnly: false },
+    { id: 'psychomotor', key: 'affective_psychomotor', href: '/psychomotor', icon: Smile, color: 'text-pink-600', bg: 'bg-pink-50', adminOnly: false },
+    { id: 'homework', key: 'homework', href: '/homework', icon: ClipboardCheck, color: 'text-indigo-600', bg: 'bg-indigo-50', adminOnly: false },
+    { id: 'fees', key: 'fees', href: '/fees', icon: Wallet, color: 'text-emerald-600', bg: 'bg-emerald-50', adminOnly: false },
+    { id: 'lockResults', key: 'lock_results', href: '/reports/lock', icon: Lock, color: 'text-amber-600', bg: 'bg-amber-50', adminOnly: true },
+    { id: 'promotionCenter', key: 'promotion_wizard', href: '/promotion', icon: TrendingUp, color: 'text-purple-600', bg: 'bg-purple-50', adminOnly: true },
+    { id: 'parentManagement', key: 'parent_management', href: '/parents', icon: Users, color: 'text-brand-600', bg: 'bg-brand-50', adminOnly: true },
+    { id: 'announcements', key: 'announcements', href: '/announcements', icon: Megaphone, color: 'text-orange-600', bg: 'bg-orange-50', adminOnly: true },
+    { id: 'promotionRules', key: 'promotion_wizard', href: '/promotion/rules', icon: Settings, color: 'text-slate-600', bg: 'bg-slate-50', adminOnly: true },
   ]
+
+  type Card = typeof allCards[number]
 
   const visibleCards = allCards.filter((c) => !c.adminOnly || isAdmin)
 
@@ -131,21 +49,22 @@ export default function FeatureCards({ isAdmin, isSoloTeacher, planFeatures, cur
 
   const ROLE_GATED_NOT_PLAN_GATED = ['lock_results', 'parent_management', 'announcements']
 
-  function isUnlocked(card: typeof allCards[number]): boolean {
+  function isUnlocked(card: Card): boolean {
     if (ROLE_GATED_NOT_PLAN_GATED.includes(card.key)) return true
     return has(card.key)
   }
 
-  function requiredPlanLabel(card: typeof allCards[number]): string {
+  function requiredPlanLabel(card: Card): string {
     const tier = requiredPlanMap[card.key]
-    return tier ? INSTITUTION_PLAN_LABELS[tier] : 'a higher plan'
+    if (!tier) return t('higherPlan')
+    return tn.has(`plans.${tier}`) ? tn(`plans.${tier}`) : INSTITUTION_PLAN_LABELS[tier]
   }
 
-  function handleClick(card: typeof allCards[number]) {
+  function handleClick(card: Card) {
     if (isUnlocked(card)) {
       router.push(card.href)
     } else {
-      setLockedFeature({ label: card.label, requiredPlan: requiredPlanLabel(card) })
+      setLockedFeature({ label: t(`cards.${card.id}.label`), requiredPlan: requiredPlanLabel(card) })
     }
   }
 
@@ -153,7 +72,7 @@ export default function FeatureCards({ isAdmin, isSoloTeacher, planFeatures, cur
     <>
       <div className="card">
         <div className="card-header">
-          <h2 className="font-semibold text-sm text-ink">Manage Your School</h2>
+          <h2 className="font-semibold text-sm text-ink">{t('title')}</h2>
         </div>
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 p-4">
           {visibleCards.map((card) => {
@@ -176,7 +95,7 @@ export default function FeatureCards({ isAdmin, isSoloTeacher, planFeatures, cur
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <p className={`text-sm font-medium transition-colors ${unlocked ? 'text-ink group-hover:text-brand-700' : 'text-ink-faint'}`}>
-                      {card.label}
+                      {t(`cards.${card.id}.label`)}
                     </p>
                     {!unlocked && (
                       <span className="max-w-full text-[9px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 whitespace-normal break-words">
@@ -185,11 +104,11 @@ export default function FeatureCards({ isAdmin, isSoloTeacher, planFeatures, cur
                     )}
                     {unlocked && currentPlanKey === 'founding_500' && (
                       <span className="max-w-full text-[9px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded bg-green-100 text-green-700 whitespace-normal break-words">
-                        Included with Founding 500
+                        {t('included')}
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-ink-faint mt-0.5">{card.description}</p>
+                  <p className="text-xs text-ink-faint mt-0.5">{t(`cards.${card.id}.desc`)}</p>
                 </div>
                 {unlocked ? (
                   <ArrowRight size={13} className="text-ink-faint group-hover:text-brand-500 transition-colors mt-1 flex-shrink-0" />
@@ -208,16 +127,20 @@ export default function FeatureCards({ isAdmin, isSoloTeacher, planFeatures, cur
             <div className="w-10 h-10 rounded-full bg-amber-50 flex items-center justify-center mb-3">
               <Sparkles size={18} className="text-amber-500" />
             </div>
-            <h3 className="text-base font-bold text-ink mb-1">This feature is available on the {lockedFeature.requiredPlan} plan</h3>
+            <h3 className="text-base font-bold text-ink mb-1">{t('lockedTitle', { plan: lockedFeature.requiredPlan })}</h3>
             <p className="text-sm text-ink-muted mb-4">
-              You're currently on the <strong>{PLAN_LABELS[currentPlanKey] ?? currentPlanKey}</strong> plan. Upgrade your subscription to unlock {lockedFeature.label.toLowerCase()}.
+              {t.rich('lockedBody', {
+                current: planName(currentPlanKey),
+                feature: lockedFeature.label.toLowerCase(),
+                b: (chunks) => <strong>{chunks}</strong>,
+              })}
             </p>
             <div className="flex gap-2">
               <button onClick={() => setLockedFeature(null)} className="btn-secondary btn-sm btn flex-1">
-                Maybe later
+                {t('maybeLater')}
               </button>
               <button onClick={() => router.push('/settings#billing')} className="btn-primary btn-sm btn flex-1">
-                View Plans
+                {t('viewPlans')}
               </button>
             </div>
           </div>

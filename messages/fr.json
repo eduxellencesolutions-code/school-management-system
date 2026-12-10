@@ -742,5 +742,148 @@
     "scoreGrid": "Grille de notes : {name}",
     "classFallback": "Classe",
     "showing": "Affichage de {students, plural, one {# élève} other {# élèves}} et de {subjects, plural, one {# matière} other {# matières}}"
+  },
+  "featureCards": {
+    "title": "Gérer votre école",
+    "included": "Inclus avec Founding 500",
+    "higherPlan": "une offre supérieure",
+    "lockedTitle": "Cette fonctionnalité est disponible avec l'offre {plan}",
+    "lockedBody": "Vous êtes actuellement sur l'offre <b>{current}</b>. Mettez à niveau votre abonnement pour débloquer : {feature}.",
+    "maybeLater": "Plus tard",
+    "viewPlans": "Voir les offres",
+    "cards": {
+      "attendance": {
+        "label": "Présences",
+        "desc": "Faites l'appel quotidien de votre classe"
+      },
+      "psychomotor": {
+        "label": "Comportement et psychomotricité",
+        "desc": "Enregistrez les évaluations de caractère et de compétences"
+      },
+      "homework": {
+        "label": "Devoirs",
+        "desc": "Créez des devoirs et suivez les rendus"
+      },
+      "fees": {
+        "label": "Frais de scolarité",
+        "desc": "Suivez le solde des frais de chaque élève"
+      },
+      "lockResults": {
+        "label": "Verrouiller les résultats",
+        "desc": "Finalisez les résultats avant le passage de classe"
+      },
+      "promotionCenter": {
+        "label": "Centre de passage de classe",
+        "desc": "Examinez et confirmez les passages de classe"
+      },
+      "parentManagement": {
+        "label": "Gestion des parents",
+        "desc": "Consultez et gérez l'accès au portail parents"
+      },
+      "announcements": {
+        "label": "Annonces",
+        "desc": "Publiez des informations pour tous les parents de l'école"
+      },
+      "promotionRules": {
+        "label": "Règles de passage",
+        "desc": "Définissez les critères des recommandations de passage"
+      }
+    }
+  },
+  "onboarding": {
+    "welcomeSchool": "Bon retour ! La configuration de votre école est terminée à {percent} %.",
+    "welcomeClassroom": "Bon retour ! La configuration de votre classe est terminée à {percent} %.",
+    "steps": "{completed} étapes sur {total} terminées — reprenez là où vous vous êtes arrêté.",
+    "continue": "Continuer la configuration →",
+    "dismiss": "Fermer le rappel de configuration"
+  },
+  "announce": {
+    "platformWide": "Toute la plateforme",
+    "dismiss": "Fermer"
+  },
+  "upgrade": {
+    "termly": "Par trimestre",
+    "annualSave": "Annuel · Économisez {percent} %",
+    "perYear": "an",
+    "perTerm": "trimestre",
+    "solo": "Continuer vers la facturation Enseignant",
+    "flutterwave": "Payer avec Flutterwave",
+    "paystack": "Payer avec Paystack",
+    "failed": "Impossible de démarrer le paiement"
+  },
+  "uni": {
+    "roleAdmin": "Administrateur académique",
+    "subtitleAdmin": "Voici l'état de votre établissement aujourd'hui.",
+    "roleLecturer": "Enseignant",
+    "subtitleLecturer": "Voici l'état de vos cours.",
+    "faculties": "Facultés",
+    "departments": "Départements",
+    "programmes": "Filières",
+    "cohorts": "Promotions",
+    "courses": "Cours",
+    "lecturers": "Enseignants",
+    "pendingReview": "En attente de revue",
+    "returnedToLecturer": "Renvoyés à l'enseignant",
+    "setupGaps": "Éléments de configuration manquants",
+    "fix": "Corriger →",
+    "awaitingReview": "Résultats en attente de revue",
+    "review": "Examiner",
+    "awaitingResub": "En attente de nouvelle soumission",
+    "severity": {
+      "blocking": "bloquant",
+      "warning": "avertissement",
+      "info": "information"
+    },
+    "stage": {
+      "lecturer_submitted": "En attente de la revue du département",
+      "pending_faculty": "En attente de la revue de la faculté",
+      "pending_registry": "En attente de la revue de la scolarité",
+      "pending_senate": "En attente de la validation du Sénat",
+      "senate_approved": "Approuvé — en attente de publication"
+    },
+    "badge": {
+      "lecturer_submitted": "Soumis",
+      "pending_faculty": "Faculté en attente",
+      "pending_registry": "Scolarité en attente",
+      "pending_senate": "Sénat en attente",
+      "senate_approved": "Approuvé par le Sénat",
+      "published": "Publié"
+    },
+    "myCourses": "Mes cours",
+    "students": "Étudiants",
+    "missingScores": "Notes manquantes",
+    "submittedForReview": "Soumis pour revue",
+    "studentCount": "{count, plural, one {# étudiant} other {# étudiants}}",
+    "missingCount": "{count, plural, one {# note manquante} other {# notes manquantes}}",
+    "noCourses": "Aucun cours ne vous est encore attribué."
+  },
+  "train": {
+    "roleAdmin": "Administrateur de formation",
+    "subtitleAdmin": "Voici ce qui se passe dans votre centre aujourd'hui.",
+    "roleTrainer": "Formateur",
+    "subtitleTrainer": "Voici l'état de vos modules attribués.",
+    "programmes": "Programmes",
+    "modules": "Modules",
+    "batches": "Sessions",
+    "trainers": "Formateurs",
+    "learners": "Apprenants",
+    "enrolments": "Inscriptions",
+    "awaitingConfirmation": "En attente de confirmation",
+    "programmesCompleted": "Programmes terminés",
+    "recentProgrammes": "Programmes récents",
+    "viewModules": "Voir les modules",
+    "noProgrammes": "Aucun programme de formation pour le moment.",
+    "createFirst": "Créez votre premier programme",
+    "moduleCount": "{count, plural, one {# module} other {# modules}}",
+    "learnerCount": "{count, plural, one {# apprenant} other {# apprenants}}",
+    "batchCount": "{count, plural, one {# session} other {# sessions}}",
+    "pendingNotice": "{count, plural, one {<b>#</b> soumission de module attend votre confirmation.} other {<b>#</b> soumissions de module attendent votre confirmation.}}",
+    "reviewNow": "Examiner maintenant →",
+    "assignedModules": "Modules attribués",
+    "confirmed": "Confirmés",
+    "myModules": "Mes modules",
+    "pendingReview": "{count} en attente de revue",
+    "confirmedBadge": "{count} confirmé(s)",
+    "noModules": "Aucun module ne vous est encore attribué."
   }
 }
