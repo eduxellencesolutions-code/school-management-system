@@ -12,12 +12,15 @@ import { getRequiredPlanMap } from '@/lib/plans/getRequiredPlanMap'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 import TrainingCentreDashboard from '@/components/dashboard/TrainingCentreDashboard'
 import UniversityDashboard from '@/components/dashboard/UniversityDashboard'
+import { getTranslations, getLocale } from 'next-intl/server'
 
 // Real feature_key values used by FeatureCards, kept here so the required-plan
 // lookup only fetches what it needs. Must match the keys used in FeatureCards.tsx.
 const FEATURE_CARD_KEYS = ['basic_attendance', 'affective_psychomotor', 'homework', 'fees', 'promotion_wizard']
 
 export default async function DashboardPage() {
+  const t = await getTranslations('dash')
+  const locale = await getLocale()
   const supabase = await createClient()
   const { user: authUser } = await getAuthenticatedUser(supabase)
   if (!authUser) redirect('/login')
@@ -339,28 +342,28 @@ export default async function DashboardPage() {
 
   const stats = [
     {
-      label: hasSubjectsOnly ? 'Subjects' : 'Classes',
+      label: hasSubjectsOnly ? t('subjects') : t('classes'),
       value: hasSubjectsOnly ? assignedSubjects.length : (groupCount ?? 0),
       icon: BookOpen,
       href: hasSubjectsOnly ? '/settings/subjects' : '/classes',
       color: 'text-brand-500',
       bg: 'bg-brand-50'
     },
-    { label: 'Students', value: learnerCount ?? 0, icon: Users, href: '/students', color: 'text-green-600', bg: 'bg-green-50' },
-    { label: 'Scores entered', value: scoreCount ?? 0, icon: ClipboardList, href: '/scores', color: 'text-amber-600', bg: 'bg-amber-50' },
-    { label: 'Reports ready', value: reportCount ?? 0, icon: FileText, href: '/reports', color: 'text-purple-600', bg: 'bg-purple-50' },
+    { label: t('students'), value: learnerCount ?? 0, icon: Users, href: '/students', color: 'text-green-600', bg: 'bg-green-50' },
+    { label: t('scoresEntered'), value: scoreCount ?? 0, icon: ClipboardList, href: '/scores', color: 'text-amber-600', bg: 'bg-amber-50' },
+    { label: t('reportsReady'), value: reportCount ?? 0, icon: FileText, href: '/reports', color: 'text-purple-600', bg: 'bg-purple-50' },
   ]
 
   const greeting = (() => {
     const h = new Date().getHours()
-    if (h < 12) return 'Good morning'
-    if (h < 17) return 'Good afternoon'
-    return 'Good evening'
+    if (h < 12) return t('morning')
+    if (h < 17) return t('afternoon')
+    return t('evening')
   })()
 
   let roleDisplay = ''
-  if (isSoloTeacher) roleDisplay = 'Solo Teacher'
-  else if (isInstitutionAdmin) roleDisplay = 'School Admin'
+  if (isSoloTeacher) roleDisplay = t('soloTeacher')
+  else if (isInstitutionAdmin) roleDisplay = t('schoolAdmin')
   else if (isInstitutionTeacher) {
     const context = await (async () => {
       const supabaseClient = await createClient()
@@ -372,7 +375,7 @@ export default async function DashboardPage() {
       return assignments
     })()
     const isClassTeacher = context?.some(a => a.role === 'class_teacher')
-    roleDisplay = isClassTeacher ? 'Class Teacher' : 'Subject Teacher'
+    roleDisplay = isClassTeacher ? t('classTeacher') : t('subjectTeacher')
   }
 
   let teachingAssignments: Array<{ role: string; className: string | null; subjectName: string | null }> = []
@@ -424,6 +427,8 @@ export default async function DashboardPage() {
     }
   }
 
+  const dash = '\u2014'
+
   return (
     <div className="flex flex-col gap-6">
       <AnnouncementBanner />
@@ -439,13 +444,13 @@ export default async function DashboardPage() {
 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <h1 className="page-title break-words">{greeting}, {user?.name?.split(' ')[0]} 👋</h1>
+          <h1 className="page-title break-words">{greeting}, {user?.name?.split(' ')[0]} {'\uD83D\uDC4B'}</h1>
           <p className="page-subtitle break-words">
-            {roleDisplay} • {hasSubjectsOnly
-              ? `You teach ${assignedSubjects.length} subject${assignedSubjects.length > 1 ? 's' : ''}`
-              : `Here's what's happening with your classes today.`
+            {roleDisplay} {'\u2022'} {hasSubjectsOnly
+              ? t('youTeach', { count: assignedSubjects.length })
+              : t('subtitle')
             }
-            {isInstitutionTeacher && assignedSubjects.length > 0 && !hasSubjectsOnly && ` You teach ${assignedSubjects.length} subject${assignedSubjects.length > 1 ? 's' : ''}.`}
+            {isInstitutionTeacher && assignedSubjects.length > 0 && !hasSubjectsOnly && ` ${t('youTeachDot', { count: assignedSubjects.length })}`}
           </p>
 
           {(teachingAssignments.length > 0 || customRoles.length > 0) && (
@@ -453,8 +458,10 @@ export default async function DashboardPage() {
               {teachingAssignments.map((ta, i) => (
                 <span key={`ta-${i}`} className="badge badge-blue text-[11px]">
                   {ta.role === 'class_teacher'
-                    ? `Class Teacher of ${ta.className ?? '—'}`
-                    : `${ta.subjectName ?? 'Subject'} Teacher${ta.className ? ` — ${ta.className}` : ''}`}
+                    ? t('classTeacherOf', { name: ta.className ?? dash })
+                    : ta.className
+                      ? t('subjectTeacherIn', { subject: ta.subjectName ?? t('subjectFallback'), name: ta.className })
+                      : t('subjectTeacherOf', { subject: ta.subjectName ?? t('subjectFallback') })}
                 </span>
               ))}
               {customRoles.map((name, i) => (
@@ -466,7 +473,7 @@ export default async function DashboardPage() {
           )}
         </div>
         {(isSoloTeacher || isInstitutionAdmin) && (
-          <Link href="/classes/new" className="btn-primary btn shrink-0">+ New Class</Link>
+          <Link href="/classes/new" className="btn-primary btn shrink-0">{t('newClass')}</Link>
         )}
       </div>
 
@@ -480,14 +487,14 @@ export default async function DashboardPage() {
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {stats.map(({ label, value, icon: Icon, href, color, bg }) => (
-          <Link key={label} href={href} className="stat-card hover:shadow-md transition-shadow group">
+          <Link key={href} href={href} className="stat-card hover:shadow-md transition-shadow group">
             <div className={`w-9 h-9 rounded ${bg} flex items-center justify-center mb-2`}>
               <Icon size={18} className={color} />
             </div>
-            <div className="stat-value">{value.toLocaleString()}</div>
+            <div className="stat-value">{value.toLocaleString(locale)}</div>
             <div className="stat-label">{label}</div>
             <div className="flex items-center gap-1 text-xs text-ink-faint mt-1 group-hover:text-brand-500 transition-colors">
-              View all <ArrowRight size={10} />
+              {t('viewAll')} <ArrowRight size={10} />
             </div>
           </Link>
         ))}
@@ -497,10 +504,10 @@ export default async function DashboardPage() {
         <div className="lg:col-span-2 card">
           <div className="card-header flex items-center justify-between">
             <h2 className="font-semibold text-sm text-ink">
-              {hasSubjectsOnly ? 'My Subjects' : 'Recent Classes'}
+              {hasSubjectsOnly ? t('mySubjects') : t('recentClasses')}
             </h2>
             <Link href={hasSubjectsOnly ? '/settings/subjects' : '/classes'} className="text-xs text-brand-500 hover:underline">
-              View all
+              {t('viewAll')}
             </Link>
           </div>
           <div className="divide-y divide-surface-200">
@@ -513,11 +520,11 @@ export default async function DashboardPage() {
                     </div>
                     <div>
                       <p className="text-sm font-medium text-ink">{s.name}</p>
-                      <p className="text-xs text-ink-muted">{s.group?.name ?? 'Unassigned class'}</p>
+                      <p className="text-xs text-ink-muted">{s.group?.name ?? t('unassigned')}</p>
                     </div>
                   </div>
                   <Link href={`/scores?class=${s.group_id}&subject=${s.id}`} className="btn-primary btn-sm btn">
-                    Enter scores
+                    {t('enterScores')}
                   </Link>
                 </div>
               ))
@@ -533,15 +540,15 @@ export default async function DashboardPage() {
                       </div>
                       <div>
                         <p className="text-sm font-medium text-ink">{g.name}</p>
-                        <p className="text-xs text-ink-muted">{count} student{count !== 1 ? 's' : ''}</p>
+                        <p className="text-xs text-ink-muted">{t('studentCount', { count })}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
-                      <Link href={`/scores?class=${g.id}`} className="btn-secondary btn-sm btn">Enter scores</Link>
+                      <Link href={`/scores?class=${g.id}`} className="btn-secondary btn-sm btn">{t('enterScores')}</Link>
                       {hasReport ? (
-                        <Link href="/reports" className="btn-sm btn border border-green-200 text-green-600 hover:bg-green-50">✓ Report ready</Link>
+                        <Link href="/reports" className="btn-sm btn border border-green-200 text-green-600 hover:bg-green-50">{t('reportReady')}</Link>
                       ) : (
-                        <Link href={`/reports/generate?class=${g.id}`} className="btn-primary btn-sm btn">Generate report</Link>
+                        <Link href={`/reports/generate?class=${g.id}`} className="btn-primary btn-sm btn">{t('generateReport')}</Link>
                       )}
                     </div>
                   </div>
@@ -551,10 +558,10 @@ export default async function DashboardPage() {
               <div className="px-5 py-10 text-center">
                 <BookOpen size={32} className="text-surface-200 mx-auto mb-3" />
                 <p className="text-sm text-ink-muted mb-3">
-                  {isInstitutionTeacher ? 'No classes or subjects assigned to you yet' : 'No classes yet'}
+                  {isInstitutionTeacher ? t('noAssigned') : t('noClasses')}
                 </p>
                 {(isSoloTeacher || isInstitutionAdmin) && (
-                  <Link href="/classes/new" className="btn-primary btn-sm btn">Create your first class</Link>
+                  <Link href="/classes/new" className="btn-primary btn-sm btn">{t('createFirst')}</Link>
                 )}
               </div>
             )}
@@ -563,16 +570,16 @@ export default async function DashboardPage() {
 
         <div className="flex flex-col gap-4">
           <div className="card p-5">
-            <h2 className="font-semibold text-sm text-ink mb-4">Quick actions</h2>
+            <h2 className="font-semibold text-sm text-ink mb-4">{t('quickActions')}</h2>
             <div className="flex flex-col gap-2">
               {[
-                ...((isSoloTeacher || isInstitutionAdmin) ? [{ label: 'Add a class', href: '/classes/new', icon: '📚' }] : []),
+                ...((isSoloTeacher || isInstitutionAdmin) ? [{ label: t('addClass'), href: '/classes/new', icon: '\uD83D\uDCDA' }] : []),
                 (isSoloTeacher || isInstitutionAdmin)
-                  ? { label: 'Enrol students', href: '/students/new', icon: '👤' }
-                  : { label: 'View students', href: '/students', icon: '👤' },
-                { label: 'Enter scores', href: '/scores', icon: '✏️' },
-                { label: 'View reports', href: '/reports', icon: '📄' },
-                ...((isSoloTeacher || isInstitutionAdmin) ? [{ label: 'Add subjects', href: '/settings/subjects/new', icon: '📖' }] : []),
+                  ? { label: t('enrolStudents'), href: '/students/new', icon: '\uD83D\uDC64' }
+                  : { label: t('viewStudents'), href: '/students', icon: '\uD83D\uDC64' },
+                { label: t('enterScores'), href: '/scores', icon: '\u270F\uFE0F' },
+                { label: t('viewReports'), href: '/reports', icon: '\uD83D\uDCC4' },
+                ...((isSoloTeacher || isInstitutionAdmin) ? [{ label: t('addSubjects'), href: '/settings/subjects/new', icon: '\uD83D\uDCD6' }] : []),
               ].map((a) => (
                 <Link key={a.href} href={a.href}
                   className="flex items-center gap-3 px-3 py-2.5 rounded border border-surface-200 hover:border-brand-300 hover:bg-brand-50 transition-colors text-sm text-ink group">
@@ -588,11 +595,9 @@ export default async function DashboardPage() {
             <div className="card p-5 bg-brand-50 border-brand-200">
               <div className="flex items-center gap-2 mb-2">
                 <TrendingUp size={15} className="text-brand-600" />
-                <span className="text-xs font-semibold text-brand-700 uppercase tracking-wider">Free plan</span>
+                <span className="text-xs font-semibold text-brand-700 uppercase tracking-wider">{t('freePlan')}</span>
               </div>
-              <p className="text-xs text-brand-700 leading-relaxed mb-3">
-                Upgrade to Solo Teacher Pro for unlimited classes, PDF reports, broadsheets, and AI remarks.
-              </p>
+              <p className="text-xs text-brand-700 leading-relaxed mb-3">{t('upgradeText')}</p>
               <PlanUpgradeCard plan="solo_teacher_pro" label="Solo Teacher Pro" />
             </div>
           )}
@@ -603,19 +608,19 @@ export default async function DashboardPage() {
         <div className="card">
           <div className="card-header flex items-center justify-between">
             <h2 className="font-semibold text-sm text-ink flex items-center gap-2">
-              <BarChart3 size={16} className="text-ink-muted" /> Subject Breakdown
+              <BarChart3 size={16} className="text-ink-muted" /> {t('subjectBreakdown')}
             </h2>
             {(isSoloTeacher || isInstitutionAdmin) && (
-              <Link href="/settings/subjects" className="text-xs text-brand-500 hover:underline">Manage subjects</Link>
+              <Link href="/settings/subjects" className="text-xs text-brand-500 hover:underline">{t('manageSubjects')}</Link>
             )}
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-surface-200">
-                  <th className="text-left px-4 py-2 text-xs font-semibold text-ink-muted uppercase tracking-wider">Subject</th>
-                  <th className="text-left px-4 py-2 text-xs font-semibold text-ink-muted uppercase tracking-wider">Class</th>
-                  <th className="text-right px-4 py-2 text-xs font-semibold text-ink-muted uppercase tracking-wider">Scores</th>
+                  <th className="text-left px-4 py-2 text-xs font-semibold text-ink-muted uppercase tracking-wider">{t('colSubject')}</th>
+                  <th className="text-left px-4 py-2 text-xs font-semibold text-ink-muted uppercase tracking-wider">{t('colClass')}</th>
+                  <th className="text-right px-4 py-2 text-xs font-semibold text-ink-muted uppercase tracking-wider">{t('colScores')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -628,7 +633,7 @@ export default async function DashboardPage() {
                         {subject.name}
                         {subject.code && <span className="text-xs text-ink-faint ml-2 font-mono">{subject.code}</span>}
                       </td>
-                      <td className="px-4 py-2 text-ink-muted text-sm">{group?.name || '—'}</td>
+                      <td className="px-4 py-2 text-ink-muted text-sm">{group?.name || dash}</td>
                       <td className="px-4 py-2 text-right text-sm font-mono">{scoreCount}</td>
                     </tr>
                   )
@@ -642,18 +647,18 @@ export default async function DashboardPage() {
       {recentScores && recentScores.length > 0 && (
         <div className="card">
           <div className="card-header flex items-center justify-between">
-            <h2 className="font-semibold text-sm text-ink">Recent Scores Entered</h2>
-            <Link href="/scores" className="text-xs text-brand-500 hover:underline">View all</Link>
+            <h2 className="font-semibold text-sm text-ink">{t('recentScores')}</h2>
+            <Link href="/scores" className="text-xs text-brand-500 hover:underline">{t('viewAll')}</Link>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-surface-200">
-                  <th className="text-left px-4 py-2 text-xs font-semibold text-ink-muted uppercase tracking-wider">Student</th>
-                  <th className="text-left px-4 py-2 text-xs font-semibold text-ink-muted uppercase tracking-wider">Subject</th>
-                  <th className="text-left px-4 py-2 text-xs font-semibold text-ink-muted uppercase tracking-wider">Component</th>
-                  <th className="text-right px-4 py-2 text-xs font-semibold text-ink-muted uppercase tracking-wider">Score</th>
-                  <th className="text-right px-4 py-2 text-xs font-semibold text-ink-muted uppercase tracking-wider">Date</th>
+                  <th className="text-left px-4 py-2 text-xs font-semibold text-ink-muted uppercase tracking-wider">{t('colStudent')}</th>
+                  <th className="text-left px-4 py-2 text-xs font-semibold text-ink-muted uppercase tracking-wider">{t('colSubject')}</th>
+                  <th className="text-left px-4 py-2 text-xs font-semibold text-ink-muted uppercase tracking-wider">{t('colComponent')}</th>
+                  <th className="text-right px-4 py-2 text-xs font-semibold text-ink-muted uppercase tracking-wider">{t('colScore')}</th>
+                  <th className="text-right px-4 py-2 text-xs font-semibold text-ink-muted uppercase tracking-wider">{t('colDate')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -664,14 +669,14 @@ export default async function DashboardPage() {
                   return (
                     <tr key={score.id} className="border-b border-surface-100 hover:bg-surface-50 transition-colors">
                       <td className="px-4 py-2">
-                        {learner ? `${learner.last_name} ${learner.first_name}` : '—'}
+                        {learner ? `${learner.last_name} ${learner.first_name}` : dash}
                         {learner?.admission_number && <span className="text-xs text-ink-faint ml-2 font-mono">{learner.admission_number}</span>}
                       </td>
-                      <td className="px-4 py-2 text-ink-muted">{subject?.name || '—'}</td>
-                      <td className="px-4 py-2 text-ink-muted">{component?.name || '—'}</td>
-                      <td className="px-4 py-2 text-right font-semibold font-mono">{score.score ?? '—'}</td>
+                      <td className="px-4 py-2 text-ink-muted">{subject?.name || dash}</td>
+                      <td className="px-4 py-2 text-ink-muted">{component?.name || dash}</td>
+                      <td className="px-4 py-2 text-right font-semibold font-mono">{score.score ?? dash}</td>
                       <td className="px-4 py-2 text-right text-xs text-ink-faint">
-                        {score.created_at ? new Date(score.created_at).toLocaleDateString('en-NG') : '—'}
+                        {score.created_at ? new Date(score.created_at).toLocaleDateString(locale) : dash}
                       </td>
                     </tr>
                   )
@@ -686,15 +691,15 @@ export default async function DashboardPage() {
         <div className="card">
           <div className="card-header flex items-center justify-between">
             <h2 className="font-semibold text-sm text-ink flex items-center gap-2">
-              <Users size={16} className="text-ink-muted" /> Score Grid: {firstClass?.name || 'Class'}
+              <Users size={16} className="text-ink-muted" /> {t('scoreGrid', { name: firstClass?.name || t('classFallback') })}
             </h2>
-            <Link href={`/scores?class=${firstClass?.id}`} className="text-xs text-brand-500 hover:underline">Enter scores</Link>
+            <Link href={`/scores?class=${firstClass?.id}`} className="text-xs text-brand-500 hover:underline">{t('enterScores')}</Link>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-surface-200">
-                  <th className="text-left px-3 py-2 text-xs font-semibold text-ink-muted uppercase tracking-wider sticky left-0 bg-white z-10">Student</th>
+                  <th className="text-left px-3 py-2 text-xs font-semibold text-ink-muted uppercase tracking-wider sticky left-0 bg-white z-10">{t('colStudent')}</th>
                   {(scoreGridData.subjects || []).map((subj: { id: string; name: string }) => (
                     <th key={subj.id} className="text-center px-3 py-2 text-xs font-semibold text-ink-muted uppercase tracking-wider">{subj.name}</th>
                   ))}
@@ -712,7 +717,7 @@ export default async function DashboardPage() {
                       </td>
                       {(scoreGridData.subjects || []).map((subj: { id: string; name: string }) => (
                         <td key={subj.id} className="text-center px-3 py-2 font-mono text-sm">
-                          {scoreMap.has(subj.id) ? <span className="font-medium text-ink">{scoreMap.get(subj.id)}</span> : <span className="text-ink-faint">—</span>}
+                          {scoreMap.has(subj.id) ? <span className="font-medium text-ink">{scoreMap.get(subj.id)}</span> : <span className="text-ink-faint">{dash}</span>}
                         </td>
                       ))}
                     </tr>
@@ -723,7 +728,7 @@ export default async function DashboardPage() {
           </div>
           <div className="px-4 py-2 border-t border-surface-100">
             <p className="text-xs text-ink-faint">
-              Showing {scoreGridData.learners.length} student{scoreGridData.learners.length !== 1 ? 's' : ''} and {scoreGridData.subjects.length} subject{scoreGridData.subjects.length !== 1 ? 's' : ''}
+              {t('showing', { students: scoreGridData.learners.length, subjects: scoreGridData.subjects.length })}
             </p>
           </div>
         </div>

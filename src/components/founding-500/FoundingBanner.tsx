@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { useTranslations } from 'next-intl'
 
 interface Status {
   eligible: boolean
@@ -12,6 +13,7 @@ interface Status {
 }
 
 export default function FoundingBanner() {
+  const t = useTranslations('founding')
   const [status, setStatus] = useState<Status | null>(null)
   const [paying, setPaying] = useState<'paystack' | 'flutterwave' | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -23,7 +25,9 @@ export default function FoundingBanner() {
       .catch(() => setStatus({ eligible: false }))
   }, [])
 
-  if (!status?.eligible) return null // covers: not eligible, already enrolled, campaign closed — banner just doesn't show
+  if (!status?.eligible) return null // not eligible, already enrolled, or campaign closed
+
+  const price = '\u20A6' + (status.qualifying_price?.toLocaleString() ?? '')
 
   async function pay(provider: 'paystack' | 'flutterwave') {
     setPaying(provider)
@@ -38,31 +42,31 @@ export default function FoundingBanner() {
       if (data.paymentLink) {
         window.location.href = data.paymentLink
       } else {
-        setError(data.error ?? 'Could not start checkout')
+        setError(data.error ?? t('couldNot'))
         setPaying(null)
       }
     } catch {
-      setError('Could not start checkout')
+      setError(t('couldNot'))
       setPaying(null)
     }
   }
 
   return (
     <div style={{ background: '#fff8e1', border: '2px solid #f5c518', borderRadius: '12px', padding: '1.25rem', marginBottom: '1.5rem' }}>
-      <h3 style={{ fontWeight: 700, marginBottom: '0.4rem' }}>🎉 You're eligible for Founding 500</h3>
+      <h3 style={{ fontWeight: 700, marginBottom: '0.4rem' }}>{'\uD83C\uDF89'} {t('title')}</h3>
       <p style={{ fontSize: '0.85rem', color: '#555', marginBottom: '0.9rem' }}>
-        ₦{status.qualifying_price?.toLocaleString()} for full Premium access this term.
-        {typeof status.slots_remaining === 'number' && ` Only ${status.slots_remaining} of 500 slots left.`}
+        {t('price', { price })}
+        {typeof status.slots_remaining === 'number' && ` ${t('slots', { slots: status.slots_remaining })}`}
       </p>
       {error && <p style={{ color: '#c0392b', fontSize: '0.8rem', marginBottom: '0.75rem' }}>{error}</p>}
       <div style={{ display: 'flex', gap: '0.5rem' }}>
         <button onClick={() => pay('paystack')} disabled={paying !== null}
           style={{ flex: 1, background: '#111', color: '#fff', border: 'none', padding: '0.6rem', borderRadius: '6px', fontWeight: 600, cursor: 'pointer' }}>
-          {paying === 'paystack' ? 'Starting…' : `Pay ₦${status.qualifying_price?.toLocaleString()} with Paystack`}
+          {paying === 'paystack' ? t('starting') : t('payPaystack', { price })}
         </button>
         <button onClick={() => pay('flutterwave')} disabled={paying !== null}
           style={{ flex: 1, background: '#f5c518', color: '#111', border: 'none', padding: '0.6rem', borderRadius: '6px', fontWeight: 600, cursor: 'pointer' }}>
-          {paying === 'flutterwave' ? 'Starting…' : 'Pay with Flutterwave'}
+          {paying === 'flutterwave' ? t('starting') : t('payFlutterwave')}
         </button>
       </div>
     </div>

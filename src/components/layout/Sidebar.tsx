@@ -4,6 +4,7 @@
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useState, useEffect } from 'react'
+import { useTranslations } from 'next-intl'
 import { cn, getInitials } from '@/lib/utils'
 import type { User, Organization } from '@/types'
 import {
@@ -26,17 +27,19 @@ interface Props {
   permissions: string[]
 }
 
+type NavEntry = { key: string; href: string; icon: any }
+
 export default function Sidebar({ user, org, features, isSchoolAdmin, permissions }: Props) {
+  const t = useTranslations('nav')
   const pathname = usePathname()
   const router = useRouter()
   const supabase = createClient()
 
-  // Mobile drawer state — closed by default. On desktop this is irrelevant
+  // Mobile drawer state: closed by default. On desktop this is irrelevant
   // because CSS (md:translate-x-0, md:static) overrides it regardless.
   const [isOpen, setIsOpen] = useState(false)
 
-  // Close the drawer automatically whenever the route changes, so tapping
-  // a nav link on mobile doesn't leave the drawer open over the new page.
+  // Close the drawer automatically whenever the route changes.
   useEffect(() => {
     setIsOpen(false)
   }, [pathname])
@@ -52,96 +55,77 @@ export default function Sidebar({ user, org, features, isSchoolAdmin, permission
   const isAdmin = user?.role === 'admin'
 
   // Institution-type awareness. A solo teacher (org === null) has no
-  // institution type at all, so they always fall through to the
-  // school-style nav, matching existing behavior everywhere else `org`
-  // is checked in this file.
+  // institution type, so they fall through to the school-style nav.
   const orgType = org?.type ?? 'school'
   const isTertiary = orgType === 'university'
   const isCentre = orgType === 'centre'
 
-  const planLabel: Record<string, string> = {
-    free: 'Free',
-    teacher: 'Teacher',
-    solo_teacher_pro: 'Solo Teacher Pro',
-    small_school: 'Small School',
-    standard_school: 'Standard School',
-    premium_school: 'Premium',
-    founding_500: 'Founding 500 Promo',
-  }
+  const planName = t.has(`plans.${plan}`) ? t(`plans.${plan}`) : plan
+  const roleKey = user?.role ?? 'teacher'
+  const roleName = t.has(`roles.${roleKey}`) ? t(`roles.${roleKey}`) : roleKey
 
   const has = (key: string) => !isSoloTeacher && features.includes(key)
   const canDo = (permissionKey: string) => isSchoolAdmin || permissions.includes(permissionKey)
 
-  // School-specific items (Classes, Scores) excluded for BOTH universities
-  // and training centres — neither concept applies to either institution
-  // type's actual workflow.
-  const coreNav = [
-    { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
-    ...(!isTertiary && !isCentre ? [{ label: 'Classes', href: '/classes', icon: BookOpen }] : []),
-    { label: 'Students', href: '/students', icon: Users },
-    ...(!isTertiary && !isCentre ? [{ label: 'Scores', href: '/scores', icon: ClipboardList }] : []),
-    { label: 'Reports', href: '/reports', icon: FileText },
-    ...(isAdmin ? [{ label: 'Announcements', href: '/announcements', icon: Megaphone }] : []),
+  const coreNav: NavEntry[] = [
+    { key: 'dashboard', href: '/dashboard', icon: LayoutDashboard },
+    ...(!isTertiary && !isCentre ? [{ key: 'classes', href: '/classes', icon: BookOpen }] : []),
+    { key: 'students', href: '/students', icon: Users },
+    ...(!isTertiary && !isCentre ? [{ key: 'scores', href: '/scores', icon: ClipboardList }] : []),
+    { key: 'reports', href: '/reports', icon: FileText },
+    ...(isAdmin ? [{ key: 'announcements', href: '/announcements', icon: Megaphone }] : []),
   ]
 
-  // Tertiary-only nav group. Not shown to school or centre orgs.
-  const tertiaryNav = isTertiary ? [
-    { label: 'Faculties', href: '/faculties', icon: Building2 },
-    { label: 'Departments', href: '/departments', icon: Building },
-    { label: 'Programmes', href: '/programmes', icon: GraduationCap },
-    { label: 'Cohorts', href: '/cohorts', icon: Layers },
-    { label: 'Courses', href: '/courses', icon: BookMarked },
-    { label: 'Course catalogue', href: '/tertiary/catalogue', icon: BookMarked },
-    { label: 'Transcripts', href: '/tertiary/transcripts', icon: GraduationCap },
-    { label: 'Graduation', href: '/tertiary/graduation', icon: GraduationCap },
-    { label: 'My Courses', href: '/lecturer/courses', icon: UserCog },
-    { label: 'Result Review', href: '/results/review', icon: CheckSquare },
+  const tertiaryNav: NavEntry[] = isTertiary ? [
+    { key: 'faculties', href: '/faculties', icon: Building2 },
+    { key: 'departments', href: '/departments', icon: Building },
+    { key: 'programmes', href: '/programmes', icon: GraduationCap },
+    { key: 'cohorts', href: '/cohorts', icon: Layers },
+    { key: 'courses', href: '/courses', icon: BookMarked },
+    { key: 'catalogue', href: '/tertiary/catalogue', icon: BookMarked },
+    { key: 'transcripts', href: '/tertiary/transcripts', icon: GraduationCap },
+    { key: 'graduation', href: '/tertiary/graduation', icon: GraduationCap },
+    { key: 'myCourses', href: '/lecturer/courses', icon: UserCog },
+    { key: 'resultReview', href: '/results/review', icon: CheckSquare },
   ] : []
 
-  // Training Centre nav group. Only shown for orgType='centre'. Admin-only
-  // items (programme/module/batch/enrolment management) are gated on
-  // training.manage_programmes / training.manage_enrolments. "My Modules"
-  // is shown to everyone in a centre org — RLS on training_modules
-  // (trainer_id = auth.uid()) does the real scoping, same principle as
-  // "My Courses" in tertiaryNav above.
-  const trainingCentreNav = isCentre ? [
-    ...(canDo('training.manage_programmes') ? [{ label: 'Programmes', href: '/training/programmes', icon: Workflow }] : []),
-    ...(canDo('training.manage_programmes') ? [{ label: 'Modules', href: '/training/modules', icon: BookMarked }] : []),
-    ...(canDo('training.manage_programmes') ? [{ label: 'Batches', href: '/training/batches', icon: Layers }] : []),
-    ...(canDo('training.manage_enrolments') ? [{ label: 'Learners', href: '/training/learners/new', icon: Users }] : []),
-    ...(canDo('training.manage_enrolments') ? [{ label: 'Enrolments', href: '/training/enrolments', icon: Users }] : []),
-    { label: 'My Modules', href: '/training/my-modules', icon: UserCog },
-    ...(canDo('training.confirm_completion') ? [{ label: 'Completions Review', href: '/training/completions', icon: Award }] : []),
+  // Training Centre nav group. Admin-only items are gated on permissions;
+  // "My Modules" is shown to everyone in a centre org (RLS does the scoping).
+  const trainingCentreNav: NavEntry[] = isCentre ? [
+    ...(canDo('training.manage_programmes') ? [{ key: 'trainingProgrammes', href: '/training/programmes', icon: Workflow }] : []),
+    ...(canDo('training.manage_programmes') ? [{ key: 'trainingModules', href: '/training/modules', icon: BookMarked }] : []),
+    ...(canDo('training.manage_programmes') ? [{ key: 'batches', href: '/training/batches', icon: Layers }] : []),
+    ...(canDo('training.manage_enrolments') ? [{ key: 'learners', href: '/training/learners/new', icon: Users }] : []),
+    ...(canDo('training.manage_enrolments') ? [{ key: 'enrolments', href: '/training/enrolments', icon: Users }] : []),
+    { key: 'myModules', href: '/training/my-modules', icon: UserCog },
+    ...(canDo('training.confirm_completion') ? [{ key: 'completionsReview', href: '/training/completions', icon: Award }] : []),
   ] : []
 
-  const studentLifeNav = [
-    ...(isTertiary || has('basic_attendance') ? [{ label: 'Attendance', href: isTertiary ? '/lecturer/attendance' : '/attendance', icon: CalendarCheck }] : []),
-    ...(isTertiary || has('basic_attendance') ? [{ label: 'Attendance Reports', href: isTertiary ? '/attendance/course-reports' : '/attendance/reports', icon: FileText }] : []),
-    ...(has('affective_psychomotor') ? [{ label: 'Affective & Psychomotor', href: '/psychomotor', icon: Smile }] : []),
-    ...(has('homework') ? [{ label: 'Homework', href: '/homework', icon: ClipboardCheck }] : []),
-    ...(has('fees') ? [{ label: 'Fees', href: '/fees', icon: Wallet }] : []),
-    ...(has('fees') && canDo('fees.manage_structures') ? [{ label: 'Fee Structures', href: '/fees/structures', icon: Receipt }] : []),
-    ...(has('fees') && canDo('finance.issue_invoices') ? [{ label: 'Issue Invoices', href: '/fees/issue-invoices', icon: FilePlus2 }] : []),
-    ...(has('fees') && canDo('fees.record_payment') ? [{ label: 'Record Payments', href: '/fees/payments', icon: CreditCard }] : []),
-    ...(isAdmin && has('advanced_finance_analytics') ? [{ label: 'Financial Analytics', href: '/finance-analytics', icon: LineChart }] : []),
+  const studentLifeNav: NavEntry[] = [
+    ...(isTertiary || has('basic_attendance') ? [{ key: 'attendance', href: isTertiary ? '/lecturer/attendance' : '/attendance', icon: CalendarCheck }] : []),
+    ...(isTertiary || has('basic_attendance') ? [{ key: 'attendanceReports', href: isTertiary ? '/attendance/course-reports' : '/attendance/reports', icon: FileText }] : []),
+    ...(has('affective_psychomotor') ? [{ key: 'psychomotor', href: '/psychomotor', icon: Smile }] : []),
+    ...(has('homework') ? [{ key: 'homework', href: '/homework', icon: ClipboardCheck }] : []),
+    ...(has('fees') ? [{ key: 'fees', href: '/fees', icon: Wallet }] : []),
+    ...(has('fees') && canDo('fees.manage_structures') ? [{ key: 'feeStructures', href: '/fees/structures', icon: Receipt }] : []),
+    ...(has('fees') && canDo('finance.issue_invoices') ? [{ key: 'issueInvoices', href: '/fees/issue-invoices', icon: FilePlus2 }] : []),
+    ...(has('fees') && canDo('fees.record_payment') ? [{ key: 'recordPayments', href: '/fees/payments', icon: CreditCard }] : []),
+    ...(isAdmin && has('advanced_finance_analytics') ? [{ key: 'financialAnalytics', href: '/finance-analytics', icon: LineChart }] : []),
   ]
 
-  // School-specific governance items (Lock Results, Promotion) hidden for
-  // both tertiary and centre — school-year concepts that don't apply to
-  // either, consistent with coreNav's treatment.
-  const governanceNav = [
-    ...(isAdmin || canDo('executive.view_overview') ? [{ label: 'Executive Dashboard', href: '/executive', icon: TrendingUp }] : []),
-    ...(isAdmin || canDo('executive.view_overview') ? [{ label: 'Executive Notifications', href: '/executive/notifications', icon: Megaphone }] : []),
-    ...(isAdmin && !isTertiary && !isCentre ? [{ label: 'Lock Results', href: '/reports/lock', icon: Lock }] : []),
-    ...(isAdmin ? [{ label: 'Parent Management', href: '/parents', icon: Users }] : []),
-    ...(isAdmin && !isTertiary && !isCentre && has('promotion_wizard') ? [{ label: 'Promotion Center', href: '/promotion', icon: TrendingUp }] : []),
-    ...(isAdmin && !isTertiary && !isCentre && has('promotion_wizard') ? [{ label: 'Promotion Rules', href: '/promotion/rules', icon: Settings }] : []),
-    ...(isAdmin ? [{ label: 'Roles & Permissions', href: '/roles', icon: ShieldCheck }] : []),
-    ...(isAdmin && isTertiary ? [{ label: 'Setup Status', href: '/settings/setup-wizard', icon: AlertCircle }] : []),
-    { label: 'Support', href: '/school-support', icon: TicketIcon },
+  const governanceNav: NavEntry[] = [
+    ...(isAdmin || canDo('executive.view_overview') ? [{ key: 'executive', href: '/executive', icon: TrendingUp }] : []),
+    ...(isAdmin || canDo('executive.view_overview') ? [{ key: 'executiveNotifications', href: '/executive/notifications', icon: Megaphone }] : []),
+    ...(isAdmin && !isTertiary && !isCentre ? [{ key: 'lockResults', href: '/reports/lock', icon: Lock }] : []),
+    ...(isAdmin ? [{ key: 'parentManagement', href: '/parents', icon: Users }] : []),
+    ...(isAdmin && !isTertiary && !isCentre && has('promotion_wizard') ? [{ key: 'promotionCenter', href: '/promotion', icon: TrendingUp }] : []),
+    ...(isAdmin && !isTertiary && !isCentre && has('promotion_wizard') ? [{ key: 'promotionRules', href: '/promotion/rules', icon: Settings }] : []),
+    ...(isAdmin ? [{ key: 'roles', href: '/roles', icon: ShieldCheck }] : []),
+    ...(isAdmin && isTertiary ? [{ key: 'setupStatus', href: '/settings/setup-wizard', icon: AlertCircle }] : []),
+    { key: 'support', href: '/school-support', icon: TicketIcon },
   ]
 
-  const renderLink = ({ label, href, icon: Icon }: { label: string; href: string; icon: any }) => {
+  const renderLink = ({ key, href, icon: Icon }: NavEntry) => {
     const active = pathname === href || pathname.startsWith(href + '/')
     return (
       <Link
@@ -156,29 +140,31 @@ export default function Sidebar({ user, org, features, isSchoolAdmin, permission
         )}
       >
         <Icon size={15} className="shrink-0" />
-        {label}
+        {t(`items.${key}`)}
         {active && <ChevronRight size={12} className="ml-auto text-brand-400" />}
       </Link>
     )
   }
 
+  const userName = user?.name ?? user?.email ?? t('common.userFallback')
+
   return (
     <>
-      {/* Mobile top bar with hamburger — only visible below md breakpoint. */}
+      {/* Mobile top bar with hamburger: only visible below md breakpoint. */}
       <div className="md:hidden w-full shrink-0 flex items-center justify-between px-4 h-12 border-b border-surface-200 bg-white sticky top-0 z-30">
         <span className="font-bold text-sm text-ink">
           Eduxellence <span className="text-brand-500">Results</span>
         </span>
         <button
           onClick={() => setIsOpen(true)}
-          aria-label="Open menu"
+          aria-label={t('common.openMenu')}
           className="p-2 -mr-2 text-ink-muted"
         >
           <Menu size={20} />
         </button>
       </div>
 
-      {/* Backdrop — only rendered/visible on mobile when drawer is open */}
+      {/* Backdrop: only rendered on mobile when drawer is open */}
       {isOpen && (
         <div
           className="fixed inset-0 bg-black/40 z-40 md:hidden"
@@ -205,7 +191,7 @@ export default function Sidebar({ user, org, features, isSchoolAdmin, permission
         <div className="md:hidden flex justify-end px-3 pt-3">
           <button
             onClick={() => setIsOpen(false)}
-            aria-label="Close menu"
+            aria-label={t('common.closeMenu')}
             className="p-2 text-ink-muted"
           >
             <X size={20} />
@@ -220,7 +206,7 @@ export default function Sidebar({ user, org, features, isSchoolAdmin, permission
               </div>
               <div className="min-w-0">
                 <p className="text-xs font-semibold text-ink truncate">{org.name}</p>
-                <span className="badge badge-blue text-[10px]">{planLabel[plan]}</span>
+                <span className="badge badge-blue text-[10px]">{planName}</span>
               </div>
             </div>
           </div>
@@ -234,7 +220,7 @@ export default function Sidebar({ user, org, features, isSchoolAdmin, permission
           {tertiaryNav.length > 0 && (
             <div className="flex flex-col gap-0.5">
               <p className="px-3 pt-2 pb-1 text-[10px] font-semibold text-ink-faint uppercase tracking-wider">
-                Tertiary Academic
+                {t('sections.tertiary')}
               </p>
               {tertiaryNav.map(renderLink)}
             </div>
@@ -243,7 +229,7 @@ export default function Sidebar({ user, org, features, isSchoolAdmin, permission
           {trainingCentreNav.length > 0 && (
             <div className="flex flex-col gap-0.5">
               <p className="px-3 pt-2 pb-1 text-[10px] font-semibold text-ink-faint uppercase tracking-wider">
-                Training Centre
+                {t('sections.training')}
               </p>
               {trainingCentreNav.map(renderLink)}
             </div>
@@ -252,7 +238,7 @@ export default function Sidebar({ user, org, features, isSchoolAdmin, permission
           {studentLifeNav.length > 0 && (
             <div className="flex flex-col gap-0.5">
               <p className="px-3 pt-2 pb-1 text-[10px] font-semibold text-ink-faint uppercase tracking-wider">
-                Student Life
+                {t('sections.studentLife')}
               </p>
               {studentLifeNav.map(renderLink)}
             </div>
@@ -261,25 +247,25 @@ export default function Sidebar({ user, org, features, isSchoolAdmin, permission
           {governanceNav.length > 0 && (
             <div className="flex flex-col gap-0.5">
               <p className="px-3 pt-2 pb-1 text-[10px] font-semibold text-ink-faint uppercase tracking-wider">
-                Academic Governance
+                {t('sections.governance')}
               </p>
               {governanceNav.map(renderLink)}
             </div>
           )}
 
           <div className="flex flex-col gap-0.5 mt-auto">
-            {renderLink({ label: 'Settings', href: '/settings', icon: Settings })}
+            {renderLink({ key: 'settings', href: '/settings', icon: Settings })}
           </div>
         </nav>
 
         <div className="border-t border-surface-200 p-3 flex flex-col gap-1">
           <div className="flex items-center gap-2 px-2 py-1.5">
             <div className="w-7 h-7 rounded-full bg-ink text-white text-xs font-bold flex items-center justify-center flex-shrink-0">
-              {getInitials(user?.name ?? user?.email ?? 'User')}
+              {getInitials(userName)}
             </div>
             <div className="min-w-0">
-              <p className="text-xs font-semibold text-ink truncate">{user?.name ?? user?.email ?? 'User'}</p>
-              <p className="text-[10px] text-ink-faint truncate capitalize">{user?.role ?? 'teacher'}</p>
+              <p className="text-xs font-semibold text-ink truncate">{userName}</p>
+              <p className="text-[10px] text-ink-faint truncate">{roleName}</p>
             </div>
           </div>
           <button
@@ -287,7 +273,7 @@ export default function Sidebar({ user, org, features, isSchoolAdmin, permission
             className="flex items-center gap-2 px-3 py-2 rounded text-xs font-medium text-ink-muted hover:bg-red-50 hover:text-red-600 transition-colors w-full"
           >
             <LogOut size={13} />
-            Sign out
+            {t('common.signOut')}
           </button>
         </div>
       </aside>

@@ -1,11 +1,12 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
-import { useTranslations } from 'next-intl'
+import { useTranslations, useLocale } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { Bell, BellOff, Check, X } from 'lucide-react'
 import Link from 'next/link'
 import { formatDistanceToNow } from 'date-fns'
+import { enUS, fr, es } from 'date-fns/locale'
 import toast from 'react-hot-toast'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 
@@ -24,8 +25,13 @@ interface Notification {
   }
 }
 
+const DATE_LOCALES = { en: enUS, fr, es } as const
+
 export default function NotificationBell() {
   const t = useTranslations()
+  const tb = useTranslations('bell')
+  const locale = useLocale()
+  const dateLocale = DATE_LOCALES[locale as keyof typeof DATE_LOCALES] ?? enUS
   const supabase = createClient()
   const [notifications, setNotifications] = useState<Notification[]>([])
   const [unreadCount, setUnreadCount] = useState(0)
@@ -33,22 +39,15 @@ export default function NotificationBell() {
   const [loading, setLoading] = useState(true)
   const dropdownRef = useRef<HTMLDivElement>(null)
 
-  // Fetch notifications
   useEffect(() => {
     fetchNotifications()
 
-    // Set up real-time subscription for new notifications
     const channel = supabase
       .channel('notifications')
       .on(
         'postgres_changes',
-        {
-          event: 'INSERT',
-          schema: 'public',
-          table: 'notifications',
-        },
+        { event: 'INSERT', schema: 'public', table: 'notifications' },
         (payload) => {
-          // Only add if it's for this user
           const newNotif = payload.new as Notification
           setNotifications((prev) => [newNotif, ...prev])
           setUnreadCount((prev) => prev + 1)
@@ -56,7 +55,6 @@ export default function NotificationBell() {
       )
       .subscribe()
 
-    // Click outside to close
     function handleClickOutside(event: MouseEvent) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setIsOpen(false)
@@ -68,6 +66,7 @@ export default function NotificationBell() {
       channel.unsubscribe()
       document.removeEventListener('mousedown', handleClickOutside)
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   async function fetchNotifications() {
@@ -107,16 +106,13 @@ export default function NotificationBell() {
 
       if (error) throw error
 
-      // Update local state
       setNotifications((prev) =>
-        prev.map((n) =>
-          n.id === notificationId ? { ...n, is_read: true } : n
-        )
+        prev.map((n) => (n.id === notificationId ? { ...n, is_read: true } : n))
       )
       setUnreadCount((prev) => Math.max(0, prev - 1))
     } catch (error) {
       console.error('Error marking as read:', error)
-      toast.error('Failed to mark notification as read')
+      toast.error(tb('markFail'))
     }
   }
 
@@ -136,30 +132,26 @@ export default function NotificationBell() {
 
       if (error) throw error
 
-      // Update local state
-      setNotifications((prev) =>
-        prev.map((n) => ({ ...n, is_read: true }))
-      )
+      setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })))
       setUnreadCount(0)
-      toast.success('All notifications marked as read')
+      toast.success(tb('allMarked'))
     } catch (error) {
       console.error('Error marking all as read:', error)
-      toast.error('Failed to mark all as read')
+      toast.error(tb('markAllFail'))
     }
   }
 
   function getNotificationIcon(type: string) {
     switch (type) {
       case 'report_submitted':
-        return '📋'
+        return '\uD83D\uDCCB'
       case 'report_approved':
-        return '✅'
+        return '\u2705'
       default:
-        return '📌'
+        return '\uD83D\uDCCC'
     }
   }
 
-  // ✅ FIX: Use metadata.link instead of hardcoded report_id
   function getNotificationLink(notification: Notification) {
     const link = notification.metadata?.link
     return link || '/dashboard'
@@ -178,9 +170,9 @@ export default function NotificationBell() {
 
   return (
     <div className="relative" ref={dropdownRef}>
-      {/* Bell Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
+        aria-label={tb('title')}
         className="relative p-2 rounded-lg hover:bg-surface-100 transition-colors"
       >
         {unreadCount > 0 ? (
@@ -195,23 +187,20 @@ export default function NotificationBell() {
         )}
       </button>
 
-      {/* Dropdown */}
       {isOpen && (
         <div className="absolute right-0 mt-2 w-80 md:w-96 max-h-[400px] bg-white rounded-lg shadow-lg border border-surface-200 overflow-hidden z-50">
-          {/* Header */}
           <div className="flex items-center justify-between px-4 py-3 border-b border-surface-200 bg-surface-50">
-            <span className="text-sm font-semibold text-ink">Notifications</span>
+            <span className="text-sm font-semibold text-ink">{tb('title')}</span>
             {unreadCount > 0 && (
               <button
                 onClick={markAllAsRead}
                 className="text-xs text-brand-500 hover:underline flex items-center gap-1"
               >
-                <Check size={12} /> Mark all read
+                <Check size={12} /> {tb('markAllRead')}
               </button>
             )}
           </div>
 
-          {/* Notification List */}
           <div className="overflow-y-auto max-h-[320px]">
             {loading ? (
               <div className="flex items-center justify-center py-8">
@@ -220,7 +209,7 @@ export default function NotificationBell() {
             ) : notifications.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-8 text-center">
                 <BellOff size={32} className="text-surface-200 mb-2" />
-                <p className="text-sm text-ink-muted">No notifications yet</p>
+                <p className="text-sm text-ink-muted">{tb('none')}</p>
               </div>
             ) : (
               notifications.map((notification) => (
@@ -247,7 +236,7 @@ export default function NotificationBell() {
                         {notificationText(notification, 'body')}
                       </p>
                       <p className="text-xs text-ink-faint mt-0.5">
-                        {formatDistanceToNow(new Date(notification.created_at), { addSuffix: true })}
+                        {formatDistanceToNow(new Date(notification.created_at), { addSuffix: true, locale: dateLocale })}
                       </p>
                     </div>
                     {!notification.is_read && (
@@ -268,7 +257,6 @@ export default function NotificationBell() {
             )}
           </div>
 
-          {/* Footer */}
           {notifications.length > 0 && (
             <div className="px-4 py-2 border-t border-surface-200 bg-surface-50 text-center">
               <Link
@@ -276,7 +264,7 @@ export default function NotificationBell() {
                 className="text-xs text-brand-500 hover:underline"
                 onClick={() => setIsOpen(false)}
               >
-                View all notifications
+                {tb('viewAll')}
               </Link>
             </div>
           )}

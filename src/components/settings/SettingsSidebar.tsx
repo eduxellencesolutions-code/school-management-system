@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
+import { useTranslations } from 'next-intl'
 import {
   User, Building, Users, BookOpen, FileText,
   CreditCard, LogOut, Bell, Shield, MessageSquare, Calendar, Globe, Palette
@@ -13,33 +14,36 @@ interface Props {
   isAdmin: boolean
 }
 
+type Item = { key: string; href: string; icon: any }
+
 export default function SettingsSidebar({ isInstitution, isAdmin }: Props) {
+  const t = useTranslations('settingsNav')
   const pathname = usePathname()
   const router = useRouter()
   const supabase = createClient()
 
-  const items = [
-    { label: 'Profile', href: '/settings', icon: User },
-    { label: 'Account', href: '/settings/account', icon: Shield },
-    { label: 'Notifications', href: '/settings/notifications', icon: Bell },
+  const items: Item[] = [
+    { key: 'profile', href: '/settings', icon: User },
+    { key: 'account', href: '/settings/account', icon: Shield },
+    { key: 'notifications', href: '/settings/notifications', icon: Bell },
   ]
 
   if (isInstitution && isAdmin) {
     items.push(
-      { label: 'Institution', href: '/settings/institution', icon: Building },
-      { label: 'Domains', href: '/settings/domains', icon: Globe },
-      { label: 'Branding', href: '/settings/branding', icon: Palette },
-      { label: 'Teachers', href: '/settings/teachers', icon: Users },
-      { label: 'Remarks', href: '/settings/remarks', icon: MessageSquare },
+      { key: 'institution', href: '/settings/institution', icon: Building },
+      { key: 'domains', href: '/settings/domains', icon: Globe },
+      { key: 'branding', href: '/settings/branding', icon: Palette },
+      { key: 'teachers', href: '/settings/teachers', icon: Users },
+      { key: 'remarks', href: '/settings/remarks', icon: MessageSquare },
     )
   }
 
   items.push(
-    { label: 'Templates', href: '/settings/templates', icon: FileText },
-    { label: 'Subjects', href: '/settings/subjects', icon: BookOpen },
-    { label: 'Academic Periods', href: '/settings/academic', icon: Calendar },
-    { label: 'Tertiary Grading', href: '/settings/tertiary-grading', icon: Calendar },
-    { label: 'Billing', href: '/settings#billing', icon: CreditCard },
+    { key: 'templates', href: '/settings/templates', icon: FileText },
+    { key: 'subjects', href: '/settings/subjects', icon: BookOpen },
+    { key: 'academic', href: '/settings/academic', icon: Calendar },
+    { key: 'tertiaryGrading', href: '/settings/tertiary-grading', icon: Calendar },
+    { key: 'billing', href: '/settings#billing', icon: CreditCard },
   )
 
   const handleLogout = async () => {
@@ -86,7 +90,7 @@ export default function SettingsSidebar({ isInstitution, isAdmin }: Props) {
                 }`}
               >
                 <item.icon size={16} className={isActive ? 'text-brand-500' : 'text-ink-faint'} />
-                {item.label}
+                {t(item.key)}
               </Link>
             )
           })}
@@ -97,7 +101,7 @@ export default function SettingsSidebar({ isInstitution, isAdmin }: Props) {
               className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors text-red-600 hover:bg-red-50 w-full"
             >
               <LogOut size={16} className="text-red-500" />
-              Logout
+              {t('logout')}
             </button>
           </div>
         </nav>
