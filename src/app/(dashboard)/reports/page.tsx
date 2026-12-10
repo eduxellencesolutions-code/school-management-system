@@ -1,7 +1,8 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
-import { Plus, FileText, Download, Clock, CheckCircle, CheckCircle2, XCircle, Archive, Trash2 } from 'lucide-react'
+import { getTranslations, getLocale } from 'next-intl/server'
+import { Plus, FileText, Download, Archive, Trash2 } from 'lucide-react'
 import DeleteReportButton from '@/components/reports/DeleteReportButton'
 import ApproveButton from '@/components/reports/ApproveButton'
 import NeedHelp from '@/components/support/NeedHelp'
@@ -10,6 +11,10 @@ import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 export const runtime = 'nodejs'
 
 export default async function ReportsPage() {
+  const t = await getTranslations('reportsPage')
+  const locale = await getLocale()
+  const dateLocale = locale === 'en' ? 'en-NG' : locale
+
   const supabase = await createClient()
   const { user: authUser } = await getAuthenticatedUser(supabase)
   if (!authUser) redirect('/login')
@@ -20,17 +25,13 @@ export default async function ReportsPage() {
     .eq('id', authUser.id).single()
 
   const orgId = profile?.organization_id
-  const userRole = profile?.role || 'teacher'
-  const isInstitution = profile?.organization?.type === 'school' &&
-    profile?.organization?.subscription_status === 'active'
 
-  // Determine user roles
   // Both 'admin' and 'school_admin' are valid roles in the enum
   const isAdmin = profile?.role === 'admin' || profile?.role === 'school_admin'
   const isPrincipal = profile?.role === 'principal'
   const isSolo = !profile?.organization_id
 
-  // ✅ FIX: Add permission check for results.view
+  // Permission check for results.view
   const { data: hasResultsViewData } = orgId
     ? await supabase.rpc('has_permission', { p_user_id: authUser.id, p_permission_key: 'results.view' })
     : { data: false }
@@ -47,7 +48,7 @@ export default async function ReportsPage() {
     myClassTeacherOf = (assignments ?? []).map(a => a.class_id).filter(Boolean)
   }
 
-  // Get subject teacher assignments too
+  // Subject teacher assignments too
   let mySubjectClassIds: string[] = []
   if (!isSolo && (isPrincipal || !isAdmin)) {
     const { data: subjectAssignments } = await supabase
@@ -61,14 +62,13 @@ export default async function ReportsPage() {
   // Combine both for "My Reports"
   const myOwnClassIds = [...new Set([...myClassTeacherOf, ...mySubjectClassIds])]
 
-  // ── Reports Fetch ──
+  // Reports fetch
   let myReports: any[] = []
   let pendingApprovalReports: any[] = []
   let reportsError = null
 
-  // ✅ FIX: Branch the query logic to treat hasResultsView like admin-level access
   if (orgId && (isAdmin || hasResultsView)) {
-    // Admin (or a staff member with results.view permission) sees all reports in the organization
+    // Admin (or staff with results.view) sees all reports in the organization
     const res = await supabase.from('reports')
       .select('*, group:groups(name, id), learner:learners(first_name, last_name), created_by_user:users!reports_created_by_fkey(name)')
       .eq('organization_id', orgId)
@@ -78,7 +78,7 @@ export default async function ReportsPage() {
     myReports = res.data ?? []
     reportsError = res.error
   } else if (orgId && isPrincipal) {
-    // "My Reports" - principal sees reports they created OR their assigned classes
+    // "My Reports": reports the principal created OR in their assigned classes
     const myRes = await supabase.from('reports')
       .select('*, group:groups(name, id), learner:learners(first_name, last_name), created_by_user:users!reports_created_by_fkey(name)')
       .eq('organization_id', orgId)
@@ -87,7 +87,7 @@ export default async function ReportsPage() {
       .or(`created_by.eq.${authUser.id},group_id.in.(${myOwnClassIds.length > 0 ? myOwnClassIds.join(',') : '00000000-0000-0000-0000-000000000000'})`)
       .order('created_at', { ascending: false })
 
-    // "Pending Approval" - org-wide, anything awaiting principal action (excluding their own)
+    // "Pending Approval": org-wide, anything awaiting principal action (excluding their own)
     const pendingRes = await supabase.from('reports')
       .select('*, group:groups(name, id), learner:learners(first_name, last_name), created_by_user:users!reports_created_by_fkey(name)')
       .eq('organization_id', orgId)
@@ -100,9 +100,7 @@ export default async function ReportsPage() {
     pendingApprovalReports = pendingRes.data ?? []
     reportsError = myRes.error || pendingRes.error
   } else if (orgId && !isAdmin && !isPrincipal) {
-    // Institution teacher (non-admin, non-principal) sees:
-    // - reports they created
-    // - reports for classes they're assigned to (class teacher or subject teacher)
+    // Institution teacher: reports they created, plus reports for their assigned classes
     const res = await supabase.from('reports')
       .select('*, group:groups(name, id), learner:learners(first_name, last_name), created_by_user:users!reports_created_by_fkey(name)')
       .eq('organization_id', orgId)
@@ -113,7 +111,7 @@ export default async function ReportsPage() {
     myReports = res.data ?? []
     reportsError = res.error
   } else {
-    // Solo teacher sees only their own reports (excluding archived)
+    // Solo teacher: only their own reports (excluding archived)
     const res = await supabase.from('reports')
       .select('*, group:groups(name, id), learner:learners(first_name, last_name), created_by_user:users!reports_created_by_fkey(name)')
       .eq('created_by', authUser.id)
@@ -128,7 +126,7 @@ export default async function ReportsPage() {
     console.error('Error fetching reports:', reportsError)
   }
 
-  // ✅ FIXED: Fetch classes - removed !inner from both queries
+  // Classes (no !inner on either query)
   const { data: classes, error: classesError } = await (orgId
     ? supabase.from('groups').select(`
         id, 
@@ -150,20 +148,13 @@ export default async function ReportsPage() {
     console.error('Error fetching classes:', classesError)
   }
 
-  // Transform the data to extract the first item from arrays
-  const transformedClasses = (classes || []).map((cls: any) => ({
-    ...cls,
-    session: Array.isArray(cls.session) ? cls.session[0] : cls.session,
-    term: Array.isArray(cls.term) ? cls.term[0] : cls.term,
-  }))
-
-  // ── Statistics ──
+  // Statistics
   const totalReports = myReports?.length ?? 0
   const completedReports = myReports?.filter(r => r.status === 'ready').length ?? 0
   const processingReports = myReports?.filter(r => r.status === 'processing' || r.status === 'pending').length ?? 0
   const failedReports = myReports?.filter(r => r.status === 'failed').length ?? 0
 
-  // ── Badge Functions ──
+  // Badge functions
   const getStatusBadge = (status: string) => {
     const styles: Record<string, string> = {
       ready: 'bg-green-100 text-green-800',
@@ -171,9 +162,10 @@ export default async function ReportsPage() {
       failed: 'bg-red-100 text-red-800',
       pending: 'bg-gray-100 text-gray-800',
     }
+    const key = status && styles[status] ? status : 'pending'
     return (
-      <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${styles[status] || styles.pending}`}>
-        {status || 'pending'}
+      <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${styles[key]}`}>
+        {t(`status.${key}`)}
       </span>
     )
   }
@@ -186,26 +178,26 @@ export default async function ReportsPage() {
       published: 'bg-green-100 text-green-800',
       archived: 'bg-surface-200 text-ink-faint',
     }
-    const labels: Record<string, string> = {
-      draft: 'Draft',
-      submitted: '🟨 Awaiting Approval',
-      approved: 'Approved — ready to lock',
-      published: '🟩 Published',
-      archived: 'Archived',
+    const prefix: Record<string, string> = {
+      submitted: '\uD83D\uDFE8 ',
+      published: '\uD83D\uDFE9 ',
     }
+    const key = reportStatus && styles[reportStatus] ? reportStatus : 'draft'
     return (
-      <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${styles[reportStatus] || styles.draft}`}>
-        {labels[reportStatus] || reportStatus}
+      <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${styles[key]}`}>
+        {prefix[key] ?? ''}{t(`reportStatus.${key}`)}
       </span>
     )
   }
 
-  // ── Render Helper ──
+  const dash = '\u2014'
+
+  // Render helper
   function renderReportList(reports: any[], isAdmin: boolean, isSolo: boolean, isPrincipal: boolean = false) {
     if (!reports || reports.length === 0) {
       return (
         <div className="px-5 py-8 text-center text-sm text-ink-muted">
-          No reports to display.
+          {t('noReports')}
         </div>
       )
     }
@@ -213,10 +205,10 @@ export default async function ReportsPage() {
     return (
       <div className="divide-y divide-surface-200">
         {reports.map((report) => {
-          const groupName = (report.group as { name: string } | null)?.name || '—'
-          const createdBy = (report.created_by_user as { name: string } | null)?.name || '—'
+          const groupName = (report.group as { name: string } | null)?.name || dash
+          const createdBy = (report.created_by_user as { name: string } | null)?.name || dash
           const canDelete = isAdmin || isSolo
-          
+
           return (
             <div key={report.id} className="px-5 py-4 flex items-center justify-between hover:bg-surface-50 transition-colors">
               <div className="flex items-center gap-4">
@@ -229,30 +221,30 @@ export default async function ReportsPage() {
                     {getStatusBadge(report.status)}
                     {getReportStatusBadge(report.report_status)}
                   </div>
-                  <p className="text-xs text-ink-muted">Created by {createdBy}</p>
+                  <p className="text-xs text-ink-muted">{t('createdBy', { name: createdBy })}</p>
                   <p className="text-xs text-ink-faint">
-                    {report.created_at ? new Date(report.created_at).toLocaleDateString('en-NG', {
+                    {report.created_at ? new Date(report.created_at).toLocaleDateString(dateLocale, {
                       day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
-                    }) : '—'}
+                    }) : dash}
                   </p>
                 </div>
               </div>
               <div className="flex items-center gap-2">
                 {report.status === 'ready' && report.download_url && (
                   <a href={report.download_url} download className="btn-secondary btn-sm btn flex items-center gap-1">
-                    <Download size={14} /> Download
+                    <Download size={14} /> {t('download')}
                   </a>
                 )}
-                
-                {/* ✅ Approve Button - Only for Principals on submitted reports */}
+
+                {/* Approve button: only for principals on submitted reports */}
                 {isPrincipal && report.report_status === 'submitted' && (
                   <ApproveButton reportId={report.id} />
                 )}
-                
-                <Link href={`/reports/${report.id}`} className="btn-primary btn-sm btn">View</Link>
-                <DeleteReportButton 
-                  reportId={report.id} 
-                  reportName={groupName} 
+
+                <Link href={`/reports/${report.id}`} className="btn-primary btn-sm btn">{t('view')}</Link>
+                <DeleteReportButton
+                  reportId={report.id}
+                  reportName={groupName}
                   canDelete={canDelete}
                 />
               </div>
@@ -268,75 +260,71 @@ export default async function ReportsPage() {
       <div className="flex items-center justify-between">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="page-title">Reports</h1>
-            <NeedHelp text="Review results, generate broadsheets, and generate report cards." />
+            <h1 className="page-title">{t('title')}</h1>
+            <NeedHelp text={t('help')} />
           </div>
-          <p className="page-subtitle">View and manage all generated reports</p>
+          <p className="page-subtitle">{t('subtitle')}</p>
         </div>
         <div className="flex items-center gap-2">
           {classes && classes.length > 0 && (
             <Link href="/reports/generate" className="btn-primary btn">
-              <Plus size={15} /> Generate New Report
+              <Plus size={15} /> {t('generate')}
             </Link>
           )}
           <Link href="/reports/archive" className="btn-secondary btn">
-            <Archive size={15} /> View Archive
+            <Archive size={15} /> {t('archive')}
           </Link>
           <Link href="/reports/trash" className="btn-secondary btn">
-            <Trash2 size={15} /> View Trash
+            <Trash2 size={15} /> {t('trash')}
           </Link>
         </div>
       </div>
 
-      {/* Statistics Cards */}
+      {/* Statistics cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="stat-card"><div className="stat-value">{totalReports}</div><div className="stat-label">Total Reports</div></div>
-        <div className="stat-card border-green-200"><div className="stat-value text-green-600">{completedReports}</div><div className="stat-label">Ready</div></div>
-        <div className="stat-card border-amber-200"><div className="stat-value text-amber-600">{processingReports}</div><div className="stat-label">Processing</div></div>
-        <div className="stat-card border-red-200"><div className="stat-value text-red-600">{failedReports}</div><div className="stat-label">Failed</div></div>
+        <div className="stat-card"><div className="stat-value">{totalReports}</div><div className="stat-label">{t('total')}</div></div>
+        <div className="stat-card border-green-200"><div className="stat-value text-green-600">{completedReports}</div><div className="stat-label">{t('ready')}</div></div>
+        <div className="stat-card border-amber-200"><div className="stat-value text-amber-600">{processingReports}</div><div className="stat-label">{t('processing')}</div></div>
+        <div className="stat-card border-red-200"><div className="stat-value text-red-600">{failedReports}</div><div className="stat-label">{t('failed')}</div></div>
       </div>
 
-      {/* ── PRINCIPAL VIEW: Two Sections ── */}
+      {/* PRINCIPAL VIEW: two sections */}
       {isPrincipal ? (
         <>
-          {/* My Reports Section */}
           <div className="card">
             <div className="card-header flex items-center justify-between">
               <h2 className="font-semibold text-sm text-ink flex items-center gap-2">
-                📋 My Reports
+                {'\uD83D\uDCCB'} {t('myReports')}
               </h2>
-              <span className="text-xs text-ink-muted">
-                {myReports.length} report{myReports.length !== 1 ? 's' : ''}
-              </span>
+              <span className="text-xs text-ink-muted">{t('count', { count: myReports.length })}</span>
             </div>
             {renderReportList(myReports, isAdmin, isSolo, isPrincipal)}
           </div>
 
-          {/* Pending Approval Section */}
           <div className="card">
             <div className="card-header flex items-center justify-between">
               <h2 className="font-semibold text-sm text-ink flex items-center gap-2">
-                🟨 Pending Approval
+                {'\uD83D\uDFE8'} {t('pending')}
               </h2>
               <span className="text-xs text-ink-muted">
-                {pendingApprovalReports.length} report{pendingApprovalReports.length !== 1 ? 's' : ''} awaiting your review
+                {t('awaitingCount', { count: pendingApprovalReports.length })}
               </span>
             </div>
             {pendingApprovalReports.length > 0 ? (
               renderReportList(pendingApprovalReports, isAdmin, isSolo, isPrincipal)
             ) : (
               <div className="px-5 py-8 text-center text-sm text-ink-muted">
-                No reports currently awaiting your approval.
+                {t('noPending')}
               </div>
             )}
           </div>
         </>
       ) : (
-        /* ── NON-PRINCIPAL VIEW: Single List ── */
+        /* NON-PRINCIPAL VIEW: single list */
         <div className="card">
           <div className="card-header flex items-center justify-between">
-            <h2 className="font-semibold text-sm text-ink">All Reports</h2>
-            <span className="text-xs text-ink-muted">{myReports.length} report{myReports.length !== 1 ? 's' : ''}</span>
+            <h2 className="font-semibold text-sm text-ink">{t('allReports')}</h2>
+            <span className="text-xs text-ink-muted">{t('count', { count: myReports.length })}</span>
           </div>
           {renderReportList(myReports, isAdmin, isSolo, false)}
         </div>

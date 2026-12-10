@@ -157,13 +157,24 @@ export default function NotificationBell() {
     return link || '/dashboard'
   }
 
-  // Translate via metadata.i18n when present; fall back to the stored English text.
+  // Older notifications were stored as plain English. Recognise the known templates
+  // and rebuild them from the translation files.
+  function legacyI18n(n: Notification): { key: string; params: Record<string, string> } | null {
+    let m = n.body.match(/^(.+) report was submitted for your approval by (.+)$/)
+    if (m) return { key: 'notifications.reportSubmitted', params: { className: m[1], submitterName: m[2] } }
+    m = n.body.match(/^(.+) report was approved by (.+) and is ready to lock$/)
+    if (m) return { key: 'notifications.reportApproved', params: { className: m[1], approverName: m[2] } }
+    m = n.body.match(/^You have been assigned the role of (.+)\.$/)
+    if (m) return { key: 'notifications.roleAssigned', params: { roleName: m[1] } }
+    return null
+  }
+
+  // Translate via metadata.i18n (or the legacy parser); fall back to the stored text.
   function notificationText(notification: Notification, field: 'title' | 'body') {
-    const i18n = notification.metadata?.i18n
+    const i18n = notification.metadata?.i18n ?? legacyI18n(notification)
     if (i18n?.key) {
-      const key = field === 'title' ? `${i18n.key}.title` : `${i18n.key}.body`
-      const translated = t(key, i18n.params)
-      if (translated !== key) return translated
+      const key = `${i18n.key}.${field}`
+      if (t.has(key)) return t(key, i18n.params)
     }
     return notification[field]
   }

@@ -1,9 +1,12 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
+import { getTranslations, getLocale } from 'next-intl/server'
 import { Users, Plus, Upload } from 'lucide-react'
 import { formatDate } from '@/lib/utils'
 import DeleteStudentButton from '@/components/students/DeleteStudentButton'
+import ClassFilter from '@/components/students/ClassFilter'
+import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
@@ -12,10 +15,9 @@ interface Props {
   searchParams: Promise<{ class?: string; q?: string; success?: string; error?: string }>
 }
 
-import ClassFilter from '@/components/students/ClassFilter'
-import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
-
 export default async function StudentsPage({ searchParams }: Props) {
+  const t = await getTranslations('studentsPage')
+  const locale = await getLocale()
   const params = await searchParams
 
   const supabase = await createClient()
@@ -31,7 +33,7 @@ export default async function StudentsPage({ searchParams }: Props) {
   const orgId = profile?.organization_id
   const isAdmin = profile?.role === 'admin' || profile?.role === 'school_admin'
 
-  // ✅ FIX: Add permission checks for students.view and fees.view
+  // Permission checks for students.view and fees.view
   const { data: hasStudentsViewData } = orgId
     ? await supabase.rpc('has_permission', { p_user_id: authUser.id, p_permission_key: 'students.view' })
     : { data: false }
@@ -55,14 +57,13 @@ export default async function StudentsPage({ searchParams }: Props) {
 
   let userType = ''
 
-  // ✅ FIX: Branch the query logic to treat hasFullStudentAccess like admin-level access
   if (orgId && (isAdmin || hasFullStudentAccess)) {
-    // ✅ Institution admin, or staff with students.view/fees.view: full access
+    // Institution admin, or staff with students.view/fees.view: full access
     userType = 'institution'
     groupsQuery = groupsQuery.eq('organization_id', orgId)
     query = query.eq('organization_id', orgId)
   } else if (orgId && !isAdmin) {
-    // ✅ Assigned teacher: view-only
+    // Assigned teacher: view-only
     userType = 'assigned'
     const { data: assignments } = await supabase
       .from('teacher_assignments')
@@ -80,7 +81,7 @@ export default async function StudentsPage({ searchParams }: Props) {
       query = query.eq('id', '00000000-0000-0000-0000-000000000000')
     }
   } else {
-    // ✅ Solo teacher
+    // Solo teacher
     userType = 'solo'
     const { data: teacherGroups } = await supabase
       .from('groups')
@@ -105,44 +106,44 @@ export default async function StudentsPage({ searchParams }: Props) {
 
   const { data: learners } = await query
 
-  // ✅ Handle all success/error messages from actions
-  let message = null
+  // Success/error messages from actions
+  let message: { type: 'success' | 'error'; text: string } | null = null
   if (params.success === 'deleted') {
-    message = { type: 'success', text: 'Student deleted successfully!' }
+    message = { type: 'success', text: t('msgDeleted') }
   } else if (params.success === 'added') {
-    message = { type: 'success', text: 'Student added successfully!' }
+    message = { type: 'success', text: t('msgAdded') }
   } else if (params.error === 'delete_failed') {
-    message = { type: 'error', text: 'Failed to delete student. Please try again.' }
+    message = { type: 'error', text: t('msgDeleteFailed') }
   } else if (params.error === 'unexpected') {
-    message = { type: 'error', text: 'Something went wrong. Please try again.' }
+    message = { type: 'error', text: t('msgUnexpected') }
   } else if (params.error === 'no_id') {
-    message = { type: 'error', text: 'Student ID is required.' }
+    message = { type: 'error', text: t('msgNoId') }
   } else if (params.error === 'no_class') {
-    message = { type: 'error', text: 'Please select a class.' }
+    message = { type: 'error', text: t('msgNoClass') }
   } else if (params.error === 'missing_name') {
-    message = { type: 'error', text: 'First name and last name are required.' }
+    message = { type: 'error', text: t('msgMissingName') }
   } else if (params.error && params.error.includes('Admission number already exists')) {
-    message = { type: 'error', text: 'Admission number already exists. Please use a unique admission number.' }
+    message = { type: 'error', text: t('msgAdmExists') }
   } else if (params.error && params.error.includes('Failed to add student')) {
-    message = { type: 'error', text: 'Failed to add student. Please try again.' }
+    message = { type: 'error', text: t('msgAddFailed') }
   }
+
+  const dash = '\u2014'
 
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="page-title">Students</h1>
-          <p className="page-subtitle">
-            {learners?.length ?? 0} student{learners?.length !== 1 ? 's' : ''} found
-          </p>
+          <h1 className="page-title">{t('title')}</h1>
+          <p className="page-subtitle">{t('found', { count: learners?.length ?? 0 })}</p>
         </div>
         {userType !== 'assigned' && (
           <div className="flex gap-2">
             <Link href="/students/import" className="btn-secondary btn">
-              <Upload size={14} /> Import CSV
+              <Upload size={14} /> {t('importCsv')}
             </Link>
             <Link href="/students/new" className="btn-primary btn">
-              <Plus size={14} /> Add Student
+              <Plus size={14} /> {t('addStudent')}
             </Link>
           </div>
         )}
@@ -167,11 +168,11 @@ export default async function StudentsPage({ searchParams }: Props) {
               <thead>
                 <tr>
                   <th>#</th>
-                  <th>Student</th>
-                  <th>Adm. No</th>
-                  <th>Class</th>
-                  <th>Gender</th>
-                  <th>Enrolled</th>
+                  <th>{t('colStudent')}</th>
+                  <th>{t('colAdm')}</th>
+                  <th>{t('colClass')}</th>
+                  <th>{t('colGender')}</th>
+                  <th>{t('colEnrolled')}</th>
                   <th></th>
                 </tr>
               </thead>
@@ -189,20 +190,20 @@ export default async function StudentsPage({ searchParams }: Props) {
                           <span className="font-medium text-ink">{l.last_name} {l.first_name}</span>
                         </div>
                       </td>
-                      <td className="font-mono text-xs text-ink-muted">{l.admission_number ?? '—'}</td>
-                      <td className="text-ink-muted text-sm">{group?.name ?? '—'}</td>
+                      <td className="font-mono text-xs text-ink-muted">{l.admission_number ?? dash}</td>
+                      <td className="text-ink-muted text-sm">{group?.name ?? dash}</td>
                       <td>
                         {l.gender && (
                           <span className={`badge ${l.gender === 'M' ? 'badge-blue' : l.gender === 'F' ? 'badge-amber' : 'badge-gray'}`}>
-                            {l.gender === 'M' ? 'Male' : l.gender === 'F' ? 'Female' : 'Other'}
+                            {l.gender === 'M' ? t('male') : l.gender === 'F' ? t('female') : t('other')}
                           </span>
                         )}
                       </td>
-                      <td className="text-xs text-ink-muted">{formatDate(l.created_at)}</td>
+                      <td className="text-xs text-ink-muted">{formatDate(l.created_at, locale)}</td>
                       <td>
                         <div className="flex items-center gap-1 justify-end">
                           <Link href={`/students/${l.id}`} className="btn-ghost btn-sm btn">
-                            View →
+                            {t('view')} {'\u2192'}
                           </Link>
                           {userType !== 'assigned' && (
                             <DeleteStudentButton
@@ -222,22 +223,18 @@ export default async function StudentsPage({ searchParams }: Props) {
       ) : (
         <div className="card py-16 flex flex-col items-center text-center">
           <Users size={40} className="text-surface-200 mb-4" />
-          <h3 className="font-semibold text-ink mb-1">No students yet</h3>
+          <h3 className="font-semibold text-ink mb-1">{t('none')}</h3>
           {userType !== 'assigned' && (
             <>
-              <p className="text-sm text-ink-muted mb-6 max-w-xs">
-                Add students one by one or import them all at once using a CSV file.
-              </p>
+              <p className="text-sm text-ink-muted mb-6 max-w-xs">{t('noneBody')}</p>
               <div className="flex gap-2">
-                <Link href="/students/import" className="btn-secondary btn">Import CSV</Link>
-                <Link href="/students/new" className="btn-primary btn">Add student</Link>
+                <Link href="/students/import" className="btn-secondary btn">{t('importShort')}</Link>
+                <Link href="/students/new" className="btn-primary btn">{t('addShort')}</Link>
               </div>
             </>
           )}
           {userType === 'assigned' && (
-            <p className="text-sm text-ink-muted mb-6 max-w-xs">
-              You don't have any students assigned to you yet.
-            </p>
+            <p className="text-sm text-ink-muted mb-6 max-w-xs">{t('noneAssigned')}</p>
           )}
         </div>
       )}

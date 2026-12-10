@@ -85,6 +85,34 @@
     "roleAssigned": {
       "title": "New role assigned",
       "body": "You have been assigned the role of {roleName}."
+    },
+    "commissionEarned": {
+      "title": "Commission earned",
+      "body": "You earned {amount} commission. It enters a {days}-day holding period before becoming available for withdrawal."
+    },
+    "commissionAvailable": {
+      "title": "Commission now available",
+      "body": "{amount} has cleared its holding period and is now available for withdrawal."
+    },
+    "schoolExpiry": {
+      "title": "School at risk of expiry",
+      "body": "{school} (managed by {rep}) expires {date}"
+    },
+    "founding500Expiry": {
+      "title": "Founding 500 access expiring soon",
+      "body": "Your Founding 500 Premium access expires on {date}. Choose a regular Eduxellence plan to continue using Premium features."
+    },
+    "resourcePublished": {
+      "title": "New resource published",
+      "body": "\"{title}\" is now available in the Resource Centre."
+    },
+    "passportApproved": {
+      "title": "Passport photo approved",
+      "body": "Your passport photo has been approved. Your Representative account is now fully verified."
+    },
+    "founding500Welcome": {
+      "title": "Welcome to Founding 500!",
+      "body": "Your school is Founding School #{number} of 500. You have full Premium access until {date} (end of current term)."
     }
   },
   "landing": {
@@ -885,5 +913,177 @@
     "pendingReview": "{count} pending review",
     "confirmedBadge": "{count} confirmed",
     "noModules": "No modules assigned to you yet."
+  },
+  "classesPage": {
+    "title": "Classes",
+    "subInstitution": "Manage all classes in {org}",
+    "orgFallback": "your organization",
+    "subAssigned": "Classes assigned to you",
+    "subSolo": "Manage your personal classes",
+    "newClass": "New Class",
+    "deleted": "Class deleted successfully!",
+    "hasStudents": "Cannot delete class: students are still enrolled.",
+    "deleteFailed": "Failed to delete class. Please try again.",
+    "active": "Active",
+    "inactive": "Inactive",
+    "students": "{count, plural, one {# student} other {# students}}",
+    "subjects": "{count, plural, one {# subject} other {# subjects}}",
+    "teacher": "Teacher: {name}",
+    "scores": "Scores",
+    "view": "View",
+    "manage": "Manage",
+    "noneAssigned": "No classes assigned yet",
+    "noneYet": "No classes yet",
+    "noneAssignedBody": "You haven't been assigned to any classes yet. Contact your school administrator.",
+    "noneYetBody": "Create your first class to start enrolling students and entering scores.",
+    "createFirst": "Create first class",
+    "wentWrong": "Something went wrong",
+    "tryRefresh": "Please try refreshing the page.",
+    "tryAgain": "Try again",
+    "unknownError": "Unknown error"
+  },
+  "studentsPage": {
+    "title": "Students",
+    "found": "{count, plural, one {# student found} other {# students found}}",
+    "importCsv": "Import CSV",
+    "addStudent": "Add Student",
+    "msgDeleted": "Student deleted successfully!",
+    "msgAdded": "Student added successfully!",
+    "msgDeleteFailed": "Failed to delete student. Please try again.",
+    "msgUnexpected": "Something went wrong. Please try again.",
+    "msgNoId": "Student ID is required.",
+    "msgNoClass": "Please select a class.",
+    "msgMissingName": "First name and last name are required.",
+    "msgAdmExists": "Admission number already exists. Please use a unique admission number.",
+    "msgAddFailed": "Failed to add student. Please try again.",
+    "colStudent": "Student",
+    "colAdm": "Adm. No",
+    "colClass": "Class",
+    "colGender": "Gender",
+    "colEnrolled": "Enrolled",
+    "male": "Male",
+    "female": "Female",
+    "other": "Other",
+    "view": "View",
+    "none": "No students yet",
+    "noneBody": "Add students one by one or import them all at once using a CSV file.",
+    "importShort": "Import CSV",
+    "addShort": "Add student",
+    "noneAssigned": "You don't have any students assigned to you yet."
+  },
+  "scoresPage": {
+    "title": "Score Entry",
+    "subMixed": "Enter scores for your assigned classes and subjects",
+    "subSelect": "Select a class and subject to start entering scores",
+    "noStudents": "No students enrolled in this class yet.",
+    "enrol": "Enrol students",
+    "expired": "Subscription expired — read-only mode",
+    "colStudent": "Student",
+    "noSubjects": "No subjects available to you in this class.",
+    "selectClass": "Select a class above to begin entering scores."
+  },
+  "reportsPage": {
+    "title": "Reports",
+    "help": "Review results, generate broadsheets, and generate report cards.",
+    "subtitle": "View and manage all generated reports",
+    "generate": "Generate New Report",
+    "archive": "View Archive",
+    "trash": "View Trash",
+    "total": "Total Reports",
+    "ready": "Ready",
+    "processing": "Processing",
+    "failed": "Failed",
+    "myReports": "My Reports",
+    "pending": "Pending Approval",
+    "allReports": "All Reports",
+    "count": "{count, plural, one {# report} other {# reports}}",
+    "awaitingCount": "{count, plural, one {# report awaiting your review} other {# reports awaiting your review}}",
+    "noReports": "No reports to display.",
+    "noPending": "No reports currently awaiting your approval.",
+    "createdBy": "Created by {name}",
+    "download": "Download",
+    "view": "View",
+    "status": {
+      "ready": "Ready",
+      "processing": "Processing",
+      "failed": "Failed",
+      "pending": "Pending"
+    },
+    "reportStatus": {
+      "draft": "Draft",
+      "submitted": "Awaiting Approval",
+      "approved": "Approved — ready to lock",
+      "published": "Published",
+      "archived": "Archived"
+    }
+  },
+  "comp": {
+    "delete": "Delete",
+    "deleting": "Deleting...",
+    "needHelp": "Need help?",
+    "openGuide": "Open Setup Guide →",
+    "allClasses": "All classes",
+    "selectClass": "Select class…",
+    "selectSubject": "Select subject…",
+    "class": "Class",
+    "subject": "Subject",
+    "yourSubject": "(Your assigned subject)",
+    "roleAdmin": "Admin",
+    "roleClassTeacher": "Class Teacher",
+    "roleSubjectTeacher": "Subject Teacher",
+    "roleSolo": "Solo Teacher",
+    "deleteClassConfirm": "⚠️ Delete class \"{name}\"?\n\nThis will permanently remove the class and all its subjects. Students enrolled in this class will need to be reassigned.",
+    "deleteStudentConfirm": "⚠️ Delete student \"{name}\"?\n\nThis will permanently remove the student and all their scores. This action cannot be undone.",
+    "reportPermConfirm": "Are you sure you want to permanently delete the report for \"{name}\"? This action cannot be undone.",
+    "reportTrashConfirm": "Move the report for \"{name}\" to Trash? An administrator can restore it later.",
+    "reportDeleteFailed": "Failed to delete report",
+    "reportDeletedPerm": "Report permanently deleted",
+    "reportTrashed": "Report moved to Trash",
+    "reportDeleteError": "Failed to delete report. Please try again.",
+    "approve": "Approve",
+    "approving": "Approving...",
+    "approved": "Report approved successfully!",
+    "approveFailed": "Failed to approve report",
+    "approveError": "Something went wrong while approving this report"
+  },
+  "grid": {
+    "allSaved": "All saved",
+    "saving": "Saving…",
+    "import": "Import",
+    "exportExcel": "Export Excel",
+    "student": "Student",
+    "total": "Total",
+    "classAverage": "Class average",
+    "saved": "Saved",
+    "error": "Error",
+    "autosave": "Scores auto-save as you type • No save button needed",
+    "exceeds": "Score cannot exceed {max}",
+    "saveFailed": "Failed to save score",
+    "excelDownloaded": "Excel file downloaded",
+    "processing": "Processing import file...",
+    "importFailed": "Failed to import file",
+    "imported": "{count, plural, one {Imported scores for # entry} other {Imported scores for # entries}}",
+    "unmatched": "{count, plural, one {# student not matched} other {# students not matched}}",
+    "invalid": "{count, plural, one {# invalid score skipped} other {# invalid scores skipped}}"
+  },
+  "notifPage": {
+    "title": "Notifications",
+    "unread": "{count, plural, one {You have # unread notification} other {You have # unread notifications}}",
+    "caughtUp": "All caught up!",
+    "none": "No notifications",
+    "noneBody": "You're all caught up!"
+  },
+  "reportErr": {
+    "not_found": "Report not found",
+    "published_locked": "This report is published and locked. Ask an administrator to unlock it.",
+    "not_allowed": "You are not allowed to do this.",
+    "only_class_teacher": "Only the class teacher can submit this report for approval.",
+    "only_draft": "Only draft reports can be submitted.",
+    "only_principal": "Only the principal/head teacher can approve this report.",
+    "only_submitted": "Only submitted reports can be approved.",
+    "only_admin": "Only administrators can do this.",
+    "needs_approval": "This report must be approved by the principal before it can be locked.",
+    "no_permission": "You may not have permission to update this report.",
+    "failed": "The action failed. Please try again."
   }
 }

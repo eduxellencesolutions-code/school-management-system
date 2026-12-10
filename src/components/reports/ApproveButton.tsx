@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { CheckCircle2, Loader2 } from 'lucide-react'
 import { approveReport } from '@/app/(dashboard)/reports/[id]/actions'
 import toast from 'react-hot-toast'
@@ -11,29 +12,31 @@ interface Props {
 }
 
 export default function ApproveButton({ reportId }: Props) {
+  const t = useTranslations('comp')
+  const te = useTranslations('reportErr')
   const router = useRouter()
   const [isLoading, setIsLoading] = useState(false)
 
   async function handleApprove() {
-    // Prevent multiple clicks
     if (isLoading) return
-    
+
     setIsLoading(true)
     const formData = new FormData()
     formData.append('id', reportId)
-    
+
     try {
       const result = await approveReport(formData)
-      
+
       if (result.success) {
-        toast.success('Report approved successfully!')
+        toast.success(t('approved'))
         router.refresh()
       } else {
-        toast.error(result.message || 'Failed to approve report')
+        const code = (result as { code?: string }).code
+        toast.error(code && te.has(code) ? te(code) : t('approveFailed'))
       }
     } catch (err) {
       console.error('Approve error:', err)
-      toast.error('Something went wrong while approving this report')
+      toast.error(t('approveError'))
     } finally {
       setIsLoading(false)
     }
@@ -50,7 +53,7 @@ export default function ApproveButton({ reportId }: Props) {
       ) : (
         <CheckCircle2 size={14} />
       )}
-      {isLoading ? 'Approving...' : 'Approve'}
+      {isLoading ? t('approving') : t('approve')}
     </button>
   )
 }

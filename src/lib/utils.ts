@@ -54,16 +54,16 @@ export function formatCurrency(amount: number): string {
   return `₦${amount.toLocaleString('en-NG')}`
 }
 
-export function formatDate(date: string | Date): string {
-  return new Intl.DateTimeFormat('en-NG', {
+export function formatDate(date: string | Date, locale: string = 'en-NG'): string {
+  return new Intl.DateTimeFormat(locale === 'en' ? 'en-NG' : locale, {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
   }).format(new Date(date))
 }
 
-export function formatDateTime(date: string | Date): string {
-  return new Intl.DateTimeFormat('en-NG', {
+export function formatDateTime(date: string | Date, locale: string = 'en-NG'): string {
+  return new Intl.DateTimeFormat(locale === 'en' ? 'en-NG' : locale, {
     day: 'numeric',
     month: 'short',
     year: 'numeric',

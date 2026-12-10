@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import ScoreGrid from '@/components/scores/ScoreGrid'
 import ScoreSelectors from '@/components/scores/ScoreSelectors'
 import Link from 'next/link'
+import { getTranslations } from 'next-intl/server'
 import { BookOpen, AlertTriangle } from 'lucide-react'
 import { requireActiveSubscription } from '@/lib/subscription/checkAccess'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
@@ -15,6 +16,7 @@ interface Props {
 }
 
 export default async function ScoresPage({ searchParams }: Props) {
+  const t = await getTranslations('scoresPage')
   const params = await searchParams
 
   const supabase = await createClient()
@@ -25,7 +27,7 @@ export default async function ScoresPage({ searchParams }: Props) {
   const orgId = profile?.organization_id
   const isAdmin = profile?.role === 'admin' || profile?.role === 'school_admin'
 
-  // ✅ SUBSCRIPTION GATE: Check active subscription at page load
+  // SUBSCRIPTION GATE: check active subscription at page load
   const { allowed: subscriptionActive, message: subscriptionMessage } = await requireActiveSubscription(supabase, authUser.id)
 
   let groups: { id: string; name: string; code?: string | null }[] = []
@@ -35,7 +37,7 @@ export default async function ScoresPage({ searchParams }: Props) {
   let canImport = false
 
   if (orgId && isAdmin) {
-    // ✅ ADMIN: See all classes in the organization
+    // ADMIN: all classes in the organization
     userRole = 'admin'
     canImport = true
     const { data } = await supabase
@@ -43,13 +45,12 @@ export default async function ScoresPage({ searchParams }: Props) {
       .eq('organization_id', orgId).eq('is_active', true).order('name')
     groups = data ?? []
   } else if (orgId && !isAdmin) {
-    // ✅ INSTITUTION TEACHER: Per-class access mapping
+    // INSTITUTION TEACHER: per-class access mapping
     const { data: assignments } = await supabase
       .from('teacher_assignments')
       .select('class_id, subject_id, role')
       .eq('teacher_id', authUser.id)
 
-    // Build per-class access: is she class_teacher here, and/or which subjects is she assigned to
     const classAccess = new Map<string, { isClassTeacher: boolean; subjectIds: string[] }>()
 
     for (const a of assignments ?? []) {
@@ -68,22 +69,22 @@ export default async function ScoresPage({ searchParams }: Props) {
       .in('id', classIds).eq('is_active', true).order('name')
     groups = data ?? []
 
-    userRole = 'mixed' // determined per-class below, not globally
+    userRole = 'mixed' // determined per class below
 
     if (params.class) {
       const access = classAccess.get(params.class)
       if (access?.isClassTeacher) {
         canImport = true
-        restrictedSubjectId = null // sees all subjects in this class
+        restrictedSubjectId = null
         restrictedSubjectIds = null
       } else if (access?.subjectIds.length) {
         canImport = false
-        restrictedSubjectIds = access.subjectIds // only her assigned subject(s) in this class
+        restrictedSubjectIds = access.subjectIds
         restrictedSubjectId = null
       }
     }
   } else {
-    // ✅ SOLO TEACHER: See only their own classes
+    // SOLO TEACHER: only their own classes
     userRole = 'solo'
     canImport = true
     const { data } = await supabase
@@ -95,7 +96,7 @@ export default async function ScoresPage({ searchParams }: Props) {
   const selectedGroupId = params.class
   const selectedSubjectId = restrictedSubjectId ?? params.subject
 
-  // ✅ Fetch subjects for the selected class
+  // Subjects for the selected class
   const { data: subjectsRaw } = selectedGroupId
     ? await supabase
         .from('subjects')
@@ -105,7 +106,6 @@ export default async function ScoresPage({ searchParams }: Props) {
         .order('name')
     : { data: null }
 
-  // ✅ Filter subjects based on restrictedSubjectIds or restrictedSubjectId
   let subjects
   if (restrictedSubjectIds && restrictedSubjectIds.length > 0) {
     subjects = (subjectsRaw ?? []).filter(s => restrictedSubjectIds!.includes(s.id))
@@ -157,16 +157,14 @@ export default async function ScoresPage({ searchParams }: Props) {
     }
   }
 
+  const dash = '\u2014'
+
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="page-title">Score Entry</h1>
+        <h1 className="page-title">{t('title')}</h1>
         <p className="page-subtitle">
-          {userRole === 'mixed'
-            ? 'Enter scores for your assigned classes and subjects'
-            : userRole === 'admin'
-            ? 'Select a class and subject to start entering scores'
-            : 'Select a class and subject to start entering scores'}
+          {userRole === 'mixed' ? t('subMixed') : t('subSelect')}
         </p>
       </div>
 
@@ -183,18 +181,18 @@ export default async function ScoresPage({ searchParams }: Props) {
         learners.length === 0 ? (
           <div className="card py-12 flex flex-col items-center text-center">
             <BookOpen size={32} className="text-surface-200 mb-3" />
-            <p className="text-sm text-ink-muted mb-3">No students enrolled in this class yet.</p>
+            <p className="text-sm text-ink-muted mb-3">{t('noStudents')}</p>
             <Link href={`/students/new?class=${selectedGroupId}`} className="btn-primary btn-sm btn">
-              Enrol students
+              {t('enrol')}
             </Link>
           </div>
         ) : !subscriptionActive ? (
-          // ✅ EXPIRED MODE: Read-only table view
+          // EXPIRED MODE: read-only table view
           <div className="flex flex-col gap-4">
             <div className="p-4 bg-amber-50 border border-amber-200 rounded-lg flex items-start gap-3">
               <AlertTriangle size={18} className="text-amber-600 shrink-0 mt-0.5" />
               <div>
-                <p className="text-sm font-medium text-amber-800">Subscription expired — read-only mode</p>
+                <p className="text-sm font-medium text-amber-800">{t('expired')}</p>
                 <p className="text-xs text-amber-700 mt-1">{subscriptionMessage}</p>
               </div>
             </div>
@@ -203,7 +201,7 @@ export default async function ScoresPage({ searchParams }: Props) {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-surface-200 bg-surface-50">
-                      <th className="text-left px-4 py-2 text-xs font-semibold text-ink-muted uppercase">Student</th>
+                      <th className="text-left px-4 py-2 text-xs font-semibold text-ink-muted uppercase">{t('colStudent')}</th>
                       {components.map((c: any) => (
                         <th key={c.id} className="text-center px-3 py-2 text-xs font-semibold text-ink-muted uppercase">{c.name}</th>
                       ))}
@@ -215,7 +213,7 @@ export default async function ScoresPage({ searchParams }: Props) {
                         <td className="px-4 py-2 font-medium text-ink">{l.last_name} {l.first_name}</td>
                         {components.map((c: any) => {
                           const score = existingScores.find((s: any) => s.learner_id === l.id && s.component_id === c.id)
-                          return <td key={c.id} className="text-center px-3 py-2 font-mono text-ink-muted">{score?.score ?? '—'}</td>
+                          return <td key={c.id} className="text-center px-3 py-2 font-mono text-ink-muted">{score?.score ?? dash}</td>
                         })}
                       </tr>
                     ))}
@@ -225,7 +223,7 @@ export default async function ScoresPage({ searchParams }: Props) {
             </div>
           </div>
         ) : (
-          // ✅ ACTIVE SUBSCRIPTION: Full editable ScoreGrid
+          // ACTIVE SUBSCRIPTION: full editable ScoreGrid
           <ScoreGrid
             key={`${selectedGroupId}-${selectedSubjectId}`}
             groupId={selectedGroupId}
@@ -239,11 +237,11 @@ export default async function ScoresPage({ searchParams }: Props) {
         )
       ) : selectedGroupId && subjects?.length === 0 ? (
         <div className="card py-12 flex flex-col items-center text-center">
-          <p className="text-sm text-ink-muted mb-3">No subjects available to you in this class.</p>
+          <p className="text-sm text-ink-muted mb-3">{t('noSubjects')}</p>
         </div>
       ) : !selectedGroupId ? (
         <div className="card py-12 flex flex-col items-center text-center text-ink-muted text-sm">
-          Select a class above to begin entering scores.
+          {t('selectClass')}
         </div>
       ) : null}
     </div>

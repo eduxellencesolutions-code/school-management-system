@@ -1,20 +1,22 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
+import { useTranslations } from 'next-intl'
 import { Check } from 'lucide-react'
 import { markAllNotificationsAsRead } from '@/app/(dashboard)/notifications/actions'
 import toast from 'react-hot-toast'
 
 export default function MarkAsReadButton() {
+  const t = useTranslations('bell')
   const router = useRouter()
 
   async function handleMarkAllAsRead() {
     const result = await markAllNotificationsAsRead()
     if (result.success) {
-      toast.success('All notifications marked as read')
+      toast.success(t('allMarked'))
       router.refresh()
     } else {
-      toast.error('Failed to mark all as read')
+      toast.error(t('markAllFail'))
     }
   }
 
@@ -23,7 +25,7 @@ export default function MarkAsReadButton() {
       onClick={handleMarkAllAsRead}
       className="btn-secondary btn-sm btn flex items-center gap-1"
     >
-      <Check size={14} /> Mark all read
+      <Check size={14} /> {t('markAllRead')}
     </button>
   )
 }

@@ -85,6 +85,34 @@
     "roleAssigned": {
       "title": "Nouveau rôle attribué",
       "body": "Le rôle de {roleName} vous a été attribué."
+    },
+    "commissionEarned": {
+      "title": "Commission gagnée",
+      "body": "Vous avez gagné {amount} de commission. Elle est soumise à une période de blocage de {days} jours avant de pouvoir être retirée."
+    },
+    "commissionAvailable": {
+      "title": "Commission désormais disponible",
+      "body": "{amount} a terminé sa période de blocage et peut maintenant être retiré."
+    },
+    "schoolExpiry": {
+      "title": "École proche de l'expiration",
+      "body": "{school} (gérée par {rep}) expire le {date}"
+    },
+    "founding500Expiry": {
+      "title": "Accès Founding 500 bientôt expiré",
+      "body": "Votre accès Premium Founding 500 expire le {date}. Choisissez une offre Eduxellence classique pour continuer à utiliser les fonctionnalités Premium."
+    },
+    "resourcePublished": {
+      "title": "Nouvelle ressource publiée",
+      "body": "« {title} » est maintenant disponible dans le Centre de ressources."
+    },
+    "passportApproved": {
+      "title": "Photo d'identité approuvée",
+      "body": "Votre photo d'identité a été approuvée. Votre compte Représentant est maintenant entièrement vérifié."
+    },
+    "founding500Welcome": {
+      "title": "Bienvenue dans Founding 500 !",
+      "body": "Votre école est l'école fondatrice n° {number} sur 500. Vous bénéficiez d'un accès Premium complet jusqu'au {date} (fin du trimestre en cours)."
     }
   },
   "landing": {
@@ -885,5 +913,177 @@
     "pendingReview": "{count} en attente de revue",
     "confirmedBadge": "{count} confirmé(s)",
     "noModules": "Aucun module ne vous est encore attribué."
+  },
+  "classesPage": {
+    "title": "Classes",
+    "subInstitution": "Gérez toutes les classes de {org}",
+    "orgFallback": "votre établissement",
+    "subAssigned": "Classes qui vous sont attribuées",
+    "subSolo": "Gérez vos classes personnelles",
+    "newClass": "Nouvelle classe",
+    "deleted": "Classe supprimée avec succès !",
+    "hasStudents": "Impossible de supprimer la classe : des élèves y sont encore inscrits.",
+    "deleteFailed": "Échec de la suppression de la classe. Veuillez réessayer.",
+    "active": "Active",
+    "inactive": "Inactive",
+    "students": "{count, plural, one {# élève} other {# élèves}}",
+    "subjects": "{count, plural, one {# matière} other {# matières}}",
+    "teacher": "Enseignant : {name}",
+    "scores": "Notes",
+    "view": "Voir",
+    "manage": "Gérer",
+    "noneAssigned": "Aucune classe attribuée pour le moment",
+    "noneYet": "Aucune classe pour le moment",
+    "noneAssignedBody": "Aucune classe ne vous a encore été attribuée. Contactez l'administrateur de votre école.",
+    "noneYetBody": "Créez votre première classe pour commencer à inscrire des élèves et saisir des notes.",
+    "createFirst": "Créer la première classe",
+    "wentWrong": "Une erreur s'est produite",
+    "tryRefresh": "Veuillez actualiser la page.",
+    "tryAgain": "Réessayer",
+    "unknownError": "Erreur inconnue"
+  },
+  "studentsPage": {
+    "title": "Élèves",
+    "found": "{count, plural, one {# élève trouvé} other {# élèves trouvés}}",
+    "importCsv": "Importer un CSV",
+    "addStudent": "Ajouter un élève",
+    "msgDeleted": "Élève supprimé avec succès !",
+    "msgAdded": "Élève ajouté avec succès !",
+    "msgDeleteFailed": "Échec de la suppression de l'élève. Veuillez réessayer.",
+    "msgUnexpected": "Une erreur s'est produite. Veuillez réessayer.",
+    "msgNoId": "L'identifiant de l'élève est obligatoire.",
+    "msgNoClass": "Veuillez sélectionner une classe.",
+    "msgMissingName": "Le prénom et le nom sont obligatoires.",
+    "msgAdmExists": "Ce matricule existe déjà. Veuillez utiliser un matricule unique.",
+    "msgAddFailed": "Échec de l'ajout de l'élève. Veuillez réessayer.",
+    "colStudent": "Élève",
+    "colAdm": "Matricule",
+    "colClass": "Classe",
+    "colGender": "Sexe",
+    "colEnrolled": "Inscrit le",
+    "male": "Masculin",
+    "female": "Féminin",
+    "other": "Autre",
+    "view": "Voir",
+    "none": "Aucun élève pour le moment",
+    "noneBody": "Ajoutez les élèves un par un ou importez-les tous d'un coup avec un fichier CSV.",
+    "importShort": "Importer un CSV",
+    "addShort": "Ajouter un élève",
+    "noneAssigned": "Aucun élève ne vous est encore attribué."
+  },
+  "scoresPage": {
+    "title": "Saisie des notes",
+    "subMixed": "Saisissez les notes de vos classes et matières attribuées",
+    "subSelect": "Sélectionnez une classe et une matière pour commencer la saisie des notes",
+    "noStudents": "Aucun élève n'est encore inscrit dans cette classe.",
+    "enrol": "Inscrire des élèves",
+    "expired": "Abonnement expiré — mode lecture seule",
+    "colStudent": "Élève",
+    "noSubjects": "Aucune matière disponible pour vous dans cette classe.",
+    "selectClass": "Sélectionnez une classe ci-dessus pour commencer la saisie des notes."
+  },
+  "reportsPage": {
+    "title": "Bulletins",
+    "help": "Consultez les résultats, générez les tableaux récapitulatifs et les bulletins.",
+    "subtitle": "Consultez et gérez tous les bulletins générés",
+    "generate": "Générer un nouveau bulletin",
+    "archive": "Voir les archives",
+    "trash": "Voir la corbeille",
+    "total": "Total des bulletins",
+    "ready": "Prêts",
+    "processing": "En cours",
+    "failed": "Échecs",
+    "myReports": "Mes bulletins",
+    "pending": "En attente d'approbation",
+    "allReports": "Tous les bulletins",
+    "count": "{count, plural, one {# bulletin} other {# bulletins}}",
+    "awaitingCount": "{count, plural, one {# bulletin attend votre revue} other {# bulletins attendent votre revue}}",
+    "noReports": "Aucun bulletin à afficher.",
+    "noPending": "Aucun bulletin n'attend actuellement votre approbation.",
+    "createdBy": "Créé par {name}",
+    "download": "Télécharger",
+    "view": "Voir",
+    "status": {
+      "ready": "Prêt",
+      "processing": "En cours",
+      "failed": "Échec",
+      "pending": "En attente"
+    },
+    "reportStatus": {
+      "draft": "Brouillon",
+      "submitted": "En attente d'approbation",
+      "approved": "Approuvé — prêt à verrouiller",
+      "published": "Publié",
+      "archived": "Archivé"
+    }
+  },
+  "comp": {
+    "delete": "Supprimer",
+    "deleting": "Suppression...",
+    "needHelp": "Besoin d'aide ?",
+    "openGuide": "Ouvrir le guide de configuration →",
+    "allClasses": "Toutes les classes",
+    "selectClass": "Choisir une classe…",
+    "selectSubject": "Choisir une matière…",
+    "class": "Classe",
+    "subject": "Matière",
+    "yourSubject": "(Votre matière attribuée)",
+    "roleAdmin": "Administrateur",
+    "roleClassTeacher": "Titulaire de classe",
+    "roleSubjectTeacher": "Enseignant de matière",
+    "roleSolo": "Enseignant indépendant",
+    "deleteClassConfirm": "⚠️ Supprimer la classe « {name} » ?\n\nCela supprimera définitivement la classe et toutes ses matières. Les élèves inscrits dans cette classe devront être réaffectés.",
+    "deleteStudentConfirm": "⚠️ Supprimer l'élève « {name} » ?\n\nCela supprimera définitivement l'élève et toutes ses notes. Cette action est irréversible.",
+    "reportPermConfirm": "Voulez-vous vraiment supprimer définitivement le bulletin de « {name} » ? Cette action est irréversible.",
+    "reportTrashConfirm": "Déplacer le bulletin de « {name} » vers la corbeille ? Un administrateur pourra le restaurer.",
+    "reportDeleteFailed": "Échec de la suppression du bulletin",
+    "reportDeletedPerm": "Bulletin supprimé définitivement",
+    "reportTrashed": "Bulletin déplacé vers la corbeille",
+    "reportDeleteError": "Échec de la suppression du bulletin. Veuillez réessayer.",
+    "approve": "Approuver",
+    "approving": "Approbation...",
+    "approved": "Bulletin approuvé avec succès !",
+    "approveFailed": "Échec de l'approbation du bulletin",
+    "approveError": "Une erreur s'est produite lors de l'approbation de ce bulletin"
+  },
+  "grid": {
+    "allSaved": "Tout est enregistré",
+    "saving": "Enregistrement…",
+    "import": "Importer",
+    "exportExcel": "Exporter en Excel",
+    "student": "Élève",
+    "total": "Total",
+    "classAverage": "Moyenne de la classe",
+    "saved": "Enregistré",
+    "error": "Erreur",
+    "autosave": "Les notes s'enregistrent automatiquement • Aucun bouton d'enregistrement",
+    "exceeds": "La note ne peut pas dépasser {max}",
+    "saveFailed": "Échec de l'enregistrement de la note",
+    "excelDownloaded": "Fichier Excel téléchargé",
+    "processing": "Traitement du fichier d'import...",
+    "importFailed": "Échec de l'import du fichier",
+    "imported": "{count, plural, one {Notes importées pour # entrée} other {Notes importées pour # entrées}}",
+    "unmatched": "{count, plural, one {# élève non reconnu} other {# élèves non reconnus}}",
+    "invalid": "{count, plural, one {# note invalide ignorée} other {# notes invalides ignorées}}"
+  },
+  "notifPage": {
+    "title": "Notifications",
+    "unread": "{count, plural, one {Vous avez # notification non lue} other {Vous avez # notifications non lues}}",
+    "caughtUp": "Vous êtes à jour !",
+    "none": "Aucune notification",
+    "noneBody": "Vous êtes à jour !"
+  },
+  "reportErr": {
+    "not_found": "Bulletin introuvable",
+    "published_locked": "Ce bulletin est publié et verrouillé. Demandez à un administrateur de le déverrouiller.",
+    "not_allowed": "Vous n'êtes pas autorisé à effectuer cette action.",
+    "only_class_teacher": "Seul le titulaire de la classe peut soumettre ce bulletin pour approbation.",
+    "only_draft": "Seuls les bulletins en brouillon peuvent être soumis.",
+    "only_principal": "Seul le chef d'établissement peut approuver ce bulletin.",
+    "only_submitted": "Seuls les bulletins soumis peuvent être approuvés.",
+    "only_admin": "Seuls les administrateurs peuvent effectuer cette action.",
+    "needs_approval": "Ce bulletin doit être approuvé par le chef d'établissement avant de pouvoir être verrouillé.",
+    "no_permission": "Vous n'avez peut-être pas l'autorisation de modifier ce bulletin.",
+    "failed": "L'action a échoué. Veuillez réessayer."
   }
 }

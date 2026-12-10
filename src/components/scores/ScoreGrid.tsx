@@ -1,10 +1,11 @@
 'use client'
 
 import { useState, useEffect, useCallback, useRef } from 'react'
+import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import toast from 'react-hot-toast'
-import { debounce, formatScore, cn } from '@/lib/utils'
-import { Save, Download, RefreshCw, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react'
+import { cn } from '@/lib/utils'
+import { Download, CheckCircle2, Loader2 } from 'lucide-react'
 import * as XLSX from 'xlsx'
 import Papa from 'papaparse'
 
@@ -24,6 +25,7 @@ interface Props {
 }
 
 export default function ScoreGrid({ groupId, subjectId, learners, components, subject, existingScores, canImport = false }: Props) {
+  const t = useTranslations('grid')
   const supabase = createClient()
   const [scores, setScores] = useState<ScoreMap>(() => {
     const map: ScoreMap = {}
@@ -37,10 +39,8 @@ export default function ScoreGrid({ groupId, subjectId, learners, components, su
     return map
   })
 
-  // ✅ Sorted components by sequence
   const sortedComponents = [...components].sort((a, b) => a.sequence - b.sequence)
 
-  // ✅ Properly typed save function with useCallback
   const saveScore = useCallback(async (learnerId: string, componentId: string, value: number | null) => {
     setScores(prev => ({
       ...prev,
@@ -53,7 +53,7 @@ export default function ScoreGrid({ groupId, subjectId, learners, components, su
         ...prev,
         [learnerId]: { ...prev[learnerId], [componentId]: { value, status: 'error' } },
       }))
-      toast.error(`Score cannot exceed ${component.max_score}`)
+      toast.error(t('exceeds', { max: component.max_score }))
       return
     }
 
@@ -74,10 +74,10 @@ export default function ScoreGrid({ groupId, subjectId, learners, components, su
       },
     }))
 
-    if (error) toast.error('Failed to save score')
-  }, [supabase, subjectId, components])
+    if (error) toast.error(t('saveFailed'))
+  }, [supabase, subjectId, components, t])
 
-  // ✅ Per-cell debounce with individual timeouts
+  // Per-cell debounce with individual timeouts
   const timeoutRefs = useRef<Record<string, NodeJS.Timeout>>({})
 
   const debouncedSave = useCallback((learnerId: string, componentId: string, value: number | null) => {
@@ -93,7 +93,7 @@ export default function ScoreGrid({ groupId, subjectId, learners, components, su
 
   useEffect(() => {
     return () => {
-      // Cancel ALL pending saves when component unmounts (subject switch)
+      // Cancel all pending saves when the component unmounts (subject switch)
       Object.values(timeoutRefs.current).forEach(clearTimeout)
       timeoutRefs.current = {}
     }
@@ -105,7 +105,6 @@ export default function ScoreGrid({ groupId, subjectId, learners, components, su
       ...prev,
       [learnerId]: { ...prev[learnerId], [componentId]: { value, status: 'idle' } },
     }))
-    // Call debounced save
     debouncedSave(learnerId, componentId, value)
   }
 
@@ -117,7 +116,7 @@ export default function ScoreGrid({ groupId, subjectId, learners, components, su
     return sortedComponents.reduce((sum, c) => sum + c.max_score, 0)
   }
 
-  // ✅ FIXED: Export with sorted components, clean headers (CA1, CA2, Exam, Total)
+  // Export headers stay in English on purpose: the importer matches 'Admission No'.
   function exportToExcel() {
     const rows = learners.map((l, i) => {
       const row: Record<string, unknown> = {
@@ -136,15 +135,14 @@ export default function ScoreGrid({ groupId, subjectId, learners, components, su
     const wb = XLSX.utils.book_new()
     XLSX.utils.book_append_sheet(wb, ws, subject.name.slice(0, 31))
     XLSX.writeFile(wb, `${subject.name}_scores.xlsx`)
-    toast.success('Excel file downloaded')
+    toast.success(t('excelDownloaded'))
   }
 
-  // ✅ Import handler
   async function handleImportFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
     if (!file) return
 
-    const loadingToast = toast.loading('Processing import file...')
+    const loadingToast = toast.loading(t('processing'))
 
     try {
       const rows: any[] = await new Promise((resolve, reject) => {
@@ -165,48 +163,48 @@ export default function ScoreGrid({ groupId, subjectId, learners, components, su
       let invalidScores = 0
 
       for (const row of rows as any[]) {
-        // Try to find student by admission number
         const admNo = row['Admission No'] ?? row['admission_number']
         const learner = learners.find(l => l.admission_number === admNo)
-        if (!learner) { 
-          unmatched++ 
-          continue 
+        if (!learner) {
+          unmatched++
+          continue
         }
 
         for (const c of sortedComponents) {
-          // ✅ Exact match on component name (CA1, CA2, Exam)
+          // Exact match on component name (CA1, CA2, Exam)
           const key = Object.keys(row).find(k => k === c.name)
           if (!key) continue
-          
+
           const raw = row[key]
           if (raw === '' || raw === undefined || raw === null) continue
-          
+
           const value = parseFloat(raw)
           if (isNaN(value)) {
             invalidScores++
             continue
           }
-          
+
           if (value > c.max_score) {
             invalidScores++
             continue
           }
-          
+
           matched++
-          // ✅ Use existing handleChange which triggers debounced save
           handleChange(learner.id, c.id, String(value))
         }
       }
 
       toast.dismiss(loadingToast)
-      toast.success(`Imported scores for ${matched} entries${unmatched > 0 ? `, ${unmatched} students not matched` : ''}${invalidScores > 0 ? `, ${invalidScores} invalid scores skipped` : ''}`)
-      
-      // Reset file input
+      const parts = [t('imported', { count: matched })]
+      if (unmatched > 0) parts.push(t('unmatched', { count: unmatched }))
+      if (invalidScores > 0) parts.push(t('invalid', { count: invalidScores }))
+      toast.success(parts.join(', '))
+
       e.target.value = ''
     } catch (error) {
       toast.dismiss(loadingToast)
       console.error('Import error:', error)
-      toast.error('Failed to import file')
+      toast.error(t('importFailed'))
     }
   }
 
@@ -226,23 +224,23 @@ export default function ScoreGrid({ groupId, subjectId, learners, components, su
             allSaved ? 'text-green-700 bg-green-50' : 'text-amber-700 bg-amber-50'
           )}>
             {allSaved
-              ? <><CheckCircle2 size={12} /> All saved</>
-              : <><Loader2 size={12} className="animate-spin" /> Saving…</>
+              ? <><CheckCircle2 size={12} /> {t('allSaved')}</>
+              : <><Loader2 size={12} className="animate-spin" /> {t('saving')}</>
             }
           </div>
           {canImport && (
             <label className="btn-secondary btn-sm btn cursor-pointer">
-              <Download size={13} /> Import
-              <input 
-                type="file" 
-                accept=".csv,.xlsx,.xls" 
-                className="hidden" 
-                onChange={handleImportFile} 
+              <Download size={13} /> {t('import')}
+              <input
+                type="file"
+                accept=".csv,.xlsx,.xls"
+                className="hidden"
+                onChange={handleImportFile}
               />
             </label>
           )}
           <button onClick={exportToExcel} className="btn-secondary btn-sm btn">
-            <Download size={13} /> Export Excel
+            <Download size={13} /> {t('exportExcel')}
           </button>
         </div>
       </div>
@@ -254,14 +252,14 @@ export default function ScoreGrid({ groupId, subjectId, learners, components, su
             <thead>
               <tr className="border-b border-surface-200 bg-surface-50">
                 <th className="text-left px-4 py-3 text-xs font-semibold text-ink-muted uppercase tracking-wider w-8">#</th>
-                <th className="text-left px-4 py-3 text-xs font-semibold text-ink-muted uppercase tracking-wider min-w-[160px]">Student</th>
+                <th className="text-left px-4 py-3 text-xs font-semibold text-ink-muted uppercase tracking-wider min-w-[160px]">{t('student')}</th>
                 {sortedComponents.map(c => (
                   <th key={c.id} className="px-3 py-3 text-center text-xs font-semibold text-ink-muted uppercase tracking-wider min-w-[80px]">
                     <div>{c.name}</div>
                     <div className="text-[10px] font-normal text-ink-faint">/{c.max_score}</div>
                   </th>
                 ))}
-                <th className="px-4 py-3 text-center text-xs font-semibold text-ink-muted uppercase tracking-wider">Total</th>
+                <th className="px-4 py-3 text-center text-xs font-semibold text-ink-muted uppercase tracking-wider">{t('total')}</th>
                 <th className="px-4 py-3 text-center text-xs font-semibold text-ink-muted uppercase tracking-wider">%</th>
               </tr>
             </thead>
@@ -324,7 +322,7 @@ export default function ScoreGrid({ groupId, subjectId, learners, components, su
             <tfoot>
               <tr className="bg-surface-50 border-t-2 border-surface-200">
                 <td colSpan={2} className="px-4 py-2 text-xs font-semibold text-ink-muted uppercase">
-                  Class average
+                  {t('classAverage')}
                 </td>
                 {sortedComponents.map(c => {
                   const vals = learners
@@ -339,7 +337,7 @@ export default function ScoreGrid({ groupId, subjectId, learners, components, su
                 })}
                 <td className="px-4 py-2 text-center text-xs font-semibold text-ink font-mono">
                   {(() => {
-                    const totals = learners.map(l => getRowTotal(l.id)).filter(t => t > 0)
+                    const totals = learners.map(l => getRowTotal(l.id)).filter(v => v > 0)
                     return totals.length > 0
                       ? (totals.reduce((a, b) => a + b, 0) / totals.length).toFixed(1)
                       : '-'
@@ -354,10 +352,10 @@ export default function ScoreGrid({ groupId, subjectId, learners, components, su
 
       {/* Legend */}
       <div className="flex items-center gap-4 text-xs text-ink-muted">
-        <div className="flex items-center gap-1.5"><div className="w-3 h-3 rounded bg-green-100 border border-green-300" /> Saved</div>
-        <div className="flex items-center gap-1.5"><div className="w-3 h-3 rounded bg-amber-100 border border-amber-300" /> Saving…</div>
-        <div className="flex items-center gap-1.5"><div className="w-3 h-3 rounded bg-red-100 border border-red-300" /> Error</div>
-        <span className="ml-auto">Scores auto-save as you type • No save button needed</span>
+        <div className="flex items-center gap-1.5"><div className="w-3 h-3 rounded bg-green-100 border border-green-300" /> {t('saved')}</div>
+        <div className="flex items-center gap-1.5"><div className="w-3 h-3 rounded bg-amber-100 border border-amber-300" /> {t('saving')}</div>
+        <div className="flex items-center gap-1.5"><div className="w-3 h-3 rounded bg-red-100 border border-red-300" /> {t('error')}</div>
+        <span className="ml-auto">{t('autosave')}</span>
       </div>
     </div>
   )

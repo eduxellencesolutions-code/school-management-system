@@ -85,6 +85,34 @@
     "roleAssigned": {
       "title": "Nuevo rol asignado",
       "body": "Se le ha asignado el rol de {roleName}."
+    },
+    "commissionEarned": {
+      "title": "Comisión ganada",
+      "body": "Ha ganado {amount} de comisión. Pasa por un periodo de retención de {days} días antes de poder retirarse."
+    },
+    "commissionAvailable": {
+      "title": "Comisión ya disponible",
+      "body": "{amount} ha terminado su periodo de retención y ya está disponible para retirar."
+    },
+    "schoolExpiry": {
+      "title": "Escuela en riesgo de caducar",
+      "body": "{school} (gestionada por {rep}) caduca el {date}"
+    },
+    "founding500Expiry": {
+      "title": "Su acceso Founding 500 caducará pronto",
+      "body": "Su acceso Premium Founding 500 caduca el {date}. Elija un plan regular de Eduxellence para seguir usando las funciones Premium."
+    },
+    "resourcePublished": {
+      "title": "Nuevo recurso publicado",
+      "body": "«{title}» ya está disponible en el Centro de recursos."
+    },
+    "passportApproved": {
+      "title": "Foto de pasaporte aprobada",
+      "body": "Su foto de pasaporte ha sido aprobada. Su cuenta de Representante ya está totalmente verificada."
+    },
+    "founding500Welcome": {
+      "title": "¡Bienvenido a Founding 500!",
+      "body": "Su escuela es la Escuela Fundadora n.º {number} de 500. Tiene acceso Premium completo hasta el {date} (fin del trimestre actual)."
     }
   },
   "landing": {
@@ -885,5 +913,177 @@
     "pendingReview": "{count} pendientes de revisión",
     "confirmedBadge": "{count} confirmados",
     "noModules": "Aún no tiene módulos asignados."
+  },
+  "classesPage": {
+    "title": "Clases",
+    "subInstitution": "Gestione todas las clases de {org}",
+    "orgFallback": "su organización",
+    "subAssigned": "Clases asignadas a usted",
+    "subSolo": "Gestione sus clases personales",
+    "newClass": "Nueva clase",
+    "deleted": "¡Clase eliminada correctamente!",
+    "hasStudents": "No se puede eliminar la clase: aún hay estudiantes matriculados.",
+    "deleteFailed": "No se pudo eliminar la clase. Inténtelo de nuevo.",
+    "active": "Activa",
+    "inactive": "Inactiva",
+    "students": "{count, plural, one {# estudiante} other {# estudiantes}}",
+    "subjects": "{count, plural, one {# asignatura} other {# asignaturas}}",
+    "teacher": "Docente: {name}",
+    "scores": "Calificaciones",
+    "view": "Ver",
+    "manage": "Gestionar",
+    "noneAssigned": "Aún no tiene clases asignadas",
+    "noneYet": "Aún no hay clases",
+    "noneAssignedBody": "Todavía no se le ha asignado ninguna clase. Contacte con el administrador de su escuela.",
+    "noneYetBody": "Cree su primera clase para empezar a matricular estudiantes y registrar calificaciones.",
+    "createFirst": "Crear la primera clase",
+    "wentWrong": "Algo salió mal",
+    "tryRefresh": "Intente actualizar la página.",
+    "tryAgain": "Reintentar",
+    "unknownError": "Error desconocido"
+  },
+  "studentsPage": {
+    "title": "Estudiantes",
+    "found": "{count, plural, one {# estudiante encontrado} other {# estudiantes encontrados}}",
+    "importCsv": "Importar CSV",
+    "addStudent": "Añadir estudiante",
+    "msgDeleted": "¡Estudiante eliminado correctamente!",
+    "msgAdded": "¡Estudiante añadido correctamente!",
+    "msgDeleteFailed": "No se pudo eliminar al estudiante. Inténtelo de nuevo.",
+    "msgUnexpected": "Algo salió mal. Inténtelo de nuevo.",
+    "msgNoId": "El identificador del estudiante es obligatorio.",
+    "msgNoClass": "Seleccione una clase.",
+    "msgMissingName": "El nombre y el apellido son obligatorios.",
+    "msgAdmExists": "El número de matrícula ya existe. Use un número de matrícula único.",
+    "msgAddFailed": "No se pudo añadir al estudiante. Inténtelo de nuevo.",
+    "colStudent": "Estudiante",
+    "colAdm": "N.º de matrícula",
+    "colClass": "Clase",
+    "colGender": "Género",
+    "colEnrolled": "Matriculado",
+    "male": "Masculino",
+    "female": "Femenino",
+    "other": "Otro",
+    "view": "Ver",
+    "none": "Aún no hay estudiantes",
+    "noneBody": "Añada estudiantes uno por uno o impórtelos todos a la vez con un archivo CSV.",
+    "importShort": "Importar CSV",
+    "addShort": "Añadir estudiante",
+    "noneAssigned": "Aún no tiene estudiantes asignados."
+  },
+  "scoresPage": {
+    "title": "Registro de calificaciones",
+    "subMixed": "Registre las calificaciones de sus clases y asignaturas asignadas",
+    "subSelect": "Seleccione una clase y una asignatura para empezar a registrar calificaciones",
+    "noStudents": "Aún no hay estudiantes matriculados en esta clase.",
+    "enrol": "Matricular estudiantes",
+    "expired": "Suscripción caducada — modo de solo lectura",
+    "colStudent": "Estudiante",
+    "noSubjects": "No tiene asignaturas disponibles en esta clase.",
+    "selectClass": "Seleccione una clase arriba para empezar a registrar calificaciones."
+  },
+  "reportsPage": {
+    "title": "Boletines",
+    "help": "Revise resultados, genere cuadros de resultados y boletines.",
+    "subtitle": "Consulte y gestione todos los boletines generados",
+    "generate": "Generar nuevo boletín",
+    "archive": "Ver archivo",
+    "trash": "Ver papelera",
+    "total": "Total de boletines",
+    "ready": "Listos",
+    "processing": "En proceso",
+    "failed": "Fallidos",
+    "myReports": "Mis boletines",
+    "pending": "Pendientes de aprobación",
+    "allReports": "Todos los boletines",
+    "count": "{count, plural, one {# boletín} other {# boletines}}",
+    "awaitingCount": "{count, plural, one {# boletín espera su revisión} other {# boletines esperan su revisión}}",
+    "noReports": "No hay boletines que mostrar.",
+    "noPending": "No hay boletines pendientes de su aprobación.",
+    "createdBy": "Creado por {name}",
+    "download": "Descargar",
+    "view": "Ver",
+    "status": {
+      "ready": "Listo",
+      "processing": "En proceso",
+      "failed": "Fallido",
+      "pending": "Pendiente"
+    },
+    "reportStatus": {
+      "draft": "Borrador",
+      "submitted": "Pendiente de aprobación",
+      "approved": "Aprobado — listo para bloquear",
+      "published": "Publicado",
+      "archived": "Archivado"
+    }
+  },
+  "comp": {
+    "delete": "Eliminar",
+    "deleting": "Eliminando...",
+    "needHelp": "¿Necesita ayuda?",
+    "openGuide": "Abrir la guía de configuración →",
+    "allClasses": "Todas las clases",
+    "selectClass": "Seleccione una clase…",
+    "selectSubject": "Seleccione una asignatura…",
+    "class": "Clase",
+    "subject": "Asignatura",
+    "yourSubject": "(Su asignatura asignada)",
+    "roleAdmin": "Administrador",
+    "roleClassTeacher": "Tutor de clase",
+    "roleSubjectTeacher": "Docente de asignatura",
+    "roleSolo": "Docente independiente",
+    "deleteClassConfirm": "⚠️ ¿Eliminar la clase «{name}»?\n\nSe eliminará de forma permanente la clase y todas sus asignaturas. Los estudiantes matriculados en esta clase deberán ser reasignados.",
+    "deleteStudentConfirm": "⚠️ ¿Eliminar al estudiante «{name}»?\n\nSe eliminará de forma permanente al estudiante y todas sus calificaciones. Esta acción no se puede deshacer.",
+    "reportPermConfirm": "¿Seguro que desea eliminar de forma permanente el boletín de «{name}»? Esta acción no se puede deshacer.",
+    "reportTrashConfirm": "¿Mover el boletín de «{name}» a la papelera? Un administrador podrá restaurarlo.",
+    "reportDeleteFailed": "No se pudo eliminar el boletín",
+    "reportDeletedPerm": "Boletín eliminado de forma permanente",
+    "reportTrashed": "Boletín movido a la papelera",
+    "reportDeleteError": "No se pudo eliminar el boletín. Inténtelo de nuevo.",
+    "approve": "Aprobar",
+    "approving": "Aprobando...",
+    "approved": "¡Boletín aprobado correctamente!",
+    "approveFailed": "No se pudo aprobar el boletín",
+    "approveError": "Algo salió mal al aprobar este boletín"
+  },
+  "grid": {
+    "allSaved": "Todo guardado",
+    "saving": "Guardando…",
+    "import": "Importar",
+    "exportExcel": "Exportar a Excel",
+    "student": "Estudiante",
+    "total": "Total",
+    "classAverage": "Promedio de la clase",
+    "saved": "Guardado",
+    "error": "Error",
+    "autosave": "Las calificaciones se guardan solas • No hace falta botón de guardar",
+    "exceeds": "La calificación no puede superar {max}",
+    "saveFailed": "No se pudo guardar la calificación",
+    "excelDownloaded": "Archivo de Excel descargado",
+    "processing": "Procesando el archivo de importación...",
+    "importFailed": "No se pudo importar el archivo",
+    "imported": "{count, plural, one {Calificaciones importadas para # entrada} other {Calificaciones importadas para # entradas}}",
+    "unmatched": "{count, plural, one {# estudiante no encontrado} other {# estudiantes no encontrados}}",
+    "invalid": "{count, plural, one {# calificación no válida omitida} other {# calificaciones no válidas omitidas}}"
+  },
+  "notifPage": {
+    "title": "Notificaciones",
+    "unread": "{count, plural, one {Tiene # notificación sin leer} other {Tiene # notificaciones sin leer}}",
+    "caughtUp": "¡Está al día!",
+    "none": "No hay notificaciones",
+    "noneBody": "¡Está al día!"
+  },
+  "reportErr": {
+    "not_found": "Boletín no encontrado",
+    "published_locked": "Este boletín está publicado y bloqueado. Pida a un administrador que lo desbloquee.",
+    "not_allowed": "No tiene permiso para hacer esto.",
+    "only_class_teacher": "Solo el tutor de la clase puede enviar este boletín para su aprobación.",
+    "only_draft": "Solo se pueden enviar boletines en borrador.",
+    "only_principal": "Solo el director puede aprobar este boletín.",
+    "only_submitted": "Solo se pueden aprobar boletines enviados.",
+    "only_admin": "Solo los administradores pueden hacer esto.",
+    "needs_approval": "Este boletín debe ser aprobado por el director antes de poder bloquearse.",
+    "no_permission": "Es posible que no tenga permiso para actualizar este boletín.",
+    "failed": "La acción falló. Inténtelo de nuevo."
   }
 }
