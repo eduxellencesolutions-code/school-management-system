@@ -9,7 +9,7 @@ import SiteFooter from '@/components/brand/SiteFooter'
 import { getSupportConfig } from '@/lib/support/getSupportConfig'
 import '@/styles/globals.css'
 
-// ✅ Google Fonts using Next.js built-in optimization
+// Google Fonts using Next.js built-in optimization
 const inter = Inter({
   subsets: ['latin'],
   variable: '--font-inter',
@@ -21,7 +21,7 @@ const jetbrainsMono = JetBrains_Mono({
   display: 'swap',
 })
 
-// ✅ Comprehensive SEO Metadata configuration
+// Comprehensive SEO Metadata configuration
 export const metadata: Metadata = {
   metadataBase: new URL('https://results.eduxellence.org'),
   title: {
@@ -100,15 +100,15 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={locale} className={`${inter.variable} ${jetbrainsMono.variable}`}>
       <body className="overflow-x-hidden w-full max-w-[100vw]">
-        {/* ✅ Global Announcement Ticker */}
-        <AnnouncementTicker />
-        {/* ✅ Tawk.to live chat (platform or tenant) */}
-        {support.mode === 'platform' && <TawkWidget />}
-        {support.mode === 'tenant' && <TawkWidget propertyId={support.propertyId} widgetId={support.widgetId} />}
-        <NextIntlClientProvider messages={messages}>
+        <NextIntlClientProvider locale={locale} messages={messages}>
+          {/* Global Announcement Ticker */}
+          <AnnouncementTicker />
+          {/* Tawk.to live chat (platform or tenant) */}
+          {support.mode === 'platform' && <TawkWidget />}
+          {support.mode === 'tenant' && <TawkWidget propertyId={support.propertyId} widgetId={support.widgetId} />}
           {children}
+          <SiteFooter />
         </NextIntlClientProvider>
-        <SiteFooter />
         <Toaster
           position="top-right"
           toastOptions={{

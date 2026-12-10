@@ -82,7 +82,10 @@ const PLANS = [
 
 export default async function LandingPage() {
   const t = await getTranslations('landing')
-  const list = (key: string) => t.raw(key) as string[]
+  const list = (key: string): string[] => {
+  const v = t.raw(key) as unknown
+  return Array.isArray(v) ? (v as string[]) : []
+}
 
   const ecosystem = [
     ...FEATURES.slice(0, 4).map((f) => ({ icon: f.icon, title: t(`features.${f.id}.title`) })),
