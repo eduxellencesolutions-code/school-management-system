@@ -6,13 +6,12 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 function base64Decode(input: string): string {
-  // Handle both base64 and base64url
   const normalized = input.replace(/-/g, "+").replace(/_/g, "/");
   return Buffer.from(normalized, "base64").toString("utf8");
 }
 
 export async function GET() {
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
   const allCookies = cookieStore.getAll();
   const names = allCookies.map((c) => c.name);
 
@@ -33,9 +32,10 @@ export async function GET() {
   }
 
   // Reassemble if chunked (.0, .1, .2, ...)
-  const baseName = authCookieNames
-    .filter((n) => !n.match(/\.\d+$/))
-    .sort((a, b) => b.length - a.length)[0] ||
+  const baseName =
+    authCookieNames
+      .filter((n) => !n.match(/\.\d+$/))
+      .sort((a, b) => b.length - a.length)[0] ||
     authCookieNames[0].replace(/\.\d+$/, "");
 
   const isChunked = authCookieNames.some((n) => n.startsWith(baseName + "."));
@@ -84,7 +84,6 @@ export async function GET() {
       });
     }
 
-    // Some formats wrap session in an array
     if (Array.isArray(session) && session[0]?.access_token) {
       return NextResponse.json({
         success: true,
@@ -107,7 +106,6 @@ export async function GET() {
       { status: 401 },
     );
   } catch {
-    // Fall back to plain JSON (older Supabase format)
     try {
       const session = JSON.parse(raw);
       if (session?.access_token) {
