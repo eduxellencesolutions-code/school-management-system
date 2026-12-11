@@ -2,8 +2,6 @@ export type BillingCycle = 'termly' | 'annual'
 export type Currency = 'NGN' | 'USD'
 export type PaidPlan = 'small_school' | 'standard_school' | 'premium_school' | 'solo_teacher_pro'
 
-// Amounts are in the currency's smallest whole unit for display,
-// converted to kobo/cents at checkout time by each provider wrapper.
 export const PRICING: Record<PaidPlan, Record<Currency, Record<BillingCycle, number>>> = {
   small_school: {
     NGN: { termly: 15000, annual: 42000 },
@@ -24,17 +22,15 @@ export const PRICING: Record<PaidPlan, Record<Currency, Record<BillingCycle, num
 }
 
 export function getPrice(plan: PaidPlan, currency: Currency, cycle: BillingCycle): number {
-  return PRICING[plan][currency][cycle]
+  // Guard: 'free' and unknown plans have no price (they're already paid or free)
+  // Returning 0 lets the UI render safely; PlanUpgradeCard is not shown for free plans anyway.
+  return PRICING[plan]?.[currency]?.[cycle] ?? 0
 }
 
-// Approximate cycle length used to compute subscription_expires_at.
-// 1 term ≈ 1/3 of a school year.
 export function getCycleDurationDays(cycle: BillingCycle): number {
   return cycle === 'annual' ? 365 : 122
 }
 
-// ✅ Dynamically computed savings — never hardcode a percentage.
-// Compares the annual price against what 3 terms would cost if paid termly.
 export function getAnnualSavingsPercent(plan: PaidPlan, currency: Currency): number {
   const termly = getPrice(plan, currency, 'termly')
   const annual = getPrice(plan, currency, 'annual')
