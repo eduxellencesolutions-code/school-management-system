@@ -42,6 +42,15 @@ const styles = StyleSheet.create({
   metaFooterText: { fontSize: 6, color: muted, textAlign: 'center' },
 })
 
+// English defaults, used when no labels are passed in
+export const DEFAULT_ATT_LABELS: Record<string, string> = {
+  reportTitle: 'STUDENT ATTENDANCE REPORT', class: 'Class', classTeacher: 'Class Teacher', registeredStudents: 'Registered Students',
+  totalStudents: 'Total Students', totalSchoolDays: 'Total School Days', avgAttendance: 'Average Attendance', below80: 'Below 80% Attendance',
+  student: 'Student', admNo: 'Adm. No.', present: 'Present', absent: 'Absent', late: 'Late', attPct: 'Attendance %',
+  preparedBy: 'Prepared by', headSig: 'Head Teacher / Principal Signature', stamp: 'School Stamp',
+  footer: 'EDUXELLENCE RESULTS \u00B7 Generated electronically by Eduxellence Results on {date}',
+}
+
 interface StudentRow {
   learner_id: string
   first_name: string
@@ -64,9 +73,15 @@ interface Props {
   preparedByName?: string
   preparedByTitle?: string
   generatedDate?: string
+  labels?: Record<string, string>
+  locale?: string
 }
 
-export function AttendanceReportPDF({ school, classInfo, term, period, schoolDays, students, preparedByName, preparedByTitle, generatedDate }: Props) {
+export function AttendanceReportPDF({ school, classInfo, term, period, schoolDays, students, preparedByName, preparedByTitle, generatedDate, labels, locale }: Props) {
+  const L = { ...DEFAULT_ATT_LABELS, ...(labels ?? {}) }
+  const loc = locale ?? 'en-NG'
+  const dash = '\u2014'
+
   const withPercentage = students.filter(s => s.attendance_percentage !== null)
   const avgAttendance = withPercentage.length > 0
     ? withPercentage.reduce((sum, s) => sum + (s.attendance_percentage ?? 0), 0) / withPercentage.length
@@ -74,6 +89,7 @@ export function AttendanceReportPDF({ school, classInfo, term, period, schoolDay
   const below80 = withPercentage.filter(s => (s.attendance_percentage ?? 100) < 80).length
 
   const classLabel = [classInfo.section, classInfo.name, classInfo.arm].filter(Boolean).join(' ')
+  const generated = (generatedDate ? new Date(generatedDate) : new Date()).toLocaleDateString(loc)
 
   return (
     <Document>
@@ -84,42 +100,42 @@ export function AttendanceReportPDF({ school, classInfo, term, period, schoolDay
           {school.address && <Text style={styles.schoolAddress}>{school.address}</Text>}
         </View>
 
-        <Text style={styles.reportTitle}>STUDENT ATTENDANCE REPORT</Text>
+        <Text style={styles.reportTitle}>{L.reportTitle}</Text>
         <Text style={styles.reportSubtitle}>
-          {term.session_name} — {term.term_name} · {new Date(period.start_date).toLocaleDateString('en-NG')} to {new Date(period.end_date).toLocaleDateString('en-NG')}
+          {term.session_name} {dash} {term.term_name} {'\u00B7'} {new Date(period.start_date).toLocaleDateString(loc)} {'\u2192'} {new Date(period.end_date).toLocaleDateString(loc)}
         </Text>
 
         <View style={styles.infoBox}>
-          <View style={styles.infoItem}><Text style={styles.infoLabel}>Class</Text><Text style={styles.infoValue}>{classLabel}</Text></View>
-          <View style={styles.infoItem}><Text style={styles.infoLabel}>Class Teacher</Text><Text style={styles.infoValue}>{classInfo.class_teacher_name ?? '—'}</Text></View>
-          <View style={styles.infoItem}><Text style={styles.infoLabel}>Registered Students</Text><Text style={styles.infoValue}>{classInfo.registered_students}</Text></View>
+          <View style={styles.infoItem}><Text style={styles.infoLabel}>{L.class}</Text><Text style={styles.infoValue}>{classLabel}</Text></View>
+          <View style={styles.infoItem}><Text style={styles.infoLabel}>{L.classTeacher}</Text><Text style={styles.infoValue}>{classInfo.class_teacher_name ?? dash}</Text></View>
+          <View style={styles.infoItem}><Text style={styles.infoLabel}>{L.registeredStudents}</Text><Text style={styles.infoValue}>{classInfo.registered_students}</Text></View>
         </View>
 
         <View style={styles.summary}>
-          <View style={styles.summaryItem}><Text style={styles.summaryValue}>{students.length}</Text><Text style={styles.summaryLabel}>Total Students</Text></View>
-          <View style={styles.summaryItem}><Text style={styles.summaryValue}>{schoolDays}</Text><Text style={styles.summaryLabel}>Total School Days</Text></View>
-          <View style={styles.summaryItem}><Text style={styles.summaryValue}>{avgAttendance.toFixed(1)}%</Text><Text style={styles.summaryLabel}>Average Attendance</Text></View>
-          <View style={styles.summaryItem}><Text style={[styles.summaryValue, below80 > 0 ? { color: '#991B1B' } : {}]}>{below80}</Text><Text style={styles.summaryLabel}>Below 80% Attendance</Text></View>
+          <View style={styles.summaryItem}><Text style={styles.summaryValue}>{students.length}</Text><Text style={styles.summaryLabel}>{L.totalStudents}</Text></View>
+          <View style={styles.summaryItem}><Text style={styles.summaryValue}>{schoolDays}</Text><Text style={styles.summaryLabel}>{L.totalSchoolDays}</Text></View>
+          <View style={styles.summaryItem}><Text style={styles.summaryValue}>{avgAttendance.toFixed(1)}%</Text><Text style={styles.summaryLabel}>{L.avgAttendance}</Text></View>
+          <View style={styles.summaryItem}><Text style={[styles.summaryValue, below80 > 0 ? { color: '#991B1B' } : {}]}>{below80}</Text><Text style={styles.summaryLabel}>{L.below80}</Text></View>
         </View>
 
         <View style={styles.table}>
           <View style={styles.tableHeader}>
-            <Text style={[styles.tableHeaderCellLeft, { width: '30%' }]}>Student</Text>
-            <Text style={[styles.tableHeaderCell, { width: '16%' }]}>Adm. No.</Text>
-            <Text style={[styles.tableHeaderCell, { width: '13%' }]}>Present</Text>
-            <Text style={[styles.tableHeaderCell, { width: '13%' }]}>Absent</Text>
-            <Text style={[styles.tableHeaderCell, { width: '13%' }]}>Late</Text>
-            <Text style={[styles.tableHeaderCell, { width: '15%' }]}>Attendance %</Text>
+            <Text style={[styles.tableHeaderCellLeft, { width: '30%' }]}>{L.student}</Text>
+            <Text style={[styles.tableHeaderCell, { width: '16%' }]}>{L.admNo}</Text>
+            <Text style={[styles.tableHeaderCell, { width: '13%' }]}>{L.present}</Text>
+            <Text style={[styles.tableHeaderCell, { width: '13%' }]}>{L.absent}</Text>
+            <Text style={[styles.tableHeaderCell, { width: '13%' }]}>{L.late}</Text>
+            <Text style={[styles.tableHeaderCell, { width: '15%' }]}>{L.attPct}</Text>
           </View>
           {students.map((s, idx) => (
             <View key={s.learner_id} style={idx % 2 === 0 ? styles.tableRow : styles.tableRowAlt}>
               <Text style={[styles.cellName, { width: '30%' }]}>{s.last_name} {s.first_name}</Text>
-              <Text style={[styles.cell, { width: '16%' }]}>{s.admission_number ?? '—'}</Text>
+              <Text style={[styles.cell, { width: '16%' }]}>{s.admission_number ?? dash}</Text>
               <Text style={[styles.cell, { width: '13%' }]}>{s.days_present}</Text>
               <Text style={[styles.cell, { width: '13%' }]}>{s.days_absent}</Text>
               <Text style={[styles.cell, { width: '13%' }]}>{s.days_late}</Text>
               <Text style={[s.attendance_percentage !== null && s.attendance_percentage < 80 ? styles.cellFlag : styles.cell, { width: '15%' }]}>
-                {s.attendance_percentage !== null ? `${s.attendance_percentage}%` : '—'}
+                {s.attendance_percentage !== null ? `${s.attendance_percentage}%` : dash}
               </Text>
             </View>
           ))}
@@ -128,23 +144,21 @@ export function AttendanceReportPDF({ school, classInfo, term, period, schoolDay
         <View style={styles.footerInstitution}>
           <View style={styles.sigBlock}>
             <View style={styles.sigLine} />
-            <Text style={styles.sigLabel}>Prepared by</Text>
-            <Text style={styles.sigTitle}>{preparedByName ?? '—'}{preparedByTitle ? ` · ${preparedByTitle}` : ''}</Text>
+            <Text style={styles.sigLabel}>{L.preparedBy}</Text>
+            <Text style={styles.sigTitle}>{preparedByName ?? dash}{preparedByTitle ? ` \u00B7 ${preparedByTitle}` : ''}</Text>
           </View>
           <View style={styles.sigBlock}>
             <View style={styles.sigLine} />
-            <Text style={styles.sigLabel}>Head Teacher / Principal Signature</Text>
+            <Text style={styles.sigLabel}>{L.headSig}</Text>
           </View>
           <View style={styles.sigBlock}>
             <View style={styles.sigLine} />
-            <Text style={styles.sigLabel}>School Stamp</Text>
+            <Text style={styles.sigLabel}>{L.stamp}</Text>
           </View>
         </View>
 
         <View style={styles.metaFooter}>
-          <Text style={styles.metaFooterText}>
-            EDUXELLENCE RESULTS · Generated electronically by Eduxellence Results on {(generatedDate ? new Date(generatedDate) : new Date()).toLocaleDateString('en-NG')}
-          </Text>
+          <Text style={styles.metaFooterText}>{L.footer.replace('{date}', generated)}</Text>
         </View>
       </Page>
     </Document>

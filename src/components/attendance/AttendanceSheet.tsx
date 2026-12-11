@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { useTranslations } from 'next-intl'
 import { CheckCircle2, XCircle, Clock, Loader2 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 
@@ -25,6 +26,7 @@ interface Props {
 }
 
 export default function AttendanceSheet({ classes, termId, sessionId }: Props) {
+  const t = useTranslations('attend')
   const supabase = createClient()
   const [groupId, setGroupId] = useState(classes[0]?.id ?? '')
   const [date, setDate] = useState(new Date().toISOString().split('T')[0])
@@ -49,7 +51,7 @@ export default function AttendanceSheet({ classes, termId, sessionId }: Props) {
       .order('last_name')
       .then(({ data, error: fetchError }) => {
         if (fetchError) {
-          setError('Could not load students for this class.')
+          setError(t('loadFail'))
           setLearners([])
         } else {
           setLearners(data ?? [])
@@ -61,6 +63,7 @@ export default function AttendanceSheet({ classes, termId, sessionId }: Props) {
         }
         setLoading(false)
       })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [groupId])
 
   function setStatus(learnerId: string, status: Status) {
@@ -94,7 +97,8 @@ export default function AttendanceSheet({ classes, termId, sessionId }: Props) {
     if (data.success) {
       setSaved(true)
     } else {
-      setError(data.error ?? 'Failed to save attendance.')
+      if (data.error) console.error('Attendance save error:', data.error)
+      setError(t('saveFail'))
     }
     setSaving(false)
   }
@@ -118,16 +122,16 @@ export default function AttendanceSheet({ classes, termId, sessionId }: Props) {
           className="border border-surface-200 rounded px-2 py-1.5 text-sm"
         />
         <button onClick={markAllPresent} className="btn-secondary btn-sm btn ml-auto">
-          Mark all present
+          {t('markAll')}
         </button>
       </div>
 
       {loading ? (
         <div className="p-8 text-center text-sm text-ink-muted flex items-center justify-center gap-2">
-          <Loader2 size={16} className="animate-spin" /> Loading students...
+          <Loader2 size={16} className="animate-spin" /> {t('loading')}
         </div>
       ) : learners.length === 0 ? (
-        <div className="p-8 text-center text-sm text-ink-muted">No students in this class.</div>
+        <div className="p-8 text-center text-sm text-ink-muted">{t('noStudents')}</div>
       ) : (
         <div className="divide-y divide-surface-100">
           {learners.map((l) => (
@@ -145,7 +149,7 @@ export default function AttendanceSheet({ classes, termId, sessionId }: Props) {
                     statuses[l.id] === 'present' ? 'bg-green-100 text-green-700' : 'btn-secondary'
                   }`}
                 >
-                  <CheckCircle2 size={13} /> Present
+                  <CheckCircle2 size={13} /> {t('present')}
                 </button>
                 <button
                   onClick={() => setStatus(l.id, 'late')}
@@ -153,7 +157,7 @@ export default function AttendanceSheet({ classes, termId, sessionId }: Props) {
                     statuses[l.id] === 'late' ? 'bg-amber-100 text-amber-700' : 'btn-secondary'
                   }`}
                 >
-                  <Clock size={13} /> Late
+                  <Clock size={13} /> {t('late')}
                 </button>
                 <button
                   onClick={() => setStatus(l.id, 'absent')}
@@ -161,7 +165,7 @@ export default function AttendanceSheet({ classes, termId, sessionId }: Props) {
                     statuses[l.id] === 'absent' ? 'bg-red-100 text-red-700' : 'btn-secondary'
                   }`}
                 >
-                  <XCircle size={13} /> Absent
+                  <XCircle size={13} /> {t('absent')}
                 </button>
               </div>
             </div>
@@ -171,13 +175,13 @@ export default function AttendanceSheet({ classes, termId, sessionId }: Props) {
 
       <div className="px-5 py-4 border-t border-surface-100 flex items-center justify-between">
         {error && <p className="text-xs text-red-600">{error}</p>}
-        {saved && <p className="text-xs text-green-600">Attendance saved.</p>}
+        {saved && <p className="text-xs text-green-600">{t('saved')}</p>}
         <button
           onClick={save}
           disabled={saving || learners.length === 0}
           className="btn-primary btn ml-auto"
         >
-          {saving ? 'Saving...' : 'Save Attendance'}
+          {saving ? t('saving') : t('save')}
         </button>
       </div>
     </div>

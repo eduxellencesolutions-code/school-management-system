@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
+import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { generateReport } from '@/app/(dashboard)/reports/actions'
 import { ArrowLeft, Loader2, FileText, CheckCircle, AlertCircle, Users, BookOpen } from 'lucide-react'
@@ -13,6 +14,7 @@ interface Subject { id: string; name: string; code?: string; template_id: string
 interface Term { id: string; name: string; session_name?: string }
 
 export default function GenerateReportPage() {
+  const t = useTranslations('genReport')
   const router = useRouter()
   const searchParams = useSearchParams()
   const preSelectedClassId = searchParams.get('class')
@@ -47,11 +49,11 @@ export default function GenerateReportPage() {
       let classData: { id: string; name: string }[] | null = null
 
       if (orgId && isAdmin) {
-        // ✅ Admin sees all classes in the organization
+        // Admin sees all classes in the organization
         const res = await supabase.from('groups').select('id, name').eq('organization_id', orgId).eq('is_active', true).order('name')
         classData = res.data
       } else if (orgId && !isAdmin) {
-        // ✅ Non-admin teacher: only classes where they are the CLASS TEACHER
+        // Non-admin teacher: only classes where they are the CLASS TEACHER
         const { data: assignments } = await supabase
           .from('teacher_assignments')
           .select('class_id')
@@ -66,7 +68,7 @@ export default function GenerateReportPage() {
           classData = []
         }
       } else {
-        // ✅ Solo teacher: only their own classes
+        // Solo teacher: only their own classes
         const res = await supabase.from('groups').select('id, name').eq('instructor_id', userData.user.id).eq('is_active', true).order('name')
         classData = res.data
       }
@@ -79,7 +81,7 @@ export default function GenerateReportPage() {
         if (org?.current_term_id) {
           const { data: term } = await supabase.from('terms').select('id, name, session:academic_sessions(name)').eq('id', org.current_term_id).single()
           setCurrentTermId(term?.id ?? null)
-          setCurrentTermName(term ? `${(term.session as any)?.name ?? ''} — ${term.name}` : null)
+          setCurrentTermName(term ? `${(term.session as any)?.name ?? ''} \u2014 ${term.name}` : null)
         }
       } else {
         const { data: sessionsData } = await supabase
@@ -88,9 +90,9 @@ export default function GenerateReportPage() {
         if (sessionIds.length > 0) {
           const { data: termsData } = await supabase
             .from('terms').select('id, name, session_id').in('session_id', sessionIds).order('name')
-          const enriched = (termsData ?? []).map(t => ({
-            id: t.id, name: t.name,
-            session_name: sessionsData?.find(s => s.id === t.session_id)?.name,
+          const enriched = (termsData ?? []).map(tm => ({
+            id: tm.id, name: tm.name,
+            session_name: sessionsData?.find(s => s.id === tm.session_id)?.name,
           }))
           setTerms(enriched)
         }
@@ -100,6 +102,7 @@ export default function GenerateReportPage() {
       setLoading(false)
     }
     init()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   useEffect(() => {
@@ -142,24 +145,25 @@ export default function GenerateReportPage() {
         setSubjects(subjectsWithStats)
         setHasScores(scoresData.length > 0)
       } catch {
-        toast.error('Failed to load class data')
+        toast.error(t('loadFail'))
       } finally {
         setLoading(false)
       }
     }
     fetchClassData()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedClass])
 
   const missingTemplates = subjects.filter(s => !s.template_id)
 
   async function handleGenerateReport() {
-    if (!selectedClass) { toast.error('Please select a class'); return }
+    if (!selectedClass) { toast.error(t('errSelectClass')); return }
     if (missingTemplates.length > 0) {
-      toast.error(`Assign a template to: ${missingTemplates.map(s => s.name).join(', ')}`)
+      toast.error(t('errTemplates', { names: missingTemplates.map(s => s.name).join(', ') }))
       return
     }
     if (!isInstitution && !selectedTermId) {
-      toast.error('Please select a term')
+      toast.error(t('errSelectTerm'))
       return
     }
 
@@ -173,19 +177,31 @@ export default function GenerateReportPage() {
     setGenerating(false)
 
     if (!result.success) {
-      toast.error(result.message || 'Failed to generate report')
+      // The server message is English; show it only as a secondary detail in the console
+      if (result.message) console.error('Generate report:', result.message)
+      toast.error(t('genFail'))
       return
     }
 
-    toast.success('Report generated!')
+    toast.success(t('generated'))
     router.push(`/reports/${result.reportId}`)
   }
+
+  const settingsAcademic = (chunks: React.ReactNode) => (
+    <Link href="/settings/academic" className="underline">{chunks}</Link>
+  )
+  const settingsAcademicBlue = (chunks: React.ReactNode) => (
+    <Link href="/settings/academic" className="text-brand-500 hover:underline">{chunks}</Link>
+  )
+  const settingsSubjects = (chunks: React.ReactNode) => (
+    <Link href="/settings/subjects" className="underline">{chunks}</Link>
+  )
 
   if (loading && classes.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh]">
         <Loader2 size={40} className="animate-spin text-brand-500 mb-4" />
-        <p className="text-ink-muted">Loading classes...</p>
+        <p className="text-ink-muted">{t('loadingClasses')}</p>
       </div>
     )
   }
@@ -195,38 +211,35 @@ export default function GenerateReportPage() {
       <div className="flex items-center justify-between">
         <div>
           <Link href="/reports" className="text-sm text-ink-muted hover:text-brand-500 flex items-center gap-1 mb-1">
-            <ArrowLeft size={14} /> Back to reports
+            <ArrowLeft size={14} /> {t('back')}
           </Link>
-          <h1 className="page-title">Generate Report</h1>
-          <p className="page-subtitle">Review scores and generate a class broadsheet</p>
+          <h1 className="page-title">{t('title')}</h1>
+          <p className="page-subtitle">{t('subtitle')}</p>
         </div>
       </div>
 
       {isInstitution ? (
         currentTermName ? (
           <div className="card p-4 bg-brand-50 border-brand-200 flex items-center justify-between">
-            <p className="text-sm text-ink">Generating for term: <strong>{currentTermName}</strong></p>
-            <Link href="/settings/academic" className="text-xs text-brand-600 hover:underline">Change term</Link>
+            <p className="text-sm text-ink">
+              {t.rich('generatingFor', { term: currentTermName, b: (chunks) => <strong>{chunks}</strong> })}
+            </p>
+            <Link href="/settings/academic" className="text-xs text-brand-600 hover:underline">{t('changeTerm')}</Link>
           </div>
         ) : (
           <div className="card p-4 bg-amber-50 border-amber-200">
-            <p className="text-sm text-amber-700">
-              No current term set. Ask your administrator to set one in{' '}
-              <Link href="/settings/academic" className="underline">Settings → Academic Periods</Link>.
-            </p>
+            <p className="text-sm text-amber-700">{t.rich('noTermSet', { a: settingsAcademic })}</p>
           </div>
         )
       ) : (
         <div className="card p-4">
-          <label className="block text-xs font-medium text-ink mb-1">Term</label>
+          <label className="block text-xs font-medium text-ink mb-1">{t('term')}</label>
           {terms.length === 0 ? (
-            <p className="text-sm text-ink-muted">
-              No terms set up yet. <Link href="/settings/academic" className="text-brand-500 hover:underline">Add one first</Link>.
-            </p>
+            <p className="text-sm text-ink-muted">{t.rich('noTerms', { a: settingsAcademicBlue })}</p>
           ) : (
             <select value={selectedTermId} onChange={e => setSelectedTermId(e.target.value)} className="input max-w-xs">
-              <option value="">Select a term…</option>
-              {terms.map(t => <option key={t.id} value={t.id}>{t.session_name} — {t.name}</option>)}
+              <option value="">{t('selectTerm')}</option>
+              {terms.map(tm => <option key={tm.id} value={tm.id}>{tm.session_name} {'\u2014'} {tm.name}</option>)}
             </select>
           )}
         </div>
@@ -235,24 +248,24 @@ export default function GenerateReportPage() {
       <div className="card">
         <div className="card-header">
           <h2 className="font-semibold text-sm text-ink flex items-center gap-2">
-            <BookOpen size={16} className="text-ink-muted" /> Step 1: Select Class
+            <BookOpen size={16} className="text-ink-muted" /> {t('step1')}
           </h2>
         </div>
         <div className="px-5 py-4">
           {classes.length === 0 ? (
             <div className="text-center py-4">
-              <p className="text-sm text-ink-muted mb-2">No classes available to generate reports for</p>
+              <p className="text-sm text-ink-muted mb-2">{t('noClassesAvail')}</p>
               {isInstitution ? (
-                <p className="text-xs text-ink-faint">Only classes where you are the class teacher are shown</p>
+                <p className="text-xs text-ink-faint">{t('onlyClassTeacher')}</p>
               ) : (
-                <Link href="/classes/new" className="btn-primary btn-sm btn">Create a class first</Link>
+                <Link href="/classes/new" className="btn-primary btn-sm btn">{t('createClassFirst')}</Link>
               )}
             </div>
           ) : (
             <select value={selectedClass} onChange={e => setSelectedClass(e.target.value)}
               className="w-full max-w-md px-3 py-2 border border-surface-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
               disabled={loading}>
-              <option value="">Select a class...</option>
+              <option value="">{t('selectClassOpt')}</option>
               {classes.map(cls => <option key={cls.id} value={cls.id}>{cls.name}</option>)}
             </select>
           )}
@@ -263,35 +276,35 @@ export default function GenerateReportPage() {
         <div className="card">
           <div className="card-header flex items-center justify-between">
             <h2 className="font-semibold text-sm text-ink flex items-center gap-2">
-              <FileText size={16} className="text-ink-muted" /> Step 2: Review Scores
+              <FileText size={16} className="text-ink-muted" /> {t('step2')}
             </h2>
             <div className="flex items-center gap-4 text-xs text-ink-muted">
-              <span><Users size={14} className="inline mr-1" />{learnerCount} students</span>
-              <span><BookOpen size={14} className="inline mr-1" />{subjects.length} subjects</span>
-              <span><CheckCircle size={14} className="inline mr-1 text-green-600" />{subjects.filter(s => s.is_complete).length} complete</span>
+              <span><Users size={14} className="inline mr-1" />{t('studentsCount', { count: learnerCount })}</span>
+              <span><BookOpen size={14} className="inline mr-1" />{t('subjectsCount', { count: subjects.length })}</span>
+              <span><CheckCircle size={14} className="inline mr-1 text-green-600" />{t('completeCount', { count: subjects.filter(s => s.is_complete).length })}</span>
             </div>
           </div>
 
           {loading ? (
             <div className="px-5 py-12 text-center">
               <Loader2 size={32} className="animate-spin text-brand-500 mx-auto mb-3" />
-              <p className="text-sm text-ink-muted">Loading...</p>
+              <p className="text-sm text-ink-muted">{t('loading')}</p>
             </div>
           ) : subjects.length === 0 ? (
             <div className="px-5 py-12 text-center">
-              <p className="text-sm text-ink-muted mb-2">No subjects found</p>
-              <Link href="/settings/subjects/new" className="btn-primary btn-sm btn">Add subjects</Link>
+              <p className="text-sm text-ink-muted mb-2">{t('noSubjects')}</p>
+              <Link href="/settings/subjects/new" className="btn-primary btn-sm btn">{t('addSubjects')}</Link>
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-surface-200">
-                    <th className="text-left px-4 py-2 text-xs font-semibold text-ink-muted uppercase">Subject</th>
-                    <th className="text-center px-4 py-2 text-xs font-semibold text-ink-muted uppercase">Template</th>
-                    <th className="text-center px-4 py-2 text-xs font-semibold text-ink-muted uppercase">Scores</th>
-                    <th className="text-center px-4 py-2 text-xs font-semibold text-ink-muted uppercase">Students</th>
-                    <th className="text-center px-4 py-2 text-xs font-semibold text-ink-muted uppercase">Status</th>
+                    <th className="text-left px-4 py-2 text-xs font-semibold text-ink-muted uppercase">{t('colSubject')}</th>
+                    <th className="text-center px-4 py-2 text-xs font-semibold text-ink-muted uppercase">{t('colTemplate')}</th>
+                    <th className="text-center px-4 py-2 text-xs font-semibold text-ink-muted uppercase">{t('colScores')}</th>
+                    <th className="text-center px-4 py-2 text-xs font-semibold text-ink-muted uppercase">{t('colStudents')}</th>
+                    <th className="text-center px-4 py-2 text-xs font-semibold text-ink-muted uppercase">{t('colStatus')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -303,20 +316,20 @@ export default function GenerateReportPage() {
                       </td>
                       <td className="px-4 py-2 text-center">
                         {subject.template_id ? (
-                          <span className="text-xs text-green-600">✓ Assigned</span>
+                          <span className="text-xs text-green-600">{t('assigned')}</span>
                         ) : (
-                          <span className="text-xs text-red-600 font-medium">⚠ Missing</span>
+                          <span className="text-xs text-red-600 font-medium">{t('missing')}</span>
                         )}
                       </td>
                       <td className="px-4 py-2 text-center font-mono">{subject.score_count}</td>
                       <td className="px-4 py-2 text-center font-mono">{subject.learner_count}/{learnerCount}</td>
                       <td className="px-4 py-2 text-center">
                         {subject.is_complete ? (
-                          <span className="text-xs text-green-600 font-medium flex items-center justify-center gap-1"><CheckCircle size={12} /> Complete</span>
+                          <span className="text-xs text-green-600 font-medium flex items-center justify-center gap-1"><CheckCircle size={12} /> {t('complete')}</span>
                         ) : subject.score_count > 0 ? (
-                          <span className="text-xs text-amber-600 font-medium flex items-center justify-center gap-1"><AlertCircle size={12} /> Partial</span>
+                          <span className="text-xs text-amber-600 font-medium flex items-center justify-center gap-1"><AlertCircle size={12} /> {t('partial')}</span>
                         ) : (
-                          <span className="text-xs text-ink-faint flex items-center justify-center gap-1"><AlertCircle size={12} /> No scores</span>
+                          <span className="text-xs text-ink-faint flex items-center justify-center gap-1"><AlertCircle size={12} /> {t('noScoresStatus')}</span>
                         )}
                       </td>
                     </tr>
@@ -329,22 +342,21 @@ export default function GenerateReportPage() {
           {missingTemplates.length > 0 && (
             <div className="px-5 py-3 bg-red-50 border-t border-red-100">
               <p className="text-xs text-red-700">
-                Assign a template to {missingTemplates.map(s => s.name).join(', ')} in{' '}
-                <Link href="/settings/subjects" className="underline">Settings → Subjects</Link> before generating.
+                {t.rich('missingTemplates', { names: missingTemplates.map(s => s.name).join(', '), a: settingsSubjects })}
               </p>
             </div>
           )}
 
           <div className="px-5 py-4 border-t border-surface-100 flex items-center justify-between">
             <span className={`text-xs font-medium flex items-center gap-1 ${hasScores ? 'text-green-600' : 'text-amber-600'}`}>
-              {hasScores ? <><CheckCircle size={14} /> Scores found</> : <><AlertCircle size={14} /> No scores found</>}
+              {hasScores ? <><CheckCircle size={14} /> {t('scoresFound')}</> : <><AlertCircle size={14} /> {t('noScoresFound')}</>}
             </span>
             <button
               onClick={handleGenerateReport}
               disabled={generating || !hasScores || subjects.length === 0 || missingTemplates.length > 0 || (isInstitution && !currentTermName) || (!isInstitution && !selectedTermId)}
               className="btn-primary btn flex items-center gap-2"
             >
-              {generating ? <><Loader2 size={16} className="animate-spin" /> Generating...</> : <><FileText size={16} /> Generate Now</>}
+              {generating ? <><Loader2 size={16} className="animate-spin" /> {t('generating')}</> : <><FileText size={16} /> {t('generateNow')}</>}
             </button>
           </div>
         </div>

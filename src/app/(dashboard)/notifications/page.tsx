@@ -7,6 +7,7 @@ import { getTranslations, getLocale } from 'next-intl/server'
 import { BellOff } from 'lucide-react'
 import MarkAsReadButton from '@/components/notifications/MarkAsReadButton'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
+import { legacyI18n, formatNotifParams } from '@/lib/notifications/legacy'
 
 const DATE_LOCALES = { en: enUS, fr, es } as const
 
@@ -22,17 +23,6 @@ type Row = {
     link?: string
     i18n?: { key: string; params?: Record<string, string | number> }
   } | null
-}
-
-// Older rows were stored as plain English; rebuild their keys from the text.
-function legacyI18n(n: Row): { key: string; params: Record<string, string> } | null {
-  let m = n.body.match(/^(.+) report was submitted for your approval by (.+)$/)
-  if (m) return { key: 'notifications.reportSubmitted', params: { className: m[1], submitterName: m[2] } }
-  m = n.body.match(/^(.+) report was approved by (.+) and is ready to lock$/)
-  if (m) return { key: 'notifications.reportApproved', params: { className: m[1], approverName: m[2] } }
-  m = n.body.match(/^You have been assigned the role of (.+)\.$/)
-  if (m) return { key: 'notifications.roleAssigned', params: { roleName: m[1] } }
-  return null
 }
 
 export default async function NotificationsPage() {
@@ -55,10 +45,10 @@ export default async function NotificationsPage() {
   const unreadCount = notifications.filter((n) => !n.is_read).length
 
   function text(n: Row, field: 'title' | 'body') {
-    const i18n = n.metadata?.i18n ?? legacyI18n(n)
+    const i18n = n.metadata?.i18n ?? legacyI18n(n.body)
     if (i18n?.key) {
       const key = `${i18n.key}.${field}`
-      if (t.has(key)) return t(key, i18n.params as any)
+      if (t.has(key)) return t(key, formatNotifParams(i18n.params as any, locale) as any)
     }
     return n[field]
   }

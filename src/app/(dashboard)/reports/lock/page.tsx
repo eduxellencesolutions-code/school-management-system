@@ -1,10 +1,16 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
+import { getTranslations, getLocale } from 'next-intl/server'
 import { Lock, AlertTriangle } from 'lucide-react'
 import LockResultsButton from '@/components/reports/LockResultsButton'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 
 export default async function LockResultsPage() {
+  const t = await getTranslations('lockPage')
+  const tr = await getTranslations('reportsPage')
+  const locale = await getLocale()
+  const dateLocale = locale === 'en' ? 'en-NG' : locale
+
   const supabase = await createClient()
   const { user: authUser } = await getAuthenticatedUser(supabase)
   if (!authUser) redirect('/login')
@@ -16,20 +22,15 @@ export default async function LockResultsPage() {
     .single()
 
   const orgId = user?.organization_id
-  const org = user?.organization
 
   if (!orgId) redirect('/dashboard') // solo teachers don't have this feature
 
-  // ✅ FIX: Check permission instead of hard role check
-  const { data: canLockResults } = await supabase.rpc('has_permission', { 
-    p_user_id: authUser.id, 
-    p_permission_key: 'results.lock' 
+  // Check permission instead of a hard role check
+  const { data: canLockResults } = await supabase.rpc('has_permission', {
+    p_user_id: authUser.id,
+    p_permission_key: 'results.lock'
   })
   if (user?.role !== 'admin' && !canLockResults) redirect('/dashboard')
-
-  // Current session/term — adjust if your org stores these differently
-  const sessionId = org?.current_term_id ? org?.session_name : null
-  const termId = org?.current_term_id
 
   const { data: classes } = await supabase
     .from('groups')
@@ -39,7 +40,7 @@ export default async function LockResultsPage() {
     .eq('is_active', true)
     .order('name')
 
-  // For each class, find its most recent published broadsheet for the current term
+  // For each class, find its most recent broadsheet
   const classSummaries = await Promise.all(
     (classes ?? []).map(async (cls) => {
       const { data: report } = await supabase
@@ -56,20 +57,18 @@ export default async function LockResultsPage() {
     })
   )
 
+  const statusLabel = (s: string) => (tr.has(`reportStatus.${s}`) ? tr(`reportStatus.${s}`) : s)
+
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="page-title">Academic Control Center</h1>
-        <p className="page-subtitle">
-          Review each class's readiness, then lock results to finalize the academic record.
-        </p>
+        <h1 className="page-title">{t('title')}</h1>
+        <p className="page-subtitle">{t('subtitle')}</p>
       </div>
 
       <div className="grid gap-4">
         {classSummaries.length === 0 && (
-          <div className="card p-8 text-center text-sm text-ink-muted">
-            No classes found for your organization.
-          </div>
+          <div className="card p-8 text-center text-sm text-ink-muted">{t('none')}</div>
         )}
 
         {classSummaries.map(({ class: cls, report }) => (
@@ -77,7 +76,7 @@ export default async function LockResultsPage() {
             <div>
               <p className="font-semibold text-sm text-ink">{cls.name}</p>
               {!report && (
-                <p className="text-xs text-ink-faint mt-1">No broadsheet generated yet</p>
+                <p className="text-xs text-ink-faint mt-1">{t('noBroadsheet')}</p>
               )}
               {report && (
                 <div className="flex items-center gap-2 mt-1">
@@ -86,11 +85,11 @@ export default async function LockResultsPage() {
                       report.locked ? 'badge-green' : report.report_status === 'published' ? 'badge-blue' : 'badge-gray'
                     }`}
                   >
-                    {report.locked ? 'Locked' : report.report_status}
+                    {report.locked ? t('locked') : statusLabel(report.report_status)}
                   </span>
                   {report.locked && report.locked_at && (
                     <span className="text-[10px] text-ink-faint">
-                      Locked {new Date(report.locked_at).toLocaleDateString('en-NG')}
+                      {t('lockedOn', { date: new Date(report.locked_at).toLocaleDateString(dateLocale) })}
                     </span>
                   )}
                 </div>
@@ -107,13 +106,13 @@ export default async function LockResultsPage() {
 
             {report && report.locked && (
               <div className="flex items-center gap-1.5 text-green-600 text-xs font-medium">
-                <Lock size={13} /> Finalized
+                <Lock size={13} /> {t('finalized')}
               </div>
             )}
 
             {report && !report.locked && report.report_status !== 'published' && (
               <div className="flex items-center gap-1.5 text-amber-600 text-xs font-medium">
-                <AlertTriangle size={13} /> Not yet published
+                <AlertTriangle size={13} /> {t('notPublished')}
               </div>
             )}
           </div>

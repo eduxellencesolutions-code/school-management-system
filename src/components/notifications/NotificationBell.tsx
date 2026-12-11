@@ -9,6 +9,7 @@ import { formatDistanceToNow } from 'date-fns'
 import { enUS, fr, es } from 'date-fns/locale'
 import toast from 'react-hot-toast'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
+import { legacyI18n, formatNotifParams } from '@/lib/notifications/legacy'
 
 interface Notification {
   id: string
@@ -157,24 +158,11 @@ export default function NotificationBell() {
     return link || '/dashboard'
   }
 
-  // Older notifications were stored as plain English. Recognise the known templates
-  // and rebuild them from the translation files.
-  function legacyI18n(n: Notification): { key: string; params: Record<string, string> } | null {
-    let m = n.body.match(/^(.+) report was submitted for your approval by (.+)$/)
-    if (m) return { key: 'notifications.reportSubmitted', params: { className: m[1], submitterName: m[2] } }
-    m = n.body.match(/^(.+) report was approved by (.+) and is ready to lock$/)
-    if (m) return { key: 'notifications.reportApproved', params: { className: m[1], approverName: m[2] } }
-    m = n.body.match(/^You have been assigned the role of (.+)\.$/)
-    if (m) return { key: 'notifications.roleAssigned', params: { roleName: m[1] } }
-    return null
-  }
-
-  // Translate via metadata.i18n (or the legacy parser); fall back to the stored text.
   function notificationText(notification: Notification, field: 'title' | 'body') {
-    const i18n = notification.metadata?.i18n ?? legacyI18n(notification)
+    const i18n = notification.metadata?.i18n ?? legacyI18n(notification.body)
     if (i18n?.key) {
       const key = `${i18n.key}.${field}`
-      if (t.has(key)) return t(key, i18n.params)
+      if (t.has(key)) return t(key, formatNotifParams(i18n.params, locale) as any)
     }
     return notification[field]
   }

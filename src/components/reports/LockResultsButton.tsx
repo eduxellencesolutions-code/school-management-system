@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { Lock, CheckCircle2, AlertCircle } from 'lucide-react'
 import { useRouter } from 'next/navigation'
+import { useTranslations } from 'next-intl'
 
 interface Props {
   groupId: string
@@ -11,6 +12,7 @@ interface Props {
 }
 
 export default function LockResultsButton({ groupId, sessionId, termId }: Props) {
+  const t = useTranslations('lockBtn')
   const router = useRouter()
   const [checking, setChecking] = useState(false)
   const [problems, setProblems] = useState<string[] | null>(null)
@@ -34,10 +36,11 @@ export default function LockResultsButton({ groupId, sessionId, termId }: Props)
       if (data.ready) {
         setReady(true)
       } else {
+        // The list of problems comes from the server (English)
         setProblems(data.problems ?? [data.error])
       }
     } catch {
-      setError('Could not check readiness. Please try again.')
+      setError(t('checkFail'))
     } finally {
       setChecking(false)
     }
@@ -58,10 +61,11 @@ export default function LockResultsButton({ groupId, sessionId, termId }: Props)
       if (data.success) {
         router.refresh()
       } else {
-        setError(data.error ?? 'Failed to lock results.')
+        if (data.error) console.error('Lock error:', data.error)
+        setError(t('lockFail'))
       }
     } catch {
-      setError('Could not lock results. Please try again.')
+      setError(t('lockFailNet'))
     } finally {
       setLocking(false)
     }
@@ -71,7 +75,7 @@ export default function LockResultsButton({ groupId, sessionId, termId }: Props)
     return (
       <div className="flex flex-col items-end gap-2">
         <div className="flex items-center gap-1.5 text-green-600 text-xs font-medium">
-          <CheckCircle2 size={13} /> All checks passed
+          <CheckCircle2 size={13} /> {t('allPassed')}
         </div>
         <button
           onClick={confirmLock}
@@ -79,7 +83,7 @@ export default function LockResultsButton({ groupId, sessionId, termId }: Props)
           className="btn-primary btn-sm btn flex items-center gap-1.5"
         >
           <Lock size={13} />
-          {locking ? 'Locking...' : 'Confirm Lock'}
+          {locking ? t('locking') : t('confirm')}
         </button>
       </div>
     )
@@ -104,7 +108,7 @@ export default function LockResultsButton({ groupId, sessionId, termId }: Props)
         className="btn-secondary btn-sm btn flex items-center gap-1.5"
       >
         <Lock size={13} />
-        {checking ? 'Checking...' : 'Check Readiness'}
+        {checking ? t('checking') : t('check')}
       </button>
     </div>
   )

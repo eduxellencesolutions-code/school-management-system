@@ -169,8 +169,8 @@ export async function createStudent(formData: FormData) {
 
   if (error) {
     console.error('Error creating student:', error)
-    if (error.code === '23505') redirect(`/students/new?error=${encodeURIComponent('Admission number already exists')}`)
-    redirect(`/students/new?error=${encodeURIComponent('Failed to add student')}`)
+    if (error.code === '23505') redirect('/students/new?error=adm_exists')
+    redirect('/students/new?error=add_failed')
   }
 
   revalidatePath('/students')

@@ -2,9 +2,10 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import toast from 'react-hot-toast'
-import { Plus, Trash2, BookOpen, ChevronDown, ChevronUp } from 'lucide-react'
+import { Plus, Trash2, BookOpen } from 'lucide-react'
 import Link from 'next/link'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 
@@ -24,6 +25,7 @@ interface Props {
 }
 
 export default function SubjectManager({ groupId, subjects, templates }: Props) {
+  const t = useTranslations('subjectMgr')
   const supabase = createClient()
   const router = useRouter()
   const [adding, setAdding] = useState(false)
@@ -33,7 +35,7 @@ export default function SubjectManager({ groupId, subjects, templates }: Props) 
   const [templateId, setTemplateId] = useState(templates[0]?.id ?? '')
 
   async function addSubject() {
-    if (!name.trim()) { toast.error('Subject name is required'); return }
+    if (!name.trim()) { toast.error(t('nameRequired')); return }
     setLoading(true)
 
     const { user } = await getAuthenticatedUser(supabase)
@@ -50,9 +52,9 @@ export default function SubjectManager({ groupId, subjects, templates }: Props) 
     })
 
     if (error) {
-      toast.error('Failed to add subject')
+      toast.error(t('addFail'))
     } else {
-      toast.success(`${name} added`)
+      toast.success(t('added', { name }))
       setName('')
       setCode('')
       setAdding(false)
@@ -62,7 +64,7 @@ export default function SubjectManager({ groupId, subjects, templates }: Props) 
   }
 
   async function removeSubject(id: string, subjectName: string) {
-    if (!confirm(`Remove "${subjectName}" from this class? Scores for this subject will be deleted.`)) return
+    if (!confirm(t('removeConfirm', { name: subjectName }))) return
 
     const { error } = await supabase
       .from('subjects')
@@ -70,22 +72,26 @@ export default function SubjectManager({ groupId, subjects, templates }: Props) 
       .eq('id', id)
 
     if (error) {
-      toast.error('Failed to remove subject')
+      toast.error(t('removeFail'))
     } else {
-      toast.success(`${subjectName} removed`)
+      toast.success(t('removed', { name: subjectName }))
       router.refresh()
     }
   }
+
+  const templatesLink = (chunks: React.ReactNode) => (
+    <Link href="/settings?tab=templates" className="text-brand-500 hover:underline">{chunks}</Link>
+  )
 
   return (
     <div className="card">
       <div className="card-header flex items-center justify-between">
         <h2 className="font-semibold text-sm text-ink">
-          Subjects <span className="text-ink-faint font-normal">({subjects.length})</span>
+          {t('heading')} <span className="text-ink-faint font-normal">({subjects.length})</span>
         </h2>
         {!adding && (
           <button onClick={() => setAdding(true)} className="btn-primary btn-sm btn">
-            <Plus size={13} /> Add subject
+            <Plus size={13} /> {t('addSubject')}
           </button>
         )}
       </div>
@@ -93,15 +99,15 @@ export default function SubjectManager({ groupId, subjects, templates }: Props) 
       {/* Add subject form */}
       {adding && (
         <div className="border-b border-surface-200 px-5 py-4 bg-brand-50">
-          <p className="text-xs font-semibold text-brand-700 uppercase tracking-wider mb-3">New subject</p>
+          <p className="text-xs font-semibold text-brand-700 uppercase tracking-wider mb-3">{t('newSubject')}</p>
           <div className="flex flex-col gap-3">
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="block text-xs font-medium text-ink mb-1">Subject name *</label>
+                <label className="block text-xs font-medium text-ink mb-1">{t('subjectName')}</label>
                 <input
                   autoFocus
                   type="text"
-                  placeholder="e.g. Mathematics"
+                  placeholder={t('namePh')}
                   className="input"
                   value={name}
                   onChange={e => setName(e.target.value)}
@@ -109,10 +115,10 @@ export default function SubjectManager({ groupId, subjects, templates }: Props) 
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-ink mb-1">Code (optional)</label>
+                <label className="block text-xs font-medium text-ink mb-1">{t('code')}</label>
                 <input
                   type="text"
-                  placeholder="e.g. MATH"
+                  placeholder={t('codePh')}
                   className="input font-mono"
                   value={code}
                   onChange={e => setCode(e.target.value)}
@@ -122,30 +128,29 @@ export default function SubjectManager({ groupId, subjects, templates }: Props) 
 
             {templates.length > 0 && (
               <div>
-                <label className="block text-xs font-medium text-ink mb-1">Assessment template</label>
+                <label className="block text-xs font-medium text-ink mb-1">{t('template')}</label>
                 <select
                   className="input"
                   value={templateId}
                   onChange={e => setTemplateId(e.target.value)}
                 >
-                  <option value="">No template (scores only)</option>
-                  {templates.map(t => (
-                    <option key={t.id} value={t.id}>{t.name}</option>
+                  <option value="">{t('noTemplate')}</option>
+                  {templates.map(tp => (
+                    <option key={tp.id} value={tp.id}>{tp.name}</option>
                   ))}
                 </select>
                 <p className="text-xs text-ink-muted mt-1">
-                  Templates define assessment components (CA1, CA2, Exam…).{' '}
-                  <Link href="/settings?tab=templates" className="text-brand-500 hover:underline">Manage templates →</Link>
+                  {t.rich('templatesHelp', { a: templatesLink })}
                 </p>
               </div>
             )}
 
             <div className="flex gap-2">
               <button onClick={addSubject} disabled={loading} className="btn-primary btn-sm btn">
-                {loading ? 'Adding…' : 'Add subject'}
+                {loading ? t('adding') : t('add')}
               </button>
               <button onClick={() => { setAdding(false); setName(''); setCode('') }} className="btn-secondary btn-sm btn">
-                Cancel
+                {t('cancel')}
               </button>
             </div>
           </div>
@@ -166,7 +171,7 @@ export default function SubjectManager({ groupId, subjects, templates }: Props) 
                   <div className="flex items-center gap-2">
                     <p className="text-sm font-medium text-ink">{s.name}</p>
                     {s.code && <span className="badge badge-gray font-mono text-[10px]">{s.code}</span>}
-                    {s.template_id && <span className="badge badge-blue text-[10px]">template</span>}
+                    {s.template_id && <span className="badge badge-blue text-[10px]">{t('templateBadge')}</span>}
                   </div>
                   {instructor && (
                     <p className="text-xs text-ink-muted">{instructor.name}</p>
@@ -177,12 +182,12 @@ export default function SubjectManager({ groupId, subjects, templates }: Props) 
                     href={`/scores?class=${groupId}&subject=${s.id}`}
                     className="btn-secondary btn-sm btn text-xs"
                   >
-                    Scores
+                    {t('scores')}
                   </Link>
                   <button
                     onClick={() => removeSubject(s.id, s.name)}
                     className="p-1.5 rounded text-ink-faint hover:text-red-500 hover:bg-red-50 transition-colors"
-                    title="Remove subject"
+                    title={t('remove')}
                   >
                     <Trash2 size={13} />
                   </button>
@@ -193,8 +198,8 @@ export default function SubjectManager({ groupId, subjects, templates }: Props) 
         ) : (
           <div className="px-5 py-10 text-center">
             <BookOpen size={28} className="text-surface-200 mx-auto mb-2" />
-            <p className="text-sm text-ink-muted mb-1">No subjects added</p>
-            <p className="text-xs text-ink-faint">Add subjects to start entering scores</p>
+            <p className="text-sm text-ink-muted mb-1">{t('noSubjects')}</p>
+            <p className="text-xs text-ink-faint">{t('noSubjectsHelp')}</p>
           </div>
         )}
       </div>

@@ -47,7 +47,11 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
         title: 'New resource published',
         body: `"${title}" is now available in the Resource Centre.`,
         is_read: false,
-        metadata: { type: 'resource_published', link: '/rep/resources' },
+        metadata: {
+          type: 'resource_published',
+          link: '/rep/resources',
+          i18n: { key: 'notifications.resourcePublished', params: { title } },
+        },
       }))
       await admin.from('notifications').insert(notificationRows)
     }

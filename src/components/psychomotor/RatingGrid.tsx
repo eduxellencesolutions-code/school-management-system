@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { useTranslations } from 'next-intl'
 import { Loader2 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 
@@ -21,66 +22,64 @@ interface Props {
   termId: string
 }
 
+// `name` is what is stored in the database (keep English). `key` is used for display.
 const AFFECTIVE_TRAITS = [
-  'Punctuality',
-  'Regularity/Attendance',
-  'Neatness',
-  'Responsibility',
-  'Self-Control',
-  'Cooperation',
-  'Respect',
-  'Honesty',
-  'Leadership',
-  'Initiative',
-  'Perseverance',
-  'Attitude to Learning',
-  'Obedience',
-  'Courtesy',
-  'Relationship with Others',
+  { key: 'punctuality', name: 'Punctuality' },
+  { key: 'regularity', name: 'Regularity/Attendance' },
+  { key: 'neatness', name: 'Neatness' },
+  { key: 'responsibility', name: 'Responsibility' },
+  { key: 'selfControl', name: 'Self-Control' },
+  { key: 'cooperation', name: 'Cooperation' },
+  { key: 'respect', name: 'Respect' },
+  { key: 'honesty', name: 'Honesty' },
+  { key: 'leadership', name: 'Leadership' },
+  { key: 'initiative', name: 'Initiative' },
+  { key: 'perseverance', name: 'Perseverance' },
+  { key: 'attitude', name: 'Attitude to Learning' },
+  { key: 'obedience', name: 'Obedience' },
+  { key: 'courtesy', name: 'Courtesy' },
+  { key: 'relationships', name: 'Relationship with Others' },
 ]
 
 const PSYCHOMOTOR_TRAITS = [
-  'Handwriting',
-  'Drawing/Artistic Skills',
-  'Practical Skills',
-  'Physical Fitness',
-  'Coordination',
-  'Manual Dexterity',
-  'Sports Participation',
-  'Use of Tools/Equipment',
-  'Creativity',
-  'Craftsmanship',
+  { key: 'handwriting', name: 'Handwriting' },
+  { key: 'drawing', name: 'Drawing/Artistic Skills' },
+  { key: 'practical', name: 'Practical Skills' },
+  { key: 'fitness', name: 'Physical Fitness' },
+  { key: 'coordination', name: 'Coordination' },
+  { key: 'dexterity', name: 'Manual Dexterity' },
+  { key: 'sports', name: 'Sports Participation' },
+  { key: 'tools', name: 'Use of Tools/Equipment' },
+  { key: 'creativity', name: 'Creativity' },
+  { key: 'craftsmanship', name: 'Craftsmanship' },
 ]
 
+// Ratings are stored as the English label (matches the existing `rating text` column).
 const RATING_SCALE = [
-  { value: 5, label: 'Excellent' },
-  { value: 4, label: 'Very Good' },
-  { value: 3, label: 'Good' },
-  { value: 2, label: 'Fair' },
-  { value: 1, label: 'Needs Improvement' },
+  { value: 5, key: 'excellent', label: 'Excellent' },
+  { value: 4, key: 'veryGood', label: 'Very Good' },
+  { value: 3, key: 'good', label: 'Good' },
+  { value: 2, key: 'fair', label: 'Fair' },
+  { value: 1, key: 'needsImprovement', label: 'Needs Improvement' },
 ]
-
-// Ratings are stored as the descriptive label (matches the existing `rating text` column).
-// This map lets the UI recover the numeric value for display/sorting without a schema change.
-const LABEL_TO_VALUE: Record<string, number> = Object.fromEntries(
-  RATING_SCALE.map((r) => [r.label, r.value])
-)
 
 type DomainType = 'affective' | 'psychomotor'
 
 export default function RatingGrid({ classes, termId }: Props) {
+  const t = useTranslations('psy')
   const supabase = createClient()
   const [groupId, setGroupId] = useState(classes[0]?.id ?? '')
   const [domain, setDomain] = useState<DomainType>('affective')
   const [learners, setLearners] = useState<Learner[]>([])
   const [selectedLearnerId, setSelectedLearnerId] = useState<string | null>(null)
-  const [ratings, setRatings] = useState<Record<string, string>>({}) // traitName -> label
+  const [ratings, setRatings] = useState<Record<string, string>>({}) // stored trait name -> stored label
   const [loadingLearners, setLoadingLearners] = useState(false)
   const [loadingRatings, setLoadingRatings] = useState(false)
   const [savingTrait, setSavingTrait] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   const traits = domain === 'affective' ? AFFECTIVE_TRAITS : PSYCHOMOTOR_TRAITS
+  const scaleFor = (label?: string) => RATING_SCALE.find((s) => s.label === label)
 
   // Load students when class changes
   useEffect(() => {
@@ -97,7 +96,7 @@ export default function RatingGrid({ classes, termId }: Props) {
       .order('last_name')
       .then(({ data, error: fetchError }) => {
         if (fetchError) {
-          setError('Could not load students for this class.')
+          setError(t('loadLearnersFail'))
           setLearners([])
         } else {
           setLearners(data ?? [])
@@ -105,6 +104,7 @@ export default function RatingGrid({ classes, termId }: Props) {
         }
         setLoadingLearners(false)
       })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [groupId])
 
   // Load this student's existing ratings for the selected domain + term
@@ -127,13 +127,14 @@ export default function RatingGrid({ classes, termId }: Props) {
           })
         setRatings(map)
       })
-      .catch(() => setError('Could not load existing ratings.'))
+      .catch(() => setError(t('loadRatingsFail')))
       .finally(() => setLoadingRatings(false))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedLearnerId, domain, termId])
 
-  async function saveRating(traitName: string, label: string) {
+  async function saveRating(trait: { key: string; name: string }, label: string) {
     if (!selectedLearnerId) return
-    setSavingTrait(traitName)
+    setSavingTrait(trait.name)
     setError(null)
 
     const res = await fetch('/api/domain-ratings', {
@@ -143,16 +144,17 @@ export default function RatingGrid({ classes, termId }: Props) {
         learnerId: selectedLearnerId,
         termId,
         domainType: domain,
-        traitName,
+        traitName: trait.name,
         rating: label,
       }),
     })
 
     const data = await res.json()
     if (data.success) {
-      setRatings((prev) => ({ ...prev, [traitName]: label }))
+      setRatings((prev) => ({ ...prev, [trait.name]: label }))
     } else {
-      setError(data.error ?? `Failed to save rating for ${traitName}.`)
+      if (data.error) console.error('Rating save error:', data.error)
+      setError(t('saveFail', { trait: t(`traits.${trait.key}`) }))
     }
     setSavingTrait(null)
   }
@@ -163,7 +165,7 @@ export default function RatingGrid({ classes, termId }: Props) {
     <div className="flex flex-col gap-4">
       <div className="card p-5 flex items-center gap-4 flex-wrap">
         <div className="flex flex-col gap-1">
-          <label className="text-xs font-medium text-ink-muted">Class</label>
+          <label className="text-xs font-medium text-ink-muted">{t('class')}</label>
           <select
             value={groupId}
             onChange={(e) => setGroupId(e.target.value)}
@@ -176,19 +178,19 @@ export default function RatingGrid({ classes, termId }: Props) {
         </div>
 
         <div className="flex flex-col gap-1">
-          <label className="text-xs font-medium text-ink-muted">Domain</label>
+          <label className="text-xs font-medium text-ink-muted">{t('domain')}</label>
           <div className="flex gap-1">
             <button
               onClick={() => setDomain('affective')}
               className={`btn-sm btn ${domain === 'affective' ? 'btn-primary' : 'btn-secondary'}`}
             >
-              Affective
+              {t('affective')}
             </button>
             <button
               onClick={() => setDomain('psychomotor')}
               className={`btn-sm btn ${domain === 'psychomotor' ? 'btn-primary' : 'btn-secondary'}`}
             >
-              Psychomotor
+              {t('psychomotor')}
             </button>
           </div>
         </div>
@@ -201,14 +203,14 @@ export default function RatingGrid({ classes, termId }: Props) {
       <div className="grid lg:grid-cols-3 gap-4">
         <div className="card">
           <div className="card-header">
-            <h2 className="font-semibold text-sm text-ink">Students</h2>
+            <h2 className="font-semibold text-sm text-ink">{t('students')}</h2>
           </div>
           {loadingLearners ? (
             <div className="p-8 text-center text-sm text-ink-muted flex items-center justify-center gap-2">
-              <Loader2 size={16} className="animate-spin" /> Loading...
+              <Loader2 size={16} className="animate-spin" /> {t('loading')}
             </div>
           ) : learners.length === 0 ? (
-            <div className="p-8 text-center text-sm text-ink-muted">No students in this class.</div>
+            <div className="p-8 text-center text-sm text-ink-muted">{t('noStudents')}</div>
           ) : (
             <div className="divide-y divide-surface-100 max-h-[500px] overflow-y-auto">
               {learners.map((l) => (
@@ -231,43 +233,46 @@ export default function RatingGrid({ classes, termId }: Props) {
         <div className="lg:col-span-2 card">
           <div className="card-header">
             <h2 className="font-semibold text-sm text-ink">
-              {selectedLearner ? `${selectedLearner.last_name} ${selectedLearner.first_name}` : 'Select a student'}
-              {' — '}
-              {domain === 'affective' ? 'Affective Domain' : 'Psychomotor Domain'}
+              {selectedLearner ? `${selectedLearner.last_name} ${selectedLearner.first_name}` : t('selectStudent')}
+              {' \u2014 '}
+              {domain === 'affective' ? t('affDomain') : t('psyDomain')}
             </h2>
           </div>
 
           {loadingRatings ? (
             <div className="p-8 text-center text-sm text-ink-muted flex items-center justify-center gap-2">
-              <Loader2 size={16} className="animate-spin" /> Loading ratings...
+              <Loader2 size={16} className="animate-spin" /> {t('loadingRatings')}
             </div>
           ) : !selectedLearnerId ? (
-            <div className="p-8 text-center text-sm text-ink-muted">Select a student to begin.</div>
+            <div className="p-8 text-center text-sm text-ink-muted">{t('selectToBegin')}</div>
           ) : (
             <div className="divide-y divide-surface-100">
-              {traits.map((trait) => (
-                <div key={trait} className="px-5 py-3 flex items-center justify-between">
-                  <span className="text-sm text-ink">{trait}</span>
-                  <div className="flex items-center gap-1">
-                    {RATING_SCALE.map((scale) => (
-                      <button
-                        key={scale.label}
-                        onClick={() => saveRating(trait, scale.label)}
-                        disabled={savingTrait === trait}
-                        title={scale.label}
-                        className={`btn-sm btn ${
-                          ratings[trait] === scale.label ? 'bg-brand-100 text-brand-700' : 'btn-secondary'
-                        }`}
-                      >
-                        {scale.value}
-                      </button>
-                    ))}
-                    <span className="text-xs text-ink-faint w-24 text-right ml-2">
-                      {ratings[trait] ?? '—'}
-                    </span>
+              {traits.map((trait) => {
+                const current = scaleFor(ratings[trait.name])
+                return (
+                  <div key={trait.key} className="px-5 py-3 flex items-center justify-between">
+                    <span className="text-sm text-ink">{t(`traits.${trait.key}`)}</span>
+                    <div className="flex items-center gap-1">
+                      {RATING_SCALE.map((scale) => (
+                        <button
+                          key={scale.key}
+                          onClick={() => saveRating(trait, scale.label)}
+                          disabled={savingTrait === trait.name}
+                          title={t(`scale.${scale.key}`)}
+                          className={`btn-sm btn ${
+                            ratings[trait.name] === scale.label ? 'bg-brand-100 text-brand-700' : 'btn-secondary'
+                          }`}
+                        >
+                          {scale.value}
+                        </button>
+                      ))}
+                      <span className="text-xs text-ink-faint w-28 text-right ml-2">
+                        {current ? t(`scale.${current.key}`) : (ratings[trait.name] ?? '\u2014')}
+                      </span>
+                    </div>
                   </div>
-                </div>
-              ))}
+                )
+              })}
             </div>
           )}
         </div>

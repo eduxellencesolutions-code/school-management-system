@@ -1,8 +1,8 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect, notFound } from 'next/navigation'
 import Link from 'next/link'
+import { getTranslations } from 'next-intl/server'
 import SubjectManager from '@/components/dashboard/SubjectManager'
-import ClassStats from '@/components/dashboard/ClassStats'
 import { Users, BookOpen, ClipboardList, FileText, ArrowLeft } from 'lucide-react'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 
@@ -14,24 +14,17 @@ interface Props {
 }
 
 export default async function ClassDetailPage({ params }: Props) {
+  const t = await getTranslations('classDetail')
   const { id } = await params
-  
-  console.log('=== CLASS DETAIL PAGE ===')
-  console.log('Class ID:', id)
-  
+
   const supabase = await createClient()
   const { user: authUser } = await getAuthenticatedUser(supabase)
-  
-  console.log('Auth user:', authUser?.id)
-  
+
   if (!authUser) {
-    console.log('No auth user - redirecting to login')
     redirect('/login')
   }
 
-  console.log('Fetching group with ID:', id)
-
-  // ✅ FIXED: Explicit foreign key for instructor embed
+  // Explicit foreign key for the instructor embed
   const { data: group, error: groupError } = await supabase
     .from('groups')
     .select(`
@@ -43,18 +36,13 @@ export default async function ClassDetailPage({ params }: Props) {
     .eq('id', id)
     .single()
 
-  console.log('Group query result:', { group, error: groupError })
-
   if (groupError) {
     console.error('Supabase error details:', groupError)
   }
 
   if (!group) {
-    console.log('⚠️ Group not found - calling notFound()')
     notFound()
   }
-
-  console.log('Group found:', group.name)
 
   const [
     { data: learners, count: learnerCount },
@@ -74,7 +62,6 @@ export default async function ClassDetailPage({ params }: Props) {
       .eq('group_id', id)
       .eq('is_active', true)
       .order('name'),
-    // ✅ FIXED: Templates query with organization filter
     supabase
       .from('assessment_templates')
       .select('id, name')
@@ -99,12 +86,19 @@ export default async function ClassDetailPage({ params }: Props) {
   const session = group.session as { name: string } | null
   const term = group.term as { name: string } | null
 
+  const stats = [
+    { key: 'students', label: t('statStudents'), value: learnerCount ?? 0, icon: Users, href: `/students?class=${id}`, color: 'text-brand-500', bg: 'bg-brand-50' },
+    { key: 'subjects', label: t('statSubjects'), value: subjects?.length ?? 0, icon: BookOpen, href: `#subjects`, color: 'text-green-600', bg: 'bg-green-50' },
+    { key: 'enter', label: t('statEnter'), value: '\u2192', icon: ClipboardList, href: `/scores?class=${id}`, color: 'text-amber-600', bg: 'bg-amber-50' },
+    { key: 'broadsheet', label: t('statBroadsheet'), value: '\u2192', icon: FileText, href: `/reports?class=${id}`, color: 'text-purple-600', bg: 'bg-purple-50' },
+  ]
+
   return (
     <div className="flex flex-col gap-6">
       {/* Breadcrumb */}
       <div className="flex items-center gap-2 text-sm">
         <Link href="/classes" className="text-ink-muted hover:text-ink flex items-center gap-1">
-          <ArrowLeft size={13} /> Classes
+          <ArrowLeft size={13} /> {t('back')}
         </Link>
         <span className="text-ink-faint">/</span>
         <span className="text-ink font-medium">{group.name}</span>
@@ -117,33 +111,28 @@ export default async function ClassDetailPage({ params }: Props) {
             <h1 className="page-title">{group.name}</h1>
             {group.code && <span className="badge badge-gray font-mono">{group.code}</span>}
             <span className={`badge ${group.is_active ? 'badge-green' : 'badge-gray'}`}>
-              {group.is_active ? 'Active' : 'Inactive'}
+              {group.is_active ? t('active') : t('inactive')}
             </span>
           </div>
           <p className="page-subtitle">
-            {[session?.name, term?.name].filter(Boolean).join(' · ')}
-            {instructor && ` · Teacher: ${instructor.name}`}
+            {[session?.name, term?.name].filter(Boolean).join(' \u00B7 ')}
+            {instructor && ` \u00B7 ${t('teacher', { name: instructor.name })}`}
           </p>
         </div>
         <div className="flex gap-2">
           <Link href={`/scores?class=${id}`} className="btn-primary btn">
-            <ClipboardList size={14} /> Enter scores
+            <ClipboardList size={14} /> {t('enterScores')}
           </Link>
           <Link href={`/reports?class=${id}`} className="btn-secondary btn">
-            <FileText size={14} /> Reports
+            <FileText size={14} /> {t('reports')}
           </Link>
         </div>
       </div>
 
       {/* Quick nav cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {[
-          { label: 'Students',  value: learnerCount ?? 0, icon: Users,          href: `/students?class=${id}`,   color: 'text-brand-500',  bg: 'bg-brand-50' },
-          { label: 'Subjects',  value: subjects?.length ?? 0, icon: BookOpen,   href: `#subjects`,                       color: 'text-green-600',  bg: 'bg-green-50' },
-          { label: 'Enter scores', value: '→', icon: ClipboardList,             href: `/scores?class=${id}`,     color: 'text-amber-600',  bg: 'bg-amber-50' },
-          { label: 'Broadsheet', value: '→', icon: FileText,                    href: `/reports?class=${id}`,    color: 'text-purple-600', bg: 'bg-purple-50' },
-        ].map(({ label, value, icon: Icon, href, color, bg }) => (
-          <Link key={label} href={href} className="stat-card hover:shadow-md transition-shadow group">
+        {stats.map(({ key, label, value, icon: Icon, href, color, bg }) => (
+          <Link key={key} href={href} className="stat-card hover:shadow-md transition-shadow group">
             <div className={`w-8 h-8 rounded ${bg} flex items-center justify-center mb-2`}>
               <Icon size={16} className={color} />
             </div>
@@ -168,14 +157,14 @@ export default async function ClassDetailPage({ params }: Props) {
           <div className="card">
             <div className="card-header flex items-center justify-between">
               <h2 className="font-semibold text-sm text-ink">
-                Students <span className="text-ink-faint font-normal">({learnerCount ?? 0})</span>
+                {t('students')} <span className="text-ink-faint font-normal">({learnerCount ?? 0})</span>
               </h2>
               <div className="flex gap-2">
                 <Link href={`/students/import?class=${id}`} className="btn-secondary btn-sm btn">
-                  Import CSV
+                  {t('importCsv')}
                 </Link>
                 <Link href={`/students/new?class=${id}`} className="btn-primary btn-sm btn">
-                  + Add
+                  {t('add')}
                 </Link>
               </div>
             </div>
@@ -207,7 +196,7 @@ export default async function ClassDetailPage({ params }: Props) {
                   {(learnerCount ?? 0) > 10 && (
                     <div className="px-5 py-3">
                       <Link href={`/students?class=${id}`} className="text-sm text-brand-500 hover:underline">
-                        View all {learnerCount} students →
+                        {t('viewAll', { count: learnerCount ?? 0 })} {'\u2192'}
                       </Link>
                     </div>
                   )}
@@ -215,9 +204,9 @@ export default async function ClassDetailPage({ params }: Props) {
               ) : (
                 <div className="px-5 py-10 text-center">
                   <Users size={28} className="text-surface-200 mx-auto mb-2" />
-                  <p className="text-sm text-ink-muted mb-3">No students yet</p>
+                  <p className="text-sm text-ink-muted mb-3">{t('noStudents')}</p>
                   <Link href={`/students/new?class=${id}`} className="btn-primary btn-sm btn">
-                    Add first student
+                    {t('addFirst')}
                   </Link>
                 </div>
               )}

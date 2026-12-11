@@ -1,8 +1,9 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
-import { TrendingUp, Users, Award, Target } from 'lucide-react'
+import { TrendingUp } from 'lucide-react'
 import { DEFAULT_GRADING } from '@/lib/utils'
 
 interface Props { groupId: string; totalStudents: number }
@@ -10,6 +11,7 @@ interface Props { groupId: string; totalStudents: number }
 interface SubjectAvg { subject: string; average: number }
 
 export default function ClassStats({ groupId, totalStudents }: Props) {
+  const t = useTranslations('classStats')
   const supabase = createClient()
   const [stats, setStats] = useState<{
     classAverage: number | null
@@ -21,7 +23,6 @@ export default function ClassStats({ groupId, totalStudents }: Props) {
 
   useEffect(() => {
     async function load() {
-      // Fetch all scores for the group via learners
       const { data: learners } = await supabase
         .from('learners')
         .select('id')
@@ -37,25 +38,20 @@ export default function ClassStats({ groupId, totalStudents }: Props) {
 
       if (!scores?.length) { setLoading(false); return }
 
-      // FIX: Filter to only this group's subjects
-      // Handle subject as array or single object
+      // Only this group's subjects (subject may be an array or a single object)
       const groupScores = scores.filter(s => {
-        // If subject is an array, check the first item's group_id
         if (Array.isArray(s.subject)) {
           return s.subject[0]?.group_id === groupId
         }
-        // If subject is a single object
         return (s.subject as any)?.group_id === groupId
       })
 
-      // Subject averages
       const bySubject = groupScores.reduce<Record<string, number[]>>((acc, s) => {
-        // Get subject name from array or single object
-        let name = 'Unknown'
+        let name = '?'
         if (Array.isArray(s.subject)) {
-          name = s.subject[0]?.name || 'Unknown'
+          name = s.subject[0]?.name || '?'
         } else if (s.subject) {
-          name = (s.subject as any)?.name || 'Unknown'
+          name = (s.subject as any)?.name || '?'
         }
         if (!acc[name]) acc[name] = []
         if (s.score !== null) acc[name].push(s.score)
@@ -67,7 +63,6 @@ export default function ClassStats({ groupId, totalStudents }: Props) {
         average: vals.length > 0 ? vals.reduce((a, b) => a + b, 0) / vals.length : 0,
       })).sort((a, b) => b.average - a.average)
 
-      // Per-student totals for class average
       const byLearner = groupScores.reduce<Record<string, number[]>>((acc, s) => {
         if (!acc[s.learner_id]) acc[s.learner_id] = []
         if (s.score !== null) acc[s.learner_id].push(s.score)
@@ -86,7 +81,6 @@ export default function ClassStats({ groupId, totalStudents }: Props) {
         ? (learnerAvgs.filter(a => a >= 40).length / learnerAvgs.length) * 100
         : null
 
-      // Grade distribution
       const gradeDistribution: Record<string, number> = {}
       for (const avg of learnerAvgs) {
         const grade = DEFAULT_GRADING.find(g => avg >= g.min_score && avg <= g.max_score)
@@ -100,6 +94,8 @@ export default function ClassStats({ groupId, totalStudents }: Props) {
 
     load()
   }, [groupId, supabase])
+
+  const dash = '\u2014'
 
   if (loading) {
     return (
@@ -117,7 +113,7 @@ export default function ClassStats({ groupId, totalStudents }: Props) {
     return (
       <div className="card p-5 text-center">
         <TrendingUp size={28} className="text-surface-200 mx-auto mb-2" />
-        <p className="text-sm text-ink-muted">No scores yet — analytics will appear here once scores are entered</p>
+        <p className="text-sm text-ink-muted">{t('noScores')}</p>
       </div>
     )
   }
@@ -125,29 +121,27 @@ export default function ClassStats({ groupId, totalStudents }: Props) {
   return (
     <div className="card">
       <div className="card-header">
-        <h2 className="font-semibold text-sm text-ink">Class analytics</h2>
+        <h2 className="font-semibold text-sm text-ink">{t('analytics')}</h2>
       </div>
       <div className="card-body flex flex-col gap-5">
-        {/* Key numbers */}
         <div className="grid grid-cols-2 gap-3">
           <div className="bg-brand-50 rounded p-3">
-            <p className="text-xs text-brand-600 font-semibold uppercase tracking-wider mb-1">Class avg</p>
+            <p className="text-xs text-brand-600 font-semibold uppercase tracking-wider mb-1">{t('classAvg')}</p>
             <p className="text-2xl font-bold text-brand-700">
-              {stats.classAverage !== null ? `${stats.classAverage.toFixed(1)}%` : '—'}
+              {stats.classAverage !== null ? `${stats.classAverage.toFixed(1)}%` : dash}
             </p>
           </div>
           <div className="bg-green-50 rounded p-3">
-            <p className="text-xs text-green-600 font-semibold uppercase tracking-wider mb-1">Pass rate</p>
+            <p className="text-xs text-green-600 font-semibold uppercase tracking-wider mb-1">{t('passRate')}</p>
             <p className="text-2xl font-bold text-green-700">
-              {stats.passRate !== null ? `${stats.passRate.toFixed(0)}%` : '—'}
+              {stats.passRate !== null ? `${stats.passRate.toFixed(0)}%` : dash}
             </p>
           </div>
         </div>
 
-        {/* Subject averages */}
         {stats.subjectAverages.length > 0 && (
           <div>
-            <p className="text-xs font-semibold text-ink-muted uppercase tracking-wider mb-2">Subject averages</p>
+            <p className="text-xs font-semibold text-ink-muted uppercase tracking-wider mb-2">{t('subjectAvgs')}</p>
             <div className="flex flex-col gap-2">
               {stats.subjectAverages.slice(0, 8).map(({ subject, average }) => (
                 <div key={subject}>
@@ -172,14 +166,12 @@ export default function ClassStats({ groupId, totalStudents }: Props) {
           </div>
         )}
 
-        {/* Grade distribution */}
         {Object.keys(stats.gradeDistribution).length > 0 && (
           <div>
-            <p className="text-xs font-semibold text-ink-muted uppercase tracking-wider mb-2">Grade distribution</p>
+            <p className="text-xs font-semibold text-ink-muted uppercase tracking-wider mb-2">{t('gradeDist')}</p>
             <div className="flex gap-2 flex-wrap">
               {['A', 'B', 'C', 'D', 'E', 'F'].map(letter => {
                 const count = stats.gradeDistribution[letter] ?? 0
-                const pct = totalStudents > 0 ? (count / totalStudents) * 100 : 0
                 return (
                   <div key={letter} className={`flex-1 min-w-[40px] rounded p-2 text-center
                     ${letter === 'A' ? 'bg-green-50 text-green-700' :

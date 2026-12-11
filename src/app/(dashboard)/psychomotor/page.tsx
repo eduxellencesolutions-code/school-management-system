@@ -1,9 +1,11 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
+import { getTranslations } from 'next-intl/server'
 import RatingGrid from '@/components/psychomotor/RatingGrid'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 
 export default async function PsychomotorPage() {
+  const t = await getTranslations('psy')
   const supabase = await createClient()
   const { user: authUser } = await getAuthenticatedUser(supabase)
   if (!authUser) redirect('/login')
@@ -43,7 +45,7 @@ export default async function PsychomotorPage() {
     if (term) {
       termId = term.id
       const sessionName = (term.session as unknown as { name: string } | null)?.name ?? ''
-      termLabel = `${sessionName} — ${term.name}`
+      termLabel = `${sessionName} \u2014 ${term.name}`
     }
   }
 
@@ -61,20 +63,16 @@ export default async function PsychomotorPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="page-title">Affective &amp; Psychomotor</h1>
+        <h1 className="page-title">{t('title')}</h1>
         <p className="page-subtitle">
-          {termLabel ? `Recording ratings for ${termLabel}` : 'Record character and skill ratings for your students.'}
+          {termLabel ? t('subTerm', { term: termLabel }) : t('subDefault')}
         </p>
       </div>
 
       {!termId ? (
-        <div className="card p-8 text-center text-sm text-ink-muted">
-          No current academic term is set. Please set your current term in Settings before recording ratings.
-        </div>
+        <div className="card p-8 text-center text-sm text-ink-muted">{t('noTerm')}</div>
       ) : !classes || classes.length === 0 ? (
-        <div className="card p-8 text-center text-sm text-ink-muted">
-          No classes found. Create a class first.
-        </div>
+        <div className="card p-8 text-center text-sm text-ink-muted">{t('noClasses')}</div>
       ) : (
         <RatingGrid classes={classes} termId={termId} />
       )}

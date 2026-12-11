@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { useTranslations, useLocale } from 'next-intl'
 import { Loader2, Plus, CheckCircle2, Clock, XCircle } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 
@@ -18,6 +19,9 @@ interface Learner { id: string; first_name: string; last_name: string }
 type SubStatus = 'submitted' | 'late' | 'not_submitted'
 
 export default function HomeworkManager({ classes }: { classes: ClassOption[] }) {
+  const t = useTranslations('hw')
+  const locale = useLocale()
+  const dateLocale = locale === 'en' ? 'en-NG' : locale
   const supabase = createClient()
   const [groupId, setGroupId] = useState(classes[0]?.id ?? '')
   const [subjects, setSubjects] = useState<Subject[]>([])
@@ -42,6 +46,7 @@ export default function HomeworkManager({ classes }: { classes: ClassOption[] })
     supabase.from('subjects').select('id, name').eq('group_id', groupId).eq('is_active', true).order('name')
       .then(({ data }) => setSubjects(data ?? []))
     loadAssignments()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [groupId])
 
   async function loadAssignments() {
@@ -50,7 +55,8 @@ export default function HomeworkManager({ classes }: { classes: ClassOption[] })
     const res = await fetch(`/api/homework?groupId=${groupId}`)
     const data = await res.json()
     if (data.error) {
-      setError(data.error)
+      console.error('Homework load error:', data.error)
+      setError(t('loadFail'))
       setAssignments([])
     } else {
       setAssignments(data.assignments ?? [])
@@ -82,7 +88,8 @@ export default function HomeworkManager({ classes }: { classes: ClassOption[] })
       setNewDue('')
       loadAssignments()
     } else {
-      setError(data.error ?? 'Failed to create assignment.')
+      if (data.error) console.error('Homework create error:', data.error)
+      setError(t('createFail'))
     }
     setSaving(false)
   }
@@ -123,7 +130,10 @@ export default function HomeworkManager({ classes }: { classes: ClassOption[] })
       body: JSON.stringify({ assignmentId: selectedAssignmentId, learnerId, status }),
     })
     const data = await res.json()
-    if (data.error) setError(data.error)
+    if (data.error) {
+      console.error('Submission save error:', data.error)
+      setError(t('saveFail'))
+    }
   }
 
   const selectedAssignment = assignments.find((a) => a.id === selectedAssignmentId)
@@ -139,7 +149,7 @@ export default function HomeworkManager({ classes }: { classes: ClassOption[] })
           {classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
         <button onClick={() => setShowForm(!showForm)} className="btn-primary btn-sm btn flex items-center gap-1.5 ml-auto">
-          <Plus size={14} /> New Assignment
+          <Plus size={14} /> {t('newAssignment')}
         </button>
       </div>
 
@@ -152,43 +162,43 @@ export default function HomeworkManager({ classes }: { classes: ClassOption[] })
             onChange={(e) => setNewSubjectId(e.target.value)}
             className="border border-surface-200 rounded px-3 py-2 text-sm"
           >
-            <option value="">Select subject...</option>
+            <option value="">{t('selectSubject')}</option>
             {subjects.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
           </select>
           <input
             type="text"
-            placeholder="Assignment title"
+            placeholder={t('titlePh')}
             value={newTitle}
             onChange={(e) => setNewTitle(e.target.value)}
             className="border border-surface-200 rounded px-3 py-2 text-sm"
           />
           <div className="flex gap-3">
             <div className="flex-1">
-              <label className="text-xs text-ink-muted">Issued date</label>
+              <label className="text-xs text-ink-muted">{t('issued')}</label>
               <input type="date" value={newIssued} onChange={(e) => setNewIssued(e.target.value)}
                 className="w-full border border-surface-200 rounded px-3 py-2 text-sm" />
             </div>
             <div className="flex-1">
-              <label className="text-xs text-ink-muted">Due date</label>
+              <label className="text-xs text-ink-muted">{t('due')}</label>
               <input type="date" value={newDue} onChange={(e) => setNewDue(e.target.value)}
                 className="w-full border border-surface-200 rounded px-3 py-2 text-sm" />
             </div>
           </div>
           <button onClick={createAssignment} disabled={saving} className="btn-primary btn-sm btn w-fit">
-            {saving ? 'Creating...' : 'Create Assignment'}
+            {saving ? t('creating') : t('create')}
           </button>
         </div>
       )}
 
       <div className="grid lg:grid-cols-3 gap-4">
         <div className="card">
-          <div className="card-header"><h2 className="font-semibold text-sm text-ink">Assignments</h2></div>
+          <div className="card-header"><h2 className="font-semibold text-sm text-ink">{t('assignments')}</h2></div>
           {loadingAssignments ? (
             <div className="p-8 text-center text-sm text-ink-muted flex items-center justify-center gap-2">
-              <Loader2 size={16} className="animate-spin" /> Loading...
+              <Loader2 size={16} className="animate-spin" /> {t('loading')}
             </div>
           ) : assignments.length === 0 ? (
-            <div className="p-8 text-center text-sm text-ink-muted">No assignments yet.</div>
+            <div className="p-8 text-center text-sm text-ink-muted">{t('none')}</div>
           ) : (
             <div className="divide-y divide-surface-100">
               {assignments.map((a) => (
@@ -200,7 +210,7 @@ export default function HomeworkManager({ classes }: { classes: ClassOption[] })
                   }`}
                 >
                   <p className="font-medium">{a.title}</p>
-                  <p className="text-xs text-ink-faint">Due {new Date(a.due_date).toLocaleDateString('en-NG')}</p>
+                  <p className="text-xs text-ink-faint">{t('dueOn', { date: new Date(a.due_date).toLocaleDateString(dateLocale) })}</p>
                 </button>
               ))}
             </div>
@@ -210,15 +220,15 @@ export default function HomeworkManager({ classes }: { classes: ClassOption[] })
         <div className="lg:col-span-2 card">
           <div className="card-header">
             <h2 className="font-semibold text-sm text-ink">
-              {selectedAssignment ? `${selectedAssignment.title} — Submissions` : 'Select an assignment'}
+              {selectedAssignment ? t('submissionsOf', { title: selectedAssignment.title }) : t('selectAssignment')}
             </h2>
           </div>
           {loadingSubmissions ? (
             <div className="p-8 text-center text-sm text-ink-muted flex items-center justify-center gap-2">
-              <Loader2 size={16} className="animate-spin" /> Loading...
+              <Loader2 size={16} className="animate-spin" /> {t('loading')}
             </div>
           ) : !selectedAssignmentId ? (
-            <div className="p-8 text-center text-sm text-ink-muted">Choose an assignment to mark submissions.</div>
+            <div className="p-8 text-center text-sm text-ink-muted">{t('chooseAssignment')}</div>
           ) : (
             <div className="divide-y divide-surface-100">
               {learners.map((l) => (
@@ -227,15 +237,15 @@ export default function HomeworkManager({ classes }: { classes: ClassOption[] })
                   <div className="flex items-center gap-1.5">
                     <button onClick={() => setStatus(l.id, 'submitted')}
                       className={`btn-sm btn flex items-center gap-1 ${statuses[l.id] === 'submitted' ? 'bg-green-100 text-green-700' : 'btn-secondary'}`}>
-                      <CheckCircle2 size={13} /> Submitted
+                      <CheckCircle2 size={13} /> {t('submitted')}
                     </button>
                     <button onClick={() => setStatus(l.id, 'late')}
                       className={`btn-sm btn flex items-center gap-1 ${statuses[l.id] === 'late' ? 'bg-amber-100 text-amber-700' : 'btn-secondary'}`}>
-                      <Clock size={13} /> Late
+                      <Clock size={13} /> {t('late')}
                     </button>
                     <button onClick={() => setStatus(l.id, 'not_submitted')}
                       className={`btn-sm btn flex items-center gap-1 ${statuses[l.id] === 'not_submitted' ? 'bg-red-100 text-red-700' : 'btn-secondary'}`}>
-                      <XCircle size={13} /> Not Submitted
+                      <XCircle size={13} /> {t('notSubmitted')}
                     </button>
                   </div>
                 </div>

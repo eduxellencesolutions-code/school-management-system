@@ -26,15 +26,23 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       process.env.SUPABASE_SERVICE_ROLE_KEY!,
       { auth: { autoRefreshToken: false, persistSession: false } }
     )
+    const reasonText = reason ? String(reason).trim() : ''
+    const declinedKey = reasonText ? 'notifications.passportDeclinedReason' : 'notifications.passportDeclined'
     await admin.from('notifications').insert({
       user_id: rep.user_id,
       organization_id: null,
       title: approve ? 'Passport photo approved' : 'Passport photo declined',
       body: approve
         ? 'Your passport photo has been approved. Your Representative account is now fully verified.'
-        : `Your passport photo was declined${reason ? `: ${reason}` : '.'} Please upload a new photo.`,
+        : `Your passport photo was declined${reasonText ? `: ${reasonText}` : '.'} Please upload a new photo.`,
       is_read: false,
-      metadata: { type: 'photo_reviewed', link: approve ? '/rep' : '/rep/onboarding' },
+      metadata: {
+        type: 'photo_reviewed',
+        link: approve ? '/rep' : '/rep/onboarding',
+        i18n: approve
+          ? { key: 'notifications.passportApproved', params: {} }
+          : { key: declinedKey, params: reasonText ? { reason: reasonText } : {} },
+      },
     })
   }
 

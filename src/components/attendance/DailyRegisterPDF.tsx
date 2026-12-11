@@ -27,8 +27,15 @@ const styles = StyleSheet.create({
   metaFooterText: { fontSize: 6, color: muted, textAlign: 'center' },
 })
 
-const STATUS_SYMBOL: Record<string, string> = { present: 'P', absent: 'A', late: 'L' }
 const STATUS_COLOR: Record<string, string> = { present: '#166534', absent: '#991B1B', late: '#92400E' }
+
+// English defaults, used when no labels are passed in
+export const DEFAULT_REGISTER_LABELS: Record<string, string> = {
+  registerTitle: 'DAILY ATTENDANCE REGISTER', page: 'Page {n} of {total}', student: 'Student', admNo: 'Adm. No.',
+  symP: 'P', symA: 'A', symL: 'L',
+  legendP: 'P = Present', legendA: 'A = Absent', legendL: 'L = Late', legendNone: '\u2014 = Not Recorded',
+  footer: 'EDUXELLENCE RESULTS \u00B7 Generated electronically by Eduxellence Results on {date}',
+}
 
 interface Props {
   school: { name: string; logo_url?: string }
@@ -37,14 +44,22 @@ interface Props {
   students: { learner_id: string; first_name: string; last_name: string; admission_number: string | null }[]
   dailyRegister: { learner_id: string; date: string; status: string }[]
   generatedDate?: string
+  labels?: Record<string, string>
+  locale?: string
 }
 
 const DATES_PER_PAGE = 15
 
-export function DailyRegisterPDF({ school, classInfo, term, students, dailyRegister, generatedDate }: Props) {
+export function DailyRegisterPDF({ school, classInfo, term, students, dailyRegister, generatedDate, labels, locale }: Props) {
+  const L = { ...DEFAULT_REGISTER_LABELS, ...(labels ?? {}) }
+  const loc = locale ?? 'en-NG'
+  const dash = '\u2014'
+  const STATUS_SYMBOL: Record<string, string> = { present: L.symP, absent: L.symA, late: L.symL }
+
   const allDates = [...new Set(dailyRegister.map(r => r.date))].sort()
   const statusMap = new Map(dailyRegister.map(r => [`${r.learner_id}_${r.date}`, r.status]))
   const classLabel = [classInfo.section, classInfo.name, classInfo.arm].filter(Boolean).join(' ')
+  const generated = (generatedDate ? new Date(generatedDate) : new Date()).toLocaleDateString(loc)
 
   const pages: string[][] = []
   for (let i = 0; i < allDates.length; i += DATES_PER_PAGE) pages.push(allDates.slice(i, i + DATES_PER_PAGE))
@@ -64,31 +79,31 @@ export function DailyRegisterPDF({ school, classInfo, term, students, dailyRegis
               {school.logo_url && <Image src={school.logo_url} style={styles.logo} />}
               <Text style={styles.schoolName}>{school.name}</Text>
             </View>
-            <Text style={styles.reportTitle}>DAILY ATTENDANCE REGISTER</Text>
+            <Text style={styles.reportTitle}>{L.registerTitle}</Text>
             <Text style={styles.reportSubtitle}>
-              {classLabel} · {term.session_name} — {term.term_name}
-              {pages.length > 1 ? ` · Page ${pageIdx + 1} of ${pages.length}` : ''}
+              {classLabel} {'\u00B7'} {term.session_name} {dash} {term.term_name}
+              {pages.length > 1 ? ` \u00B7 ${L.page.replace('{n}', String(pageIdx + 1)).replace('{total}', String(pages.length))}` : ''}
             </Text>
 
             <View style={styles.table}>
               <View style={styles.tableHeader}>
-                <Text style={[styles.tableHeaderCellLeft, { width: `${nameWidth}%` }]}>Student</Text>
-                <Text style={[styles.tableHeaderCell, { width: `${admWidth}%` }]}>Adm. No.</Text>
+                <Text style={[styles.tableHeaderCellLeft, { width: `${nameWidth}%` }]}>{L.student}</Text>
+                <Text style={[styles.tableHeaderCell, { width: `${admWidth}%` }]}>{L.admNo}</Text>
                 {dates.map(d => (
                   <Text key={d} style={[styles.tableHeaderCell, { width: `${colWidth}%` }]}>
-                    {new Date(d).toLocaleDateString('en-NG', { day: '2-digit', month: 'short' })}
+                    {new Date(d).toLocaleDateString(loc, { day: '2-digit', month: 'short' })}
                   </Text>
                 ))}
               </View>
               {students.map(s => (
                 <View key={s.learner_id} style={styles.tableRow}>
                   <Text style={[styles.cellName, { width: `${nameWidth}%` }]}>{s.last_name} {s.first_name}</Text>
-                  <Text style={[styles.cell, { width: `${admWidth}%` }]}>{s.admission_number ?? '—'}</Text>
+                  <Text style={[styles.cell, { width: `${admWidth}%` }]}>{s.admission_number ?? dash}</Text>
                   {dates.map(d => {
                     const status = statusMap.get(`${s.learner_id}_${d}`)
                     return (
                       <Text key={d} style={[styles.cell, { width: `${colWidth}%`, color: status ? STATUS_COLOR[status] : '#CCCCCC', fontFamily: 'Helvetica-Bold' }]}>
-                        {status ? STATUS_SYMBOL[status] : '—'}
+                        {status ? STATUS_SYMBOL[status] : dash}
                       </Text>
                     )
                   })}
@@ -97,16 +112,14 @@ export function DailyRegisterPDF({ school, classInfo, term, students, dailyRegis
             </View>
 
             <View style={styles.legend}>
-              <Text style={styles.legendItem}>P = Present</Text>
-              <Text style={styles.legendItem}>A = Absent</Text>
-              <Text style={styles.legendItem}>L = Late</Text>
-              <Text style={styles.legendItem}>— = Not Recorded</Text>
+              <Text style={styles.legendItem}>{L.legendP}</Text>
+              <Text style={styles.legendItem}>{L.legendA}</Text>
+              <Text style={styles.legendItem}>{L.legendL}</Text>
+              <Text style={styles.legendItem}>{L.legendNone}</Text>
             </View>
 
             <View style={styles.metaFooter}>
-              <Text style={styles.metaFooterText}>
-                EDUXELLENCE RESULTS · Generated electronically by Eduxellence Results on {(generatedDate ? new Date(generatedDate) : new Date()).toLocaleDateString('en-NG')}
-              </Text>
+              <Text style={styles.metaFooterText}>{L.footer.replace('{date}', generated)}</Text>
             </View>
           </Page>
         )

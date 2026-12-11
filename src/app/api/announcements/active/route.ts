@@ -74,104 +74,91 @@ export async function GET() {
     .filter(a => !a.expires_at || new Date(a.expires_at).getTime() > now)
     .slice(0, 10)
 
-  const systemEntries: typeof announcements = []
+  type Entry = (typeof announcements)[number] & { sys?: { key: string; dateIso?: string } }
+  const systemEntries: Entry[] = []
   let urgentShown = false
+
+  const entry = (
+    id: string, title: string, body: string, audience: string,
+    expires_at: string | null, organization_id: string | null,
+    sys: { key: string; dateIso?: string }
+  ): Entry => ({
+    id, title, body, audience, created_at: new Date().toISOString(),
+    expires_at, organization_id, sys,
+  } as Entry)
+
+  const enDate = (iso: string) =>
+    new Date(iso).toLocaleString('en-NG', {
+      weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+      hour: 'numeric', minute: '2-digit', hour12: true,
+    })
 
   if (isSubscriber) {
     const subState = await getSubscriptionState(supabase, user.id)
 
     if (subState.isExpiringSoon && subState.expiresAt) {
-      const dt = new Date(subState.expiresAt)
-      const formatted = dt.toLocaleString('en-NG', {
-        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
-        hour: 'numeric', minute: '2-digit', hour12: true,
-      })
-      systemEntries.push({
-        id: 'system-expiring-soon',
-        title: '⚠️ Subscription Expiring Soon',
-        body: `Your subscription expires on ${formatted}. Renew now to avoid any interruption to your account.`,
-        audience: 'subscribers',
-        created_at: new Date().toISOString(),
-        expires_at: subState.expiresAt,
-        organization_id: orgId,
-      })
+      systemEntries.push(entry(
+        'system-expiring-soon',
+        '\u26A0\uFE0F Subscription Expiring Soon',
+        `Your subscription expires on ${enDate(subState.expiresAt)}. Renew now to avoid any interruption to your account.`,
+        'subscribers', subState.expiresAt, orgId,
+        { key: 'expiringSoon', dateIso: new Date(subState.expiresAt).toISOString() }
+      ))
       urgentShown = true
     } else if (subState.isGracePeriod && subState.graceEndsAt) {
-      const dt = new Date(subState.graceEndsAt)
-      const formatted = dt.toLocaleString('en-NG', {
-        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
-        hour: 'numeric', minute: '2-digit', hour12: true,
-      })
-      systemEntries.push({
-        id: 'system-grace-period',
-        title: '🔴 Subscription Expired — Grace Period',
-        body: `Your subscription has expired. You have until ${formatted} to renew before access is restricted.`,
-        audience: 'subscribers',
-        created_at: new Date().toISOString(),
-        expires_at: subState.graceEndsAt,
-        organization_id: orgId,
-      })
+      systemEntries.push(entry(
+        'system-grace-period',
+        '\uD83D\uDD34 Subscription Expired \u2014 Grace Period',
+        `Your subscription has expired. You have until ${enDate(subState.graceEndsAt)} to renew before access is restricted.`,
+        'subscribers', subState.graceEndsAt, orgId,
+        { key: 'gracePeriod', dateIso: new Date(subState.graceEndsAt).toISOString() }
+      ))
       urgentShown = true
     } else if (subState.isExpired) {
-      systemEntries.push({
-        id: 'system-expired',
-        title: '🔴 Subscription Expired',
-        body: 'Your subscription has expired and your access is now limited. Renew now to restore full access.',
-        audience: 'subscribers',
-        created_at: new Date().toISOString(),
-        expires_at: null,
-        organization_id: orgId,
-      })
+      systemEntries.push(entry(
+        'system-expired',
+        '\uD83D\uDD34 Subscription Expired',
+        'Your subscription has expired and your access is now limited. Renew now to restore full access.',
+        'subscribers', null, orgId, { key: 'expired' }
+      ))
       urgentShown = true
     }
 
     if (!urgentShown) {
       if (subState.plan === 'free') {
-        systemEntries.push({
-          id: 'system-welcome-free',
-          title: '👋 Welcome to Eduxellence!',
-          body: 'Upgrade to a paid plan to unlock unlimited classes, PDF reports, broadsheets, AI-powered remarks, and more.',
-          audience: 'subscribers',
-          created_at: new Date().toISOString(),
-          expires_at: null,
-          organization_id: orgId,
-        })
+        systemEntries.push(entry(
+          'system-welcome-free',
+          '\uD83D\uDC4B Welcome to Eduxellence!',
+          'Upgrade to a paid plan to unlock unlimited classes, PDF reports, broadsheets, AI-powered remarks, and more.',
+          'subscribers', null, orgId, { key: 'welcomeFree' }
+        ))
       } else if (subState.status === 'active') {
-        systemEntries.push({
-          id: 'system-thank-you-subscriber',
-          title: '💙 Thank You',
-          body: 'Thank you for subscribing to Eduxellence. We appreciate your continued patronage and trust in our platform.',
-          audience: 'subscribers',
-          created_at: new Date().toISOString(),
-          expires_at: null,
-          organization_id: orgId,
-        })
+        systemEntries.push(entry(
+          'system-thank-you-subscriber',
+          '\uD83D\uDC99 Thank You',
+          'Thank you for subscribing to Eduxellence. We appreciate your continued patronage and trust in our platform.',
+          'subscribers', null, orgId, { key: 'thankYouSubscriber' }
+        ))
       }
     }
   }
 
   if (repRow) {
-    systemEntries.push({
-      id: 'system-thank-you-rep',
-      title: '🤝 Thank You, Partner',
-      body: 'Thank you for representing Eduxellence and growing our community. Keep sharing your referral code to earn more!',
-      audience: 'representatives',
-      created_at: new Date().toISOString(),
-      expires_at: null,
-      organization_id: null,
-    })
+    systemEntries.push(entry(
+      'system-thank-you-rep',
+      '\uD83E\uDD1D Thank You, Partner',
+      'Thank you for representing Eduxellence and growing our community. Keep sharing your referral code to earn more!',
+      'representatives', null, null, { key: 'thankYouRep' }
+    ))
   }
 
   if (staffRow) {
-    systemEntries.push({
-      id: 'system-thank-you-staff',
-      title: '🌟 Thank You for Your Service',
-      body: 'Thank you for being part of the Eduxellence Platform Team. Your work keeps schools and teachers running smoothly.',
-      audience: 'platform_staff',
-      created_at: new Date().toISOString(),
-      expires_at: null,
-      organization_id: null,
-    })
+    systemEntries.push(entry(
+      'system-thank-you-staff',
+      '\uD83C\uDF1F Thank You for Your Service',
+      'Thank you for being part of the Eduxellence Platform Team. Your work keeps schools and teachers running smoothly.',
+      'platform_staff', null, null, { key: 'thankYouStaff' }
+    ))
   }
 
   return NextResponse.json({ announcements: [...systemEntries, ...announcements] })

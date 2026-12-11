@@ -16,6 +16,7 @@ type PageProps = {
 
 export default async function ClassesPage({ searchParams }: PageProps) {
   const t = await getTranslations('classesPage')
+  const te = await getTranslations('actionErr')
   try {
     const params = await searchParams
     const supabase = await createClient()
@@ -112,10 +113,8 @@ export default async function ClassesPage({ searchParams }: PageProps) {
     let message: { type: 'success' | 'error'; text: string } | null = null
     if (params.success === 'deleted') {
       message = { type: 'success', text: t('deleted') }
-    } else if (params.error === 'has_students') {
-      message = { type: 'error', text: t('hasStudents') }
-    } else if (params.error === 'delete_failed') {
-      message = { type: 'error', text: t('deleteFailed') }
+    } else if (params.error) {
+      message = { type: 'error', text: te.has(params.error) ? te(params.error) : te('unexpected') }
     }
 
     return (

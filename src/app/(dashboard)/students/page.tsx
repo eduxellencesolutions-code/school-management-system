@@ -17,6 +17,7 @@ interface Props {
 
 export default async function StudentsPage({ searchParams }: Props) {
   const t = await getTranslations('studentsPage')
+  const te = await getTranslations('actionErr')
   const locale = await getLocale()
   const params = await searchParams
 
@@ -112,20 +113,10 @@ export default async function StudentsPage({ searchParams }: Props) {
     message = { type: 'success', text: t('msgDeleted') }
   } else if (params.success === 'added') {
     message = { type: 'success', text: t('msgAdded') }
-  } else if (params.error === 'delete_failed') {
-    message = { type: 'error', text: t('msgDeleteFailed') }
-  } else if (params.error === 'unexpected') {
-    message = { type: 'error', text: t('msgUnexpected') }
-  } else if (params.error === 'no_id') {
-    message = { type: 'error', text: t('msgNoId') }
-  } else if (params.error === 'no_class') {
-    message = { type: 'error', text: t('msgNoClass') }
-  } else if (params.error === 'missing_name') {
-    message = { type: 'error', text: t('msgMissingName') }
-  } else if (params.error && params.error.includes('Admission number already exists')) {
-    message = { type: 'error', text: t('msgAdmExists') }
-  } else if (params.error && params.error.includes('Failed to add student')) {
-    message = { type: 'error', text: t('msgAddFailed') }
+  } else if (params.error) {
+    if (te.has(params.error)) message = { type: 'error', text: te(params.error) }
+    else if (params.error.includes('Admission number already exists')) message = { type: 'error', text: te('adm_exists') }
+    else if (params.error.includes('Failed to add student')) message = { type: 'error', text: te('add_failed') }
   }
 
   const dash = '\u2014'

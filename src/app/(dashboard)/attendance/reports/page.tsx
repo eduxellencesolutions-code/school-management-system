@@ -1,12 +1,13 @@
 // src/app/(dashboard)/attendance/reports/page.tsx
 'use client'
 import { useState, useEffect } from 'react'
+import { useTranslations, useLocale, useMessages } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { pdf } from '@react-pdf/renderer'
 import { saveAs } from 'file-saver'
 import * as XLSX from 'xlsx'
 import toast from 'react-hot-toast'
-import { Loader2, FileDown, FileSpreadsheet, Download } from 'lucide-react'
+import { Loader2, FileDown, FileSpreadsheet } from 'lucide-react'
 import { AttendanceReportPDF } from '@/components/attendance/AttendanceReportPDF'
 import { DailyRegisterPDF } from '@/components/attendance/DailyRegisterPDF'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
@@ -15,6 +16,12 @@ interface ClassOption { id: string; name: string }
 interface TermOption { id: string; name: string; session_name?: string }
 
 export default function AttendanceReportsPage() {
+  const t = useTranslations('attRep')
+  const locale = useLocale()
+  const dateLocale = locale === 'en' ? 'en-NG' : locale
+  // Plain strings for the PDFs (the PDF renderer has no access to next-intl hooks)
+  const pdfLabels = useMessages().attPdf as unknown as Record<string, string>
+
   const supabase = createClient()
   const [classes, setClasses] = useState<ClassOption[]>([])
   const [terms, setTerms] = useState<TermOption[]>([])
@@ -50,12 +57,13 @@ export default function AttendanceReportsPage() {
         const { data: termsData } = await supabase
           .from('terms').select('id, name, session_id, session:academic_sessions(name)')
           .in('session_id', sessionIds).order('name')
-        const enriched = (termsData ?? []).map((t: any) => ({ id: t.id, name: t.name, session_name: t.session?.name }))
+        const enriched = (termsData ?? []).map((tm: any) => ({ id: tm.id, name: tm.name, session_name: tm.session?.name }))
         setTerms(enriched)
         if (enriched.length > 0) setTermId(enriched[0].id)
       }
     }
     load()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   async function fetchReportData(): Promise<any> {
@@ -67,7 +75,7 @@ export default function AttendanceReportsPage() {
   }
 
   async function generateReport() {
-    if (!groupId || !termId || !startDate || !endDate) { toast.error('Select class, term and date range'); return }
+    if (!groupId || !termId || !startDate || !endDate) { toast.error(t('selectErr')); return }
     setGenerating('report')
     try {
       const data = await fetchReportData()
@@ -75,55 +83,60 @@ export default function AttendanceReportsPage() {
         <AttendanceReportPDF
           school={data.school} classInfo={data.class} term={data.term} period={data.period}
           schoolDays={data.school_days} students={data.students}
-          preparedByName={userName} preparedByTitle={userRole === 'admin' ? 'School Admin' : 'Class Teacher'}
+          preparedByName={userName} preparedByTitle={userRole === 'admin' ? t('prepAdmin') : t('prepTeacher')}
+          labels={pdfLabels} locale={dateLocale}
         />
       )
       const blob = await pdf(doc).toBlob()
       saveAs(blob, `${data.class.name}_Attendance_Report_${startDate}_to_${endDate}.pdf`)
-      toast.success('Report generated')
+      toast.success(t('reportDone'))
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Failed to generate report')
+      console.error(e)
+      toast.error(t('failReport'))
     } finally {
       setGenerating(null)
     }
   }
 
   async function generateRegister() {
-    if (!groupId || !termId || !startDate || !endDate) { toast.error('Select class, term and date range'); return }
+    if (!groupId || !termId || !startDate || !endDate) { toast.error(t('selectErr')); return }
     setGenerating('register')
     try {
       const data = await fetchReportData()
       const doc = (
         <DailyRegisterPDF school={data.school} classInfo={data.class} term={data.term}
-          students={data.students} dailyRegister={data.daily_register} />
+          students={data.students} dailyRegister={data.daily_register}
+          labels={pdfLabels} locale={dateLocale} />
       )
       const blob = await pdf(doc).toBlob()
       saveAs(blob, `${data.class.name}_Daily_Register_${startDate}_to_${endDate}.pdf`)
-      toast.success('Register generated')
+      toast.success(t('registerDone'))
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Failed to generate register')
+      console.error(e)
+      toast.error(t('failRegister'))
     } finally {
       setGenerating(null)
     }
   }
 
   async function generateExcel() {
-    if (!groupId || !termId || !startDate || !endDate) { toast.error('Select class, term and date range'); return }
+    if (!groupId || !termId || !startDate || !endDate) { toast.error(t('selectErr')); return }
     setGenerating('excel')
     try {
       const data = await fetchReportData()
-      const headers = ['#', 'Student', 'Adm. No', 'Present', 'Absent', 'Late', 'Attendance %']
+      const headers = [t('colNum'), t('colStudent'), t('colAdm'), t('colPresent'), t('colAbsent'), t('colLate'), t('colPct')]
       const rows = data.students.map((s: any, i: number) => [
         i + 1, `${s.last_name} ${s.first_name}`, s.admission_number ?? '',
         s.days_present, s.days_absent, s.days_late, s.attendance_percentage ?? '',
       ])
       const wb = XLSX.utils.book_new()
-      const ws = XLSX.utils.aoa_to_sheet([[`${data.class.name} — Attendance Report`], [], headers, ...rows])
-      XLSX.utils.book_append_sheet(wb, ws, 'Attendance')
+      const ws = XLSX.utils.aoa_to_sheet([[t('excelTitle', { name: data.class.name })], [], headers, ...rows])
+      XLSX.utils.book_append_sheet(wb, ws, t('sheet').slice(0, 31))
       XLSX.writeFile(wb, `${data.class.name}_Attendance_${startDate}_to_${endDate}.xlsx`)
-      toast.success('Excel downloaded')
+      toast.success(t('excelDone'))
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Failed to generate Excel')
+      console.error(e)
+      toast.error(t('failExcel'))
     } finally {
       setGenerating(null)
     }
@@ -132,43 +145,43 @@ export default function AttendanceReportsPage() {
   return (
     <div className="max-w-2xl flex flex-col gap-6">
       <div>
-        <h1 className="page-title">Attendance Reports</h1>
-        <p className="page-subtitle">Generate inspection-ready attendance reports and daily registers.</p>
+        <h1 className="page-title">{t('title')}</h1>
+        <p className="page-subtitle">{t('subtitle')}</p>
       </div>
 
       <div className="card p-5 flex flex-col gap-3">
         <div>
-          <label className="block text-xs font-medium text-ink mb-1">Class</label>
+          <label className="block text-xs font-medium text-ink mb-1">{t('class')}</label>
           <select value={groupId} onChange={e => setGroupId(e.target.value)} className="input">
             {classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
         </div>
         <div>
-          <label className="block text-xs font-medium text-ink mb-1">Term</label>
+          <label className="block text-xs font-medium text-ink mb-1">{t('term')}</label>
           <select value={termId} onChange={e => setTermId(e.target.value)} className="input">
-            {terms.map(t => <option key={t.id} value={t.id}>{t.session_name} — {t.name}</option>)}
+            {terms.map(tm => <option key={tm.id} value={tm.id}>{tm.session_name} {'\u2014'} {tm.name}</option>)}
           </select>
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-medium text-ink mb-1">Start Date</label>
+            <label className="block text-xs font-medium text-ink mb-1">{t('startDate')}</label>
             <input type="date" value={startDate} onChange={e => setStartDate(e.target.value)} className="input" />
           </div>
           <div>
-            <label className="block text-xs font-medium text-ink mb-1">End Date</label>
+            <label className="block text-xs font-medium text-ink mb-1">{t('endDate')}</label>
             <input type="date" value={endDate} onChange={e => setEndDate(e.target.value)} className="input" />
           </div>
         </div>
 
         <div className="flex gap-2 flex-wrap pt-2 border-t border-surface-100">
           <button onClick={generateReport} disabled={generating !== null} className="btn-primary btn-sm btn flex items-center gap-1.5">
-            {generating === 'report' ? <Loader2 size={13} className="animate-spin" /> : <FileDown size={13} />} Attendance Report PDF
+            {generating === 'report' ? <Loader2 size={13} className="animate-spin" /> : <FileDown size={13} />} {t('btnReport')}
           </button>
           <button onClick={generateRegister} disabled={generating !== null} className="btn-secondary btn-sm btn flex items-center gap-1.5">
-            {generating === 'register' ? <Loader2 size={13} className="animate-spin" /> : <FileDown size={13} />} Daily Register PDF
+            {generating === 'register' ? <Loader2 size={13} className="animate-spin" /> : <FileDown size={13} />} {t('btnRegister')}
           </button>
           <button onClick={generateExcel} disabled={generating !== null} className="btn-secondary btn-sm btn flex items-center gap-1.5">
-            {generating === 'excel' ? <Loader2 size={13} className="animate-spin" /> : <FileSpreadsheet size={13} />} Excel
+            {generating === 'excel' ? <Loader2 size={13} className="animate-spin" /> : <FileSpreadsheet size={13} />} {t('btnExcel')}
           </button>
         </div>
       </div>

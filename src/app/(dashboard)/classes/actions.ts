@@ -179,7 +179,7 @@ export async function createGroup(formData: FormData) {
 
   if (error) {
     console.error('❌ [createGroup] Error creating class:', error)
-    redirect(`/classes/new?error=${encodeURIComponent('Failed to create class')}`)
+    redirect('/classes/new?error=create_failed')
   }
 
   console.log('✅ [createGroup] Class created successfully:', group.id)

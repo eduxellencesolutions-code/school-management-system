@@ -1,6 +1,7 @@
 'use client'
 import { useState, useEffect } from 'react'
 import { usePathname } from 'next/navigation'
+import { useTranslations, useLocale } from 'next-intl'
 import { Megaphone, X } from 'lucide-react'
 
 interface Announcement {
@@ -8,11 +9,14 @@ interface Announcement {
   title: string
   body: string
   organization_id: string | null
+  sys?: { key: string; dateIso?: string }
 }
 
 const PUBLIC_PATHS = ['/login', '/signup', '/access', '/forgot-password', '/reset-password', '/']
 
 export default function AnnouncementTicker() {
+  const t = useTranslations('ticker')
+  const locale = useLocale()
   const pathname = usePathname()
   const [announcements, setAnnouncements] = useState<Announcement[]>([])
   const [dismissedSession, setDismissedSession] = useState(false)
@@ -26,10 +30,7 @@ export default function AnnouncementTicker() {
     }
 
     // Delay slightly so this fetch doesn't race the main page navigation's
-    // own auth/token-refresh check -- both hitting the server at the exact
-    // same instant is what was causing intermittent
-    // "refresh_token_already_used" errors. A short delay lets the page's
-    // own request resolve (and refresh the token if needed) first.
+    // own auth/token-refresh check (avoids "refresh_token_already_used").
     const timer = setTimeout(() => {
       fetch('/api/announcements/active')
         .then(r => (r.ok ? r.json() : { announcements: [] }))
@@ -43,9 +44,18 @@ export default function AnnouncementTicker() {
 
   if (isPublicPath || loading || dismissedSession || announcements.length === 0) return null
 
-  const combined = announcements
-    .map(a => `${a.title} — ${a.body}`)
-    .join('     •     ')
+  // System messages are translated here; announcements typed by staff stay as written.
+  function line(a: Announcement) {
+    if (a.sys && t.has(`${a.sys.key}.title`)) {
+      const date = a.sys.dateIso
+        ? new Intl.DateTimeFormat(locale, { dateStyle: 'full', timeStyle: 'short' }).format(new Date(a.sys.dateIso))
+        : ''
+      return `${t(`${a.sys.key}.title`)} \u2014 ${t(`${a.sys.key}.body`, { date })}`
+    }
+    return `${a.title} \u2014 ${a.body}`
+  }
+
+  const combined = announcements.map(line).join('     \u2022     ')
 
   return (
     <div className="sticky top-0 z-50 bg-brand-600 text-white overflow-hidden flex items-center h-9 w-full max-w-full">
@@ -55,18 +65,18 @@ export default function AnnouncementTicker() {
       <div className="flex-1 min-w-0 overflow-hidden whitespace-nowrap relative h-full flex items-center">
         <div className="inline-block animate-[ticker_30s_linear_infinite] whitespace-nowrap text-sm font-medium px-4">
           {combined}
-          <span className="px-8">•</span>
+          <span className="px-8">{'\u2022'}</span>
           {combined}
         </div>
       </div>
       <button
         onClick={() => setDismissedSession(true)}
         className="shrink-0 px-3 h-full flex items-center hover:bg-brand-700 transition-colors"
-        aria-label="Dismiss"
+        aria-label={t('dismiss')}
       >
         <X size={14} />
       </button>
-      <style jsx>{`
+      <style>{`
         @keyframes ticker {
           0% { transform: translateX(0); }
           100% { transform: translateX(-50%); }
