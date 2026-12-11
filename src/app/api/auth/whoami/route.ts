@@ -15,23 +15,17 @@ export async function GET() {
   const allCookies = cookieStore.getAll();
   const names = allCookies.map((c) => c.name);
 
-  // Find Supabase auth cookie(s)
   const authCookieNames = names.filter(
     (n) => n.startsWith("sb-") && n.includes("auth-token"),
   );
 
   if (authCookieNames.length === 0) {
     return NextResponse.json(
-      {
-        error: "no_supabase_auth_cookie",
-        allCookieNames: names,
-        hint: "If you're logged in, the cookie should be present. Try logging in again.",
-      },
+      { error: "no_supabase_auth_cookie", allCookieNames: names },
       { status: 401 },
     );
   }
 
-  // Reassemble if chunked (.0, .1, .2, ...)
   const baseName =
     authCookieNames
       .filter((n) => !n.match(/\.\d+$/))
@@ -57,18 +51,20 @@ export async function GET() {
 
   if (!raw) {
     return NextResponse.json(
-      {
-        error: "empty_cookie_value",
-        cookieName: baseName,
-        authCookieNames,
-      },
+      { error: "empty_cookie_value", cookieName: baseName },
       { status: 401 },
     );
   }
 
-  // Try to decode as base64-encoded JSON (Supabase v0.5+ format)
+  // THE FIX: strip the "base64-" prefix that Supabase adds
+  let cleaned = raw;
+  if (cleaned.startsWith("base64-")) {
+    cleaned = cleaned.slice("base64-".length);
+  }
+
+  // Try to decode as base64-encoded JSON
   try {
-    const decoded = base64Decode(raw);
+    const decoded = base64Decode(cleaned);
     const session = JSON.parse(decoded);
 
     if (session?.access_token) {
@@ -89,7 +85,6 @@ export async function GET() {
         success: true,
         source: "base64-array",
         cookieName: baseName,
-        wasChunked: isChunked,
         user_id: session[0].user?.id,
         email: session[0].user?.email,
         access_token: session[0].access_token,
@@ -101,13 +96,14 @@ export async function GET() {
       {
         error: "session_missing_access_token",
         decodedKeys: Object.keys(session),
-        decodedPreview: decoded.substring(0, 200),
+        decodedPreview: decoded.substring(0, 300),
       },
       { status: 401 },
     );
   } catch {
+    // Fall back to plain JSON
     try {
-      const session = JSON.parse(raw);
+      const session = JSON.parse(cleaned);
       if (session?.access_token) {
         return NextResponse.json({
           success: true,
@@ -127,8 +123,9 @@ export async function GET() {
       {
         error: "decode_failed",
         cookieName: baseName,
-        rawLength: raw.length,
-        rawPreview: raw.substring(0, 100),
+        rawLength: cleaned.length,
+        rawPreview: cleaned.substring(0, 100),
+        hint: "Prefix stripped. Base64 decode and JSON.parse both failed.",
       },
       { status: 500 },
     );
