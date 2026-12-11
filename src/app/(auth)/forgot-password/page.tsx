@@ -21,7 +21,8 @@ export default function ForgotPasswordPage() {
     setLoading(true)
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: `${window.location.origin}/reset-password`,
-      captchaToken,
+      // TODO: re-enable CAPTCHA before production
+      // captchaToken,
     })
 
     // Tokens are single-use, so always reset after an attempt
@@ -47,13 +48,15 @@ export default function ForgotPasswordPage() {
           <p className="text-sm text-ink-muted mb-6">{t('sub')}</p>
           <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
             <input type="email" placeholder="you@school.com" className="input" {...register('email', { required: true })} />
+            {/* TODO: re-enable CAPTCHA before production
             <Turnstile
               ref={captcha}
               siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!}
               onSuccess={setCaptchaToken}
               onExpire={() => setCaptchaToken(undefined)}
             />
-            <button type="submit" disabled={loading || !captchaToken} className="btn-primary btn">
+            */}
+            <button type="submit" disabled={loading} className="btn-primary btn">
               {loading ? t('sending') : t('send')}
             </button>
             <Link href="/login" className="text-center text-sm text-ink-muted hover:text-ink">

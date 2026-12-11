@@ -60,7 +60,8 @@ export default function LoginPage() {
       const { error } = await supabase.auth.signInWithPassword({
         email: data.email.trim(),
         password: data.password,
-        options: { captchaToken },
+        // TODO: re-enable CAPTCHA before production
+        // options: { captchaToken },
       })
 
       // Tokens are single-use, so always reset after an attempt
@@ -179,14 +180,16 @@ export default function LoginPage() {
           {errors.password && <p className="text-xs text-red-500 mt-1">{errors.password.message}</p>}
         </div>
 
+        {/* TODO: re-enable CAPTCHA before production
         <Turnstile
           ref={captcha}
           siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!}
           onSuccess={setCaptchaToken}
           onExpire={() => setCaptchaToken(undefined)}
         />
+        */}
 
-        <button type="submit" disabled={loading || !captchaToken} className="btn-primary btn mt-2">
+        <button type="submit" disabled={loading} className="btn-primary btn mt-2">
           {loading ? t('signingIn') : t('signIn')}
         </button>
       </form>

@@ -119,7 +119,9 @@ function SignupForm() {
       const { data: authData, error: authError } = await supabase.auth.signUp({
         email: data.email.trim(),
         password: data.password,
-        options: { data: metadata, captchaToken },
+        // TODO: re-enable CAPTCHA before production
+        // options: { data: metadata, captchaToken },
+        options: { data: metadata },
       })
 
       // Tokens are single-use, so always reset after an attempt
@@ -354,14 +356,16 @@ function SignupForm() {
                   </div>
                 )}
 
+                {/* TODO: re-enable CAPTCHA before production
                 <Turnstile
                   ref={captcha}
                   siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!}
                   onSuccess={setCaptchaToken}
                   onExpire={() => setCaptchaToken(undefined)}
                 />
+                */}
 
-                <button type="submit" disabled={loading || !captchaToken} className="btn-primary btn mt-2">
+                <button type="submit" disabled={loading} className="btn-primary btn mt-2">
                   {loading
                     ? 'Creating account…'
                     : accountType === 'representative'
@@ -469,14 +473,16 @@ function SignupForm() {
               Starts on <strong>Free plan</strong> — 1 class, up to 30 students. Have a referral code from a rep? Enter it on the previous step and we'll follow up about Founding 500 access. Upgrade anytime from Settings.
             </div>
 
+            {/* TODO: re-enable CAPTCHA before production
             <Turnstile
               ref={captcha}
               siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!}
               onSuccess={setCaptchaToken}
               onExpire={() => setCaptchaToken(undefined)}
             />
+            */}
 
-            <button type="submit" disabled={loading || !captchaToken} className="btn-primary btn mt-2">
+            <button type="submit" disabled={loading} className="btn-primary btn mt-2">
               {loading ? 'Setting up your school…' : 'Create school account'}
             </button>
           </>
