@@ -7,126 +7,204 @@ import { paystackInitialize } from "@/lib/billing/paystack";
 import { flutterwaveInitialize } from "@/lib/billing/flutterwave";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 export async function POST(request: NextRequest) {
-  // ---------- 1. Auth ----------
-  const authHeader = request.headers.get("authorization") ?? "";
-  const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : null;
-  if (!token) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const debug: Record<string, unknown> = {};
 
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-  const supabaseAnon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
-
-  const userClient = createClient(supabaseUrl, supabaseAnon, {
-    global: { headers: { Authorization: `Bearer ${token}` } },
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-
-  const { data: userData, error: userError } = await userClient.auth.getUser();
-  if (userError || !userData.user) {
-    return NextResponse.json({ error: "Invalid token" }, { status: 401 });
-  }
-
-  const admin = createClient(supabaseUrl, serviceKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-
-  const { data: profile, error: profileError } = await admin
-    .from("users")
-    .select("id, organization_id, role, email")
-    .eq("id", userData.user.id)
-    .single();
-
-  if (profileError || !profile) {
-    return NextResponse.json({ error: "User profile missing" }, { status: 403 });
-  }
-  if (!["proprietor", "admin", "school_admin"].includes(profile.role)) {
-    return NextResponse.json({ error: "Insufficient role" }, { status: 403 });
-  }
-
-  const organizationId: string = profile.organization_id;
-  const userId: string = profile.id;
-  const userEmail: string = profile.email;
-
-  // ---------- 2. Parse body ----------
-  let body: { billingCycle?: "termly" | "annual" } = {};
   try {
-    body = await request.json();
-  } catch {}
-  const billingCycle = body.billingCycle ?? "termly";
-  if (!["termly", "annual"].includes(billingCycle)) {
-    return NextResponse.json({ error: "Invalid billingCycle" }, { status: 400 });
-  }
+    // ---------- 1. Auth ----------
+    const authHeader = request.headers.get("authorization") ?? "";
+    const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : null;
+    if (!token) {
+      return NextResponse.json({ error: "Unauthorized", debug }, { status: 401 });
+    }
 
-  // ---------- 3. Snapshot ----------
-  let snapshot;
-  try {
-    snapshot = await createBillingSnapshot(organizationId, billingCycle, userId);
-  } catch (error) {
-    console.error("[k12 initiate] snapshot failed:", error);
-    return NextResponse.json(
-      { error: "Could not compute invoice", detail: String(error) },
-      { status: 500 },
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+    const supabaseAnon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
+
+    debug.env = {
+      hasUrl: !!supabaseUrl,
+      hasAnon: !!supabaseAnon,
+      hasService: !!serviceKey,
+      serviceKeyPrefix: serviceKey?.substring(0, 20),
+      serviceKeyIsAnon: serviceKey === supabaseAnon,
+    };
+
+    const userClient = createClient(supabaseUrl, supabaseAnon, {
+      global: { headers: { Authorization: `Bearer ${token}` } },
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+
+    const { data: userData, error: userError } = await userClient.auth.getUser();
+    if (userError || !userData.user) {
+      return NextResponse.json(
+        {
+          error: "Invalid token",
+          debug: { ...debug, userError: userError?.message, hasUser: !!userData.user },
+        },
+        { status: 401 },
+      );
+    }
+
+    debug.auth = {
+      userId: userData.user.id,
+      email: userData.user.email,
+    };
+
+    const admin = createClient(supabaseUrl, serviceKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+
+    // ---------- 2. User profile ----------
+    const { data: profile, error: profileError } = await admin
+      .from("users")
+      .select("id, organization_id, role, email")
+      .eq("id", userData.user.id)
+      .single();
+
+    debug.profile = {
+      profileError: profileError?.message,
+      profile: profile,
+    };
+
+    if (profileError || !profile) {
+      return NextResponse.json(
+        { error: "User profile missing", debug },
+        { status: 403 },
+      );
+    }
+
+    if (!["proprietor", "admin", "school_admin"].includes(profile.role)) {
+      return NextResponse.json(
+        { error: "Insufficient role", debug: { ...debug, role: profile.role } },
+        { status: 403 },
+      );
+    }
+
+    const organizationId: string = profile.organization_id;
+    const userId: string = profile.id;
+
+    debug.org = { organizationId, userId };
+
+    if (!organizationId) {
+      return NextResponse.json(
+        {
+          error: "User has no organization_id",
+          debug,
+          hint: "Link user to an org: UPDATE users SET organization_id = '...' WHERE id = '...'",
+        },
+        { status: 400 },
+      );
+    }
+
+    // ---------- 3. Parse body ----------
+    let body: { billingCycle?: "termly" | "annual" } = {};
+    try {
+      body = await request.json();
+    } catch {}
+    const billingCycle = body.billingCycle ?? "termly";
+    if (!["termly", "annual"].includes(billingCycle)) {
+      return NextResponse.json({ error: "Invalid billingCycle", debug }, { status: 400 });
+    }
+
+    // ---------- 4. Billing profile check (with debug) ----------
+    const { data: billingProfileRaw, error: billingProfileError } = await admin
+      .from("school_billing_profile")
+      .select("*")
+      .eq("organization_id", organizationId);
+
+    debug.billingProfile = {
+      error: billingProfileError?.message,
+      count: billingProfileRaw?.length ?? 0,
+      rows: billingProfileRaw,
+      organizationIdUsed: organizationId,
+    };
+
+    if (billingProfileError) {
+      return NextResponse.json(
+        {
+          error: "Billing profile query failed",
+          debug,
+        },
+        { status: 500 },
+      );
+    }
+
+    if (!billingProfileRaw || billingProfileRaw.length === 0) {
+      return NextResponse.json(
+        {
+          error: "Billing profile not configured",
+          debug,
+          hint: "INSERT INTO school_billing_profile (organization_id, billing_country, billing_currency, market_tier) VALUES ('" + organizationId + "', 'NG', 'NGN', 'standard_african')",
+        },
+        { status: 400 },
+      );
+    }
+
+    const billingProfile = billingProfileRaw[0];
+
+    // ---------- 5. Snapshot creation ----------
+    let snapshot;
+    try {
+      snapshot = await createBillingSnapshot(organizationId, billingCycle, userId);
+    } catch (error) {
+      return NextResponse.json(
+        {
+          error: "Could not compute invoice",
+          detail: String(error),
+          debug: { ...debug, stage: "createBillingSnapshot" },
+        },
+        { status: 500 },
+      );
+    }
+
+    debug.snapshot = snapshot;
+
+    // ---------- 6. Gateway routing ----------
+    const gateway = await chooseGateway(
+      billingProfile.billing_country,
+      billingProfile.billing_currency,
+      "card",
     );
-  }
 
-  // ---------- 4. Billing profile ----------
-  const { data: billingProfile } = await admin
-    .from("school_billing_profile")
-    .select("billing_country, billing_currency, market_tier")
-    .eq("organization_id", organizationId)
-    .single();
+    debug.gateway = gateway;
 
-  if (!billingProfile) {
-    return NextResponse.json(
-      { error: "Billing profile not configured" },
-      { status: 400 },
-    );
-  }
+    if (!gateway) {
+      return NextResponse.json(
+        {
+          error: "No gateway available",
+          debug,
+        },
+        { status: 400 },
+      );
+    }
 
-  // ---------- 5. Route to gateway ----------
-  const gateway = await chooseGateway(
-    billingProfile.billing_country,
-    billingProfile.billing_currency,
-    "card",
-  );
-
-  if (!gateway) {
-    return NextResponse.json(
-      { error: "No gateway available for currency " + billingProfile.billing_currency },
-      { status: 400 },
-    );
-  }
-
-  // ---------- 6. Gateway-specific initiation ----------
-  try {
+    // ---------- 7. Gateway-specific flow ----------
     if (gateway.gateway === "polar") {
-      // Polar is USD-only (MoR). Convert snapshot USD → cents.
-      let productId: string | undefined;
       const isStandardNG =
         billingProfile.market_tier === "standard_african" &&
         billingProfile.billing_country === "NG";
-
-      const routingQuery = isStandardNG
-        ? { country: "NG", method: "card" }
-        : { country: "*", method: "card" };
 
       const { data: row } = await admin
         .from("gateway_routing")
         .select("metadata")
         .eq("gateway", "polar")
-        .eq("country_code", routingQuery.country)
+        .eq("country_code", isStandardNG ? "NG" : "*")
         .eq("currency", "USD")
-        .eq("payment_method", routingQuery.method)
+        .eq("payment_method", "card")
         .eq("is_active", true)
         .maybeSingle();
 
-      productId = (row?.metadata as { polar_product_id?: string } | null)
+      const productId = (row?.metadata as { polar_product_id?: string } | null)
         ?.polar_product_id;
+
+      debug.polar = { isStandardNG, productId };
+
       if (!productId) {
         return NextResponse.json(
-          { error: "Polar product ID not configured for this tier" },
+          { error: "Polar product ID not configured", debug },
           { status: 500 },
         );
       }
@@ -140,7 +218,6 @@ export async function POST(request: NextRequest) {
           invoice_number: snapshot.invoice_number,
           invoice_id: snapshot.invoice_id,
           organization_id: organizationId,
-          market_tier: billingProfile.market_tier,
         },
       });
 
@@ -169,87 +246,20 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    if (gateway.gateway === "paystack") {
-      const init = await paystackInitialize({
-        email: userEmail,
-        amountKobo: Math.round(snapshot.local_amount * 100),
-        currency: snapshot.local_currency as "NGN" | "GHS" | "ZAR" | "USD",
-        reference: snapshot.invoice_number,
-        callbackUrl: `${process.env.NEXT_PUBLIC_APP_URL}/dashboard/settings/billing?reference=${snapshot.invoice_number}`,
-        metadata: {
-          invoice_id: snapshot.invoice_id,
-          organization_id: organizationId,
-        },
-      });
-
-      await admin
-        .from("subscription_invoices")
-        .update({
-          gateway: "paystack",
-          gateway_reference: init.reference,
-        })
-        .eq("id", snapshot.invoice_id);
-
-      return NextResponse.json({
-        checkout_url: init.authorization_url,
-        reference: init.reference,
-        invoice_number: snapshot.invoice_number,
-        invoice_id: snapshot.invoice_id,
-        amount_usd: snapshot.total_usd,
-        local_amount: snapshot.local_amount,
-        local_currency: snapshot.local_currency,
-        billing_cycle: billingCycle,
-        valid_until: snapshot.validity_until,
-        gateway: "paystack",
-      });
-    }
-
-    if (gateway.gateway === "flutterwave") {
-      const init = await flutterwaveInitialize({
-        txRef: snapshot.invoice_number,
-        amount: snapshot.local_amount,
-        currency: snapshot.local_currency as "NGN" | "KES" | "GHS" | "ZAR" | "USD",
-        redirectUrl: `${process.env.NEXT_PUBLIC_APP_URL}/dashboard/settings/billing?tx_ref=${snapshot.invoice_number}`,
-        customer: { email: userEmail },
-        meta: {
-          invoice_id: snapshot.invoice_id,
-          organization_id: organizationId,
-        },
-      });
-
-      await admin
-        .from("subscription_invoices")
-        .update({
-          gateway: "flutterwave",
-          gateway_reference: snapshot.invoice_number,
-        })
-        .eq("id", snapshot.invoice_id);
-
-      return NextResponse.json({
-        checkout_url: init.link,
-        invoice_number: snapshot.invoice_number,
-        invoice_id: snapshot.invoice_id,
-        amount_usd: snapshot.total_usd,
-        local_amount: snapshot.local_amount,
-        local_currency: snapshot.local_currency,
-        billing_cycle: billingCycle,
-        valid_until: snapshot.validity_until,
-        gateway: "flutterwave",
-      });
-    }
-
+    // Paystack / Flutterwave flows would go here
     return NextResponse.json(
-      { error: `Gateway ${gateway.gateway} not implemented` },
-      { status: 500 },
+      { error: `Gateway ${gateway.gateway} not implemented`, debug },
+      { status: 501 },
     );
   } catch (error) {
-    console.error(`[k12 initiate] ${gateway.gateway} failed:`, error);
     return NextResponse.json(
       {
-        error: `Could not create ${gateway.gateway} checkout`,
-        detail: error instanceof Error ? error.message : String(error),
+        error: "Unhandled exception",
+        detail: String(error),
+        stack: error instanceof Error ? error.stack : undefined,
+        debug,
       },
-      { status: 502 },
+      { status: 500 },
     );
   }
 }
