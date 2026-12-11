@@ -15,6 +15,7 @@ interface Term { id: string; name: string; session_name?: string }
 
 export default function GenerateReportPage() {
   const t = useTranslations('genReport')
+  const te = useTranslations('genErr')
   const router = useRouter()
   const searchParams = useSearchParams()
   const preSelectedClassId = searchParams.get('class')
@@ -177,9 +178,9 @@ export default function GenerateReportPage() {
     setGenerating(false)
 
     if (!result.success) {
-      // The server message is English; show it only as a secondary detail in the console
-      if (result.message) console.error('Generate report:', result.message)
-      toast.error(t('genFail'))
+      const r = result as { code?: string; params?: Record<string, string>; message?: string }
+      if (r.code && r.code !== 'failed' && te.has(r.code)) toast.error(te(r.code, r.params ?? {}))
+      else toast.error(r.message && r.code === 'failed' ? r.message : t('genFail'))
       return
     }
 

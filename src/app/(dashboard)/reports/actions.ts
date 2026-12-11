@@ -6,22 +6,28 @@ import { redirect } from 'next/navigation'
 import { requireActiveSubscription } from '@/lib/subscription/checkAccess'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 
+class GenError extends Error {
+  constructor(public code: string, public params: Record<string, string> = {}) {
+    super(code)
+  }
+}
+
 export async function generateReport(formData: FormData) {
   try {
     const supabase = await createClient()
     const { user } = await getAuthenticatedUser(supabase)
-    if (!user) throw new Error('You must be logged in to generate reports')
+    if (!user) throw new GenError('not_logged_in')
 
     const groupId = formData.get('group_id') as string
     const type = formData.get('type') as string
     const termIdOverride = formData.get('term_id') as string | null // solo teacher may override
 
-    if (!groupId) throw new Error('Class is required')
-    if (!type) throw new Error('Report type is required')
+    if (!groupId) throw new GenError('class_required')
+    if (!type) throw new GenError('type_required')
 
     const { data: profile } = await supabase
       .from('users').select('organization_id, role').eq('id', user.id).single()
-    if (!profile) throw new Error('User profile not found')
+    if (!profile) throw new GenError('no_profile')
 
     // ✅ Subscription gate — expired accounts cannot generate new reports
     const { allowed, message } = await requireActiveSubscription(supabase, user.id)
@@ -41,14 +47,14 @@ export async function generateReport(formData: FormData) {
         .maybeSingle()
 
       if (!assignment) {
-        throw new Error('Only the class teacher can generate a report for this class')
+        throw new GenError('not_class_teacher')
       }
     }
 
     if (isSolo) {
       const { data: ownGroup } = await supabase
         .from('groups').select('id').eq('id', groupId).eq('instructor_id', user.id).maybeSingle()
-      if (!ownGroup) throw new Error('You can only generate reports for your own classes')
+      if (!ownGroup) throw new GenError('own_classes_only')
     }
 
     // Determine the term: institution uses org's current_term_id (no override),
@@ -58,7 +64,7 @@ export async function generateReport(formData: FormData) {
       const { data: org } = await supabase
         .from('organizations').select('current_term_id').eq('id', profile.organization_id).single()
       termId = org?.current_term_id ?? null
-      if (!termId) throw new Error('Your school has not set a current term yet. Ask your administrator to set one in Settings → Academic Periods.')
+      if (!termId) throw new GenError('no_term_inst')
     } else {
       termId = termIdOverride || null
       if (!termId) {
@@ -66,7 +72,7 @@ export async function generateReport(formData: FormData) {
           .from('users').select('current_term_id').eq('id', user.id).single()
         termId = userRow?.current_term_id ?? null
       }
-      if (!termId) throw new Error('Please select a term, or set a default term in Settings → Academic Periods.')
+      if (!termId) throw new GenError('no_term_solo')
     }
 
     // ✅ FIX: Fetch term name and session name
@@ -118,7 +124,10 @@ export async function generateReport(formData: FormData) {
     return { success: true, reportId: report.id }
   } catch (error) {
     console.error('Generate report error:', error)
-    return { success: false, message: error instanceof Error ? error.message : 'Failed to generate report' }
+    if (error instanceof GenError) {
+      return { success: false as const, code: error.code, params: error.params, message: error.code }
+    }
+    return { success: false as const, code: 'failed', params: {}, message: error instanceof Error ? error.message : 'Failed to generate report' }
   }
 }
 
@@ -129,7 +138,7 @@ async function generateReportData(groupId: string, supabase: any, termName: stri
     .select('id, first_name, last_name, admission_number')
     .eq('group_id', groupId).eq('is_active', true).order('last_name')
 
-  if (!learners?.length) throw new Error('No learners found in this class')
+  if (!learners?.length) throw new GenError('no_learners')
 
   // ✅ Each subject uses its OWN assigned template — no single template picker
   const { data: subjects } = await supabase
@@ -137,11 +146,11 @@ async function generateReportData(groupId: string, supabase: any, termName: stri
     .select('id, name, code, template_id')
     .eq('group_id', groupId).eq('is_active', true).order('name')
 
-  if (!subjects?.length) throw new Error('No subjects found for this class')
+  if (!subjects?.length) throw new GenError('no_subjects')
 
   const missingTemplate = subjects.filter((s: any) => !s.template_id)
   if (missingTemplate.length > 0) {
-    throw new Error(`These subjects have no assessment template assigned: ${missingTemplate.map((s: any) => s.name).join(', ')}. Assign one in Settings → Subjects first.`)
+    throw new GenError('no_templates', { names: missingTemplate.map((s: any) => s.name).join(', ') })
   }
 
   // Fetch components for every distinct template used across subjects
@@ -152,7 +161,7 @@ async function generateReportData(groupId: string, supabase: any, termName: stri
     .in('template_id', templateIds)
     .order('sequence')
 
-  if (!components?.length) throw new Error('No assessment components found for the assigned templates')
+  if (!components?.length) throw new GenError('no_components')
 
   const { data: gradingSystem } = await supabase
     .from('grading_systems')

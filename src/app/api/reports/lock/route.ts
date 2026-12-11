@@ -88,7 +88,7 @@ export async function POST(request: Request) {
   const reportLearners = reportData?.learners ?? [];
   const learnerIds = reportLearners.map((l) => l.learner_id);
 
-  const problems: string[] = [];
+  const problems: { code: string; count: number; names?: string }[] = [];
 
   const { data: activeLearners } = await supabase
     .from('learners')
@@ -99,11 +99,7 @@ export async function POST(request: Request) {
   const activeIds = new Set((activeLearners ?? []).map((l) => l.id));
   const missingFromBroadsheet = (activeLearners ?? []).filter((l) => !learnerIds.includes(l.id));
   if (missingFromBroadsheet.length > 0) {
-    problems.push(
-      `${missingFromBroadsheet.length} active student(s) in this class are missing from the broadsheet: ${missingFromBroadsheet
-        .map((l) => `${l.first_name} ${l.last_name}`)
-        .join(', ')}`
-    );
+    problems.push({ code: 'missing_broadsheet', count: missingFromBroadsheet.length, names: missingFromBroadsheet.map((l) => `${l.first_name} ${l.last_name}`).join(', ') });
   }
 
   const { data: attendance } = await supabase
@@ -115,7 +111,7 @@ export async function POST(request: Request) {
   const attendanceIds = new Set((attendance ?? []).map((a) => a.learner_id));
   const missingAttendance = [...activeIds].filter((id) => !attendanceIds.has(id));
   if (missingAttendance.length > 0) {
-    problems.push(`${missingAttendance.length} student(s) have no attendance record for this term`);
+    problems.push({ code: 'no_attendance', count: missingAttendance.length });
   }
 
   const { data: hasAffectiveFeature } = await supabase.rpc('org_has_feature', {
@@ -141,10 +137,10 @@ export async function POST(request: Request) {
     const missingPsychomotor = [...activeIds].filter((id) => !learnersWithPsychomotor.has(id));
 
     if (missingAffective.length > 0) {
-      problems.push(`${missingAffective.length} student(s) have no affective domain rating for this term`);
+      problems.push({ code: 'no_affective', count: missingAffective.length });
     }
     if (missingPsychomotor.length > 0) {
-      problems.push(`${missingPsychomotor.length} student(s) have no psychomotor domain rating for this term`);
+      problems.push({ code: 'no_psychomotor', count: missingPsychomotor.length });
     }
   }
 

@@ -13,9 +13,10 @@ interface Props {
 
 export default function LockResultsButton({ groupId, sessionId, termId }: Props) {
   const t = useTranslations('lockBtn')
+  const tp = useTranslations('lockProblem')
   const router = useRouter()
   const [checking, setChecking] = useState(false)
-  const [problems, setProblems] = useState<string[] | null>(null)
+  const [problems, setProblems] = useState<any[] | null>(null)
   const [ready, setReady] = useState(false)
   const [locking, setLocking] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -96,7 +97,7 @@ export default function LockResultsButton({ groupId, sessionId, termId }: Props)
           {problems.map((p, i) => (
             <li key={i} className="flex items-start gap-1 justify-end">
               <AlertCircle size={12} className="mt-0.5 shrink-0" />
-              <span>{p}</span>
+              <span>{typeof p === 'string' ? p : (tp.has(p.code) ? tp(p.code, { count: p.count, names: p.names ?? '' }) : p.code)}</span>
             </li>
           ))}
         </ul>

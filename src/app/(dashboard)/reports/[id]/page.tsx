@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect, notFound } from 'next/navigation'
 import Link from 'next/link'
+import { getTranslations, getLocale } from 'next-intl/server'
 import { ArrowLeft } from 'lucide-react'
 import ReportDownloadButtons from '@/components/reports/ReportDownloadButtons'
 import DeleteReportButton from '@/components/reports/DeleteReportButton'
@@ -58,6 +59,11 @@ interface Subject {
 
 export default async function ReportDetailPage({ params }: Props) {
   const { id } = await params
+  const t = await getTranslations('reportDetail')
+  const tr = await getTranslations('reportsPage')
+  const locale = await getLocale()
+  const dateLocale = locale === 'en' ? 'en-NG' : locale
+
   const supabase = await createClient()
   const { user } = await getAuthenticatedUser(supabase)
   if (!user) redirect('/login')
@@ -179,11 +185,13 @@ export default async function ReportDetailPage({ params }: Props) {
     archived: 'bg-surface-200 text-ink-faint',
   }
 
+  const statusKey = `reportStatus.${report.report_status ?? 'draft'}`
+
   return (
     <div className="flex flex-col gap-6 max-w-[95vw]">
       <div className="flex items-center gap-2 text-sm">
         <Link href="/reports" className="text-ink-muted hover:text-ink flex items-center gap-1">
-          <ArrowLeft size={13} /> Reports
+          <ArrowLeft size={13} /> {t('crumb')}
         </Link>
         <span className="text-ink-faint">/</span>
         <span className="text-ink font-medium">{group?.name}</span>
@@ -194,12 +202,15 @@ export default async function ReportDetailPage({ params }: Props) {
           <div className="flex items-center gap-2 mb-1">
             <h1 className="page-title">{group?.name}</h1>
             <span className={`text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full ${statusBadge[report.report_status ?? 'draft']}`}>
-              {report.report_status ?? 'draft'}
+              {tr.has(statusKey) ? tr(statusKey) : report.report_status}
             </span>
           </div>
           <p className="page-subtitle">
-            {learners.length} students · {subjects.length} subjects ·
-            Generated {new Date(report.completed_at ?? report.created_at).toLocaleDateString('en-NG')}
+            {t('counts', {
+              students: learners.length,
+              subjects: subjects.length,
+              date: new Date(report.completed_at ?? report.created_at).toLocaleDateString(dateLocale),
+            })}
           </p>
         </div>
         <div className="flex gap-2 flex-wrap items-center">
@@ -242,13 +253,13 @@ export default async function ReportDetailPage({ params }: Props) {
 
       {report.report_status === 'published' && (
         <div className="p-3 bg-green-50 border border-green-200 rounded-lg text-sm text-green-700">
-          This report is published and locked. Scores and remarks cannot be edited unless an administrator unlocks it.
+          {t('published')}
         </div>
       )}
 
       {report.report_status === 'submitted' && !isPrincipal && (
         <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-sm text-amber-700">
-          This report has been submitted and is awaiting approval from the principal.
+          {t('submitted')}
         </div>
       )}
 
@@ -262,8 +273,8 @@ export default async function ReportDetailPage({ params }: Props) {
               <thead>
                 <tr className="bg-surface-100 border-b-2 border-surface-200">
                   <th className="text-center px-2 py-2 font-semibold text-ink-muted uppercase text-xs w-8 sticky left-0 bg-surface-100 z-20" rowSpan={2}>#</th>
-                  <th className="text-left px-3 py-2 font-semibold text-ink-muted uppercase text-xs min-w-[150px] sticky left-8 bg-surface-100 z-20" rowSpan={2}>Student</th>
-                  <th className="text-left px-2 py-2 font-semibold text-ink-muted uppercase text-xs sticky left-[9.5rem] bg-surface-100 z-20" rowSpan={2}>Adm. No</th>
+                  <th className="text-left px-3 py-2 font-semibold text-ink-muted uppercase text-xs min-w-[150px] sticky left-8 bg-surface-100 z-20" rowSpan={2}>{t('student')}</th>
+                  <th className="text-left px-2 py-2 font-semibold text-ink-muted uppercase text-xs sticky left-[9.5rem] bg-surface-100 z-20" rowSpan={2}>{t('adm')}</th>
 
                   {subjects.map((subject: Subject) => {
                     const comps = subjectComponentsMap[subject.id] || []
@@ -274,10 +285,10 @@ export default async function ReportDetailPage({ params }: Props) {
                     )
                   })}
 
-                  <th className="px-3 py-2 font-semibold text-ink-muted uppercase text-xs text-center border-l-2 border-surface-200" rowSpan={2}>Total</th>
-                  <th className="px-3 py-2 font-semibold text-ink-muted uppercase text-xs text-center" rowSpan={2}>Average</th>
-                  <th className="px-3 py-2 font-semibold text-ink-muted uppercase text-xs text-center" rowSpan={2}>Grade</th>
-                  <th className="px-3 py-2 font-semibold text-ink-muted uppercase text-xs text-center" rowSpan={2}>Pos.</th>
+                  <th className="px-3 py-2 font-semibold text-ink-muted uppercase text-xs text-center border-l-2 border-surface-200" rowSpan={2}>{t('total')}</th>
+                  <th className="px-3 py-2 font-semibold text-ink-muted uppercase text-xs text-center" rowSpan={2}>{t('average')}</th>
+                  <th className="px-3 py-2 font-semibold text-ink-muted uppercase text-xs text-center" rowSpan={2}>{t('grade')}</th>
+                  <th className="px-3 py-2 font-semibold text-ink-muted uppercase text-xs text-center" rowSpan={2}>{t('pos')}</th>
                 </tr>
 
                 <tr className="bg-surface-50 border-b-2 border-surface-200">
@@ -291,7 +302,7 @@ export default async function ReportDetailPage({ params }: Props) {
                           </th>
                         ))}
                         <th className="px-2 py-1.5 text-center text-[10px] font-bold text-ink-muted uppercase tracking-wide bg-surface-100 border-l border-surface-200 whitespace-nowrap">
-                          Total
+                          {t('total')}
                         </th>
                       </>
                     )
@@ -335,7 +346,7 @@ export default async function ReportDetailPage({ params }: Props) {
               </tbody>
               <tfoot>
                 <tr className="bg-surface-100 border-t-2 border-surface-300 font-semibold">
-                  <td colSpan={3} className="px-3 py-2.5 text-xs text-ink-muted uppercase sticky left-0 bg-surface-100 z-10">Class Average</td>
+                  <td colSpan={3} className="px-3 py-2.5 text-xs text-ink-muted uppercase sticky left-0 bg-surface-100 z-10">{t('classAverage')}</td>
                   {subjects.map((subject: Subject) => {
                     const comps = subjectComponentsMap[subject.id] || []
                     const subjectTotals = learners
@@ -363,7 +374,7 @@ export default async function ReportDetailPage({ params }: Props) {
           </div>
         </div>
       ) : (
-        <div className="card py-12 text-center text-ink-muted text-sm">No report data available.</div>
+        <div className="card py-12 text-center text-ink-muted text-sm">{t('noData')}</div>
       )}
 
       {canEditRemarks && learners.length > 0 && (

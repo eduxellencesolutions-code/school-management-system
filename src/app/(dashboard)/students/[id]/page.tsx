@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect, notFound } from 'next/navigation'
 import Link from 'next/link'
+import { getTranslations, getLocale } from 'next-intl/server'
 import { formatDate } from '@/lib/utils'
 import StudentEditForm from '@/components/students/StudentEditForm'
 import StudentScoreHistory from '@/components/students/StudentScoreHistory'
@@ -15,6 +16,8 @@ interface Props {
 
 export default async function StudentDetailPage({ params }: Props) {
   const { id } = await params
+  const t = await getTranslations('studentDetail')
+  const locale = await getLocale()
   
   const supabase = await createClient()
   const { user: authUser } = await getAuthenticatedUser(supabase)
@@ -88,7 +91,7 @@ export default async function StudentDetailPage({ params }: Props) {
     <div className="max-w-3xl flex flex-col gap-6">
       {/* Breadcrumb */}
       <div className="flex items-center gap-2 text-sm">
-        <Link href="/students" className="text-ink-muted hover:text-ink">Students</Link>
+        <Link href="/students" className="text-ink-muted hover:text-ink">{t('crumb')}</Link>
         <span className="text-ink-faint">/</span>
         <span className="text-ink font-medium">{learner.last_name} {learner.first_name}</span>
       </div>
@@ -112,11 +115,11 @@ export default async function StudentDetailPage({ params }: Props) {
             )}
             {learner.gender && (
               <span className={`badge ${learner.gender === 'M' ? 'badge-blue' : 'badge-amber'}`}>
-                {learner.gender === 'M' ? 'Male' : learner.gender === 'F' ? 'Female' : 'Other'}
+                {learner.gender === 'M' ? t('male') : learner.gender === 'F' ? t('female') : t('other')}
               </span>
             )}
             <span className={`badge ${learner.is_active ? 'badge-green' : 'badge-gray'}`}>
-              {learner.is_active ? 'Active' : 'Inactive'}
+              {learner.is_active ? t('active') : t('inactive')}
             </span>
           </div>
         </div>
@@ -126,7 +129,7 @@ export default async function StudentDetailPage({ params }: Props) {
             href={`/scores?class=${group?.id}&student=${learner.id}`}
             className="btn-primary btn-sm btn"
           >
-            Enter scores
+            {t('enterScores')}
           </Link>
           <DeleteStudentButton
             studentId={learner.id}
@@ -139,17 +142,17 @@ export default async function StudentDetailPage({ params }: Props) {
       <div className="grid grid-cols-3 gap-4">
         <div className="stat-card">
           <div className="stat-value">{scores.length}</div>
-          <div className="stat-label">Score entries</div>
+          <div className="stat-label">{t('entries')}</div>
         </div>
         <div className="stat-card">
           <div className="stat-value">{avgScore}</div>
-          <div className="stat-label">Avg score</div>
+          <div className="stat-label">{t('avg')}</div>
         </div>
         <div className="stat-card">
           <div className="stat-value">
-            {learner.enrollment_date ? formatDate(learner.enrollment_date) : '—'}
+            {learner.enrollment_date ? formatDate(learner.enrollment_date, locale) : '—'}
           </div>
-          <div className="stat-label">Enrolled</div>
+          <div className="stat-label">{t('enrolled')}</div>
         </div>
       </div>
 
