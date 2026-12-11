@@ -1,9 +1,11 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
+import { getTranslations } from 'next-intl/server'
 import RolesManager from '@/components/roles/RolesManager'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 
 export default async function RolesPage() {
+  const t = await getTranslations('roles')
   const supabase = await createClient()
   const { user: authUser } = await getAuthenticatedUser(supabase)
   if (!authUser) redirect('/login')
@@ -20,8 +22,8 @@ export default async function RolesPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="page-title">Staff Roles & Permissions</h1>
-        <p className="page-subtitle">Create roles, define what they can do, and assign staff.</p>
+        <h1 className="page-title">{t('title')}</h1>
+        <p className="page-subtitle">{t('sub')}</p>
       </div>
       <RolesManager />
     </div>
