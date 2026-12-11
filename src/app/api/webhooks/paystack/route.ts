@@ -1,26 +1,74 @@
-export const runtime = 'nodejs'
-import { NextRequest, NextResponse } from 'next/server'
-import crypto from 'crypto'
-import { verifyPaystackTransaction } from '@/lib/payments/paystack'
-import { applyVerifiedPayment } from '@/lib/payments/dispatch'
-import { safeEqual } from '@/lib/payments/safeEqual'
+// src/app/api/webhooks/paystack/route.ts
+import { NextRequest, NextResponse } from "next/server";
+import { applyWebhookPayment } from "@/lib/billing/engine";
+import { verifyPaystackSignature } from "@/lib/billing/paystack";
 
-export async function POST(req: NextRequest) {
-  const rawBody = await req.text()
-  const signature = req.headers.get('x-paystack-signature')
-  const expected = crypto.createHmac('sha512', process.env.PAYSTACK_SECRET_KEY!).update(rawBody).digest('hex')
-  if (!signature || !safeEqual(signature, expected)) return new NextResponse(null, { status: 401 })
+export const runtime = "nodejs";
 
-  const event = JSON.parse(rawBody)
-  if (event.event === 'charge.success') {
-    const verification = await verifyPaystackTransaction(event.data.reference)
-    if (verification.success && verification.status === 'successful') {
-      const result = await applyVerifiedPayment(verification, 'paystack')
-      if (!result.success) {
-        console.error('Failed to apply payment:', result.error)
-        if (result.retryable) return new NextResponse(null, { status: 500 })
-      }
-    }
+interface PaystackEvent {
+  event: string;
+  data: {
+    id: number;
+    reference: string;
+    amount: number; // kobo
+    currency: string;
+    status: string;
+    [key: string]: unknown;
+  };
+}
+
+export async function POST(request: NextRequest) {
+  const rawBody = await request.text();
+  const secret = process.env.PAYSTACK_SECRET_KEY;
+  if (!secret) {
+    console.error("[paystack webhook] PAYSTACK_SECRET_KEY missing");
+    return new NextResponse("Server misconfigured", { status: 500 });
   }
-  return new NextResponse(null, { status: 200 })
+
+  // Paystack signature is HMAC-SHA512 of raw body with PAYSTACK_SECRET_KEY
+  const ok = verifyPaystackSignature(
+    rawBody,
+    request.headers.get("x-paystack-signature"),
+    secret,
+  );
+  if (!ok) {
+    console.warn("[paystack webhook] invalid signature");
+    return new NextResponse("Invalid signature", { status: 403 });
+  }
+
+  let event: PaystackEvent;
+  try {
+    event = JSON.parse(rawBody) as PaystackEvent;
+  } catch {
+    return new NextResponse("Invalid JSON", { status: 400 });
+  }
+
+  try {
+    if (event.event === "charge.success" && event.data.status === "success") {
+      const result = await applyWebhookPayment({
+        gateway: "paystack",
+        eventId: `paystack-${event.data.id}`, // event.data.id is unique per transaction
+        eventType: "charge.success",
+        gatewayReference: event.data.reference,
+        amount: event.data.amount / 100, // kobo → NGN
+        currency: event.data.currency.toUpperCase(),
+        payload: event as unknown as Record<string, unknown>,
+      });
+
+      console.log("[paystack webhook] charge.success processed:", {
+        reference: event.data.reference,
+        alreadyProcessed: result.already_processed,
+        invoiceId: result.invoice_id,
+        status: result.new_status,
+      });
+    }
+
+    return NextResponse.json({ received: true });
+  } catch (error) {
+    console.error("[paystack webhook] processing error:", error);
+    return NextResponse.json(
+      { received: false, error: String(error) },
+      { status: 500 },
+    );
+  }
 }

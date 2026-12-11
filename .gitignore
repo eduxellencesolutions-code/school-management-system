@@ -45,3 +45,11 @@ round6.txt
 check-keys.js
 current-page.txt
 old-page.txt
+
+# ===== Audit/restructuring archive (added 2026-12-11) =====
+_archive_*/
+_audit_*/
+*.tsbuildinfo
+.score
+.env.local.backup
+mobile/node_modules/

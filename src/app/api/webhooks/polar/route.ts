@@ -1,0 +1,145 @@
+// src/app/api/webhooks/polar/route.ts
+// Polar Live webhook handler.
+// Verifies Polar's Standard Webhooks signature (HMAC-SHA256 over
+// "{webhook-id}.{webhook-timestamp}.{raw-body}").
+// No SDK dependency — the signature scheme is a public spec:
+// https://www.standardwebhooks.com/
+// Polar's own verification reference:
+// https://docs.polar.sh/integrate/webhooks/delivery
+
+import { NextRequest, NextResponse } from "next/server";
+import { createHmac, timingSafeEqual } from "node:crypto";
+import { applyWebhookPayment } from "@/lib/billing/engine";
+
+export const runtime = "nodejs";
+
+interface PolarOrderPaidPayload {
+  type: string;
+  data: {
+    id: string;
+    amount: number;
+    currency: string;
+    checkout_id?: string;
+    product_id?: string;
+    metadata?: Record<string, string>;
+    [key: string]: unknown;
+  };
+}
+
+const TOLERANCE_SECONDS = 300; // 5-minute replay window per Standard Webhooks spec
+
+function verifyPolarSignature(
+  rawBody: string,
+  headers: {
+    id: string | null;
+    timestamp: string | null;
+    signature: string | null;
+  },
+  secret: string,
+): { ok: true } | { ok: false; reason: string } {
+  if (!headers.id || !headers.timestamp || !headers.signature) {
+    return { ok: false, reason: "Missing headers" };
+  }
+
+  // Replay protection: reject events older than tolerance
+  const timestamp = Number(headers.timestamp);
+  if (!Number.isFinite(timestamp)) {
+    return { ok: false, reason: "Invalid timestamp" };
+  }
+  const ageSeconds = Math.abs(Date.now() / 1000 - timestamp);
+  if (ageSeconds > TOLERANCE_SECONDS) {
+    return { ok: false, reason: "Timestamp outside tolerance" };
+  }
+
+  const signedContent = `${headers.id}.${headers.timestamp}.${rawBody}`;
+  const secretBytes = Buffer.from(secret.replace(/^whsec_/, ""), "base64");
+  const expectedSignature = createHmac("sha256", secretBytes)
+    .update(signedContent)
+    .digest("base64");
+
+  // Polar sends space-separated signatures, each prefixed with "v1,"
+  const candidates = headers.signature
+    .split(" ")
+    .map((s) => s.replace(/^v1,/, ""))
+    .filter(Boolean);
+
+  const expectedBuf = Buffer.from(expectedSignature);
+  for (const candidate of candidates) {
+    const candidateBuf = Buffer.from(candidate);
+    if (
+      candidateBuf.length === expectedBuf.length &&
+      timingSafeEqual(candidateBuf, expectedBuf)
+    ) {
+      return { ok: true };
+    }
+  }
+
+  return { ok: false, reason: "Signature mismatch" };
+}
+
+export async function POST(request: NextRequest) {
+  const rawBody = await request.text();
+  const secret = process.env.POLAR_WEBHOOK_SECRET;
+  if (!secret) {
+    console.error("[polar webhook] POLAR_WEBHOOK_SECRET missing");
+    return new NextResponse("Server misconfigured", { status: 500 });
+  }
+
+  const verification = verifyPolarSignature(
+    rawBody,
+    {
+      id: request.headers.get("webhook-id"),
+      timestamp: request.headers.get("webhook-timestamp"),
+      signature: request.headers.get("webhook-signature"),
+    },
+    secret,
+  );
+
+  if (!verification.ok) {
+    console.warn("[polar webhook] rejected:", verification.reason);
+    return new NextResponse("Invalid signature", { status: 403 });
+  }
+
+  let event: PolarOrderPaidPayload;
+  try {
+    event = JSON.parse(rawBody) as PolarOrderPaidPayload;
+  } catch {
+    return new NextResponse("Invalid JSON", { status: 400 });
+  }
+
+  try {
+    if (event.type === "order.paid") {
+      const order = event.data;
+      const webhookId = request.headers.get("webhook-id") ?? order.id;
+
+      const result = await applyWebhookPayment({
+        gateway: "polar",
+        eventId: webhookId,
+        eventType: "order.paid",
+        gatewayReference: order.id,
+        amount: order.amount / 100,
+        currency: order.currency.toUpperCase(),
+        payload: {
+          ...event.data,
+          checkout_id: order.checkout_id,
+        } as unknown as Record<string, unknown>,
+      });
+
+      console.log("[polar webhook] order.paid processed:", {
+        webhookId,
+        orderId: order.id,
+        alreadyProcessed: result.already_processed,
+        invoiceId: result.invoice_id,
+        status: result.new_status,
+      });
+    }
+
+    return NextResponse.json({ received: true });
+  } catch (error) {
+    console.error("[polar webhook] processing error:", error);
+    return NextResponse.json(
+      { received: false, error: String(error) },
+      { status: 500 },
+    );
+  }
+}

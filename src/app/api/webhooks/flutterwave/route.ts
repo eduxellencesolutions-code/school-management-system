@@ -1,24 +1,74 @@
-export const runtime = 'nodejs'
-import { NextRequest, NextResponse } from 'next/server'
-import { verifyFlutterwaveTransaction } from '@/lib/payments/flutterwave'
-import { applyVerifiedPayment } from '@/lib/payments/dispatch'
-import { safeEqual } from '@/lib/payments/safeEqual'
+// src/app/api/webhooks/flutterwave/route.ts
+import { NextRequest, NextResponse } from "next/server";
+import { applyWebhookPayment } from "@/lib/billing/engine";
+import { verifyFlutterwaveSignature } from "@/lib/billing/flutterwave";
 
-export async function POST(req: NextRequest) {
-  const signature = req.headers.get('verif-hash')
-  const secret = process.env.FLW_WEBHOOK_HASH
-  if (!signature || !secret || !safeEqual(signature, secret)) return new NextResponse(null, { status: 401 })
+export const runtime = "nodejs";
 
-  const event = await req.json()
-  if (event.event === 'charge.completed' && event.data.status === 'successful') {
-    const verification = await verifyFlutterwaveTransaction(String(event.data.id))
-    if (verification.success && verification.status === 'successful') {
-      const result = await applyVerifiedPayment(verification, 'flutterwave')
-      if (!result.success) {
-        console.error('Failed to apply payment:', result.error)
-        if (result.retryable) return new NextResponse(null, { status: 500 })
-      }
-    }
+interface FlutterwaveEvent {
+  event: string; // "charge.completed"
+  data: {
+    id: number;
+    tx_ref: string;
+    flw_ref: string;
+    amount: number;
+    currency: string;
+    status: string;
+    [key: string]: unknown;
+  };
+}
+
+export async function POST(request: NextRequest) {
+  const rawBody = await request.text();
+  const secret = process.env.FLUTTERWAVE_WEBHOOK_SECRET;
+  if (!secret) {
+    console.error("[flutterwave webhook] FLUTTERWAVE_WEBHOOK_SECRET missing");
+    return new NextResponse("Server misconfigured", { status: 500 });
   }
-  return new NextResponse(null, { status: 200 })
+
+  // Flutterwave sends `verif-hash` header — plain compare, not HMAC
+  const ok = verifyFlutterwaveSignature(
+    request.headers.get("verif-hash"),
+    secret,
+  );
+  if (!ok) {
+    console.warn("[flutterwave webhook] invalid hash");
+    return new NextResponse("Invalid hash", { status: 403 });
+  }
+
+  let event: FlutterwaveEvent;
+  try {
+    event = JSON.parse(rawBody) as FlutterwaveEvent;
+  } catch {
+    return new NextResponse("Invalid JSON", { status: 400 });
+  }
+
+  try {
+    if (event.event === "charge.completed" && event.data.status === "successful") {
+      const result = await applyWebhookPayment({
+        gateway: "flutterwave",
+        eventId: `flw-${event.data.id}`,
+        eventType: "charge.completed",
+        gatewayReference: event.data.tx_ref,
+        amount: event.data.amount,
+        currency: event.data.currency.toUpperCase(),
+        payload: event as unknown as Record<string, unknown>,
+      });
+
+      console.log("[flutterwave webhook] charge.completed processed:", {
+        txRef: event.data.tx_ref,
+        alreadyProcessed: result.already_processed,
+        invoiceId: result.invoice_id,
+        status: result.new_status,
+      });
+    }
+
+    return NextResponse.json({ received: true });
+  } catch (error) {
+    console.error("[flutterwave webhook] processing error:", error);
+    return NextResponse.json(
+      { received: false, error: String(error) },
+      { status: 500 },
+    );
+  }
 }
