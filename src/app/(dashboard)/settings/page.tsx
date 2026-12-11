@@ -3,9 +3,7 @@ import { redirect } from 'next/navigation'
 import { getPlanConfig, PlanKey } from '@/lib/plans/config'
 import { CheckCircle2, XCircle, FileSliders, BookOpen, User, Mail, Phone, Building, Calendar, Crown, Signature, AlertTriangle } from 'lucide-react'
 import Link from 'next/link'
-import PlanUpgradeCard from '@/components/billing/PlanUpgradeCard'
-import PlanDowngradeCard from '@/components/billing/PlanDowngradeCard'
-import { getUpgradeOptions, getDowngradeOptions } from '@/lib/plans/downgrade'
+import { getUpgradeOptions } from '@/lib/plans/downgrade'
 import { PaidPlan } from '@/lib/payments/pricing'
 import MySignatureUpload from '@/components/settings/MySignatureUpload'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
@@ -371,16 +369,13 @@ export default async function SettingsPage() {
               ))}
             </div>
 
-            {/* ✅ Restructured upgrade/downgrade/renew section */}
+            {/* ✅ Restructured upgrade/renew section */}
             {(() => {
-              // Get upgrade and downgrade options specific to this account type
               const allUpgrades = getUpgradeOptions(currentPlan, isInstitution)
               const upgrades = allUpgrades.filter(k => k !== 'free')
-              const downgrades = getDowngradeOptions(currentPlan, isInstitution)
 
               return (
                 <div className="border-t border-surface-200 pt-4 flex flex-col gap-5">
-                  {/* ✅ UPDATED: Show Renew option when expired, grace_period, or expiring soon */}
                   {(currentStatus === 'expired' || currentStatus === 'grace_period' || isExpiringSoon) && isPaidPlan && (
                     <div>
                       <p className="text-sm font-medium text-ink mb-3 text-red-600">
@@ -390,36 +385,26 @@ export default async function SettingsPage() {
                           ? 'Renew Before Grace Period Ends'
                           : 'Renew Early to Avoid Interruption'}
                       </p>
-                      <PlanUpgradeCard 
-                        plan={currentPlan as PaidPlan} 
-                        label={`${config.label} (Renew)`} 
-                      />
+                      <Link
+                        href="/settings/billing/upgrade"
+                        className="inline-flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-700 transition"
+                      >
+                        Renew Subscription
+                      </Link>
                     </div>
                   )}
 
                   {upgrades.length > 0 && (
                     <div>
                       <p className="text-sm font-medium text-ink mb-3">Upgrade Available</p>
-                      <div className="flex flex-col gap-3">
-                        {upgrades.map(key => (
-                          <PlanUpgradeCard key={key} plan={key as PaidPlan} label={getPlanConfig(key).label} />
-                        ))}
-                      </div>
+                      <Link
+                        href="/settings/billing/upgrade"
+                        className="inline-flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-700 transition"
+                      >
+                        Upgrade Subscription
+                      </Link>
                     </div>
                   )}
-
-                  {downgrades.length > 0 ? (
-                    <div>
-                      <p className="text-sm font-medium text-ink mb-3">Downgrade Available</p>
-                      <div className="flex flex-col gap-3">
-                        {downgrades.map(key => (
-                          <PlanDowngradeCard key={key} plan={key} label={getPlanConfig(key).label} />
-                        ))}
-                      </div>
-                    </div>
-                  ) : currentPlan !== 'free' ? (
-                    <p className="text-xs text-ink-faint">No lower paid plan available.</p>
-                  ) : null}
                 </div>
               )
             })()}

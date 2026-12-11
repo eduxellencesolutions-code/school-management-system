@@ -1,4 +1,3 @@
-// src/app/api/billing/k12/initiate/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { createBillingSnapshot, chooseGateway } from "@/lib/billing/engine";
@@ -10,12 +9,9 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(request: NextRequest) {
-  // ---------- 1. Auth ----------
   const authHeader = request.headers.get("authorization") ?? "";
   const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : null;
-  if (!token) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  if (!token) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
   const supabaseAnon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
@@ -35,102 +31,90 @@ export async function POST(request: NextRequest) {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
-  const { data: profile, error: profileError } = await admin
+  const { data: profile } = await admin
     .from("users")
     .select("id, organization_id, role, email")
     .eq("id", userData.user.id)
     .single();
 
-  if (profileError || !profile) {
-    return NextResponse.json({ error: "User profile missing" }, { status: 403 });
+  if (!profile?.organization_id) {
+    return NextResponse.json({ error: "User not linked to organization" }, { status: 400 });
   }
   if (!["proprietor", "admin", "school_admin"].includes(profile.role)) {
     return NextResponse.json({ error: "Insufficient role" }, { status: 403 });
   }
 
-  const organizationId: string = profile.organization_id;
-  const userId: string = profile.id;
-  const userEmail: string = profile.email;
-
-  if (!organizationId) {
-    return NextResponse.json(
-      { error: "User not linked to an organization" },
-      { status: 400 },
-    );
-  }
-
-  // ---------- 2. Parse body ----------
-  let body: { billingCycle?: "termly" | "annual" } = {};
-  try {
-    body = await request.json();
-  } catch {}
+  // Body: accepts billingCycle + optional preferredGateway
+  let body: { billingCycle?: "termly" | "annual"; preferredGateway?: "paystack" | "flutterwave" | "polar" } = {};
+  try { body = await request.json(); } catch {}
   const billingCycle = body.billingCycle ?? "termly";
+  const preferredGateway = body.preferredGateway;
+
   if (!["termly", "annual"].includes(billingCycle)) {
     return NextResponse.json({ error: "Invalid billingCycle" }, { status: 400 });
   }
 
-  // ---------- 3. Billing profile ----------
-  const { data: billingProfile, error: billingProfileError } = await admin
+  // Billing profile
+  const { data: billingProfile } = await admin
     .from("school_billing_profile")
     .select("billing_country, billing_currency, market_tier")
-    .eq("organization_id", organizationId)
+    .eq("organization_id", profile.organization_id)
     .single();
 
-  if (billingProfileError || !billingProfile) {
-    console.error("[k12 initiate] billing profile:", billingProfileError?.message);
-    return NextResponse.json(
-      { error: "Billing profile not configured" },
-      { status: 400 },
-    );
+  if (!billingProfile) {
+    return NextResponse.json({ error: "Billing profile not configured" }, { status: 400 });
   }
 
-  // ---------- 4. Snapshot + invoice ----------
+  // Snapshot
   let snapshot;
   try {
-    snapshot = await createBillingSnapshot(organizationId, billingCycle, userId);
+    snapshot = await createBillingSnapshot(profile.organization_id, billingCycle, profile.id);
   } catch (error) {
-    console.error("[k12 initiate] snapshot failed:", error);
     return NextResponse.json(
       { error: "Could not compute invoice", detail: String(error) },
       { status: 500 },
     );
   }
 
-  // ---------- 5. Gateway routing ----------
-  const gateway = await chooseGateway(
-    billingProfile.billing_country,
-    billingProfile.billing_currency,
-    "card",
-  );
+  // Gateway selection — honour preferredGateway if provided
+  let chosenGateway: "paystack" | "flutterwave" | "polar";
 
-  if (!gateway) {
-    return NextResponse.json(
-      { error: "No gateway available for currency " + billingProfile.billing_currency },
-      { status: 400 },
+  if (preferredGateway === "polar") {
+    chosenGateway = "polar";
+  } else if (preferredGateway === "paystack") {
+    chosenGateway = "paystack";
+  } else if (preferredGateway === "flutterwave") {
+    chosenGateway = "flutterwave";
+  } else {
+    const routed = await chooseGateway(
+      billingProfile.billing_country,
+      billingProfile.billing_currency,
+      "card",
     );
+    if (!routed) {
+      return NextResponse.json({ error: "No gateway available" }, { status: 400 });
+    }
+    chosenGateway = routed.gateway;
   }
 
-  // ---------- 6. Gateway-specific flow ----------
-  try {
-    if (gateway.gateway === "paystack") {
+  // ---- Paystack ----
+  if (chosenGateway === "paystack") {
+    try {
       const init = await paystackInitialize({
-        email: userEmail,
+        email: profile.email,
         amountKobo: Math.round(snapshot.local_amount * 100),
         currency: snapshot.local_currency as "NGN" | "GHS" | "ZAR" | "USD",
         reference: snapshot.invoice_number,
-        callbackUrl: `${process.env.NEXT_PUBLIC_APP_URL}/dashboard/settings/billing?reference=${snapshot.invoice_number}`,
+        callbackUrl: `${process.env.NEXT_PUBLIC_APP_URL}/settings/billing?reference=${snapshot.invoice_number}`,
         metadata: {
           invoice_id: snapshot.invoice_id,
-          organization_id: organizationId,
+          organization_id: profile.organization_id,
         },
       });
 
       await admin
         .from("subscription_invoices")
-        .update({
-          gateway: "paystack",
-          gateway_reference: init.reference,
-        })
+        .update({ gateway: "paystack", gateway_reference: init.reference })
         .eq("id", snapshot.invoice_id);
 
       return NextResponse.json({
@@ -145,27 +129,29 @@ export async function POST(request: NextRequest) {
         valid_until: snapshot.validity_until,
         gateway: "paystack",
       });
+    } catch (error) {
+      return NextResponse.json(
+        { error: "Could not create Paystack checkout", detail: String(error) },
+        { status: 502 },
+      );
     }
+  }
 
-    if (gateway.gateway === "flutterwave") {
+  // ---- Flutterwave ----
+  if (chosenGateway === "flutterwave") {
+    try {
       const init = await flutterwaveInitialize({
         txRef: snapshot.invoice_number,
         amount: snapshot.local_amount,
         currency: snapshot.local_currency as "NGN" | "KES" | "GHS" | "ZAR" | "USD",
-        redirectUrl: `${process.env.NEXT_PUBLIC_APP_URL}/dashboard/settings/billing?tx_ref=${snapshot.invoice_number}`,
-        customer: { email: userEmail },
-        meta: {
-          invoice_id: snapshot.invoice_id,
-          organization_id: organizationId,
-        },
+        redirectUrl: `${process.env.NEXT_PUBLIC_APP_URL}/settings/billing?tx_ref=${snapshot.invoice_number}`,
+        customer: { email: profile.email },
+        meta: { invoice_id: snapshot.invoice_id, organization_id: profile.organization_id },
       });
 
       await admin
         .from("subscription_invoices")
-        .update({
-          gateway: "flutterwave",
-          gateway_reference: snapshot.invoice_number,
-        })
+        .update({ gateway: "flutterwave", gateway_reference: snapshot.invoice_number })
         .eq("id", snapshot.invoice_id);
 
       return NextResponse.json({
@@ -179,42 +165,48 @@ export async function POST(request: NextRequest) {
         valid_until: snapshot.validity_until,
         gateway: "flutterwave",
       });
+    } catch (error) {
+      return NextResponse.json(
+        { error: "Could not create Flutterwave checkout", detail: String(error) },
+        { status: 502 },
+      );
+    }
+  }
+
+  // ---- Polar ----
+  if (chosenGateway === "polar") {
+    const isStandardNG =
+      billingProfile.market_tier === "standard_african" &&
+      billingProfile.billing_country === "NG";
+
+    const { data: row } = await admin
+      .from("gateway_routing")
+      .select("metadata")
+      .eq("gateway", "polar")
+      .eq("country_code", isStandardNG ? "NG" : "*")
+      .eq("currency", "USD")
+      .eq("payment_method", "card")
+      .eq("is_active", true)
+      .maybeSingle();
+
+    const productId = (row?.metadata as { polar_product_id?: string } | null)?.polar_product_id;
+    if (!productId) {
+      return NextResponse.json(
+        { error: "Polar product ID not configured" },
+        { status: 500 },
+      );
     }
 
-    if (gateway.gateway === "polar") {
-      const isStandardNG =
-        billingProfile.market_tier === "standard_african" &&
-        billingProfile.billing_country === "NG";
-
-      const { data: row } = await admin
-        .from("gateway_routing")
-        .select("metadata")
-        .eq("gateway", "polar")
-        .eq("country_code", isStandardNG ? "NG" : "*")
-        .eq("currency", "USD")
-        .eq("payment_method", "card")
-        .eq("is_active", true)
-        .maybeSingle();
-
-      const productId = (row?.metadata as { polar_product_id?: string } | null)
-        ?.polar_product_id;
-
-      if (!productId) {
-        return NextResponse.json(
-          { error: "Polar product ID not configured for this market tier" },
-          { status: 500 },
-        );
-      }
-
+    try {
       const checkout = await createPolarCheckout({
         productId,
         amountUsdCents: Math.round(snapshot.total_usd * 100),
-        organizationId,
-        successUrl: `${process.env.NEXT_PUBLIC_APP_URL}/dashboard/settings/billing?checkout_id={CHECKOUT_ID}&invoice=${snapshot.invoice_number}`,
+        organizationId: profile.organization_id,
+        successUrl: `${process.env.NEXT_PUBLIC_APP_URL}/settings/billing?checkout_id={CHECKOUT_ID}&invoice=${snapshot.invoice_number}`,
         metadata: {
           invoice_number: snapshot.invoice_number,
           invoice_id: snapshot.invoice_id,
-          organization_id: organizationId,
+          organization_id: profile.organization_id,
         },
       });
 
@@ -241,20 +233,13 @@ export async function POST(request: NextRequest) {
         valid_until: snapshot.validity_until,
         gateway: "polar",
       });
+    } catch (error) {
+      return NextResponse.json(
+        { error: "Could not create Polar checkout", detail: String(error) },
+        { status: 502 },
+      );
     }
-
-    return NextResponse.json(
-      { error: `Gateway ${gateway.gateway} not implemented` },
-      { status: 501 },
-    );
-  } catch (error) {
-    console.error(`[k12 initiate] ${gateway.gateway} failed:`, error);
-    return NextResponse.json(
-      {
-        error: `Could not create ${gateway.gateway} checkout`,
-        detail: error instanceof Error ? error.message : String(error),
-      },
-      { status: 502 },
-    );
   }
+
+  return NextResponse.json({ error: "Gateway not implemented" }, { status: 501 });
 }
