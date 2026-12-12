@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { useTranslations } from 'next-intl'
+import { useTranslations, useLocale } from 'next-intl'
 import { Megaphone, X } from 'lucide-react'
 
 interface Announcement {
@@ -11,10 +11,15 @@ interface Announcement {
   organization_id: string | null
   created_at: string
   expires_at: string | null
+  title_fr?: string | null
+  body_fr?: string | null
+  title_es?: string | null
+  body_es?: string | null
 }
 
 export default function AnnouncementBanner() {
   const t = useTranslations('announce')
+  const locale = useLocale()
   const [announcements, setAnnouncements] = useState<Announcement[]>([])
   const [dismissed, setDismissed] = useState<Set<string>>(new Set())
   const [loading, setLoading] = useState(true)
@@ -59,14 +64,16 @@ export default function AnnouncementBanner() {
           <Megaphone size={16} className="text-brand-600 shrink-0 mt-0.5" />
           <div className="flex-1">
             <p className="text-sm font-semibold text-ink flex items-center gap-2 flex-wrap">
-              {a.title}
+              {(locale === 'fr' && a.title_fr) || (locale === 'es' && a.title_es) || a.title}
               {a.organization_id === null && (
                 <span className="text-[10px] font-medium text-white bg-brand-500 px-1.5 py-0.5 rounded">
                   {t('platformWide')}
                 </span>
               )}
             </p>
-            <p className="text-sm text-ink-muted mt-0.5">{a.body}</p>
+            <p className="text-sm text-ink-muted mt-0.5">
+              {(locale === 'fr' && a.body_fr) || (locale === 'es' && a.body_es) || a.body}
+            </p>
           </div>
           <button
             onClick={() => dismiss(a.id)}

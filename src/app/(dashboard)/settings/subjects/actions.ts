@@ -3,8 +3,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
-import { requireActiveSubscription } from '@/lib/subscription/checkAccess'
-import { checkPlanLimit } from '@/lib/subscription/checkPlanLimit'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 
 export async function createSubject(formData: FormData) {
@@ -14,16 +12,6 @@ export async function createSubject(formData: FormData) {
 
   const { data: profile } = await supabase
     .from('users').select('organization_id, subscription_plan').eq('id', user.id).single()
-
-  // ✅ SUBSCRIPTION GATE: Check active subscription before creating subject
-  const { allowed, message } = await requireActiveSubscription(supabase, user.id)
-  if (!allowed) redirect(`/settings/subjects?error=${encodeURIComponent(message!)}`)
-
-  // ✅ PLAN LIMIT GATE: Check maxSubjects limit
-  const limitCheck = await checkPlanLimit(supabase, user.id, 'maxSubjects')
-  if (!limitCheck.allowed) {
-    redirect(`/settings/subjects?error=${encodeURIComponent(limitCheck.message!)}`)
-  }
 
   const name       = (formData.get('name') as string)?.trim()
   const code       = (formData.get('code') as string)?.trim()
@@ -99,10 +87,6 @@ export async function updateSubject(formData: FormData) {
   // Verify user has permission to update this subject
   const { data: profile } = await supabase
     .from('users').select('organization_id').eq('id', user.id).single()
-
-  // ✅ SUBSCRIPTION GATE: Check active subscription before updating subject
-  const { allowed, message } = await requireActiveSubscription(supabase, user.id)
-  if (!allowed) redirect(`/settings/subjects?error=${encodeURIComponent(message!)}`)
 
   // Get the existing subject
   const { data: existingSubject } = await supabase

@@ -1,14 +1,58 @@
-'use server'
+﻿'use server'
 
 import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
-import { requireActiveSubscription } from '@/lib/subscription/checkAccess'
+import type { SupabaseClient } from '@supabase/supabase-js'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 
 class GenError extends Error {
   constructor(public code: string, public params: Record<string, string> = {}) {
     super(code)
+  }
+}
+
+async function checkResultGenerationAccess(supabase: SupabaseClient, orgId: string) {
+  // Check if subscription is active
+  const { data: bp } = await supabase
+    .from('school_billing_profile')
+    .select('pricing_approved')
+    .eq('organization_id', orgId)
+    .maybeSingle()
+
+  // Check latest invoice
+  const { data: latestInv } = await supabase
+    .from('subscription_invoices')
+    .select('billing_status, validity_until')
+    .eq('organization_id', orgId)
+    .eq('billing_status', 'paid')
+    .order('paid_at', { ascending: false })
+    .limit(1)
+
+  const latestInvoice = latestInv?.[0]
+  const hasActivePaid =
+    Boolean(bp?.pricing_approved) &&
+    Boolean(latestInvoice?.validity_until) &&
+    new Date(latestInvoice!.validity_until) > new Date()
+
+  if (hasActivePaid) {
+    return { allowed: true as const }
+  }
+
+  // Get the current quote for display
+  const { data: quote } = await supabase.rpc('compute_subscription_quote', {
+    p_organization_id: orgId,
+    p_billing_cycle: 'termly',
+  })
+
+  const activeQuote = quote?.[0]
+
+  return {
+    allowed: false as const,
+    reason: 'payment_required',
+    quote: activeQuote,
+    message: `You need ${activeQuote?.local_currency === 'NGN' ? 'â‚¦' : ''}${activeQuote?.local_amount?.toLocaleString() || ''} to generate results for ${activeQuote?.active_student_count || 0} students this term.`,
+    pay_url: '/settings/billing/upgrade',
   }
 }
 
@@ -29,11 +73,22 @@ export async function generateReport(formData: FormData) {
       .from('users').select('organization_id, role').eq('id', user.id).single()
     if (!profile) throw new GenError('no_profile')
 
-    // ✅ Subscription gate — expired accounts cannot generate new reports
-    const { allowed, message } = await requireActiveSubscription(supabase, user.id)
-    if (!allowed) throw new Error(message)
+    // âœ… Payment & subscription gate â€” shows exact quote before blocking
+    if (profile.organization_id) {
+      const access = await checkResultGenerationAccess(supabase, profile.organization_id)
+      if (!access.allowed) {
+        return {
+          success: false as const,
+          code: access.reason,
+          params: {},
+          message: access.message,
+          quote: access.quote,
+          payUrl: access.pay_url,
+        }
+      }
+    }
 
-    // ✅ Explicit authorization check — only admin, solo (own class), or the CLASS TEACHER may generate
+    // âœ… Explicit authorization check â€” only admin, solo (own class), or the CLASS TEACHER may generate
     const isAdmin = profile.role === 'admin' || profile.role === 'school_admin'
     const isSolo = !profile.organization_id
 
@@ -75,18 +130,18 @@ export async function generateReport(formData: FormData) {
       if (!termId) throw new GenError('no_term_solo')
     }
 
-    // ✅ FIX: Fetch term name and session name
+    // âœ… FIX: Fetch term name and session name
     const { data: termRow } = await supabase
       .from('terms')
       .select('name, session_id, session:academic_sessions(name)')
       .eq('id', termId)
       .single()
-    
+
     const sessionId = termRow?.session_id ?? null
     const termName = termRow?.name ?? ''
     const sessionName = (termRow?.session as any)?.name ?? ''
 
-    // ✅ FIX: Pass termName and sessionName to generateReportData
+    // âœ… FIX: Pass termName and sessionName to generateReportData
     const reportData = await generateReportData(groupId, supabase, termName, sessionName)
 
     const { data: report, error: insertError } = await supabase
@@ -107,7 +162,7 @@ export async function generateReport(formData: FormData) {
       .select()
       .single()
 
-    // ✅ FIX: Detailed error logging
+    // âœ… FIX: Detailed error logging
     if (insertError) {
       console.error('Report insert error:', {
         message: insertError.message,
@@ -131,7 +186,7 @@ export async function generateReport(formData: FormData) {
   }
 }
 
-// ✅ FIX: Updated to accept termName and sessionName
+// âœ… FIX: Updated to accept termName and sessionName
 async function generateReportData(groupId: string, supabase: any, termName: string, sessionName: string) {
   const { data: learners } = await supabase
     .from('learners')
@@ -140,7 +195,7 @@ async function generateReportData(groupId: string, supabase: any, termName: stri
 
   if (!learners?.length) throw new GenError('no_learners')
 
-  // ✅ Each subject uses its OWN assigned template — no single template picker
+  // âœ… Each subject uses its OWN assigned template â€” no single template picker
   const { data: subjects } = await supabase
     .from('subjects')
     .select('id, name, code, template_id')
@@ -277,7 +332,7 @@ async function generateReportData(groupId: string, supabase: any, termName: stri
 
   const sortedByPosition = [...reportData].sort((a, b) => a.position - b.position)
 
-  // ✅ FIX: Return object now includes term_name and session_name
+  // âœ… FIX: Return object now includes term_name and session_name
   return {
     learners: sortedByPosition,
     subjects: subjects.map((s: any) => ({ id: s.id, name: s.name, code: s.code, template_id: s.template_id })),
@@ -363,7 +418,7 @@ export async function getReport(id: string) {
   }
 }
 
-// ─── TRASH FUNCTIONS ───────────────────────────────────────────────
+// â”€â”€â”€ TRASH FUNCTIONS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 // Restore report from trash
 export async function restoreReport(formData: FormData) {
@@ -410,10 +465,10 @@ export async function restoreReport(formData: FormData) {
   // Restore the report
   const { error } = await supabase
     .from('reports')
-    .update({ 
-      deleted: false, 
-      deleted_by: null, 
-      deleted_at: null 
+    .update({
+      deleted: false,
+      deleted_by: null,
+      deleted_at: null,
     })
     .eq('id', reportId)
 
@@ -471,7 +526,7 @@ export async function emptyTrash() {
 // Get trash reports older than 30 days (for cron job)
 export async function getTrashReports() {
   const supabase = await createClient()
-  
+
   // Get reports deleted more than 30 days ago
   const thirtyDaysAgo = new Date()
   thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30)
@@ -489,3 +544,4 @@ export async function getTrashReports() {
 
   return data || []
 }
+

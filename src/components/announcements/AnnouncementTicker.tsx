@@ -9,6 +9,10 @@ interface Announcement {
   title: string
   body: string
   organization_id: string | null
+  title_fr?: string | null
+  body_fr?: string | null
+  title_es?: string | null
+  body_es?: string | null
   sys?: { key: string; dateIso?: string }
 }
 
@@ -52,7 +56,9 @@ export default function AnnouncementTicker() {
         : ''
       return `${t(`${a.sys.key}.title`)} \u2014 ${t(`${a.sys.key}.body`, { date })}`
     }
-    return `${a.title} \u2014 ${a.body}`
+    const title = (locale === 'fr' && a.title_fr) || (locale === 'es' && a.title_es) || a.title
+    const body = (locale === 'fr' && a.body_fr) || (locale === 'es' && a.body_es) || a.body
+    return `${title} \u2014 ${body}`
   }
 
   const combined = announcements.map(line).join('     \u2022     ')

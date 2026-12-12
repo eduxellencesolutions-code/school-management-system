@@ -125,6 +125,38 @@
     "passportDeclinedReason": {
       "title": "Photo d'identité refusée",
       "body": "Votre photo d'identité a été refusée : {reason} Veuillez en téléverser une nouvelle."
+    },
+    "topupIssued": {
+      "title": "Un devis de complément a été émis",
+      "body": "Votre offre couvre jusqu'à {capacity} {unit, select, learners {apprenants} other {élèves}} actifs, ou {tolerance} avec la marge de 10 %. Votre effectif vérifié est de {verified}. Un complément vers l'offre {plan} s'élève à {currency} {amount} pour les {remaining} jours restants sur {period} dans votre période payée, calculé comme (prix de la nouvelle offre - prix de l'offre actuelle) x jours restants / jours de la période. Il est dû avant le {date}. Consultez-le dans Paramètres > Offre et paiement avant de payer. Les inscriptions, dossiers, facturation, assistance et exports ne sont pas affectés."
+    },
+    "topupDue": {
+      "title": "Votre devis de complément arrive à échéance",
+      "body": "Votre devis de complément de {currency} {amount} est dû le {date}. Veuillez le consulter dans Paramètres > Offre et paiement. Si vous pensez que votre effectif ou le devis est erroné, vous pouvez le contester à cet endroit."
+    },
+    "topupOverdue": {
+      "title": "Votre devis de complément a dépassé son échéance",
+      "body": "Votre devis de complément de {currency} {amount} a dépassé son échéance du {date}. Veuillez le consulter dans Paramètres > Offre et paiement. Si vous pensez que votre effectif ou le devis est erroné, vous pouvez le contester à cet endroit."
+    },
+    "pilotCheckin": {
+      "title": "Point d'étape du pilote",
+      "body": "Vous êtes à environ 30 jours de votre pilote. Veuillez remplir le court questionnaire de retour ; nous organiserons aussi un appel."
+    },
+    "pilotOptions": {
+      "title": "Vos options de conversion du pilote",
+      "body": "Votre pilote se termine le {date}. Les options d'offre sont dans Paramètres → Offre et paiement. Rien n'est converti ni facturé automatiquement."
+    },
+    "pilotQuote": {
+      "title": "Les devis d'offre sont disponibles",
+      "body": "Vous pouvez maintenant demander un devis d'offre dans Paramètres → Offre et paiement. Rien n'est facturé tant que vous n'avez pas confirmé et payé."
+    },
+    "pilotEnded": {
+      "title": "Votre pilote est terminé",
+      "body": "Votre pilote s'est terminé le {date}. Votre accès continue pendant une période de grâce jusqu'au {grace}. Vos dossiers sont conservés et rien n'est converti automatiquement."
+    },
+    "pilotEnding": {
+      "title": "Votre pilote se termine bientôt",
+      "body": "Votre pilote se termine le {date}. Vos dossiers sont conservés et rien n'est converti ni facturé automatiquement."
     }
   },
   "landing": {
@@ -460,7 +492,41 @@
     "higherEducation": "Enseignement supérieur",
     "contact": "Contact",
     "signIn": "Se connecter",
-    "getStarted": "Commencer gratuitement"
+    "getStarted": "Commencer gratuitement",
+    "formulaPricing": {
+      "standardAfrica": {
+        "label": "Afrique Standard"
+      },
+      "international": {
+        "label": "International"
+      },
+      "economy": {
+        "label": "Économie / Rural"
+      },
+      "economyNote": "Plus de 1 000 étudiants actifs, sous réserve d'approbation",
+      "perStudentTerm": "par étudiant actif par trimestre",
+      "minimumPrefix": "Minimum",
+      "perTerm": "par trimestre",
+      "examplePrefix": "Exemple :",
+      "students": "étudiants",
+      "term": "trimestre",
+      "annualDiscountBold": "Économisez 10 %",
+      "annualDiscountRest": "avec paiement annuel (3 trimestres)",
+      "facts": {
+        "allFeatures": {
+          "title": "Toutes les fonctionnalités incluses",
+          "desc": "Aucune restriction selon la taille ou le niveau"
+        },
+        "freeSetup": {
+          "title": "Payez uniquement les étudiants actifs",
+          "desc": "Les étudiants diplômés, retirés ou transférés ne sont pas facturés."
+        },
+        "localCurrency": {
+          "title": "Payez dans votre monnaie",
+          "desc": "Les prix sont fixés en USD et convertis dans votre monnaie locale au paiement ; le taux figure sur votre facture."
+        }
+      }
+    }
   },
   "footer": {
     "tagline": "Le système d'exploitation académique des établissements d'enseignement modernes.",
@@ -689,7 +755,8 @@
     "academic": "Périodes académiques",
     "tertiaryGrading": "Notation du supérieur",
     "billing": "Facturation",
-    "logout": "Déconnexion"
+    "logout": "Déconnexion",
+    "wallet": "Portefeuille de communication"
   },
   "credit": {
     "designedBy": "Conçu et développé par {name}",
@@ -1531,5 +1598,94 @@
     "no_affective": "{count, plural, one {# élève n'a aucune évaluation comportementale pour ce trimestre} other {# élèves n'ont aucune évaluation comportementale pour ce trimestre}}",
     "no_psychomotor": "{count, plural, one {# élève n'a aucune évaluation psychomotrice pour ce trimestre} other {# élèves n'ont aucune évaluation psychomotrice pour ce trimestre}}",
     "incomplete": "Impossible de verrouiller les résultats — des données requises sont incomplètes"
+  },
+  "settingsPage": {
+    "title": "Paramètres",
+    "sub": "Gérez votre compte, votre abonnement et la configuration des évaluations",
+    "profile": "Profil",
+    "adminTag": "(Admin)",
+    "fullName": "Nom complet",
+    "email": "E-mail",
+    "phone": "Téléphone",
+    "memberSince": "Membre depuis",
+    "sigTitle": "Signature de l'enseignant",
+    "sigHelp": "Téléversez votre signature. Elle apparaîtra sur les bulletins des classes dont vous êtes le titulaire.",
+    "adminNote": "<b>Remarque :</b> en tant qu'administrateur, votre signature est gérée au niveau de l'établissement. Vous pouvez modifier la signature du chef d'établissement dans <a>Paramètres de l'établissement</a>.",
+    "organization": "Établissement",
+    "schoolName": "Nom de l'école",
+    "plan": "Offre",
+    "noPlan": "Aucune offre sélectionnée",
+    "manageBranding": "Gérer l'image de marque et les paramètres de l'école",
+    "assess": "Configuration des évaluations",
+    "assessHelp": "Configurez la structure des notes de votre école. Chaque école définit ses propres modèles et matières.",
+    "templates": "Modèles d'évaluation",
+    "templatesDesc": "Définissez les composantes de notation (CA1, CA2, Examen) et les notes maximales",
+    "subjects": "Matières",
+    "subjectsDesc": "Ajoutez des matières aux classes et attribuez des modèles d'évaluation",
+    "manage": "Gérer →",
+    "billing": "Abonnement et facturation",
+    "tertiaryHelp": "Les offres pour l'enseignement supérieur sont facturées par étudiant et par trimestre. Choisissez votre offre et payez dans les paramètres de l'établissement.",
+    "wizard": "Ouvrir l'assistant d'offre et de paiement",
+    "managePay": "Gérer l'offre et le paiement",
+    "centreText": "Les offres pour les centres de formation sont en cours de finalisation. Votre offre et votre accès actuels ne changent pas.",
+    "payNow": "Payez maintenant pour éviter toute interruption de votre compte.",
+    "renewsExpires": "Renouvellement / expiration le {date}",
+    "classesUnlimited": "Classes illimitées",
+    "classesN": "{count, plural, one {# classe} other {# classes}}",
+    "studentsN": "{count, plural, one {# élève} other {# élèves}}",
+    "fExcel": "Export Excel",
+    "fPdf": "Bulletins PDF",
+    "fBranding": "Image de marque de l'école",
+    "fAi": "Appréciations IA",
+    "fBroadsheet": "Génération du tableau récapitulatif",
+    "fTeachers": "Plusieurs enseignants",
+    "fParent": "Portail parents",
+    "fStudent": "Portail élèves",
+    "fResult": "Consultation des résultats en ligne",
+    "fSupport": "Assistance prioritaire",
+    "renewExpired": "Renouvelez votre abonnement",
+    "renewGrace": "Renouvelez avant la fin de la période de grâce",
+    "renewEarly": "Renouvelez tôt pour éviter une interruption",
+    "renewBtn": "Renouveler l'abonnement",
+    "upgradeAvail": "Mise à niveau disponible",
+    "upgradeBtn": "Mettre à niveau l'abonnement",
+    "statusUnavailable": "Statut indisponible",
+    "pilotUntil": "Projet pilote fondateur jusqu'au {date}",
+    "paidThrough": "Payé jusqu'au {date}",
+    "activeUntil": "Actif jusqu'au {date}",
+    "overdue": "Paiement en retard. La période de grâce se termine le {date}",
+    "expiredOn": "Expiré le {date}",
+    "noPayment": "Aucun paiement reçu pour le moment",
+    "status": {
+      "active": "Actif",
+      "trial": "Essai",
+      "expired": "Expiré",
+      "grace_period": "Période de grâce"
+    }
+  },
+  "annMgr": {
+    "new": "Nouvelle annonce",
+    "title": "Titre",
+    "message": "Message",
+    "all": "Tout le monde",
+    "subscribers": "Abonnés uniquement (écoles et enseignants indépendants)",
+    "representatives": "Représentants uniquement",
+    "platform_staff": "Personnel de la plateforme uniquement",
+    "parents": "Parents uniquement",
+    "expiresTitle": "Expire le (facultatif)",
+    "post": "Publier l'annonce",
+    "posting": "Publication...",
+    "none": "Aucune annonce de la plateforme pour le moment.",
+    "audience": "Public",
+    "posted": "Publiée le {date}",
+    "expires": "Expire le {date}",
+    "delete": "Supprimer",
+    "deleteConfirm": "Supprimer cette annonce ? Cette action est irréversible.",
+    "translations": "Traductions (facultatif) : affichées aux utilisateurs ayant choisi cette langue",
+    "fr": "Français",
+    "es": "Espagnol",
+    "errLoad": "Impossible de charger les annonces.",
+    "errPost": "Impossible de publier l'annonce.",
+    "errDelete": "Impossible de supprimer l'annonce."
   }
 }

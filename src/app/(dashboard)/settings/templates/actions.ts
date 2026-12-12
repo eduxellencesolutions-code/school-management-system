@@ -3,8 +3,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
-import { requireActiveSubscription } from '@/lib/subscription/checkAccess'
-import { checkPlanLimit } from '@/lib/subscription/checkPlanLimit'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 
 export async function createTemplate(formData: FormData) {
@@ -17,16 +15,6 @@ export async function createTemplate(formData: FormData) {
     redirect('/login')
   }
   console.log('User ID:', user.id)
-
-  // ✅ Subscription gate — expired accounts cannot create templates
-  const { allowed, message } = await requireActiveSubscription(supabase, user.id)
-  if (!allowed) redirect(`/settings?tab=billing&error=${encodeURIComponent(message!)}`)
-
-  // ✅ PLAN LIMIT GATE: Check maxCustomTemplates limit
-  const limitCheck = await checkPlanLimit(supabase, user.id, 'maxCustomTemplates')
-  if (!limitCheck.allowed) {
-    redirect(`/settings/templates?error=${encodeURIComponent(limitCheck.message!)}`)
-  }
 
   const { data: profile } = await supabase
     .from('users').select('organization_id').eq('id', user.id).single()
@@ -133,10 +121,6 @@ export async function updateTemplate(formData: FormData) {
   const { user } = await getAuthenticatedUser(supabase)
   if (!user) redirect('/login')
 
-  // ✅ Subscription gate — expired accounts cannot update templates
-  const { allowed, message } = await requireActiveSubscription(supabase, user.id)
-  if (!allowed) redirect(`/settings?tab=billing&error=${encodeURIComponent(message!)}`)
-
   const { data: profile } = await supabase
     .from('users').select('organization_id').eq('id', user.id).single()
 
@@ -196,10 +180,6 @@ export async function deleteTemplate(formData: FormData) {
   const supabase = await createClient()
   const { user } = await getAuthenticatedUser(supabase)
   if (!user) redirect('/login')
-
-  // ✅ Subscription gate — expired accounts cannot delete templates
-  const { allowed, message } = await requireActiveSubscription(supabase, user.id)
-  if (!allowed) redirect(`/settings?tab=billing&error=${encodeURIComponent(message!)}`)
 
   const id = formData.get('id') as string
   if (!id) return

@@ -125,6 +125,38 @@
     "passportDeclinedReason": {
       "title": "Foto de pasaporte rechazada",
       "body": "Su foto de pasaporte fue rechazada: {reason} Suba una foto nueva."
+    },
+    "topupIssued": {
+      "title": "Se ha emitido un presupuesto de ampliación",
+      "body": "Su plan cubre hasta {capacity} {unit, select, learners {aprendices} other {estudiantes}} activos, o {tolerance} con el margen del 10 %. Su recuento verificado es {verified}. Una ampliación al plan {plan} cuesta {currency} {amount} por los {remaining} de {period} días que quedan de su periodo pagado, calculado como (precio del plan nuevo - precio del plan actual) x días restantes / días del periodo. Vence el {date}. Revíselo en Configuración > Plan y pago antes de pagar. La matrícula, los registros, la facturación, el soporte y las exportaciones no se ven afectados."
+    },
+    "topupDue": {
+      "title": "Su presupuesto de ampliación vence pronto",
+      "body": "Su presupuesto de ampliación de {currency} {amount} vence el {date}. Revíselo en Configuración > Plan y pago. Si cree que su recuento o el presupuesto es incorrecto, puede disputarlo allí."
+    },
+    "topupOverdue": {
+      "title": "Su presupuesto de ampliación ha superado su fecha de vencimiento",
+      "body": "Su presupuesto de ampliación de {currency} {amount} superó su fecha de vencimiento del {date}. Revíselo en Configuración > Plan y pago. Si cree que su recuento o el presupuesto es incorrecto, puede disputarlo allí."
+    },
+    "pilotCheckin": {
+      "title": "Seguimiento del piloto",
+      "body": "Lleva unos 30 días de piloto. Complete la breve encuesta de opinión; también organizaremos una llamada."
+    },
+    "pilotOptions": {
+      "title": "Sus opciones de conversión del piloto",
+      "body": "Su piloto termina el {date}. Las opciones de plan están en Configuración → Plan y pago. Nada se convierte ni se cobra automáticamente."
+    },
+    "pilotQuote": {
+      "title": "Ya hay presupuestos de plan disponibles",
+      "body": "Ahora puede solicitar un presupuesto de plan en Configuración → Plan y pago. No se cobra nada hasta que confirme y pague."
+    },
+    "pilotEnded": {
+      "title": "Su piloto ha terminado",
+      "body": "Su piloto terminó el {date}. Su acceso continúa durante un periodo de gracia hasta el {grace}. Sus registros se conservan y nada se convierte automáticamente."
+    },
+    "pilotEnding": {
+      "title": "Su piloto termina pronto",
+      "body": "Su piloto termina el {date}. Sus registros se conservan y nada se convierte ni se cobra automáticamente."
     }
   },
   "landing": {
@@ -460,7 +492,41 @@
     "higherEducation": "Educación superior",
     "contact": "Contacto",
     "signIn": "Iniciar sesión",
-    "getStarted": "Comenzar gratis"
+    "getStarted": "Comenzar gratis",
+    "formulaPricing": {
+      "standardAfrica": {
+        "label": "África Estándar"
+      },
+      "international": {
+        "label": "Internacional"
+      },
+      "economy": {
+        "label": "Economía / Rural"
+      },
+      "economyNote": "Más de 1.000 estudiantes activos, sujeto a aprobación",
+      "perStudentTerm": "por estudiante activo por trimestre",
+      "minimumPrefix": "Mínimo",
+      "perTerm": "por trimestre",
+      "examplePrefix": "Ejemplo:",
+      "students": "estudiantes",
+      "term": "trimestre",
+      "annualDiscountBold": "Ahorra 10%",
+      "annualDiscountRest": "con prepago anual (3 trimestres)",
+      "facts": {
+        "allFeatures": {
+          "title": "Todas las funciones incluidas",
+          "desc": "Sin restricciones por tamaño o nivel"
+        },
+        "freeSetup": {
+          "title": "Pague solo por estudiantes activos",
+          "desc": "Los estudiantes graduados, retirados o transferidos no se cobran."
+        },
+        "localCurrency": {
+          "title": "Pague en su moneda",
+          "desc": "Los precios se fijan en USD y se convierten a su moneda local al pagar; la tasa aparece en su factura."
+        }
+      }
+    }
   },
   "footer": {
     "tagline": "El sistema operativo académico para instituciones educativas modernas.",
@@ -689,7 +755,8 @@
     "academic": "Periodos académicos",
     "tertiaryGrading": "Calificación superior",
     "billing": "Facturación",
-    "logout": "Cerrar sesión"
+    "logout": "Cerrar sesión",
+    "wallet": "Billetera de comunicación"
   },
   "credit": {
     "designedBy": "Diseñado y desarrollado por {name}",
@@ -1531,5 +1598,94 @@
     "no_affective": "{count, plural, one {# estudiante no tiene valoración afectiva en este trimestre} other {# estudiantes no tienen valoración afectiva en este trimestre}}",
     "no_psychomotor": "{count, plural, one {# estudiante no tiene valoración psicomotriz en este trimestre} other {# estudiantes no tienen valoración psicomotriz en este trimestre}}",
     "incomplete": "No se pueden bloquear los resultados: faltan datos obligatorios"
+  },
+  "settingsPage": {
+    "title": "Configuración",
+    "sub": "Gestione su cuenta, su suscripción y la configuración de evaluaciones",
+    "profile": "Perfil",
+    "adminTag": "(Admin)",
+    "fullName": "Nombre completo",
+    "email": "Correo electrónico",
+    "phone": "Teléfono",
+    "memberSince": "Miembro desde",
+    "sigTitle": "Firma del docente",
+    "sigHelp": "Suba su firma. Aparecerá en los boletines de las clases de las que usted es tutor.",
+    "adminNote": "<b>Nota:</b> como administrador, su firma se gestiona a nivel de la institución. Puede actualizar la firma del director en <a>Configuración de la institución</a>.",
+    "organization": "Institución",
+    "schoolName": "Nombre de la escuela",
+    "plan": "Plan",
+    "noPlan": "Ningún plan seleccionado",
+    "manageBranding": "Gestionar imagen de marca y ajustes de la escuela",
+    "assess": "Configuración de evaluaciones",
+    "assessHelp": "Configure cómo se estructuran las calificaciones de su escuela. Cada escuela define sus propias plantillas y asignaturas.",
+    "templates": "Plantillas de evaluación",
+    "templatesDesc": "Defina los componentes de calificación (CA1, CA2, Examen) y las notas máximas",
+    "subjects": "Asignaturas",
+    "subjectsDesc": "Añada asignaturas a las clases y asigne plantillas de evaluación",
+    "manage": "Gestionar →",
+    "billing": "Suscripción y facturación",
+    "tertiaryHelp": "Los planes de educación superior se facturan por estudiante y trimestre. Elija su plan y pague en la configuración de la institución.",
+    "wizard": "Abrir el asistente de plan y pago",
+    "managePay": "Gestionar plan y pago",
+    "centreText": "Los planes para centros de formación se están ultimando. Su plan y acceso actuales no cambian.",
+    "payNow": "Pague ahora para evitar cualquier interrupción en su cuenta.",
+    "renewsExpires": "Se renueva / caduca el {date}",
+    "classesUnlimited": "Clases ilimitadas",
+    "classesN": "{count, plural, one {# clase} other {# clases}}",
+    "studentsN": "{count, plural, one {# estudiante} other {# estudiantes}}",
+    "fExcel": "Exportación a Excel",
+    "fPdf": "Boletines en PDF",
+    "fBranding": "Imagen de marca de la escuela",
+    "fAi": "Observaciones con IA",
+    "fBroadsheet": "Generación de cuadro de resultados",
+    "fTeachers": "Varios docentes",
+    "fParent": "Portal para padres",
+    "fStudent": "Portal para estudiantes",
+    "fResult": "Consulta de resultados en línea",
+    "fSupport": "Soporte prioritario",
+    "renewExpired": "Renueve su suscripción",
+    "renewGrace": "Renueve antes de que termine el periodo de gracia",
+    "renewEarly": "Renueve con antelación para evitar interrupciones",
+    "renewBtn": "Renovar suscripción",
+    "upgradeAvail": "Mejora disponible",
+    "upgradeBtn": "Mejorar la suscripción",
+    "statusUnavailable": "Estado no disponible",
+    "pilotUntil": "Piloto fundador hasta el {date}",
+    "paidThrough": "Pagado hasta el {date}",
+    "activeUntil": "Activo hasta el {date}",
+    "overdue": "Pago vencido. El periodo de gracia termina el {date}",
+    "expiredOn": "Caducó el {date}",
+    "noPayment": "Aún no se ha recibido ningún pago",
+    "status": {
+      "active": "Activo",
+      "trial": "Prueba",
+      "expired": "Caducado",
+      "grace_period": "Periodo de gracia"
+    }
+  },
+  "annMgr": {
+    "new": "Nuevo anuncio",
+    "title": "Título",
+    "message": "Mensaje",
+    "all": "Todos",
+    "subscribers": "Solo suscriptores (escuelas y docentes independientes)",
+    "representatives": "Solo representantes",
+    "platform_staff": "Solo personal de la plataforma",
+    "parents": "Solo padres",
+    "expiresTitle": "Caduca el (opcional)",
+    "post": "Publicar anuncio",
+    "posting": "Publicando...",
+    "none": "Aún no hay anuncios de la plataforma.",
+    "audience": "Público",
+    "posted": "Publicado el {date}",
+    "expires": "Caduca el {date}",
+    "delete": "Eliminar",
+    "deleteConfirm": "¿Eliminar este anuncio? Esta acción no se puede deshacer.",
+    "translations": "Traducciones (opcional): se muestran a los usuarios que eligieron ese idioma",
+    "fr": "Francés",
+    "es": "Español",
+    "errLoad": "No se pudieron cargar los anuncios.",
+    "errPost": "No se pudo publicar el anuncio.",
+    "errDelete": "No se pudo eliminar el anuncio."
   }
 }

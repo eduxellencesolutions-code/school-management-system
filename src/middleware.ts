@@ -69,6 +69,10 @@ export async function middleware(request: NextRequest) {
   }
   const userId = claimsData.claims.sub
 
+  if (pathname === '/settings/billing/upgrade' || pathname.startsWith('/settings/billing/upgrade/')) {
+    return response
+  }
+
   if (isAdminHost) {
     const { data: isSuperAdmin } = await supabase.rpc('is_super_admin')
     const { data: staffRow } = isSuperAdmin

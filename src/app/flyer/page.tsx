@@ -9,10 +9,6 @@ import { CheckCircle2, Printer } from 'lucide-react'
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://eduxellence.org'
 
-// Same pricing PLAN_PRICES was duplicating elsewhere — reused here too,
-// not a third copy of the numbers.
-import { PRICING } from '@/lib/payments/pricing'
-
 interface CampaignStatus {
   slots_max: number
   slots_claimed: number
@@ -119,8 +115,8 @@ function FlyerContent() {
         <div className="border-t border-surface-200 pt-6 mb-8 print:break-inside-avoid">
           <p className="text-sm font-semibold text-ink mb-2">After Your Founding Term</p>
           <p className="text-sm text-ink-muted">
-            Continue with the plan that fits your school — from Free to Premium School,
-            with pricing starting at ₦{PRICING.small_school.NGN.termly.toLocaleString()} per term.
+            After your founding term, continue with our pay-as-you-grow pricing —
+            you only pay for active students.
           </p>
         </div>
 

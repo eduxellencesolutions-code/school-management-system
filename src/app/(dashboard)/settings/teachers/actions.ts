@@ -4,10 +4,6 @@ import { createClient } from '@/lib/supabase/server'
 import { createClient as createServiceClient } from '@supabase/supabase-js'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
-import { hasFeature, canAddTeacher } from '@/lib/plans/gating'
-import { getPlanConfig } from '@/lib/plans/config'
-import { requireActiveSubscription } from '@/lib/subscription/checkAccess'
-import { checkPlanLimit } from '@/lib/subscription/checkPlanLimit'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 
 // Check if user is an institution
@@ -52,36 +48,11 @@ export async function createTeacher(input: CreateTeacherInput) {
   const { user: adminUser } = await getAuthenticatedUser(supabase)
   if (!adminUser) return { error: 'Not authenticated' }
 
-  // ✅ SUBSCRIPTION GATE: Check active subscription before creating teacher
-  const { allowed, message } = await requireActiveSubscription(supabase, adminUser.id)
-  if (!allowed) return { error: message }
-
-  // ✅ PLAN LIMIT GATE: Check maxTeachers limit
-  const limitCheck = await checkPlanLimit(supabase, adminUser.id, 'maxTeachers')
-  if (!limitCheck.allowed) {
-    return { error: limitCheck.message }
-  }
-
   const { profile } = await checkInstitutionAccess()
   const orgId = profile?.organization_id
 
   if (!orgId) {
     return { error: 'Not authorized' }
-  }
-
-  // ✅ Check teacher management feature
-  const { data: org } = await supabase
-    .from('organizations').select('subscription_plan').eq('id', orgId).single()
-  const plan = org?.subscription_plan ?? 'free'
-
-  if (!hasFeature(plan, 'teacherManagement')) {
-    return { error: 'Teacher management is not available on your current plan. Please upgrade to add teachers.' }
-  }
-
-  // ✅ GATE: Check numeric teacher limit before creating
-  const gate = await canAddTeacher(plan, { type: 'org', orgId })
-  if (!gate.allowed) {
-    return { error: gate.reason }
   }
 
   const adminClient = createServiceClient(
@@ -192,10 +163,6 @@ export async function assignTeacher(formData: FormData) {
   const { user: adminUser } = await getAuthenticatedUser(supabase)
   if (!adminUser) return { error: 'Not authenticated' }
 
-  // ✅ SUBSCRIPTION GATE: Check active subscription before assigning teacher
-  const { allowed, message } = await requireActiveSubscription(supabase, adminUser.id)
-  if (!allowed) return { error: message }
-
   const { profile } = await checkInstitutionAccess()
   const orgId = profile?.organization_id
 
@@ -211,16 +178,6 @@ export async function assignTeacher(formData: FormData) {
 
   if (!classId && !subjectId) {
     console.error('Must assign to at least one class or subject')
-    return
-  }
-
-  // ✅ GATE: Check if teacher management is available on this plan
-  const { data: org } = await supabase
-    .from('organizations').select('subscription_plan').eq('id', orgId).single()
-  const plan = org?.subscription_plan ?? 'free'
-
-  if (!hasFeature(plan, 'teacherManagement')) {
-    console.error('Teacher management not available on this plan')
     return
   }
 
@@ -283,10 +240,6 @@ export async function removeAssignment(formData: FormData) {
   const { user: adminUser } = await getAuthenticatedUser(supabase)
   if (!adminUser) return { error: 'Not authenticated' }
 
-  // ✅ SUBSCRIPTION GATE: Check active subscription before removing assignment
-  const { allowed, message } = await requireActiveSubscription(supabase, adminUser.id)
-  if (!allowed) return { error: message }
-
   await checkInstitutionAccess()
 
   const assignmentId = formData.get('assignment_id') as string
@@ -329,31 +282,6 @@ export async function uploadTeachers(formData: FormData) {
   const { profile } = await checkInstitutionAccess()
   const supabase = await createClient()
   const orgId = profile?.organization_id
-
-  // ✅ SUBSCRIPTION GATE: Check active subscription before uploading teachers
-  const { user } = await getAuthenticatedUser(supabase)
-  const { allowed, message } = await requireActiveSubscription(supabase, user!.id)
-  if (!allowed) {
-    console.error('Blocked teacher upload — subscription expired:', message)
-    return
-  }
-
-  // ✅ PLAN LIMIT GATE: Check maxTeachers limit before uploading
-  const limitCheck = await checkPlanLimit(supabase, user!.id, 'maxTeachers')
-  if (!limitCheck.allowed) {
-    console.error('Blocked teacher upload — plan limit reached:', limitCheck.message)
-    return
-  }
-
-  // ✅ GATE: Check teacher management feature availability
-  const { data: org } = await supabase
-    .from('organizations').select('subscription_plan').eq('id', orgId).single()
-  const plan = org?.subscription_plan ?? 'free'
-
-  if (!hasFeature(plan, 'teacherManagement')) {
-    console.error('Teacher management not available on this plan')
-    return
-  }
 
   const adminClient = createServiceClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -400,33 +328,6 @@ export async function uploadTeachers(formData: FormData) {
 
     if (teachers.length === 0) {
       console.error('No valid teachers found in CSV')
-      return
-    }
-
-    // ✅ Gate: Check teacher limit before creating any accounts
-    const config = getPlanConfig(plan)
-    const { count: currentTeacherCount } = await supabase
-      .from('users')
-      .select('id', { count: 'exact', head: true })
-      .eq('organization_id', orgId)
-      .in('role', ['teacher', 'lecturer', 'assistant', 'principal'])
-
-    // Check how many of these are genuinely NEW users (existing emails don't count against the limit)
-    const emails = teachers.map(t => t.email)
-    const { data: existingUsers } = await supabase
-      .from('users')
-      .select('email')
-      .in('email', emails)
-    const existingEmails = new Set((existingUsers ?? []).map(u => u.email))
-    const newTeacherCount = teachers.filter(t => !existingEmails.has(t.email)).length
-
-    const projectedTotal = (currentTeacherCount ?? 0) + newTeacherCount
-    
-    // ✅ FIXED: Use a type guard to handle 'unlimited' properly
-    const maxTeachers = config.limits.maxTeachers
-    const maxTeachersValue = typeof maxTeachers === 'number' ? maxTeachers : Infinity
-    if (projectedTotal > maxTeachersValue) {
-      console.error(`Upload would exceed teacher limit: ${projectedTotal} > ${maxTeachers}`)
       return
     }
 
@@ -580,10 +481,6 @@ export async function deleteTeacher(formData: FormData) {
   const { user: adminUser } = await getAuthenticatedUser(supabase)
   if (!adminUser) return { error: 'Not authenticated' }
 
-  // ✅ SUBSCRIPTION GATE: Check active subscription before deleting teacher
-  const { allowed, message } = await requireActiveSubscription(supabase, adminUser.id)
-  if (!allowed) return { error: message }
-
   await checkInstitutionAccess()
 
   const teacherId = formData.get('teacher_id') as string
@@ -623,10 +520,6 @@ export async function updateTeacherSignature(formData: FormData) {
   // ✅ Get authenticated user
   const { user: adminUser } = await getAuthenticatedUser(supabase)
   if (!adminUser) return { error: 'Not authenticated' }
-
-  // ✅ SUBSCRIPTION GATE: Check active subscription before updating signature
-  const { allowed, message } = await requireActiveSubscription(supabase, adminUser.id)
-  if (!allowed) return { error: message }
 
   await checkInstitutionAccess()
 

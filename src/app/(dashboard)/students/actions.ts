@@ -4,18 +4,12 @@ import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { isRedirectError } from 'next/dist/client/components/redirect-error'
-import { requireActiveSubscription } from '@/lib/subscription/checkAccess'
-import { checkPlanLimit } from '@/lib/subscription/checkPlanLimit'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 
 export async function deleteStudent(formData: FormData) {
   const supabase = await createClient()
   const { user } = await getAuthenticatedUser(supabase)
   if (!user) redirect('/login')
-
-  // ✅ Subscription gate — expired accounts cannot delete students
-  const { allowed, message } = await requireActiveSubscription(supabase, user.id)
-  if (!allowed) redirect(`/settings?tab=billing&error=${encodeURIComponent(message!)}`)
 
   const id = formData.get('id') as string
   if (!id) {
@@ -130,16 +124,6 @@ export async function createStudent(formData: FormData) {
   const { user } = await getAuthenticatedUser(supabase)
   if (!user) redirect('/login')
 
-  // ✅ Subscription gate — expired accounts cannot create students
-  const { allowed, message } = await requireActiveSubscription(supabase, user.id)
-  if (!allowed) redirect(`/settings?tab=billing&error=${encodeURIComponent(message!)}`)
-
-  // ✅ PLAN LIMIT GATE: Check maxStudents limit
-  const limitCheck = await checkPlanLimit(supabase, user.id, 'maxStudents')
-  if (!limitCheck.allowed) {
-    redirect(`/students/new?error=${encodeURIComponent(limitCheck.message!)}`)
-  }
-
   const { data: profile } = await supabase
     .from('users').select('organization_id').eq('id', user.id).single()
 
@@ -183,16 +167,6 @@ export async function importStudents(formData: FormData) {
   const { user } = await getAuthenticatedUser(supabase)
   if (!user) return { success: false, message: 'Not authenticated', imported: 0, failed: 0 }
 
-  // ✅ SUBSCRIPTION GATE: Check active subscription before importing students
-  const { allowed, message } = await requireActiveSubscription(supabase, user.id)
-  if (!allowed) return { success: false, message: message!, imported: 0, failed: 0 }
-
-  // ✅ PLAN LIMIT GATE: Check maxStudents limit before importing
-  const limitCheck = await checkPlanLimit(supabase, user.id, 'maxStudents')
-  if (!limitCheck.allowed) {
-    return { success: false, message: limitCheck.message!, imported: 0, failed: 0 }
-  }
-
   const groupId = formData.get('group_id') as string
   const rowsJson = formData.get('rows') as string
   if (!groupId || !rowsJson) return { success: false, message: 'Missing data', imported: 0, failed: 0 }
@@ -229,12 +203,6 @@ export async function importStudents(formData: FormData) {
     .from('learners')
     .select('*', { count: 'exact', head: true })
     .eq('organization_id', profile?.organization_id ?? null)
-
-  // Re-check limit with current count + rows.length
-  const planConfig = await checkPlanLimit(supabase, user.id, 'maxStudents')
-  if (!planConfig.allowed) {
-    return { success: false, message: planConfig.message!, imported: 0, failed: 0 }
-  }
 
   let success = 0
   let failed = 0

@@ -50,7 +50,6 @@ const SECTIONS = [
     title: 'Attendance',
     content: [
       'Mark daily attendance per class and review attendance rates over time.',
-      'Attendance is available on select plans — check your current plan under Settings if you don\'t see this option.',
     ],
   },
   {
@@ -58,7 +57,6 @@ const SECTIONS = [
     title: 'Homework',
     content: [
       'Create assignments for a class, and track submissions as students complete them.',
-      'Homework is available on select plans — check your current plan under Settings if you don\'t see this option.',
     ],
   },
   {
@@ -97,8 +95,8 @@ const SECTIONS = [
     id: 'subscription-plans',
     title: 'Subscription & Plans',
     content: [
-      'Eduxellence offers a Free plan to get started, plus paid plans for individual teachers and for schools of different sizes, each unlocking more students, staff, and features.',
-      'You can view current plan details and upgrade at any time from Settings — your data stays intact when you upgrade.',
+      'Eduxellence pricing is based on your active student count — you pay only for students currently enrolled. You can enrol students and use all features freely; payment is required only when generating end-of-term results.',
+      'You can view your current pricing and complete payment from Settings \u2192 Billing \u2192 Upgrade at any time.',
     ],
   },
   {

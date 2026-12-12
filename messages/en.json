@@ -125,6 +125,38 @@
     "passportDeclinedReason": {
       "title": "Passport photo declined",
       "body": "Your passport photo was declined: {reason} Please upload a new photo."
+    },
+    "topupIssued": {
+      "title": "A top-up quote has been issued",
+      "body": "Your plan covers up to {capacity} active {unit, select, learners {learners} other {students}}, or {tolerance} with the 10% allowance. Your verified count is {verified}. A top-up to the {plan} plan is {currency} {amount} for the {remaining} of {period} days left in your paid period, calculated as (new plan price - current plan price) x days remaining / days in period. It is due by {date}. Review it in Settings > Plan & payment before paying. Enrolment, records, billing, support and exports are not affected."
+    },
+    "topupDue": {
+      "title": "Your top-up quote is due soon",
+      "body": "Your top-up quote of {currency} {amount} is due on {date}. Please review it in Settings > Plan & payment. If you believe your count or the quote is wrong, you can dispute it there."
+    },
+    "topupOverdue": {
+      "title": "Your top-up quote is past its due date",
+      "body": "Your top-up quote of {currency} {amount} is past its due date of {date}. Please review it in Settings > Plan & payment. If you believe your count or the quote is wrong, you can dispute it there."
+    },
+    "pilotCheckin": {
+      "title": "Pilot check-in",
+      "body": "You are about 30 days into your pilot. Please complete the short feedback survey; we will also arrange a call."
+    },
+    "pilotOptions": {
+      "title": "Your pilot conversion options",
+      "body": "Your pilot ends on {date}. Plan options are in Settings → Plan & payment. Nothing converts or is charged automatically."
+    },
+    "pilotQuote": {
+      "title": "Plan quotes are now available",
+      "body": "You can now request a plan quote in Settings → Plan & payment. Nothing is charged until you confirm and pay."
+    },
+    "pilotEnded": {
+      "title": "Your pilot has ended",
+      "body": "Your pilot ended on {date}. Your access continues for a grace period until {grace}. Your records are preserved and nothing converts automatically."
+    },
+    "pilotEnding": {
+      "title": "Your pilot is ending soon",
+      "body": "Your pilot ends on {date}. Your records are preserved, and nothing converts or is charged automatically."
     }
   },
   "landing": {
@@ -460,7 +492,41 @@
     "higherEducation": "Higher Education",
     "contact": "Contact",
     "signIn": "Sign in",
-    "getStarted": "Get started free"
+    "getStarted": "Get started free",
+    "formulaPricing": {
+      "standardAfrica": {
+        "label": "Standard African"
+      },
+      "international": {
+        "label": "International"
+      },
+      "economy": {
+        "label": "Economy / Rural"
+      },
+      "economyNote": "1,000+ active students, subject to approval",
+      "perStudentTerm": "per active student per term",
+      "minimumPrefix": "Minimum",
+      "perTerm": "per term",
+      "examplePrefix": "Example:",
+      "students": "students",
+      "term": "term",
+      "annualDiscountBold": "Save 10%",
+      "annualDiscountRest": "with annual prepayment (3 terms)",
+      "facts": {
+        "allFeatures": {
+          "title": "All features included",
+          "desc": "No feature restrictions based on school size or tier"
+        },
+        "freeSetup": {
+          "title": "Pay for active students only",
+          "desc": "Graduated, withdrawn and transferred students are not billed."
+        },
+        "localCurrency": {
+          "title": "Pay in your currency",
+          "desc": "Prices are set in USD and converted to your local currency at checkout, with the rate shown on your invoice."
+        }
+      }
+    }
   },
   "footer": {
     "tagline": "The academic operating system for modern education institutions.",
@@ -689,7 +755,8 @@
     "academic": "Academic Periods",
     "tertiaryGrading": "Tertiary Grading",
     "billing": "Billing",
-    "logout": "Logout"
+    "logout": "Logout",
+    "wallet": "Communication Wallet"
   },
   "credit": {
     "designedBy": "Designed and Developed by {name}",
@@ -1532,5 +1599,94 @@
     "no_affective": "{count, plural, one {# student has no affective domain rating for this term} other {# students have no affective domain rating for this term}}",
     "no_psychomotor": "{count, plural, one {# student has no psychomotor domain rating for this term} other {# students have no psychomotor domain rating for this term}}",
     "incomplete": "Cannot lock results — required data is incomplete"
+  },
+  "settingsPage": {
+    "title": "Settings",
+    "sub": "Manage your account, subscription, and assessment configuration",
+    "profile": "Profile",
+    "adminTag": "(Admin)",
+    "fullName": "Full Name",
+    "email": "Email",
+    "phone": "Phone",
+    "memberSince": "Member since",
+    "sigTitle": "Teacher Signature",
+    "sigHelp": "Upload your signature. It will appear on report cards for classes where you are the class teacher.",
+    "adminNote": "<b>Note:</b> As an administrator, your signature is managed at the organization level. You can update the principal signature in <a>Institution Settings</a>.",
+    "organization": "Organization",
+    "schoolName": "School Name",
+    "plan": "Plan",
+    "noPlan": "No plan selected",
+    "manageBranding": "Manage School Branding & Settings",
+    "assess": "Assessment Configuration",
+    "assessHelp": "Configure how scores are structured for your school. Each school sets their own templates and subjects.",
+    "templates": "Assessment Templates",
+    "templatesDesc": "Define scoring components (CA1, CA2, Exam) and max scores",
+    "subjects": "Subjects",
+    "subjectsDesc": "Add subjects to classes and assign assessment templates",
+    "manage": "Manage →",
+    "billing": "Subscription & Billing",
+    "tertiaryHelp": "Higher-institution plans are billed per student per term. Choose your plan and pay in Institution Settings.",
+    "wizard": "Open plan & payment wizard",
+    "managePay": "Manage plan and payment",
+    "centreText": "Plans for training centres are being finalized. Your current plan and access are unchanged.",
+    "payNow": "Pay now to avoid any interruption to your account.",
+    "renewsExpires": "Renews / expires {date}",
+    "classesUnlimited": "Unlimited classes",
+    "classesN": "{count, plural, one {# class} other {# classes}}",
+    "studentsN": "{count, plural, one {# student} other {# students}}",
+    "fExcel": "Excel export",
+    "fPdf": "PDF reports",
+    "fBranding": "School branding",
+    "fAi": "AI remarks",
+    "fBroadsheet": "Broadsheet generation",
+    "fTeachers": "Multiple teachers",
+    "fParent": "Parent portal",
+    "fStudent": "Student portal",
+    "fResult": "Online result checker",
+    "fSupport": "Priority support",
+    "renewExpired": "Renew Your Subscription",
+    "renewGrace": "Renew Before Grace Period Ends",
+    "renewEarly": "Renew Early to Avoid Interruption",
+    "renewBtn": "Renew Subscription",
+    "upgradeAvail": "Upgrade Available",
+    "upgradeBtn": "Upgrade Subscription",
+    "statusUnavailable": "Status unavailable",
+    "pilotUntil": "Founding pilot until {date}",
+    "paidThrough": "Paid through {date}",
+    "activeUntil": "Active until {date}",
+    "overdue": "Payment overdue. Grace period ends {date}",
+    "expiredOn": "Expired on {date}",
+    "noPayment": "No payment received yet",
+    "status": {
+      "active": "Active",
+      "trial": "Trial",
+      "expired": "Expired",
+      "grace_period": "Grace period"
+    }
+  },
+  "annMgr": {
+    "new": "New Announcement",
+    "title": "Title",
+    "message": "Message",
+    "all": "Everyone",
+    "subscribers": "Subscribers only (schools & solo teachers)",
+    "representatives": "Representatives only",
+    "platform_staff": "Platform staff only",
+    "parents": "Parents only",
+    "expiresTitle": "Expires on (optional)",
+    "post": "Post Announcement",
+    "posting": "Posting...",
+    "none": "No platform announcements yet.",
+    "audience": "Audience",
+    "posted": "Posted {date}",
+    "expires": "Expires {date}",
+    "delete": "Delete",
+    "deleteConfirm": "Delete this announcement? This cannot be undone.",
+    "translations": "Translations (optional): shown to users who chose that language",
+    "fr": "French",
+    "es": "Spanish",
+    "errLoad": "Could not load announcements.",
+    "errPost": "Could not post the announcement.",
+    "errDelete": "Could not delete the announcement."
   }
 }

@@ -12,7 +12,7 @@ interface Card { key: string; name: string; capacity: string; eligible: boolean;
 const money = (n: number | null | undefined, cur = 'NGN') =>
   n == null ? '—' : new Intl.NumberFormat(cur === 'USD' ? 'en-US' : 'en-NG', { style: 'currency', currency: cur, maximumFractionDigits: 2 }).format(n)
 
-function toCards(s: any): Card[] {
+function buildCards(s: any): Card[] {
   const opts: any[] = s?.options ?? []
   const cur = s?.currency ?? 'NGN'
   if (s?.org_type === 'university') {
@@ -50,6 +50,19 @@ function toCards(s: any): Card[] {
     prices: { termly: Number(o.termly_price), annual: Number(o.annual_price) },
     benefits: (s.benefits?.[o.plan_key] ?? []).map((k: string) => FEATURE_LABELS[k] ?? k), recommended: s.recommended?.plan_key === o.plan_key,
   }))
+}
+
+// Guards against the options source returning the same plan key more than once.
+function toCards(s: any): Card[] {
+  const seen = new Set<string>()
+  return buildCards(s).filter(c => {
+    if (seen.has(c.key)) {
+      if (process.env.NODE_ENV !== 'production') console.warn(`[billing wizard] Duplicate plan key ignored: ${c.key}`)
+      return false
+    }
+    seen.add(c.key)
+    return true
+  })
 }
 
 export default function BillingWizardPage() {
@@ -173,7 +186,7 @@ export default function BillingWizardPage() {
               <div className="text-xl font-bold text-ink">{c.free ? 'Free' : money(c.prices[cycle], cur)}{!c.free && <span className="text-xs font-normal text-ink-muted"> / {CYCLE_LABEL[cycle].toLowerCase().replace('per ', '')}</span>}</div>
               {c.note && <div className="text-xs text-ink-muted">{c.note}</div>}
               {c.reasons.map((r, i) => <div key={i} className="text-xs text-red-600">{r}</div>)}
-              {c.benefits.length > 0 && <ul className="text-xs text-ink-muted list-disc list-inside">{c.benefits.map(b => <li key={b}>{b}</li>)}</ul>}
+              {c.benefits.length > 0 && <ul className="text-xs text-ink-muted list-disc list-inside">{c.benefits.map((b, i) => <li key={`${b}-${i}`}>{b}</li>)}</ul>}
             </button>))}
         </div>
         {state.support_policy && <p className="text-xs text-ink-muted">{state.support_policy}</p>}

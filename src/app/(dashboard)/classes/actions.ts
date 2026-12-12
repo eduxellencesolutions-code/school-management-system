@@ -4,18 +4,12 @@ import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { isRedirectError } from 'next/dist/client/components/redirect-error'
-import { requireActiveSubscription } from '@/lib/subscription/checkAccess'
-import { checkPlanLimit } from '@/lib/subscription/checkPlanLimit'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 
 export async function deleteGroup(formData: FormData) {
   const supabase = await createClient()
   const { user } = await getAuthenticatedUser(supabase)
   if (!user) redirect('/login')
-
-  // ✅ Subscription gate — expired accounts cannot delete classes
-  const { allowed, message } = await requireActiveSubscription(supabase, user.id)
-  if (!allowed) redirect(`/settings?tab=billing&error=${encodeURIComponent(message!)}`)
 
   const id = formData.get('id') as string
   if (!id) {
@@ -113,26 +107,6 @@ export async function createGroup(formData: FormData) {
   if (!user) redirect('/login')
 
   console.log('🔍 [createGroup] Starting class creation for user:', user.id)
-
-  // Check subscription status gate
-  const { allowed, message } = await requireActiveSubscription(supabase, user.id)
-  console.log('🔍 [createGroup] Subscription check:', { userId: user.id, allowed, message })
-  if (!allowed) {
-    console.log('❌ [createGroup] Subscription gate blocked:', message)
-    redirect(`/settings?tab=billing&error=${encodeURIComponent(message!)}`)
-  }
-
-  // Check plan limit gate (maxClasses)
-  const limitCheck = await checkPlanLimit(supabase, user.id, 'maxClasses')
-  console.log('🔍 [createGroup] Plan limit check:', { 
-    userId: user.id, 
-    allowed: limitCheck.allowed, 
-    message: limitCheck.message 
-  })
-  if (!limitCheck.allowed) {
-    console.log('❌ [createGroup] Plan limit gate blocked:', limitCheck.message)
-    redirect(`/classes/new?error=${encodeURIComponent(limitCheck.message!)}`)
-  }
 
   console.log('✅ [createGroup] All checks passed, proceeding to create class')
 

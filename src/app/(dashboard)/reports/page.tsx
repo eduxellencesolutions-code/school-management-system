@@ -1,8 +1,8 @@
-import { createClient } from '@/lib/supabase/server'
+﻿import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { getTranslations, getLocale } from 'next-intl/server'
-import { Plus, FileText, Download, Archive, Trash2 } from 'lucide-react'
+import { Plus, FileText, Download, Archive, Trash2, AlertCircle } from 'lucide-react'
 import DeleteReportButton from '@/components/reports/DeleteReportButton'
 import ApproveButton from '@/components/reports/ApproveButton'
 import NeedHelp from '@/components/support/NeedHelp'
@@ -30,6 +30,44 @@ export default async function ReportsPage() {
   const isAdmin = profile?.role === 'admin' || profile?.role === 'school_admin'
   const isPrincipal = profile?.role === 'principal'
   const isSolo = !profile?.organization_id
+
+  // Check active paid subscription + quote for organizations
+  let subActive = true
+  let quote: {
+    active_student_count?: number
+    local_currency?: string
+    local_amount?: number
+  } | null = null
+
+  if (orgId) {
+    const { data: bp } = await supabase
+      .from('school_billing_profile')
+      .select('pricing_approved')
+      .eq('organization_id', orgId)
+      .maybeSingle()
+
+    const { data: latestInv } = await supabase
+      .from('subscription_invoices')
+      .select('billing_status, validity_until')
+      .eq('organization_id', orgId)
+      .eq('billing_status', 'paid')
+      .order('paid_at', { ascending: false })
+      .limit(1)
+
+    const latestInvoice = latestInv?.[0]
+    subActive =
+      Boolean(bp?.pricing_approved) &&
+      Boolean(latestInvoice?.validity_until) &&
+      new Date(latestInvoice!.validity_until) > new Date()
+
+    if (!subActive) {
+      const { data: quoteRows } = await supabase.rpc('compute_subscription_quote', {
+        p_organization_id: orgId,
+        p_billing_cycle: 'termly',
+      })
+      quote = quoteRows?.[0] ?? null
+    }
+  }
 
   // Permission check for results.view
   const { data: hasResultsViewData } = orgId
@@ -129,15 +167,15 @@ export default async function ReportsPage() {
   // Classes (no !inner on either query)
   const { data: classes, error: classesError } = await (orgId
     ? supabase.from('groups').select(`
-        id, 
-        name, 
+        id,
+        name,
         session:academic_sessions(name),
         term:terms(name)
       `)
         .eq('organization_id', orgId).eq('is_active', true).order('name')
     : supabase.from('groups').select(`
-        id, 
-        name, 
+        id,
+        name,
         session:academic_sessions(name),
         term:terms(name)
       `)
@@ -280,6 +318,27 @@ export default async function ReportsPage() {
         </div>
       </div>
 
+      {!subActive && quote && (
+        <div className="bg-amber-50 border-2 border-amber-300 rounded-lg p-4 mb-4">
+          <div className="flex items-start gap-3">
+            <AlertCircle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
+            <div className="flex-1">
+              <p className="font-semibold text-amber-900">Payment required to generate results</p>
+              <p className="text-sm text-amber-800 mt-1">
+                You have <strong>{quote.active_student_count} active students</strong> this term.
+                Total: <strong>{quote.local_currency === 'NGN' ? 'â‚¦' : ''}{quote.local_amount?.toLocaleString()}</strong>
+              </p>
+              <Link
+                href="/settings/billing/upgrade"
+                className="inline-flex items-center gap-2 mt-3 bg-blue-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-700"
+              >
+                Pay Now to Generate Results
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Statistics cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="stat-card"><div className="stat-value">{totalReports}</div><div className="stat-label">{t('total')}</div></div>
@@ -332,3 +391,4 @@ export default async function ReportsPage() {
     </div>
   )
 }
+

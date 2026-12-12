@@ -72,20 +72,12 @@ const SECURITY = [
   { id: 'auth', icon: '\uD83D\uDEE1\uFE0F' },
 ]
 
-const PLANS = [
-  { id: 'free', price: '\u20A60', featured: false },
-  { id: 'solo', price: '\u20A63,000', featured: false },
-  { id: 'small', price: '\u20A615,000', featured: false },
-  { id: 'standard', price: '\u20A635,000', featured: true },
-  { id: 'premium', price: '\u20A675,000', featured: false },
-]
-
 export default async function LandingPage() {
   const t = await getTranslations('landing')
   const list = (key: string): string[] => {
-  const v = t.raw(key) as unknown
-  return Array.isArray(v) ? (v as string[]) : []
-}
+    const v = t.raw(key) as unknown
+    return Array.isArray(v) ? (v as string[]) : []
+  }
 
   const ecosystem = [
     ...FEATURES.slice(0, 4).map((f) => ({ icon: f.icon, title: t(`features.${f.id}.title`) })),
@@ -300,40 +292,87 @@ export default async function LandingPage() {
 
       {/* 11. Pricing */}
       <section id="pricing" className="max-w-6xl mx-auto px-6 py-20 border-t border-surface-200">
-        <h2 className="text-2xl font-bold text-center text-ink mb-3">{t('pricingSection.title')}</h2>
-        <p className="text-center text-ink-muted mb-12">{t('pricingSection.sub')}</p>
+        <h2 className="text-2xl font-bold text-center text-ink mb-3">
+          {t('pricingSection.title')}
+        </h2>
+        <p className="text-center text-ink-muted mb-12 max-w-2xl mx-auto">
+          {t('pricingSection.sub')}
+        </p>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-16">
-          {PLANS.map((plan) => (
-            <div
-              key={plan.id}
-              className={`card p-5 flex flex-col gap-4 ${plan.featured ? 'border-brand-500 ring-1 ring-brand-500' : ''}`}
-            >
-              {plan.featured && (
-                <div className="text-xs font-semibold text-brand-600 bg-brand-50 px-2 py-0.5 rounded-full self-start">
-                  {t('pricingSection.popular')}
-                </div>
-              )}
-              <div>
-                <div className="text-xs font-semibold text-ink-muted uppercase tracking-wider mb-1">{t(`plans.${plan.id}.name`)}</div>
-                <div className="text-2xl font-bold text-ink">{plan.price}</div>
-                <div className="text-xs text-ink-muted">{t(`plans.${plan.id}.period`)}</div>
-              </div>
-              <p className="text-xs text-ink-muted leading-relaxed">{t(`plans.${plan.id}.description`)}</p>
-              <ul className="flex flex-col gap-2 text-xs">
-                {list(`plans.${plan.id}.features`).map((f) => (
-                  <li key={f} className="flex items-start gap-1.5 text-ink-muted">
-                    <span className="text-green-500 font-bold mt-0.5">{CHECK}</span> {f}
-                  </li>
-                ))}
-              </ul>
-              <Link href="/signup" className={`btn btn-sm mt-auto ${plan.featured ? 'btn-primary' : 'btn-secondary'}`}>
-                {plan.id === 'free' ? t('pricingSection.startFree') : t('pricingSection.getStarted')}
-              </Link>
+        {/* Pricing formula cards */}
+        <div className="grid md:grid-cols-3 gap-6 mb-12">
+          {/* Standard African */}
+          <div className="card p-6 border-2 border-brand-200">
+            <div className="text-xs font-semibold text-brand-600 uppercase tracking-wider mb-2">
+              {t('formulaPricing.standardAfrica.label')}
             </div>
-          ))}
+            <div className="text-3xl font-bold text-ink mb-1">$0.35</div>
+            <div className="text-sm text-ink-muted mb-4">{t('formulaPricing.perStudentTerm')}</div>
+            <div className="text-sm text-ink-muted mb-4">
+              {t('formulaPricing.minimumPrefix')} <strong className="text-ink">$15</strong> {t('formulaPricing.perTerm')}
+            </div>
+            <div className="text-xs text-ink-faint pt-4 border-t">
+              {t('formulaPricing.examplePrefix')} 200 {t('formulaPricing.students')} = <strong>$70/{t('formulaPricing.term')}</strong>
+            </div>
+          </div>
+
+          {/* International */}
+          <div className="card p-6 border-2 border-brand-200">
+            <div className="text-xs font-semibold text-brand-600 uppercase tracking-wider mb-2">
+              {t('formulaPricing.international.label')}
+            </div>
+            <div className="text-3xl font-bold text-ink mb-1">$1.00</div>
+            <div className="text-sm text-ink-muted mb-4">{t('formulaPricing.perStudentTerm')}</div>
+            <div className="text-sm text-ink-muted mb-4">
+              {t('formulaPricing.minimumPrefix')} <strong className="text-ink">$50</strong> {t('formulaPricing.perTerm')}
+            </div>
+            <div className="text-xs text-ink-faint pt-4 border-t">
+              {t('formulaPricing.examplePrefix')} 200 {t('formulaPricing.students')} = <strong>$200/{t('formulaPricing.term')}</strong>
+            </div>
+          </div>
+
+          {/* Economy */}
+          <div className="card p-6 border-2 border-brand-200">
+            <div className="text-xs font-semibold text-brand-600 uppercase tracking-wider mb-2">
+              {t('formulaPricing.economy.label')}
+            </div>
+            <div className="text-3xl font-bold text-ink mb-1">$0.25</div>
+            <div className="text-sm text-ink-muted mb-4">{t('formulaPricing.perStudentTerm')}</div>
+            <div className="text-sm text-ink-muted mb-4">
+              {t('formulaPricing.economyNote')}
+            </div>
+            <div className="text-xs text-ink-faint pt-4 border-t">
+              {t('formulaPricing.examplePrefix')} 1,000 {t('formulaPricing.students')} = <strong>$250/{t('formulaPricing.term')}</strong>
+            </div>
+          </div>
         </div>
 
+        {/* Key facts */}
+        <div className="bg-surface-50 rounded-lg p-8 mb-12">
+          <div className="grid md:grid-cols-3 gap-6 text-sm">
+            <div>
+              <div className="font-semibold text-ink mb-2">{CHECK} {t('formulaPricing.facts.allFeatures.title')}</div>
+              <div className="text-ink-muted">{t('formulaPricing.facts.allFeatures.desc')}</div>
+            </div>
+            <div>
+              <div className="font-semibold text-ink mb-2">{CHECK} {t('formulaPricing.facts.freeSetup.title')}</div>
+              <div className="text-ink-muted">{t('formulaPricing.facts.freeSetup.desc')}</div>
+            </div>
+            <div>
+              <div className="font-semibold text-ink mb-2">{CHECK} {t('formulaPricing.facts.localCurrency.title')}</div>
+              <div className="text-ink-muted">{t('formulaPricing.facts.localCurrency.desc')}</div>
+            </div>
+          </div>
+        </div>
+
+        {/* Annual discount note */}
+        <div className="text-center mb-12">
+          <p className="text-sm text-ink-muted">
+            <strong className="text-ink">{t('formulaPricing.annualDiscountBold')}</strong> {t('formulaPricing.annualDiscountRest')}
+          </p>
+        </div>
+
+        {/* Tertiary CTA */}
         <div className="card p-8 bg-surface-50 border-brand-200 text-center">
           <div className="text-xs font-semibold text-brand-600 uppercase tracking-wider mb-2">{t('pricingSection.heLabel')}</div>
           <h3 className="text-xl font-bold text-ink mb-2">{t('pricingSection.heTitle')}</h3>
