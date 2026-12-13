@@ -2,6 +2,7 @@
 'use client'
 
 import { useMemo } from 'react'
+import { useTranslations } from 'next-intl'
 import type { BundleSemester } from '@/lib/results/bundleTypes'
 
 interface Props {
@@ -31,6 +32,8 @@ function shortName(name: string): string {
 }
 
 export default function JourneyLine({ semesters, selectedTermId, onSelect, scaleMax }: Props) {
+  const t = useTranslations('jl')
+
   const geo = useMemo(() => {
     const n = semesters.length
     const width = Math.max(320, PAD_X * 2 + Math.max(0, n - 1) * STEP)
@@ -64,15 +67,12 @@ export default function JourneyLine({ semesters, selectedTermId, onSelect, scale
   }, [semesters, scaleMax])
 
   const legend: [string, string][] = [
-    ['#15803d', '80% or more of the scale maximum'],
-    ['#1558d4', '60 to 79%'],
-    ['#b45309', '40 to 59%'],
-    ['#b91c1c', 'below 40%'],
+    ['#15803d', t('l80')], ['#1558d4', t('l60')], ['#b45309', t('l40')], ['#b91c1c', t('lb')],
   ]
 
   return (
     <div>
-      <div className="overflow-x-auto pb-2" role="group" aria-label="Academic journey. One node per semester. Select a node to open that semester.">
+      <div className="overflow-x-auto pb-2" role="group" aria-label={t('aria')}>
         <svg width={geo.width} height={HEIGHT} viewBox={`0 0 ${geo.width} ${HEIGHT}`} className="block">
           <style>{`.edux-node{outline:none;cursor:pointer}.edux-node:focus-visible>circle:first-of-type{stroke:var(--r-accent);stroke-width:3}@media (prefers-reduced-motion: no-preference){.edux-path{stroke-dasharray:1;stroke-dashoffset:1;animation:edux-draw 1.4s ease-out .2s forwards}@keyframes edux-draw{to{stroke-dashoffset:0}}}`}</style>
           {geo.seps.map(x => (
@@ -87,8 +87,8 @@ export default function JourneyLine({ semesters, selectedTermId, onSelect, scale
           {geo.nodes.map(({ s, x, y, r, hasResults }) => {
             const selected = s.term_id === selectedTermId
             const label = hasResults
-              ? `${s.term_name}, ${s.session_name}: semester GPA ${s.gpa !== null ? s.gpa.toFixed(2) : 'not available'}, ${s.credits_attempted} credits`
-              : `${s.term_name}, ${s.session_name}: results pending`
+              ? t('nodeLabel', { term: s.term_name, session: s.session_name, gpa: s.gpa !== null ? s.gpa.toFixed(2) : t('gpaNA'), credits: s.credits_attempted })
+              : t('pendingLabel', { term: s.term_name, session: s.session_name })
             return (
               <g
                 key={s.term_id}
@@ -114,7 +114,7 @@ export default function JourneyLine({ semesters, selectedTermId, onSelect, scale
                   strokeDasharray={hasResults ? undefined : '3 3'}
                 />
                 <text x={x} y={HEIGHT - 26} textAnchor="middle" fontSize="12" fontWeight="600" fill="var(--r-ink)">
-                  {hasResults ? (s.gpa !== null ? s.gpa.toFixed(2) : '—') : 'Pending'}
+                  {hasResults ? (s.gpa !== null ? s.gpa.toFixed(2) : '—') : t('pending')}
                 </text>
                 <text x={x} y={HEIGHT - 10} textAnchor="middle" fontSize="10" fill="var(--r-muted)">{shortName(s.term_name)}</text>
               </g>
@@ -124,24 +124,24 @@ export default function JourneyLine({ semesters, selectedTermId, onSelect, scale
       </div>
 
       <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--r-muted)] mt-1">
-        {scaleMax ? legend.map(([c, t]) => (
-          <li key={t} className="flex items-center gap-1">
+        {scaleMax ? legend.map(([c, txt]) => (
+          <li key={txt} className="flex items-center gap-1">
             <span aria-hidden="true" className="inline-block w-2.5 h-2.5 rounded-full" style={{ background: c }} />
-            {t}
+            {txt}
           </li>
-        )) : <li>Fill is neutral because the grading scales of these semesters differ.</li>}
-        <li>Node size shows credits. A dashed node means results are pending. The line shows your cumulative GPA.</li>
+        )) : <li>{t('neutral')}</li>}
+        <li>{t('help')}</li>
       </ul>
 
       <table className="sr-only">
-        <caption>Semester results summary</caption>
-        <thead><tr><th>Semester</th><th>Session</th><th>Semester GPA</th><th>Cumulative GPA</th><th>Credits</th></tr></thead>
+        <caption>{t('caption')}</caption>
+        <thead><tr><th>{t('semester')}</th><th>{t('session')}</th><th>{t('semGpa')}</th><th>{t('cgpa')}</th><th>{t('credits')}</th></tr></thead>
         <tbody>
           {semesters.map(s => (
             <tr key={s.term_id}>
               <td>{s.term_name}</td><td>{s.session_name}</td>
-              <td>{s.gpa !== null ? s.gpa.toFixed(2) : 'Pending'}</td>
-              <td>{s.cgpa_to_date !== null ? s.cgpa_to_date.toFixed(2) : 'Pending'}</td>
+              <td>{s.gpa !== null ? s.gpa.toFixed(2) : t('pending')}</td>
+              <td>{s.cgpa_to_date !== null ? s.cgpa_to_date.toFixed(2) : t('pending')}</td>
               <td>{s.credits_attempted}</td>
             </tr>
           ))}

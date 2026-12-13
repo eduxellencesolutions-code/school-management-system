@@ -1,8 +1,9 @@
-// FILE: src/app/(dashboard)/training/enrolments/page.tsx
 import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
+import { getTranslations } from 'next-intl/server'
 
 export default async function TrainingEnrolmentsPage({ searchParams }: { searchParams: Promise<{ batch_id?: string }> }) {
+  const t = await getTranslations('tl')
   const { batch_id } = await searchParams
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
@@ -15,7 +16,6 @@ export default async function TrainingEnrolmentsPage({ searchParams }: { searchP
     .order('enrolled_at', { ascending: false })
 
   if (batch_id) query = query.eq('batch_group_id', batch_id)
-
   const { data: enrolments } = await query
 
   const { data: batches } = await supabase
@@ -26,24 +26,25 @@ export default async function TrainingEnrolmentsPage({ searchParams }: { searchP
     .order('name')
 
   const activeBatch = batch_id ? batches?.find(b => b.id === batch_id) : null
+  const statusLabel = (s: string) => (t.has(`status.${s}`) ? t(`status.${s}`) : s)
 
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="page-title mb-1">Enrolments{activeBatch ? ` — ${activeBatch.name}` : ''}</h1>
-          <p className="page-subtitle">Learners enrolled into a training programme and batch.</p>
+          <h1 className="page-title mb-1">{t('enrTitle')}{activeBatch ? ` \u2014 ${activeBatch.name}` : ''}</h1>
+          <p className="page-subtitle">{t('enrSub')}</p>
         </div>
         <div className="flex gap-2">
-          <Link href={`/training/learners/new${batch_id ? `?batch_id=${batch_id}` : ''}`} className="btn-primary btn">Add New Learner</Link>
-          <Link href={`/training/enrolments/new${batch_id ? `?batch_id=${batch_id}` : ''}`} className="btn-secondary btn">Enrol Existing Learner</Link>
+          <Link href={`/training/learners/new${batch_id ? `?batch_id=${batch_id}` : ''}`} className="btn-primary btn">{t('addLearner')}</Link>
+          <Link href={`/training/enrolments/new${batch_id ? `?batch_id=${batch_id}` : ''}`} className="btn-secondary btn">{t('enrolExisting')}</Link>
         </div>
       </div>
 
       {!enrolments || enrolments.length === 0 ? (
         <div className="card p-10 text-center">
-          <p className="text-sm text-ink-muted mb-1">No enrolments yet.</p>
-          <p className="text-xs text-ink-faint">Enrol a learner into a programme and batch to get started.</p>
+          <p className="text-sm text-ink-muted mb-1">{t('enrNone')}</p>
+          <p className="text-xs text-ink-faint">{t('enrNoneSub')}</p>
         </div>
       ) : (
         <div className="card divide-y divide-surface-200">
@@ -52,12 +53,12 @@ export default async function TrainingEnrolmentsPage({ searchParams }: { searchP
               <div>
                 <p className="font-medium text-ink">{e.learners?.first_name} {e.learners?.last_name}</p>
                 <p className="text-xs text-ink-muted mt-0.5">
-                  {e.training_programmes?.name} · {e.batch?.name}
-                  {e.learners?.admission_number && <span className="font-mono"> · {e.learners.admission_number}</span>}
+                  {e.training_programmes?.name} {'\u00B7'} {e.batch?.name}
+                  {e.learners?.admission_number && <span className="font-mono"> {'\u00B7'} {e.learners.admission_number}</span>}
                 </p>
               </div>
-              <span className={`badge text-[10px] ${e.status === 'registered' ? 'badge-blue' : e.status === 'completed' ? 'badge-gray' : 'badge-gray'}`}>
-                {e.status}
+              <span className={`badge text-[10px] ${e.status === 'registered' ? 'badge-blue' : 'badge-gray'}`}>
+                {statusLabel(e.status)}
               </span>
             </div>
           ))}

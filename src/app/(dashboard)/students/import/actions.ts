@@ -3,7 +3,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
-import { canAddStudent, AccountRef, getUsageCounts } from '@/lib/plans/gating'
+import { canAddStudent, AccountRef, getUsageCounts, isK12School } from '@/lib/plans/gating'
 import { getPlanConfig } from '@/lib/plans/config'
 import { requireActiveSubscription } from '@/lib/subscription/checkAccess'
 import { checkPlanLimit } from '@/lib/subscription/checkPlanLimit'
@@ -26,6 +26,8 @@ interface ImportResult {
   imported: number
   failed: number
   error?: string
+  code?: 'subscription_expired' | 'plan_limit'
+  params?: { plan: string; limit: number | string; what: string }
 }
 
 export async function importStudents(groupId: string, rows: ImportRow[]): Promise<ImportResult> {
@@ -34,9 +36,15 @@ export async function importStudents(groupId: string, rows: ImportRow[]): Promis
   if (!user) redirect('/login')
 
   // ✅ SUBSCRIPTION GATE: Check active subscription before importing
-  const { allowed, message } = await requireActiveSubscription(supabase, user.id)
-  if (!allowed) {
-    return { success: false, imported: 0, failed: 0, error: message }
+  const subGate = await requireActiveSubscription(supabase, user.id)
+  if (!subGate.allowed) {
+    return {
+      success: false,
+      imported: 0,
+      failed: 0,
+      error: subGate.message,
+      code: 'subscription_expired',
+    }
   }
 
   if (!groupId) return { success: false, imported: 0, failed: 0, error: 'Select a class first' }
@@ -72,7 +80,14 @@ export async function importStudents(groupId: string, rows: ImportRow[]): Promis
   // ✅ PLAN LIMIT GATE: Check maxStudents limit using the new guard
   const limitCheck = await checkPlanLimit(supabase, user.id, 'maxStudents')
   if (!limitCheck.allowed) {
-    return { success: false, imported: 0, failed: 0, error: limitCheck.message }
+    return {
+      success: false,
+      imported: 0,
+      failed: 0,
+      error: limitCheck.message,
+      code: limitCheck.code,
+      params: limitCheck.params,
+    }
   }
 
   // Get current student count to check projected total
@@ -100,7 +115,8 @@ export async function importStudents(groupId: string, rows: ImportRow[]): Promis
 
   // ✅ FIXED: Use a type guard to handle 'unlimited' properly
   const maxStudents = config.limits.maxStudents
-  const maxStudentsValue = typeof maxStudents === 'number' ? maxStudents : Infinity
+  const k12 = ref.type === 'org' && (await isK12School(ref))
+  const maxStudentsValue = k12 || typeof maxStudents !== 'number' ? Infinity : maxStudents
 
   if (projectedTotal > maxStudentsValue) {
     const remaining = Math.max(0, typeof maxStudents === 'number' ? maxStudents - usage.students : 0)
@@ -108,6 +124,12 @@ export async function importStudents(groupId: string, rows: ImportRow[]): Promis
       success: false,
       imported: 0,
       failed: 0,
+      code: 'plan_limit',
+      params: {
+        plan: config.label,
+        limit: typeof maxStudents === 'number' ? maxStudents : remaining,
+        what: 'maxStudents',
+      },
       error: remaining > 0
         ? `This import would exceed your student limit. You can add ${remaining} more student${remaining !== 1 ? 's' : ''} on the ${config.label} plan (${usage.students}/${typeof maxStudents === 'number' ? maxStudents : 'unlimited'} used). Upgrade to import all ${rows.length}.`
         : `Student limit reached (${typeof maxStudents === 'number' ? maxStudents : 'unlimited'} max on ${config.label} plan). Upgrade to add more students.`,

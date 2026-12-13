@@ -81,24 +81,6 @@ export function getInitials(name: string): string {
     .toUpperCase()
 }
 
-// ─── Plan limits helpers ──────────────────────────────────────────────────────
-
-import { PLAN_LIMITS, type SubscriptionPlan } from '@/types'
-
-export function canAddGroup(plan: SubscriptionPlan, currentCount: number): boolean {
-  const limit = PLAN_LIMITS[plan].max_groups
-  return limit === null || currentCount < limit
-}
-
-export function canAddLearner(plan: SubscriptionPlan, currentCount: number): boolean {
-  const limit = PLAN_LIMITS[plan].max_learners
-  return limit === null || currentCount < limit
-}
-
-export function planHasFeature(plan: SubscriptionPlan, feature: keyof typeof PLAN_LIMITS[SubscriptionPlan]): boolean {
-  return !!PLAN_LIMITS[plan][feature]
-}
-
 // ─── CSV helpers ──────────────────────────────────────────────────────────────
 
 export function downloadCSV(data: Record<string, unknown>[], filename: string) {

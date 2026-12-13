@@ -1,8 +1,9 @@
-// FILE: src/app/(dashboard)/training/batches/page.tsx
 import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
+import { getTranslations } from 'next-intl/server'
 
 export default async function TrainingBatchesPage({ searchParams }: { searchParams: Promise<{ programme_id?: string }> }) {
+  const t = await getTranslations('tl')
   const { programme_id } = await searchParams
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
@@ -16,7 +17,6 @@ export default async function TrainingBatchesPage({ searchParams }: { searchPara
     .order('name')
 
   if (programme_id) query = query.eq('training_programme_id', programme_id)
-
   const { data: batches } = await query
 
   const { data: programmes } = await supabase
@@ -30,7 +30,7 @@ export default async function TrainingBatchesPage({ searchParams }: { searchPara
   return (
     <div>
       <div className="flex items-center gap-2 mb-1">
-        <Link href="/training/programmes" className="text-sm text-ink-muted hover:text-ink">Training Programmes</Link>
+        <Link href="/training/programmes" className="text-sm text-ink-muted hover:text-ink">{t('progTitle')}</Link>
         {activeProgramme && (
           <>
             <span className="text-ink-faint">/</span>
@@ -40,16 +40,16 @@ export default async function TrainingBatchesPage({ searchParams }: { searchPara
       </div>
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="page-title mb-1">Batches{activeProgramme ? ` — ${activeProgramme.name}` : ''}</h1>
-          <p className="page-subtitle">A programme can run multiple batches — e.g. "January 2027" or "Weekend".</p>
+          <h1 className="page-title mb-1">{t('batchTitle')}{activeProgramme ? ` \u2014 ${activeProgramme.name}` : ''}</h1>
+          <p className="page-subtitle">{t('batchSub')}</p>
         </div>
-        <Link href={`/training/batches/new${programme_id ? `?programme_id=${programme_id}` : ''}`} className="btn-primary btn">Add Batch</Link>
+        <Link href={`/training/batches/new${programme_id ? `?programme_id=${programme_id}` : ''}`} className="btn-primary btn">{t('batchAdd')}</Link>
       </div>
 
       {!batches || batches.length === 0 ? (
         <div className="card p-10 text-center">
-          <p className="text-sm text-ink-muted mb-1">No batches yet.</p>
-          <p className="text-xs text-ink-faint">Add a batch to start enrolling learners.</p>
+          <p className="text-sm text-ink-muted mb-1">{t('batchNone')}</p>
+          <p className="text-xs text-ink-faint">{t('batchNoneSub')}</p>
         </div>
       ) : (
         <div className="card divide-y divide-surface-200">
@@ -59,12 +59,12 @@ export default async function TrainingBatchesPage({ searchParams }: { searchPara
                 <div className="flex items-center gap-2">
                   <p className="font-medium text-ink">{b.name}</p>
                   {b.code && <span className="badge badge-gray font-mono text-[10px]">{b.code}</span>}
-                  {!b.is_active && <span className="badge badge-gray text-[10px]">Inactive</span>}
+                  {!b.is_active && <span className="badge badge-gray text-[10px]">{t('inactive')}</span>}
                 </div>
                 <p className="text-xs text-ink-muted mt-0.5">{b.training_programmes?.name}</p>
               </div>
               <div className="flex gap-3">
-                <Link href={`/training/enrolments?batch_id=${b.id}`} className="text-xs text-brand-500 hover:underline">View enrolments</Link>
+                <Link href={`/training/enrolments?batch_id=${b.id}`} className="text-xs text-brand-500 hover:underline">{t('viewEnrol')}</Link>
               </div>
             </div>
           ))}

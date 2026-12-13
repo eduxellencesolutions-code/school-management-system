@@ -7,7 +7,7 @@ export async function checkPlanLimit(
   supabase: SupabaseClient,
   userId: string,
   limitType: LimitType
-): Promise<{ allowed: boolean; message?: string }> {
+): Promise<{ allowed: boolean; code?: 'plan_limit'; params?: { plan: string; limit: number | string; what: LimitType }; message?: string }> {
   const { data: profile } = await supabase
     .from('users').select('organization_id, subscription_plan').eq('id', userId).single()
 
@@ -24,6 +24,9 @@ export async function checkPlanLimit(
   if (orgId) {
     const { data: orgRow } = await supabase.from('organizations').select('type').eq('id', orgId).single()
     if (orgRow?.type === 'university') {
+      return { allowed: true }
+    }
+    if (orgRow?.type === 'school') {
       return { allowed: true }
     }
   }
@@ -78,6 +81,8 @@ export async function checkPlanLimit(
   if (currentCount >= limit) {
     return {
       allowed: false,
+      code: 'plan_limit',
+      params: { plan: config.label, limit, what: limitType },
       message: `Your ${config.label} plan allows up to ${limit} ${limitType.replace('max', '').toLowerCase()}. Upgrade in Settings → Billing to add more.`,
     }
   }

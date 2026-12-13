@@ -23,7 +23,13 @@ interface CreateStudentInput {
 
 export async function createStudent(
   input: CreateStudentInput
-): Promise<{ success: boolean; error?: string; groupId?: string }> {
+): Promise<{
+  success: boolean
+  error?: string
+  groupId?: string
+  code?: 'subscription_expired' | 'plan_limit'
+  params?: { plan: string; limit: number | string; what: string }
+}> {
   const supabase = await createClient()
   const { user } = await getAuthenticatedUser(supabase)
   if (!user) redirect('/login')
@@ -62,13 +68,22 @@ export async function createStudent(
   // Check subscription status gate
   const gate = await canAddStudent(plan, orgType, ref)
   if (!gate.allowed) {
-    return { success: false, error: gate.reason }
+    return {
+      success: false,
+      error: gate.reason,
+      code: 'subscription_expired',
+    }
   }
 
   // Check plan limit gate (maxStudents)
   const limitCheck = await checkPlanLimit(supabase, user.id, 'maxStudents')
   if (!limitCheck.allowed) {
-    return { success: false, error: limitCheck.message }
+    return {
+      success: false,
+      error: limitCheck.message,
+      code: limitCheck.code,
+      params: limitCheck.params,
+    }
   }
 
   const { error } = await supabase.from('learners').insert({

@@ -18,7 +18,7 @@ export async function GET() {
 
   const { data, error } = await supabase
     .from('announcements')
-    .select('id, title, body, audience, expires_at, created_at, created_by')
+    .select('id, title, body, title_fr, body_fr, title_es, body_es, audience, expires_at, created_at, created_by')
     .is('organization_id', null)
     .order('created_at', { ascending: false })
 
@@ -41,7 +41,7 @@ export async function POST(request: Request) {
   }
 
   const body = await request.json()
-  const { title, message, audience, expiresAt } = body
+  const { title, message, audience, expiresAt, titleFr, messageFr, titleEs, messageEs } = body
 
   if (!title || !message || !audience) {
     return NextResponse.json({ error: 'Missing title, message, or audience' }, { status: 400 })
@@ -51,6 +51,10 @@ export async function POST(request: Request) {
   const { error: insertError } = await supabase.from('announcements').insert({
     title,
     body: message,
+    title_fr: titleFr || null,
+    body_fr: messageFr || null,
+    title_es: titleEs || null,
+    body_es: messageEs || null,
     audience,
     organization_id: null,
     created_by: user.id,

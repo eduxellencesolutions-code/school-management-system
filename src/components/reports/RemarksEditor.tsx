@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useLocale, useTranslations } from 'next-intl'
 import toast from 'react-hot-toast'
 import { saveStudentRemarks } from '@/app/(dashboard)/reports/[id]/actions'
 import { generateAIRemark } from '@/app/(dashboard)/reports/[id]/ai-remarks-actions'
@@ -42,15 +43,17 @@ export default function RemarksEditor({
   hasAIRemarks,
   signatoryTitle = 'Principal'
 }: Props) {
+  const t = useTranslations('remarksEd')
+  const locale = useLocale()
   const [remarks, setRemarks] = useState(initialRemarks)
   const [saving, setSaving] = useState(false)
   const [generatingFor, setGeneratingFor] = useState<string | null>(null)
 
-  const teacherTemplates = templates.filter(t => t.type === 'teacher')
-  const principalTemplates = templates.filter(t => t.type === 'principal')
+  const teacherTemplates = templates.filter(tpl => tpl.type === 'teacher')
+  const principalTemplates = templates.filter(tpl => tpl.type === 'principal')
 
   function matchingTemplates(list: RemarkTemplate[], pct: number) {
-    return list.filter(t => pct >= t.min_score && pct <= t.max_score)
+    return list.filter(tpl => pct >= tpl.min_score && pct <= tpl.max_score)
   }
 
   function updateRemark(learnerId: string, field: 'teacher_remark' | 'principal_remark', value: string) {
@@ -75,16 +78,17 @@ export default function RemarksEditor({
       percentage: learner.percentage,
       grade: learner.grade,
       subjectBreakdown: learner.subjectBreakdown,
+      locale,
     })
     setGeneratingFor(null)
 
     if (!result.success || !result.remark) {
-      toast.error(result.error ?? 'Failed to generate remark')
+      toast.error(t('genFail'))
       return
     }
 
     updateRemark(learner.learner_id, 'teacher_remark', result.remark)
-    toast.success('Remark generated — review before saving')
+    toast.success(t('genOk'))
   }
 
   // ✅ NEW: signatory (Principal/Head Teacher/etc) AI generation
@@ -106,19 +110,20 @@ export default function RemarksEditor({
           strongest_subject: strongest?.name,
           weakest_subject: weakest?.name,
           signatory_title: signatoryTitle,
+          locale,
         }),
       })
       const data = await res.json()
 
       if (!res.ok) {
-        toast.error(data.error ?? `Failed to generate ${signatoryTitle} remark`)
+        toast.error(t('genSigFail', { title: signatoryTitle }))
         return
       }
 
       updateRemark(learner.learner_id, 'principal_remark', data.remark)
-      toast.success(`${signatoryTitle} remark generated — review before saving`)
+      toast.success(t('genSigOk', { title: signatoryTitle }))
     } catch {
-      toast.error(`Failed to generate ${signatoryTitle} remark`)
+      toast.error(t('genSigFail', { title: signatoryTitle }))
     } finally {
       setGeneratingFor(null)
     }
@@ -129,18 +134,18 @@ export default function RemarksEditor({
     const result = await saveStudentRemarks(reportId, remarks)
     setSaving(false)
     if (result.error) {
-      toast.error(result.error)
+      toast.error(t('saveFail'))
     } else {
-      toast.success('Remarks saved')
+      toast.success(t('saved'))
     }
   }
 
   return (
     <div className="card overflow-hidden">
       <div className="card-header flex items-center justify-between">
-        <h2 className="font-semibold text-sm text-ink">Student Remarks</h2>
+        <h2 className="font-semibold text-sm text-ink">{t('title')}</h2>
         <button onClick={handleSave} disabled={saving} className="btn-primary btn-sm btn">
-          {saving ? <><Loader2 size={13} className="animate-spin" /> Saving…</> : <><Save size={13} /> Save remarks</>}
+          {saving ? <><Loader2 size={13} className="animate-spin" /> {t('saving')}</> : <><Save size={13} /> {t('save')}</>}
         </button>
       </div>
       <div className="divide-y divide-surface-200">
@@ -155,12 +160,12 @@ export default function RemarksEditor({
             <div key={l.learner_id} className="px-5 py-4 flex flex-col gap-3">
               <div className="flex items-center justify-between">
                 <p className="text-sm font-medium text-ink">{l.last_name} {l.first_name}</p>
-                <span className="text-xs text-ink-muted">{l.percentage.toFixed(1)}% · Grade {l.grade}</span>
+                <span className="text-xs text-ink-muted">{t('gradeLine', { pct: l.percentage.toFixed(1), grade: l.grade })}</span>
               </div>
 
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="block text-xs font-medium text-ink-muted">Teacher's remark</label>
+                  <label className="block text-xs font-medium text-ink-muted">{t('teacher')}</label>
                   {hasAIRemarks ? (
                     <button
                       type="button"
@@ -169,11 +174,11 @@ export default function RemarksEditor({
                       className="text-xs text-brand-500 hover:underline flex items-center gap-1 disabled:opacity-50"
                     >
                       {isGeneratingTeacher
-                        ? <><Loader2 size={11} className="animate-spin" /> Generating…</>
-                        : <><Sparkles size={11} /> Generate with AI</>}
+                        ? <><Loader2 size={11} className="animate-spin" /> {t('generating')}</>
+                        : <><Sparkles size={11} /> {t('ai')}</>}
                     </button>
                   ) : (
-                    <span className="text-xs text-ink-faint">AI remarks: upgrade to unlock</span>
+                    <span className="text-xs text-ink-faint">{t('aiUpgrade')}</span>
                   )}
                 </div>
                 {suggestions.length > 0 && (
@@ -182,16 +187,16 @@ export default function RemarksEditor({
                     onChange={e => e.target.value && updateRemark(l.learner_id, 'teacher_remark', e.target.value)}
                     defaultValue=""
                   >
-                    <option value="">Pick a suggested remark…</option>
-                    {suggestions.map(t => (
-                      <option key={t.id} value={t.remark_text}>{t.remark_text}</option>
+                    <option value="">{t('pick')}</option>
+                    {suggestions.map(tpl => (
+                      <option key={tpl.id} value={tpl.remark_text}>{tpl.remark_text}</option>
                     ))}
                   </select>
                 )}
                 <textarea
                   className="input"
                   rows={2}
-                  placeholder="Or write a custom remark…"
+                  placeholder={t('custom')}
                   value={current.teacher_remark ?? ''}
                   onChange={e => updateRemark(l.learner_id, 'teacher_remark', e.target.value)}
                 />
@@ -201,7 +206,7 @@ export default function RemarksEditor({
                 <div>
                   <div className="flex items-center justify-between mb-1">
                     <label className="block text-xs font-medium text-ink-muted">
-                      {possessiveTitle} remark
+                      {t('signatory', { possessive: possessiveTitle, title: signatoryTitle })}
                     </label>
                     {hasAIRemarks ? (
                       <button
@@ -211,11 +216,11 @@ export default function RemarksEditor({
                         className="text-xs text-brand-500 hover:underline flex items-center gap-1 disabled:opacity-50"
                       >
                         {isGeneratingSignatory
-                          ? <><Loader2 size={11} className="animate-spin" /> Generating…</>
-                          : <><Sparkles size={11} /> Generate with AI</>}
+                          ? <><Loader2 size={11} className="animate-spin" /> {t('generating')}</>
+                          : <><Sparkles size={11} /> {t('ai')}</>}
                       </button>
                     ) : (
-                      <span className="text-xs text-ink-faint">AI remarks: upgrade to unlock</span>
+                      <span className="text-xs text-ink-faint">{t('aiUpgrade')}</span>
                     )}
                   </div>
                   {principalSuggestions.length > 0 && (
@@ -224,16 +229,16 @@ export default function RemarksEditor({
                       onChange={e => e.target.value && updateRemark(l.learner_id, 'principal_remark', e.target.value)}
                       defaultValue=""
                     >
-                      <option value="">Pick a suggested remark…</option>
-                      {principalSuggestions.map(t => (
-                        <option key={t.id} value={t.remark_text}>{t.remark_text}</option>
+                      <option value="">{t('pick')}</option>
+                      {principalSuggestions.map(tpl => (
+                        <option key={tpl.id} value={tpl.remark_text}>{tpl.remark_text}</option>
                       ))}
                     </select>
                   )}
                   <textarea
                     className="input"
                     rows={2}
-                    placeholder={`Or write a custom ${lowercaseTitle} remark…`}
+                    placeholder={t('customSig', { title: lowercaseTitle })}
                     value={current.principal_remark ?? ''}
                     onChange={e => updateRemark(l.learner_id, 'principal_remark', e.target.value)}
                   />

@@ -8,7 +8,7 @@ import DeleteReportButton from '@/components/reports/DeleteReportButton'
 import ReportLifecycleActions from '@/components/reports/ReportLifecycleActions'
 import RemarksEditor from '@/components/reports/RemarksEditor'
 import { hasFeature } from '@/lib/plans/gating'
-import { getPlanConfig } from '@/lib/plans/config'
+import { getPlanConfig, effectivePlanFor } from '@/lib/plans/config'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 
 interface Props { params: Promise<{ id: string }> }
@@ -150,9 +150,7 @@ export default async function ReportDetailPage({ params }: Props) {
   // ✅ Get current plan for AI remarks feature
   let currentPlan = 'free'
   if (profile?.organization_id) {
-    const { data: org } = await supabase
-      .from('organizations').select('subscription_plan').eq('id', profile.organization_id).single()
-    currentPlan = org?.subscription_plan ?? 'free'
+    currentPlan = effectivePlanFor(orgFull?.type, orgFull?.subscription_plan)
   } else {
     const { data: soloProfile } = await supabase
       .from('users').select('subscription_plan').eq('id', user.id).single()

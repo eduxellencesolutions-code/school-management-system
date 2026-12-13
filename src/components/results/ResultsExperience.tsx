@@ -2,6 +2,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useTranslations, useLocale } from 'next-intl'
 import { Loader2, Eye, EyeOff, Download, FileSpreadsheet, Share2 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { createClient } from '@/lib/supabase/client'
@@ -25,18 +26,12 @@ const THEME_CSS = `
 .edux-results details>summary::-webkit-details-marker{display:none}
 `
 
-const TABS: { id: View; label: string }[] = [
-  { id: 'semester', label: 'Semester' },
-  { id: 'year', label: 'Year' },
-  { id: 'final', label: 'Final' },
-]
-
 function maskMatric(m: string): string {
   if (m.length <= 4) return '••••'
   return m.slice(0, 2) + '•'.repeat(Math.max(m.length - 5, 2)) + m.slice(-3)
 }
 
-function buildInsights(b: ResultsBundle): string[] {
+function buildInsights(b: ResultsBundle, t: (k: string, v?: any) => string): string[] {
   const out: string[] = []
   const all = b.semesters.flatMap(s => s.courses)
   const graded = all.filter(c => c.grade_point !== null)
@@ -46,51 +41,42 @@ function buildInsights(b: ResultsBundle): string[] {
       const cp = c.grade_point as number
       return cp > ap || (cp === ap && (c.total_score ?? 0) > (a.total_score ?? 0)) ? c : a
     })
-    out.push(`Your strongest result so far is ${best.code ?? best.name} (${best.name}) with grade ${best.grade_letter}.`)
+    out.push(t('insStrong', { code: best.code ?? best.name, name: best.name, grade: best.grade_letter }))
   }
   const withGpa = b.semesters.filter(s => s.gpa !== null)
   if (withGpa.length >= 2) {
     const prev = withGpa[withGpa.length - 2]
     const last = withGpa[withGpa.length - 1]
     const d = (last.gpa as number) - (prev.gpa as number)
-    if (Math.abs(d) >= 0.005) {
-      out.push(d > 0
-        ? `Your latest semester GPA is ${d.toFixed(2)} higher than the one before.`
-        : `Your latest semester GPA is ${Math.abs(d).toFixed(2)} lower than the one before. Looking at the course list can help you plan the next semester.`)
-    }
+    if (Math.abs(d) >= 0.005) out.push(d > 0 ? t('insUp', { d: d.toFixed(2) }) : t('insDown', { d: Math.abs(d).toFixed(2) }))
   }
   const fails = graded.filter(c => c.outcome === 'fail')
-  if (fails.length > 0) {
-    out.push(`${fails.length} course result(s) carry a fail outcome. Your institution's regulations decide what happens next, so please check with your department.`)
-  }
-  if (b.totals.outcomes_not_configured > 0) {
-    out.push(`${b.totals.outcomes_not_configured} result(s) do not have a configured outcome yet, so they are not counted as earned credits until your institution sets it.`)
-  }
-  if (b.totals.repeat_attempts > 0) {
-    out.push('Repeated courses are shown with their attempt number. Credits for a repeated course are counted once.')
-  }
+  if (fails.length > 0) out.push(t('insFail', { count: fails.length }))
+  if (b.totals.outcomes_not_configured > 0) out.push(t('insNoOutcome', { count: b.totals.outcomes_not_configured }))
+  if (b.totals.repeat_attempts > 0) out.push(t('insRepeat'))
   return out
 }
 
 function Hero({ bundle, showMatric, onToggleMatric }: { bundle: ResultsBundle; showMatric: boolean; onToggleMatric: () => void }) {
+  const t = useTranslations('results')
   const p = bundle.profile
-  const t = bundle.totals
+  const tot = bundle.totals
   const [mounted, setMounted] = useState(false)
   useEffect(() => {
     const id = requestAnimationFrame(() => setMounted(true))
     return () => cancelAnimationFrame(id)
   }, [])
-  const cgpaText = useCountUp(t.cgpa)
-  const max = t.cgpa_scale_max
-  const frac = t.cgpa !== null && max ? Math.min(1, t.cgpa / max) : 0
+  const cgpaText = useCountUp(tot.cgpa)
+  const max = tot.cgpa_scale_max
+  const frac = tot.cgpa !== null && max ? Math.min(1, tot.cgpa / max) : 0
   const R = 54
   const C = 2 * Math.PI * R
   const initials = `${p.first_name?.[0] ?? ''}${p.last_name?.[0] ?? ''}`.toUpperCase()
-  const pct = t.credits_required ? Math.min(100, Math.round((t.credits_earned / t.credits_required) * 100)) : null
-  const standing = bundle.final_state === 'graduation_approved' ? 'Graduation approved' : (p.academic_status ?? 'Student')
+  const pct = tot.credits_required ? Math.min(100, Math.round((tot.credits_earned / tot.credits_required) * 100)) : null
+  const standing = bundle.final_state === 'graduation_approved' ? t('gradApproved') : (p.academic_status ?? t('student'))
 
   return (
-    <section className={`${CARD} flex flex-col md:flex-row gap-5 md:items-center`} aria-label="Academic standing">
+    <section className={`${CARD} flex flex-col md:flex-row gap-5 md:items-center`} aria-label={t('standing')}>
       <div className="flex items-center gap-4 flex-1 min-w-0">
         {p.photo_url ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -101,12 +87,12 @@ function Hero({ bundle, showMatric, onToggleMatric }: { bundle: ResultsBundle; s
         <div className="min-w-0">
           <p className="text-xs uppercase tracking-wider text-[var(--r-muted)]">{bundle.institution.name}</p>
           <h1 className="text-xl md:text-2xl font-semibold text-[var(--r-ink)] truncate" style={SERIF}>{p.first_name} {p.last_name}</h1>
-          <p className="text-sm text-[var(--r-muted)]">{p.programme_name}{p.current_level ? ` · Level ${p.current_level}` : ''}</p>
+          <p className="text-sm text-[var(--r-muted)]">{p.programme_name}{p.current_level ? ` · ${t('level', { level: p.current_level })}` : ''}</p>
           <p className="text-sm text-[var(--r-muted)]">{p.department_name} · {p.faculty_name}</p>
           <p className="text-xs text-[var(--r-muted)] mt-1 flex items-center gap-1.5">
-            <span>Matric: {showMatric ? p.admission_number : maskMatric(p.admission_number)}</span>
+            <span>{t('matric', { value: showMatric ? p.admission_number : maskMatric(p.admission_number) })}</span>
             <button type="button" onClick={onToggleMatric} className="inline-flex items-center gap-1 underline" aria-pressed={showMatric}>
-              {showMatric ? <EyeOff size={12} /> : <Eye size={12} />}{showMatric ? 'Hide' : 'Show'}
+              {showMatric ? <EyeOff size={12} /> : <Eye size={12} />}{showMatric ? t('hide') : t('show')}
             </button>
           </p>
           <span className="inline-block mt-2 text-xs px-2.5 py-1 rounded-full border border-[var(--r-line)] text-[var(--r-muted)]">{standing}</span>
@@ -115,7 +101,7 @@ function Hero({ bundle, showMatric, onToggleMatric }: { bundle: ResultsBundle; s
 
       <div className="flex items-center gap-5">
         <div className="relative w-[132px] h-[132px] shrink-0">
-          <svg width="132" height="132" viewBox="0 0 132 132" role="img" aria-label={t.cgpa !== null ? `Cumulative GPA ${t.cgpa.toFixed(2)}${max ? ` out of ${max.toFixed(1)}` : ''}` : 'Cumulative GPA not available yet'}>
+          <svg width="132" height="132" viewBox="0 0 132 132" role="img" aria-label={tot.cgpa !== null ? t('cgpaAria', { value: tot.cgpa.toFixed(2), max: max ? max.toFixed(1) : '?' }) : t('cgpaNone')}>
             <circle cx="66" cy="66" r={R} fill="none" stroke="var(--r-line)" strokeWidth="10" />
             <circle
               cx="66" cy="66" r={R} fill="none" stroke="var(--r-accent)" strokeWidth="10" strokeLinecap="round"
@@ -129,17 +115,17 @@ function Hero({ bundle, showMatric, onToggleMatric }: { bundle: ResultsBundle; s
           </div>
         </div>
         <div className="text-sm space-y-1.5 min-w-[9rem]">
-          <p className="text-[var(--r-ink)]"><b style={SERIF} className="text-xl">{fmt(t.credits_earned, 0)}</b> <span className="text-[var(--r-muted)]">credits earned</span></p>
-          <p className="text-[var(--r-muted)]">{t.semesters_completed} semester(s) completed</p>
+          <p className="text-[var(--r-ink)]"><b style={SERIF} className="text-xl">{fmt(tot.credits_earned, 0)}</b> <span className="text-[var(--r-muted)]">{t('creditsEarned')}</span></p>
+          <p className="text-[var(--r-muted)]">{t('semsDone', { count: tot.semesters_completed })}</p>
           {pct !== null ? (
             <>
               <div className="h-1.5 rounded bg-[var(--r-line)]" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Credits earned toward the programme requirement">
                 <div className="h-1.5 rounded bg-[var(--r-accent)]" style={{ width: `${pct}%` }} />
               </div>
-              <p className="text-xs text-[var(--r-muted)]">{pct}% of {t.credits_required} required</p>
+              <p className="text-xs text-[var(--r-muted)]">{t('pctOf', { pct, total: tot.credits_required ?? 0 })}</p>
             </>
           ) : (
-            <p className="text-xs text-[var(--r-muted)]">Credit requirement not configured</p>
+            <p className="text-xs text-[var(--r-muted)]">{t('noReq')}</p>
           )}
         </div>
       </div>
@@ -148,6 +134,9 @@ function Hero({ bundle, showMatric, onToggleMatric }: { bundle: ResultsBundle; s
 }
 
 export default function ResultsExperience({ learnerId }: { learnerId?: string }) {
+  const t = useTranslations('results')
+  const locale = useLocale()
+  void locale
   const supabase = useMemo(() => createClient(), [])
   const [bundle, setBundle] = useState<ResultsBundle | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -160,6 +149,11 @@ export default function ResultsExperience({ learnerId }: { learnerId?: string })
   const [busy, setBusy] = useState<string | null>(null)
   const [shareOpen, setShareOpen] = useState(false)
 
+  const tabs: { id: View }[] = useMemo(
+    () => [{ id: 'semester' }, { id: 'year' }, { id: 'final' }],
+    []
+  )
+
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem('edux-results-theme')
@@ -169,10 +163,10 @@ export default function ResultsExperience({ learnerId }: { learnerId?: string })
     }
   }, [])
 
-  function chooseTheme(t: Theme) {
-    setTheme(t)
+  function chooseTheme(nextTheme: Theme) {
+    setTheme(nextTheme)
     try {
-      window.localStorage.setItem('edux-results-theme', t)
+      window.localStorage.setItem('edux-results-theme', nextTheme)
     } catch {
       /* ignore */
     }
@@ -192,6 +186,7 @@ export default function ResultsExperience({ learnerId }: { learnerId?: string })
       ? await supabase.rpc('get_tertiary_results_bundle_for', { p_learner_id: learnerId })
       : await supabase.rpc('get_my_tertiary_results_bundle')
     if (rpcError) {
+      console.error(rpcError.message)
       setError(rpcError.message)
       setLoading(false)
       return
@@ -206,7 +201,7 @@ export default function ResultsExperience({ learnerId }: { learnerId?: string })
     void load()
   }, [load])
 
-  const insights = useMemo(() => (bundle ? buildInsights(bundle) : []), [bundle])
+  const insights = useMemo(() => (bundle ? buildInsights(bundle, t) : []), [bundle, t])
 
   async function runExport(kind: 'statement_pdf' | 'statement_xlsx') {
     if (!bundle) return
@@ -215,9 +210,10 @@ export default function ResultsExperience({ learnerId }: { learnerId?: string })
       const exportId = await recordExport(supabase, bundle.profile.learner_id, kind)
       if (kind === 'statement_pdf') await downloadStatementPdf(bundle, exportId)
       else await downloadStatementXlsx(bundle, exportId)
-      toast.success('Statement downloaded. It is marked unofficial.')
+      toast.success(t('downloaded'))
     } catch (e) {
-      toast.error((e as Error).message || 'The statement could not be created')
+      console.error((e as Error).message)
+      toast.error(t('exportFail'))
     } finally {
       setBusy(null)
     }
@@ -227,7 +223,7 @@ export default function ResultsExperience({ learnerId }: { learnerId?: string })
     return (
       <div className="edux-results" data-theme={theme}>
         <style>{THEME_CSS}</style>
-        <div className="p-6 flex items-center gap-2 text-sm text-ink-muted" role="status"><Loader2 size={16} className="animate-spin" /> Loading your results…</div>
+        <div className="p-6 flex items-center gap-2 text-sm text-ink-muted" role="status"><Loader2 size={16} className="animate-spin" /> {t('loading')}</div>
       </div>
     )
   }
@@ -237,9 +233,9 @@ export default function ResultsExperience({ learnerId }: { learnerId?: string })
       <div className="edux-results" data-theme={theme}>
         <style>{THEME_CSS}</style>
         <div className={CARD}>
-          <p className="font-medium text-[var(--r-ink)]">The results could not be loaded</p>
-          <p className="text-sm text-[var(--r-muted)] mt-1">{error ?? 'Something went wrong. Please try again.'}</p>
-          <button type="button" onClick={() => void load()} className="mt-3 btn-primary btn btn-sm">Try again</button>
+          <p className="font-medium text-[var(--r-ink)]">{t('loadErr')}</p>
+          <p className="text-sm text-[var(--r-muted)] mt-1">{t('wrong')}</p>
+          <button type="button" onClick={() => void load()} className="mt-3 btn-primary btn btn-sm">{t('retry')}</button>
         </div>
       </div>
     )
@@ -252,16 +248,16 @@ export default function ResultsExperience({ learnerId }: { learnerId?: string })
     <div className="edux-results rounded-3xl p-3 md:p-5 space-y-4" data-theme={theme} style={{ background: 'var(--r-bg)' }}>
       <style>{THEME_CSS}</style>
 
-      <div className="flex justify-end gap-1 text-xs" role="group" aria-label="Colour theme">
-        {(['auto', 'light', 'dark'] as Theme[]).map(t => (
+      <div className="flex justify-end gap-1 text-xs" role="group" aria-label={t('theme')}>
+        {(['auto', 'light', 'dark'] as Theme[]).map(tt => (
           <button
-            key={t}
+            key={tt}
             type="button"
-            onClick={() => chooseTheme(t)}
-            aria-pressed={theme === t}
-            className={`px-2.5 py-1 rounded-full border border-[var(--r-line)] ${theme === t ? 'bg-[var(--r-accent)] text-[var(--r-accent-ink)]' : 'text-[var(--r-muted)]'}`}
+            onClick={() => chooseTheme(tt)}
+            aria-pressed={theme === tt}
+            className={`px-2.5 py-1 rounded-full border border-[var(--r-line)] ${theme === tt ? 'bg-[var(--r-accent)] text-[var(--r-accent-ink)]' : 'text-[var(--r-muted)]'}`}
           >
-            {t === 'auto' ? 'Auto' : t === 'light' ? 'Light' : 'Dark'}
+            {t(tt)}
           </button>
         ))}
       </div>
@@ -271,27 +267,27 @@ export default function ResultsExperience({ learnerId }: { learnerId?: string })
       {hasPublished && (
         <section className="flex flex-wrap items-center gap-2" aria-label="Statement and sharing">
           <button type="button" className="btn-secondary btn btn-sm" disabled={busy !== null} onClick={() => void runExport('statement_pdf')}>
-            {busy === 'statement_pdf' ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />} Statement (PDF)
+            {busy === 'statement_pdf' ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />} {t('pdf')}
           </button>
           <button type="button" className="btn-secondary btn btn-sm" disabled={busy !== null} onClick={() => void runExport('statement_xlsx')}>
-            {busy === 'statement_xlsx' ? <Loader2 size={14} className="animate-spin" /> : <FileSpreadsheet size={14} />} Statement (Excel)
+            {busy === 'statement_xlsx' ? <Loader2 size={14} className="animate-spin" /> : <FileSpreadsheet size={14} />} {t('xlsx')}
           </button>
           <button type="button" className="btn-secondary btn btn-sm" disabled={busy !== null} onClick={() => setShareOpen(true)}>
-            <Share2 size={14} /> Share card
+            <Share2 size={14} /> {t('share')}
           </button>
-          <span className="text-xs text-[var(--r-muted)]">Statements are marked unofficial. Official transcripts are issued by your institution&apos;s registry.</span>
+          <span className="text-xs text-[var(--r-muted)]">{t('unofficial')}</span>
         </section>
       )}
 
       {bundle.semesters.length === 0 ? (
         <div className={CARD}>
-          <p className="font-medium text-[var(--r-ink)]">No results yet</p>
-          <p className="text-sm text-[var(--r-muted)] mt-1">When your institution publishes your results, your academic journey appears here.</p>
+          <p className="font-medium text-[var(--r-ink)]">{t('none')}</p>
+          <p className="text-sm text-[var(--r-muted)] mt-1">{t('noneSub')}</p>
         </div>
       ) : (
         <>
-          <section className={CARD} aria-label="Your academic journey">
-            <p className="font-medium text-[var(--r-ink)] mb-1">Your academic journey</p>
+          <section className={CARD} aria-label={t('journey')}>
+            <p className="font-medium text-[var(--r-ink)] mb-1">{t('journey')}</p>
             <JourneyLine
               semesters={bundle.semesters}
               selectedTermId={termId}
@@ -307,7 +303,7 @@ export default function ResultsExperience({ learnerId }: { learnerId?: string })
 
           {insights.length > 0 && (
             <section className={CARD} aria-label="Insights from the record">
-              <p className="font-medium text-[var(--r-ink)] mb-1">From the record</p>
+              <p className="font-medium text-[var(--r-ink)] mb-1">{t('fromRecord')}</p>
               <ul className="text-sm text-[var(--r-muted)] list-disc pl-5 space-y-1">
                 {insights.map((line, i) => <li key={i}>{line}</li>)}
               </ul>
@@ -316,16 +312,16 @@ export default function ResultsExperience({ learnerId }: { learnerId?: string })
 
           <AttemptHistory learnerId={bundle.profile.learner_id} />
           <div className="hidden md:flex gap-2" role="tablist" aria-label="Results views">
-            {TABS.map(t => (
+            {tabs.map(tab => (
               <button
-                key={t.id}
+                key={tab.id}
                 type="button"
                 role="tab"
-                aria-selected={view === t.id}
-                onClick={() => setView(t.id)}
-                className={`px-4 py-2 rounded-full text-sm border border-[var(--r-line)] ${view === t.id ? 'bg-[var(--r-accent)] text-[var(--r-accent-ink)]' : 'text-[var(--r-ink)] bg-[var(--r-card)]'}`}
+                aria-selected={view === tab.id}
+                onClick={() => setView(tab.id)}
+                className={`px-4 py-2 rounded-full text-sm border border-[var(--r-line)] ${view === tab.id ? 'bg-[var(--r-accent)] text-[var(--r-accent-ink)]' : 'text-[var(--r-ink)] bg-[var(--r-card)]'}`}
               >
-                {t.label}
+                {t(tab.id)}
               </button>
             ))}
           </div>
@@ -337,15 +333,15 @@ export default function ResultsExperience({ learnerId }: { learnerId?: string })
           </div>
 
           <nav className="md:hidden fixed bottom-0 left-0 right-0 z-30 border-t border-[var(--r-line)] bg-[var(--r-card)] grid grid-cols-3" aria-label="Results views">
-            {TABS.map(t => (
+            {tabs.map(tab => (
               <button
-                key={t.id}
+                key={tab.id}
                 type="button"
-                onClick={() => setView(t.id)}
-                aria-current={view === t.id ? 'page' : undefined}
-                className={`py-3 text-sm font-medium ${view === t.id ? 'text-[var(--r-accent)]' : 'text-[var(--r-muted)]'}`}
+                onClick={() => setView(tab.id)}
+                aria-current={view === tab.id ? 'page' : undefined}
+                className={`py-3 text-sm font-medium ${view === tab.id ? 'text-[var(--r-accent)]' : 'text-[var(--r-muted)]'}`}
               >
-                {t.label}
+                {t(tab.id)}
               </button>
             ))}
           </nav>

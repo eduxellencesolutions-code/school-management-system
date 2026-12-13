@@ -1,6 +1,7 @@
 'use client'
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import toast from 'react-hot-toast'
 import { Loader2, AlertTriangle, CheckCircle2 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
@@ -66,6 +67,7 @@ function toCards(s: any): Card[] {
 }
 
 export default function BillingWizardPage() {
+  const router = useRouter()
   const supabase = createClient()
   const [orgId, setOrgId] = useState<string | null>(null)
   const [state, setState] = useState<any>(null)
@@ -79,9 +81,10 @@ export default function BillingWizardPage() {
     const { data, error } = await supabase.rpc('get_billing_wizard_state', { p_org_id: id })
     if (error) { setError(error.message); return }
     setState(data)
+    if (data?.org_type === 'school') { router.replace('/settings/billing/upgrade'); return }
     setProvider(p => (p && (data.gateways ?? []).includes(p)) ? p : (data.gateways?.[0] ?? ''))
     setCycle(c => (data.cycles ?? ['termly', 'annual']).includes(c) ? c : (data.cycles?.[0] ?? 'termly'))
-  }, [])
+  }, [router, supabase])
 
   useEffect(() => {
     (async () => {
@@ -92,7 +95,7 @@ export default function BillingWizardPage() {
       setOrgId(profile.organization_id)
       await load(profile.organization_id)
     })()
-  }, [load])
+  }, [load, supabase])
 
   if (error) return <div className="card p-6 text-sm text-red-700">{error}</div>
   if (!state) return <div className="p-8 flex items-center gap-2 text-sm text-ink-muted"><Loader2 size={16} className="animate-spin" /> Loading…</div>

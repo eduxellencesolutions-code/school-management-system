@@ -1,9 +1,12 @@
 'use client'
 
 import { useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { Loader2 } from 'lucide-react'
+import LocaleSwitcher from '@/components/i18n/LocaleSwitcher'
 
 export default function ParentAccessPage() {
+  const t = useTranslations('parentAccess')
   const [code, setCode] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -18,13 +21,13 @@ export default function ParentAccessPage() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ code }),
     })
-
     const data = await res.json()
 
     if (data.success && data.actionLink) {
       window.location.href = data.actionLink
     } else {
-      setError(data.error ?? 'Could not verify this code.')
+      if (data.error) console.error(data.error)
+      setError(t('err'))
       setLoading(false)
     }
   }
@@ -32,10 +35,9 @@ export default function ParentAccessPage() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-surface-50 px-4">
       <div className="card p-8 w-full max-w-sm">
+        <div className="flex justify-end mb-3"><LocaleSwitcher /></div>
         <h1 className="text-lg font-bold text-ink text-center mb-1">Eduxellence Results</h1>
-        <p className="text-sm text-ink-muted text-center mb-6">
-          Enter your Parent Access Code to view your children's results.
-        </p>
+        <p className="text-sm text-ink-muted text-center mb-6">{t('prompt')}</p>
 
         <form onSubmit={submit} className="flex flex-col gap-3">
           <input
@@ -56,7 +58,7 @@ export default function ParentAccessPage() {
             className="btn-primary btn flex items-center justify-center gap-1.5"
           >
             {loading ? <Loader2 size={14} className="animate-spin" /> : null}
-            {loading ? 'Verifying...' : 'View Results'}
+            {loading ? t('verifying') : t('view')}
           </button>
         </form>
       </div>

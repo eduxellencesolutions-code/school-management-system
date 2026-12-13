@@ -294,16 +294,35 @@ export const PLANS: Record<PlanKey, PlanConfig> = {
   },
 }
 
+export const K12_ALL_FEATURES_PLAN_KEY = 'k12_all_features'
+
+const allFeaturesOn = Object.fromEntries(
+  Object.entries(PLANS.premium_school.features).map(([k, v]) => [k, typeof v === 'boolean' ? true : v])
+) as PlanConfig['features']
+
+const K12_ALL_FEATURES: PlanConfig = {
+  ...PLANS.premium_school,
+  label: 'Eduxellence Results',
+  limits: {
+    maxStudents: Number.MAX_SAFE_INTEGER,
+    maxTeachers: Number.MAX_SAFE_INTEGER,
+    maxAdmins: 'unlimited',
+    maxAcademicSessions: 'unlimited',
+    maxClasses: 'unlimited',
+    maxSubjects: 'unlimited',
+    maxCustomTemplates: 'unlimited',
+    maxTeacherSignatures: 'unlimited',
+  },
+  features: allFeaturesOn,
+}
+
+// K-12 schools get every feature with no limits. Payment applies only at result generation.
+export function effectivePlanFor(orgType: string | null | undefined, plan: string | null | undefined): string {
+  return orgType === 'school' ? K12_ALL_FEATURES_PLAN_KEY : (plan ?? 'free')
+}
+
 export function getPlanConfig(plan: string | null | undefined): PlanConfig {
+  if (plan === K12_ALL_FEATURES_PLAN_KEY) return K12_ALL_FEATURES
   const key = (plan ?? 'free') as PlanKey
   return PLANS[key] ?? PLANS.free
 }
-
-// Premium capacity bands for organizations that need more than the base 500 students
-export const PREMIUM_CAPACITY_BANDS = [
-  { capacity: 500, priceLabel: '₦75,000/term' },
-  { capacity: 750, priceLabel: '₦90,000/term' },
-  { capacity: 1000, priceLabel: '₦110,000/term' },
-  { capacity: 1500, priceLabel: '₦140,000/term' },
-  { capacity: 2500, priceLabel: '₦180,000/term' },
-] as const

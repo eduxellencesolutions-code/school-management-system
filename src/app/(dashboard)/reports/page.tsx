@@ -7,6 +7,7 @@ import DeleteReportButton from '@/components/reports/DeleteReportButton'
 import ApproveButton from '@/components/reports/ApproveButton'
 import NeedHelp from '@/components/support/NeedHelp'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
+import { checkResultGenerationAccess } from '@/lib/billing/resultGate'
 
 export const runtime = 'nodejs'
 
@@ -40,33 +41,9 @@ export default async function ReportsPage() {
   } | null = null
 
   if (orgId) {
-    const { data: bp } = await supabase
-      .from('school_billing_profile')
-      .select('pricing_approved')
-      .eq('organization_id', orgId)
-      .maybeSingle()
-
-    const { data: latestInv } = await supabase
-      .from('subscription_invoices')
-      .select('billing_status, validity_until')
-      .eq('organization_id', orgId)
-      .eq('billing_status', 'paid')
-      .order('paid_at', { ascending: false })
-      .limit(1)
-
-    const latestInvoice = latestInv?.[0]
-    subActive =
-      Boolean(bp?.pricing_approved) &&
-      Boolean(latestInvoice?.validity_until) &&
-      new Date(latestInvoice!.validity_until) > new Date()
-
-    if (!subActive) {
-      const { data: quoteRows } = await supabase.rpc('compute_subscription_quote', {
-        p_organization_id: orgId,
-        p_billing_cycle: 'termly',
-      })
-      quote = quoteRows?.[0] ?? null
-    }
+    const access = await checkResultGenerationAccess(supabase, orgId)
+    subActive = access.allowed
+    quote = access.allowed ? null : (access.quote ?? null)
   }
 
   // Permission check for results.view
@@ -391,4 +368,3 @@ export default async function ReportsPage() {
     </div>
   )
 }
-

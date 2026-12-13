@@ -4,6 +4,7 @@ import { NextResponse } from 'next/server'
 import { requireActiveSubscription } from '@/lib/subscription/checkAccess'
 import { checkPlanLimit } from '@/lib/subscription/checkPlanLimit'
 import { hasFeature, canAddTeacher } from '@/lib/plans/gating'
+import { effectivePlanFor } from '@/lib/plans/config'
 
 export async function POST(req: Request) {
   const supabase = await createServerClient()
@@ -17,20 +18,32 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Only administrators can add teachers' }, { status: 403 })
   }
 
-  const { allowed, message } = await requireActiveSubscription(supabase, adminUser.id)
-  if (!allowed) return NextResponse.json({ error: message }, { status: 403 })
+  const subGate = await requireActiveSubscription(supabase, adminUser.id)
+  if (!subGate.allowed) {
+    return NextResponse.json(
+      { error: subGate.message, code: 'subscription_expired' },
+      { status: 403 }
+    )
+  }
 
   const limitCheck = await checkPlanLimit(supabase, adminUser.id, 'maxTeachers')
-  if (!limitCheck.allowed) return NextResponse.json({ error: limitCheck.message }, { status: 403 })
+  if (!limitCheck.allowed) {
+    return NextResponse.json(
+      { error: limitCheck.message, code: limitCheck.code, params: limitCheck.params },
+      { status: 403 }
+    )
+  }
 
-  const { data: org } = await supabase.from('organizations').select('subscription_plan').eq('id', orgId).single()
-  const plan = org?.subscription_plan ?? 'free'
+  const { data: org } = await supabase.from('organizations').select('subscription_plan, type').eq('id', orgId).single()
+  const plan = effectivePlanFor(org?.type, org?.subscription_plan)
   if (!hasFeature(plan, 'teacherManagement')) {
     return NextResponse.json({ error: 'Teacher management is not available on your current plan.' }, { status: 403 })
   }
 
   const gate = await canAddTeacher(plan, { type: 'org', orgId })
-  if (!gate.allowed) return NextResponse.json({ error: gate.reason }, { status: 403 })
+  if (!gate.allowed) {
+    return NextResponse.json({ error: gate.reason, code: 'subscription_expired' }, { status: 403 })
+  }
 
   const body = await req.json()
   const { name, email, phone, role, password, classId, subjectIds, subjectGroupMap, isClassTeacher } = body

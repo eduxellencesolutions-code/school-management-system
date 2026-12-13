@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
+import { getRequestUserId, getServiceClient } from "@/lib/auth/requestUser";
 import { createBillingSnapshot, chooseGateway } from "@/lib/billing/engine";
 import { createPolarCheckout } from "@/lib/billing/polar";
 import { paystackInitialize } from "@/lib/billing/paystack";
@@ -9,32 +9,14 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(request: NextRequest) {
-  const authHeader = request.headers.get("authorization") ?? "";
-  const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : null;
-  if (!token) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const userId = await getRequestUserId(request);
+  if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-  const supabaseAnon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
-
-  const userClient = createClient(supabaseUrl, supabaseAnon, {
-    global: { headers: { Authorization: `Bearer ${token}` } },
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-
-  const { data: userData, error: userError } = await userClient.auth.getUser();
-  if (userError || !userData.user) {
-    return NextResponse.json({ error: "Invalid token" }, { status: 401 });
-  }
-
-  const admin = createClient(supabaseUrl, serviceKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-
+  const admin = getServiceClient();
   const { data: profile } = await admin
     .from("users")
-    .select("id, organization_id, role, email")
-    .eq("id", userData.user.id)
+    .select("id, organization_id, role, email, organization:organizations!users_organization_id_fkey(type)")
+    .eq("id", userId)
     .single();
 
   if (!profile?.organization_id) {
@@ -42,6 +24,9 @@ export async function POST(request: NextRequest) {
   }
   if (!["proprietor", "admin", "school_admin"].includes(profile.role)) {
     return NextResponse.json({ error: "Insufficient role" }, { status: 403 });
+  }
+  if ((profile.organization as any)?.type !== "school") {
+    return NextResponse.json({ error: "K-12 billing is only available to school accounts" }, { status: 400 });
   }
 
   // Body: accepts billingCycle + optional preferredGateway
@@ -63,6 +48,11 @@ export async function POST(request: NextRequest) {
 
   if (!billingProfile) {
     return NextResponse.json({ error: "Billing profile not configured" }, { status: 400 });
+  }
+
+  const { data: sum } = await admin.rpc("get_billable_student_summary", { p_org_id: profile.organization_id });
+  if (sum && sum.can_quote === false) {
+    return NextResponse.json({ error: "Please fix the student record issues shown on the billing page before paying." }, { status: 409 });
   }
 
   // Snapshot

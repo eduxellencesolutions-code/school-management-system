@@ -1,8 +1,9 @@
-// FILE: src/app/(dashboard)/training/modules/page.tsx
 import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
+import { getTranslations } from 'next-intl/server'
 
 export default async function TrainingModulesPage({ searchParams }: { searchParams: Promise<{ programme_id?: string }> }) {
+  const t = await getTranslations('tl')
   const { programme_id } = await searchParams
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
@@ -15,7 +16,6 @@ export default async function TrainingModulesPage({ searchParams }: { searchPara
     .order('sequence')
 
   if (programme_id) query = query.eq('training_programme_id', programme_id)
-
   const { data: modules } = await query
 
   const { data: programmes } = await supabase
@@ -29,7 +29,7 @@ export default async function TrainingModulesPage({ searchParams }: { searchPara
   return (
     <div>
       <div className="flex items-center gap-2 mb-1">
-        <Link href="/training/programmes" className="text-sm text-ink-muted hover:text-ink">Training Programmes</Link>
+        <Link href="/training/programmes" className="text-sm text-ink-muted hover:text-ink">{t('progTitle')}</Link>
         {activeProgramme && (
           <>
             <span className="text-ink-faint">/</span>
@@ -39,16 +39,16 @@ export default async function TrainingModulesPage({ searchParams }: { searchPara
       </div>
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="page-title mb-1">Modules{activeProgramme ? ` — ${activeProgramme.name}` : ''}</h1>
-          <p className="page-subtitle">The units learners work through within a programme.</p>
+          <h1 className="page-title mb-1">{t('modTitle')}{activeProgramme ? ` \u2014 ${activeProgramme.name}` : ''}</h1>
+          <p className="page-subtitle">{t('modSub')}</p>
         </div>
-        <Link href={`/training/modules/new${programme_id ? `?programme_id=${programme_id}` : ''}`} className="btn-primary btn">Add Module</Link>
+        <Link href={`/training/modules/new${programme_id ? `?programme_id=${programme_id}` : ''}`} className="btn-primary btn">{t('modAdd')}</Link>
       </div>
 
       {!modules || modules.length === 0 ? (
         <div className="card p-10 text-center">
-          <p className="text-sm text-ink-muted mb-1">No modules yet.</p>
-          <p className="text-xs text-ink-faint">Add a module to start assigning trainers and entering scores.</p>
+          <p className="text-sm text-ink-muted mb-1">{t('modNone')}</p>
+          <p className="text-xs text-ink-faint">{t('modNoneSub')}</p>
         </div>
       ) : (
         <div className="card divide-y divide-surface-200">
@@ -58,14 +58,14 @@ export default async function TrainingModulesPage({ searchParams }: { searchPara
                 <div className="flex items-center gap-2">
                   <span className="badge badge-gray text-[10px]">#{m.sequence}</span>
                   <p className="font-medium text-ink">{m.name}</p>
-                  {!m.template_id && <span className="badge badge-gray text-[10px]">No assessment template</span>}
+                  {!m.template_id && <span className="badge badge-gray text-[10px]">{t('noTemplate')}</span>}
                 </div>
                 <p className="text-xs text-ink-muted mt-0.5">
-                  {m.training_programmes?.name}{m.trainer ? ` · Trainer: ${m.trainer.name}` : ' · No trainer assigned'}
+                  {m.training_programmes?.name} {'\u00B7'} {m.trainer ? t('trainer', { name: m.trainer.name }) : t('noTrainer')}
                 </p>
               </div>
               <div className="flex gap-3">
-                <Link href={`/training/modules/${m.id}/edit`} className="text-xs text-brand-500 hover:underline">Edit</Link>
+                <Link href={`/training/modules/${m.id}/edit`} className="text-xs text-brand-500 hover:underline">{t('edit')}</Link>
               </div>
             </div>
           ))}

@@ -15,6 +15,12 @@ export type AccountRef =
   | { type: 'org'; orgId: string }
   | { type: 'solo'; userId: string }
 
+export async function isK12School(ref: AccountRef): Promise<boolean> {
+  if (ref.type !== 'org') return false
+  const { data } = await serviceClient().from('organizations').select('type').eq('id', ref.orgId).maybeSingle()
+  return data?.type === 'school'
+}
+
 interface UsageCounts {
   students: number
   teachers: number
@@ -105,6 +111,7 @@ export async function canAddStudent(
   if (orgType === 'university') {
     return { allowed: true }
   }
+  if (orgType === 'school') return { allowed: true }
 
   // ── UNCHANGED existing school logic ──
   const config = getPlanConfig(plan)
@@ -119,6 +126,7 @@ export async function canAddStudent(
 }
 
 export async function canAddTeacher(plan: string, ref: AccountRef): Promise<GateResult> {
+  if (await isK12School(ref)) return { allowed: true }
   const config = getPlanConfig(plan)
   if (!config.features.teacherManagement) {
     return { allowed: false, reason: `Teacher management is not available on the ${config.label} plan.` }
@@ -131,6 +139,7 @@ export async function canAddTeacher(plan: string, ref: AccountRef): Promise<Gate
 }
 
 export async function canAddAdmin(plan: string, ref: AccountRef): Promise<GateResult> {
+  if (await isK12School(ref)) return { allowed: true }
   const config = getPlanConfig(plan)
   const usage = await getUsageCounts(ref)
   const allowed = checkLimit(usage.admins, config.limits.maxAdmins)
@@ -140,6 +149,7 @@ export async function canAddAdmin(plan: string, ref: AccountRef): Promise<GateRe
 }
 
 export async function canCreateAcademicSession(plan: string, ref: AccountRef): Promise<GateResult> {
+  if (await isK12School(ref)) return { allowed: true }
   const config = getPlanConfig(plan)
   const usage = await getUsageCounts(ref)
   const allowed = checkLimit(usage.academicSessions, config.limits.maxAcademicSessions)
@@ -149,6 +159,7 @@ export async function canCreateAcademicSession(plan: string, ref: AccountRef): P
 }
 
 export async function canCreateClass(plan: string, ref: AccountRef): Promise<GateResult> {
+  if (await isK12School(ref)) return { allowed: true }
   const config = getPlanConfig(plan)
   const usage = await getUsageCounts(ref)
   const allowed = checkLimit(usage.classes, config.limits.maxClasses)
@@ -159,6 +170,7 @@ export async function canCreateClass(plan: string, ref: AccountRef): Promise<Gat
 
 // ✅ NEW: Subject creation gate
 export async function canCreateSubject(plan: string, ref: AccountRef): Promise<GateResult> {
+  if (await isK12School(ref)) return { allowed: true }
   const config = getPlanConfig(plan)
   const usage = await getUsageCounts(ref)
   const allowed = checkLimit(usage.subjects, config.limits.maxSubjects)

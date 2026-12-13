@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useTranslations } from 'next-intl'
 import toast from 'react-hot-toast'
 import { Loader2, Link2, CheckCircle2, Clock } from 'lucide-react'
 
@@ -27,6 +28,7 @@ export default function ParentGuardianCard({
   guardianEmail,
   linkedParents,
 }: Props) {
+  const t = useTranslations('parentCard')
   const [loading, setLoading] = useState(false)
   const [parents, setParents] = useState(linkedParents)
 
@@ -36,7 +38,7 @@ export default function ParentGuardianCard({
 
   async function handleLink() {
     if (!guardianName || (!guardianPhone && !guardianEmail)) {
-      toast.error('Add a guardian name and phone/email on this student first')
+      toast.error(t('needInfo'))
       return
     }
     setLoading(true)
@@ -53,10 +55,11 @@ export default function ParentGuardianCard({
       })
       const data = await res.json()
       if (!res.ok) {
-        toast.error(data.error ?? 'Failed to link parent')
+        console.error(data.error)
+        toast.error(t('linkFail'))
         return
       }
-      toast.success('Parent portal account linked')
+      toast.success(t('linkedOk'))
       setParents((prev) => [
         ...prev,
         {
@@ -68,7 +71,7 @@ export default function ParentGuardianCard({
         },
       ])
     } catch {
-      toast.error('Failed to link parent')
+      toast.error(t('linkFail'))
     } finally {
       setLoading(false)
     }
@@ -76,13 +79,13 @@ export default function ParentGuardianCard({
 
   return (
     <div className="card p-5 flex flex-col gap-4">
-      <h2 className="text-sm font-semibold text-ink">Parent / Guardian</h2>
+      <h2 className="text-sm font-semibold text-ink">{t('title')}</h2>
 
       {!guardianName && !guardianPhone && !guardianEmail ? (
-        <p className="text-sm text-ink-muted">No guardian information on file for this student.</p>
+        <p className="text-sm text-ink-muted">{t('none')}</p>
       ) : (
         <div className="flex flex-col gap-1">
-          <p className="text-sm font-medium text-ink">{guardianName || 'Unnamed guardian'}</p>
+          <p className="text-sm font-medium text-ink">{guardianName || t('unnamed')}</p>
           {guardianPhone && <p className="text-xs text-ink-muted">{guardianPhone}</p>}
           {guardianEmail && <p className="text-xs text-ink-muted">{guardianEmail}</p>}
         </div>
@@ -95,11 +98,11 @@ export default function ParentGuardianCard({
               <span className="text-ink">{p.fullName}</span>
               {p.portalActive ? (
                 <span className="badge badge-green flex items-center gap-1">
-                  <CheckCircle2 size={12} /> Portal active
+                  <CheckCircle2 size={12} /> {t('active')}
                 </span>
               ) : (
                 <span className="badge badge-amber flex items-center gap-1">
-                  <Clock size={12} /> Linked, not yet activated
+                  <Clock size={12} /> {t('linked')}
                 </span>
               )}
             </div>
@@ -114,7 +117,7 @@ export default function ParentGuardianCard({
           className="btn-secondary btn-sm btn flex items-center justify-center gap-2 disabled:opacity-50"
         >
           {loading ? <Loader2 size={14} className="animate-spin" /> : <Link2 size={14} />}
-          {loading ? 'Linking…' : 'Link Parent Portal Account'}
+          {loading ? t('linking') : t('linkBtn')}
         </button>
       )}
     </div>

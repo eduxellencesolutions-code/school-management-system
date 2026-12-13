@@ -22,7 +22,7 @@ export async function GET() {
 
   const { data: announcements, error } = await supabase
     .from('announcements')
-    .select('id, title, body, audience, created_at, expires_at, organization_id')
+    .select('id, title, body, title_fr, body_fr, title_es, body_es, audience, created_at, expires_at, organization_id')
     .or(`organization_id.eq.${userRow.organization_id},organization_id.is.null`)
     .order('created_at', { ascending: false });
 
@@ -52,7 +52,7 @@ export async function POST(request: Request) {
   }
 
   const body = await request.json();
-  const { title, body: content, audience, expiresAt, isPlatformWide } = body;
+  const { title, body: content, audience, expiresAt, isPlatformWide, titleFr, bodyFr, titleEs, bodyEs } = body;
 
   if (!title || !content) {
     return NextResponse.json({ error: 'Title and body are required' }, { status: 400 });
@@ -71,6 +71,10 @@ export async function POST(request: Request) {
       organization_id: organizationId,
       title,
       body: content,
+      title_fr: titleFr || null,
+      body_fr: bodyFr || null,
+      title_es: titleEs || null,
+      body_es: bodyEs || null,
       audience: audience ?? 'all',
       created_by: user.id,
       expires_at: expiresAt ? `${expiresAt}T23:59:59` : null,

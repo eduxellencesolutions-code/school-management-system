@@ -1,8 +1,9 @@
-// FILE: src/app/(dashboard)/training/my-modules/page.tsx
 import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
+import { getTranslations } from 'next-intl/server'
 
 export default async function MyTrainingModulesPage() {
+  const t = await getTranslations('tl')
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 
@@ -12,10 +13,7 @@ export default async function MyTrainingModulesPage() {
     .eq('trainer_id', user!.id)
     .order('name')
 
-  // Batches a trainer's modules could run against — derived from real
-  // enrolments in the module's programme, since there's no direct
-  // trainer-to-batch assignment in the schema (a module belongs to a
-  // programme; any batch of that programme is a valid submission target).
+  // Batches come from real enrolments in the module's programme
   const programmeIds = [...new Set((modules ?? []).map(m => m.training_programme_id))]
   const batchesByProgramme = new Map<string, { id: string; name: string }[]>()
 
@@ -36,12 +34,12 @@ export default async function MyTrainingModulesPage() {
 
   return (
     <div>
-      <h1 className="page-title mb-1">My Modules</h1>
-      <p className="page-subtitle mb-6">Modules assigned to you. Select a batch to enter scores or submit.</p>
+      <h1 className="page-title mb-1">{t('myTitle')}</h1>
+      <p className="page-subtitle mb-6">{t('mySub')}</p>
 
       {!modules || modules.length === 0 ? (
         <div className="card p-10 text-center">
-          <p className="text-sm text-ink-muted">No modules assigned to you yet.</p>
+          <p className="text-sm text-ink-muted">{t('myNone')}</p>
         </div>
       ) : (
         <div className="flex flex-col gap-4">
@@ -54,18 +52,14 @@ export default async function MyTrainingModulesPage() {
                     <p className="font-medium text-ink">{m.name}</p>
                     <p className="text-xs text-ink-muted">{m.training_programmes?.name}</p>
                   </div>
-                  {!m.template_id && <span className="badge badge-gray text-[10px]">No assessment template — contact admin</span>}
+                  {!m.template_id && <span className="badge badge-gray text-[10px]">{t('noTemplateAdmin')}</span>}
                 </div>
                 {batches.length === 0 ? (
-                  <p className="text-xs text-ink-faint">No learners enrolled in this programme yet.</p>
+                  <p className="text-xs text-ink-faint">{t('noLearners')}</p>
                 ) : (
                   <div className="flex flex-wrap gap-2">
                     {batches.map(b => (
-                      <Link
-                        key={b.id}
-                        href={`/training/my-modules/${m.id}?batch=${b.id}`}
-                        className="btn-secondary btn-sm btn"
-                      >
+                      <Link key={b.id} href={`/training/my-modules/${m.id}?batch=${b.id}`} className="btn-secondary btn-sm btn">
                         {b.name}
                       </Link>
                     ))}

@@ -282,7 +282,27 @@ export default async function SettingsPage() {
         </div>
       )}
 
-      {canSeeBilling && !isTertiary && org?.type !== 'centre' && (
+      {isInstitution && isAdmin && org?.type === 'school' && (
+        <div id="billing" className="card scroll-mt-20">
+          <div className="card-header flex items-center justify-between">
+            <h2 className="font-semibold text-sm text-ink flex items-center gap-2">
+              <Crown size={16} className="text-brand-500" />
+              {t('billing')}
+            </h2>
+            <span className="badge badge-green">All features included</span>
+          </div>
+          <div className="card-body flex flex-col gap-3">
+            <p className="text-sm text-ink">
+              Enrol as many students as you need and use every feature. You pay per active student when you generate results each term.
+            </p>
+            <Link href="/settings/billing/upgrade" className="btn-primary btn-sm btn w-fit">
+              View billing and pay
+            </Link>
+          </div>
+        </div>
+      )}
+
+      {canSeeBilling && !isTertiary && org?.type !== 'centre' && org?.type !== 'school' && (
         <div id="billing" className="card scroll-mt-20">
           <div className="card-header flex items-center justify-between">
             <h2 className="font-semibold text-sm text-ink flex items-center gap-2">
