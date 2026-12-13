@@ -269,5 +269,25 @@ export async function hasActiveResultAccess(organizationId: string): Promise<boo
     .eq('billing_status', 'paid')
     .gt('access_until', new Date().toISOString())
     .limit(1)
-  return !!data && data.length > 0
+  if (data && data.length > 0) return true
+
+  // Schools that already paid the \u20a62,000 under the earlier Founding 500 activation flow.
+  const { data: promo } = await supabase
+    .from('founding500_enrollments')
+    .select('promo_expires_at')
+    .eq('organization_id', organizationId)
+    .eq('status', 'active')
+    .not('promo_expires_at', 'is', null)
+    .limit(1)
+  const expires = promo?.[0]?.promo_expires_at
+  if (!expires) return false
+  const { data: cfg } = await supabase.from('pricing_config').select('value').eq('key', 'result_grace_days').maybeSingle()
+  const graceDays = Number(cfg?.value ?? 30)
+  return new Date(expires).getTime() + graceDays * 86400000 > Date.now()
+}
+
+export async function isFoundingTokenEligible(organizationId: string): Promise<boolean> {
+  const supabase = getServiceClient()
+  const { data } = await supabase.rpc('is_founding_token_eligible', { p_organization_id: organizationId })
+  return data === true
 }

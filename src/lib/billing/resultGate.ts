@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { computeSubscriptionQuote, hasActiveResultAccess } from '@/lib/billing/engine'
+import { computeSubscriptionQuote, hasActiveResultAccess, isFoundingTokenEligible } from '@/lib/billing/engine'
 
 export async function checkResultGenerationAccess(supabase: SupabaseClient, orgId: string) {
   const { data: org } = await supabase
@@ -33,13 +33,22 @@ export async function checkResultGenerationAccess(supabase: SupabaseClient, orgI
     console.error('[billing gate] quote failed:', e)
   }
 
+  let foundingOffer = false
+  if (quote && quote.local_currency === 'NGN' && Number(quote.discount_usd) > 0) {
+    foundingOffer = await isFoundingTokenEligible(orgId)
+  }
+
+  const symbol = quote?.local_currency === 'NGN' ? '₦' : `${quote?.local_currency ?? ''} `
   return {
     allowed: false as const,
     reason: 'payment_required',
     quote,
-    message: quote
-      ? `To generate results for ${quote.active_student_count} active students this term, please pay ${quote.local_currency === 'NGN' ? '₦' : quote.local_currency + ' '}${Number(quote.local_amount).toLocaleString()}.`
-      : 'Payment is required to generate results, but pricing is temporarily unavailable. Please try again shortly.',
+    founding_offer: foundingOffer,
+    message: !quote
+      ? 'Payment is required to generate results, but pricing is temporarily unavailable. Please try again shortly.'
+      : foundingOffer
+        ? `Founding 500 offer: pay ${symbol}${Number(quote.local_amount).toLocaleString()} to generate this term's results.`
+        : `To generate results for ${quote.active_student_count} active students this term, please pay ${symbol}${Number(quote.local_amount).toLocaleString()}.`,
     pay_url: '/settings/billing/upgrade',
   }
 }

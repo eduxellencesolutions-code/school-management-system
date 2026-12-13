@@ -9,7 +9,7 @@ const SECTIONS = [
     id: 'getting-started',
     title: 'Getting Started',
     content: [
-      'Eduxellence Results is built around how a school actually runs a term — set up your school, add your classes and students, configure grading, and start entering results.',
+      'Eduxellence Results is built around how a school actually runs a term \u2014 set up your school, add your classes and students, configure grading, and start entering results.',
       'After you sign up, the in-app Setup Guide walks you through everything step by step, in the right order, and shows your progress as you go.',
     ],
   },
@@ -25,7 +25,7 @@ const SECTIONS = [
     id: 'students-classes',
     title: 'Students & Classes',
     content: [
-      'Create your classes first, then add students to them — either one at a time, or in bulk by uploading an Excel/CSV file if you already have your class list.',
+      'Create your classes first, then add students to them \u2014 either one at a time, or in bulk by uploading an Excel/CSV file if you already have your class list.',
       'Each student belongs to one class, and results, attendance, and fees are all organized around class membership.',
     ],
   },
@@ -34,7 +34,7 @@ const SECTIONS = [
     title: 'Subjects & Grading',
     content: [
       'Create subjects and assign them to the classes that take them.',
-      'Grading configuration determines how raw scores turn into grades, remarks, and positions — set this up before entering results so calculations are correct from the start.',
+      'Grading configuration determines how raw scores turn into grades, remarks, and positions \u2014 set this up before entering results so calculations are correct from the start.',
     ],
   },
   {
@@ -72,7 +72,7 @@ const SECTIONS = [
     title: 'Parent Portal',
     content: [
       'Link parents to their children so they can view published results, attendance, and homework directly.',
-      'Parents access their portal separately from the main school login — you\'ll manage their access from the Parent Portal section of your dashboard.',
+      'Parents access their portal separately from the main school login \u2014 you\'ll manage their access from the Parent Portal section of your dashboard.',
     ],
   },
   {
@@ -87,7 +87,7 @@ const SECTIONS = [
     id: 'staff-permissions',
     title: 'Staff & Permissions',
     content: [
-      'Add teachers and other staff, then assign each person a role that controls exactly what they can see and do — from full administrative access down to a single subject or class.',
+      'Add teachers and other staff, then assign each person a role that controls exactly what they can see and do \u2014 from full administrative access down to a single subject or class.',
       'You can create custom roles to match how your school is actually organized, rather than using only the built-in ones.',
     ],
   },
@@ -95,7 +95,7 @@ const SECTIONS = [
     id: 'subscription-plans',
     title: 'Subscription & Plans',
     content: [
-      'Eduxellence pricing is based on your active student count — you pay only for students currently enrolled. You can enrol students and use all features freely; payment is required only when generating end-of-term results.',
+      'Eduxellence pricing is based on your active student count \u2014 you pay only for students currently enrolled. You can enrol students and use all features freely; payment is required only when generating end-of-term results.',
       'You can view your current pricing and complete payment from Settings \u2192 Billing \u2192 Upgrade at any time.',
     ],
   },
@@ -103,8 +103,8 @@ const SECTIONS = [
     id: 'troubleshooting',
     title: 'Troubleshooting',
     content: [
-      'If something isn\'t showing up as expected, check that your current academic term is set correctly — many pages depend on it.',
-      'If a feature seems locked, it may not be included on your current plan — you\'ll see a note explaining what plan unlocks it.',
+      'If something isn\'t showing up as expected, check that your current academic term is set correctly \u2014 many pages depend on it.',
+      'If a feature seems locked, it may not be included on your current plan \u2014 you\'ll see a note explaining what plan unlocks it.',
       'Still stuck? Use the chat button in the corner of the screen to reach us directly.',
     ],
   },
@@ -112,9 +112,9 @@ const SECTIONS = [
     id: 'faq',
     title: 'Frequently Asked Questions',
     content: [
-      'Can I import students from Excel? Yes — the Students page supports bulk upload from a CSV/Excel file with the required columns.',
-      'Can I upgrade or downgrade my plan later? Yes, at any time from Settings, without losing your existing data.',
-      'Does the platform support multiple teachers? Yes, on Small School plans and above — Solo Teacher Pro is designed for a single individual teacher.',
+      'Can I import students from Excel? Yes \u2014 the Students page supports bulk upload from a CSV/Excel file with the required columns.',
+      'How does pricing work? Schools enrol as many students as they like and use every feature. You pay per active student only when you generate results each term.',
+      'Does the platform support multiple teachers? Yes. Schools can add as many teachers as they need; Solo Teacher Pro is designed for a single individual teacher.',
       'How do parents access results? Parents get their own portal login, separate from staff accounts, once you link them to a student.',
     ],
   },

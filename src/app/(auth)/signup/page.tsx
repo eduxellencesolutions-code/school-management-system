@@ -89,6 +89,7 @@ function SignupForm() {
   })
 
   const accountType = watch('account_type')
+  const orgType = watch('org_type')
   const password = watch('password')
   const confirmPassword = watch('confirmPassword')
 
@@ -469,9 +470,11 @@ function SignupForm() {
               </ul>
             </div>
 
-            <div className="bg-surface-50 border border-surface-200 rounded p-3 text-xs text-ink-muted">
-              Starts on <strong>Free plan</strong> — 1 class, up to 30 students. Have a referral code from a rep? Enter it on the previous step and we'll follow up about Founding 500 access. Upgrade anytime from Settings.
-            </div>
+            {orgType === 'school' && (
+              <div className="bg-surface-50 border border-surface-200 rounded p-3 text-xs text-ink-muted">
+                Enrol as many students as you need and use every feature. You pay only when you generate results each term.
+              </div>
+            )}
 
             {/* TODO: re-enable CAPTCHA before production
             <Turnstile

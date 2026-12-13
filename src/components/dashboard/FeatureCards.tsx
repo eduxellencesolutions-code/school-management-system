@@ -23,7 +23,8 @@ export default function FeatureCards({ isAdmin, isSoloTeacher, planFeatures, cur
   const router = useRouter()
   const [lockedFeature, setLockedFeature] = useState<{ label: string; requiredPlan: string } | null>(null)
 
-  const has = (key: string) => planFeatures.includes(key)
+  const unlockAll = planFeatures.includes('k12_all')
+  const has = (key: string) => unlockAll || planFeatures.includes(key)
 
   if (isSoloTeacher) return null
 
@@ -102,7 +103,7 @@ export default function FeatureCards({ isAdmin, isSoloTeacher, planFeatures, cur
                         {requiredPlanLabel(card)}
                       </span>
                     )}
-                    {unlocked && currentPlanKey === 'founding_500' && (
+                    {unlocked && !unlockAll && currentPlanKey === 'founding_500' && (
                       <span className="max-w-full text-[9px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded bg-green-100 text-green-700 whitespace-normal break-words">
                         {t('included')}
                       </span>

@@ -104,7 +104,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         <div className="max-w-7xl mx-auto px-6 py-6">
           <div className="mb-4">
             {!existingRep && <RepresentativeBanner />}
-            <FoundingBanner />
+            {org?.type !== 'school' && <FoundingBanner />}
             {subState.isGracePeriod && subState.daysRemaining !== null && (
               <GracePeriodBanner daysRemaining={subState.daysRemaining} />
             )}

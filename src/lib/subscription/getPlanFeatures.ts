@@ -45,6 +45,7 @@ export async function getPlanFeatures(
 
   if (isK12School) {
     for (const key of K12_ADD_ON_KEYS) baseKeys.delete(key)
+    baseKeys.add('k12_all')
   }
 
   if (!overrideError && overrides) {
