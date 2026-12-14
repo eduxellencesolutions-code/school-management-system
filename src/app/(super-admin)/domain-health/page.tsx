@@ -1,4 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
+import { redirect } from 'next/navigation'
+import { getStaffAccess } from '@/lib/auth/getStaffAccess'
+import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 
 export const dynamic = 'force-dynamic'
 
@@ -11,6 +14,10 @@ const TONE: Record<string, string> = {
 
 export default async function DomainHealthPage() {
   const supabase: any = await createClient()
+  const { user } = await getAuthenticatedUser(supabase)
+  if (!user) redirect('/login')
+  const access = await getStaffAccess(supabase, user.id)
+  if (!access.isSuperAdmin) redirect('/welcome')
   const { data, error } = await supabase.rpc('admin_domain_health')
   if (error) return <p className="text-sm text-red-700">You do not have access to this view.</p>
 
@@ -22,7 +29,7 @@ export default async function DomainHealthPage() {
     <div className="max-w-6xl">
       <h1 className="page-title mb-1">Domain health</h1>
       <p className="page-subtitle mb-6">
-        Checked every 6 hours: DNS, certificate and site response for each active custom domain.
+        Checked daily: DNS, certificate and site response for each active custom domain.
         {` ${failing} failing, ${warning} warning, ${rows.length - failing - warning} healthy.`}
       </p>
 
