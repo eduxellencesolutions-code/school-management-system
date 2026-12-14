@@ -49,6 +49,7 @@ async function globalSetup() {
       email: p.email,
       password,
       email_confirm: true,
+      app_metadata: { edux_org_id: p.orgId },
       user_metadata: { role: 'teacher', organization_id: p.orgId },
     })
     if (error) throw new Error(`Failed to create ${p.key}: ${error.message}`)
@@ -70,9 +71,11 @@ async function globalSetup() {
 
   // Staff are org admins. Students and parents have NO row in public.users
   // in the real system, so remove the row the signup trigger created.
-  const { error: roleErr } = await admin
-    .from('users').update({ role: 'admin' }).in('id', [ids.staffA, ids.staffB])
-  if (roleErr) throw new Error(`Failed to promote staff: ${roleErr.message}`)
+  const { error: roleErrA } = await admin
+    .from('users').update({ role: 'admin', organization_id: orgs.orgA }).eq('id', ids.staffA)
+  const { error: roleErrB } = await admin
+    .from('users').update({ role: 'admin', organization_id: orgs.orgB }).eq('id', ids.staffB)
+  if (roleErrA || roleErrB) throw new Error(`Failed to promote staff: ${(roleErrA ?? roleErrB)!.message}`)
 
   const { error: delErr } = await admin
     .from('users').delete().in('id', [ids.student, ids.parent])

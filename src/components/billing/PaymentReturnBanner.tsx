@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations, useLocale } from "next-intl";
 import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 
 type State =
@@ -11,6 +12,8 @@ type State =
   | { kind: "failed"; status: string };
 
 export default function PaymentReturnBanner() {
+  const t = useTranslations("payBanner");
+  const locale = useLocale();
   const [state, setState] = useState<State>({ kind: "idle" });
 
   useEffect(() => {
@@ -43,10 +46,29 @@ export default function PaymentReturnBanner() {
 
   if (state.kind === "idle") return null;
   if (state.kind === "checking")
-    return <div className="flex items-center gap-2 p-4 rounded-lg bg-blue-50 border border-blue-200 text-sm text-blue-800"><Loader2 className="w-4 h-4 animate-spin" /> Confirming your payment…</div>;
+    return (
+      <div className="flex items-center gap-2 p-4 rounded-lg bg-blue-50 border border-blue-200 text-sm text-blue-800">
+        <Loader2 className="w-4 h-4 animate-spin" /> {t("checking")}
+      </div>
+    );
   if (state.kind === "paid")
-    return <div className="flex items-center gap-2 p-4 rounded-lg bg-green-50 border border-green-200 text-sm text-green-800"><CheckCircle2 className="w-4 h-4" /> Payment received. You can now generate results{state.accessUntil ? ` until ${new Date(state.accessUntil).toLocaleDateString()}` : ""}.</div>;
+    return (
+      <div className="flex items-center gap-2 p-4 rounded-lg bg-green-50 border border-green-200 text-sm text-green-800">
+        <CheckCircle2 className="w-4 h-4" />{" "}
+        {state.accessUntil
+          ? t("paidUntil", { date: new Date(state.accessUntil).toLocaleDateString(locale) })
+          : t("paid")}
+      </div>
+    );
   if (state.kind === "failed")
-    return <div className="flex items-center gap-2 p-4 rounded-lg bg-red-50 border border-red-200 text-sm text-red-800"><AlertCircle className="w-4 h-4" /> This payment was not completed ({state.status}). You have not been charged for it.</div>;
-  return <div className="flex items-center gap-2 p-4 rounded-lg bg-amber-50 border border-amber-200 text-sm text-amber-800"><AlertCircle className="w-4 h-4" /> We have not received confirmation yet. If you were charged, please do not pay again. It will update shortly.</div>;
+    return (
+      <div className="flex items-center gap-2 p-4 rounded-lg bg-red-50 border border-red-200 text-sm text-red-800">
+        <AlertCircle className="w-4 h-4" /> {t("failed", { status: state.status })}
+      </div>
+    );
+  return (
+    <div className="flex items-center gap-2 p-4 rounded-lg bg-amber-50 border border-amber-200 text-sm text-amber-800">
+      <AlertCircle className="w-4 h-4" /> {t("pending")}
+    </div>
+  );
 }

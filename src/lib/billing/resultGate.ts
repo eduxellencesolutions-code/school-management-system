@@ -42,6 +42,11 @@ export async function checkResultGenerationAccess(supabase: SupabaseClient, orgI
   return {
     allowed: false as const,
     reason: 'payment_required',
+    code: (!quote ? 'pricing_unavailable' : foundingOffer ? 'founding_offer' : 'payment_required') as
+      'pricing_unavailable' | 'founding_offer' | 'payment_required',
+    params: quote
+      ? { count: quote.active_student_count, amount: `${symbol}${Number(quote.local_amount).toLocaleString()}` }
+      : undefined,
     quote,
     founding_offer: foundingOffer,
     message: !quote

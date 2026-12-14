@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 import { checkResultGenerationAccess } from '@/lib/billing/resultGate'
+import { checkSoloGenerationAccess } from '@/lib/billing/soloGate'
 
 class GenError extends Error {
   constructor(public code: string, public params: Record<string, string> = {}) {
@@ -35,11 +36,23 @@ export async function generateReport(formData: FormData) {
       if (!access.allowed) {
         return {
           success: false as const,
-          code: access.reason,
-          params: {},
+          code: access.code,
+          params: access.params ?? {},
           message: access.message,
           quote: access.quote,
           payUrl: access.pay_url,
+        }
+      }
+    } else {
+      const solo = await checkSoloGenerationAccess(supabase, user.id)
+      if (!solo.allowed) {
+        return {
+          success: false as const,
+          code: 'payment_required',
+          params: {},
+          message: solo.message,
+          quote: null,
+          payUrl: '/settings#billing',
         }
       }
     }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations, useLocale } from "next-intl";
 import { Loader2, AlertCircle } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import TertiaryPaymentPanel, {
@@ -57,11 +58,14 @@ function TertiaryBillingView({
   loadingData: boolean;
   loadError: string | null;
 }) {
+  const t = useTranslations("upgrade");
+  const _locale = useLocale();
+
   return (
     <div className="max-w-4xl mx-auto p-6 space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Subscription & Billing</h1>
-        <p className="text-gray-600 mt-1">Choose your plan and payment method.</p>
+        <h1 className="text-2xl font-bold text-gray-900">{t("title")}</h1>
+        <p className="text-gray-600 mt-1">{t("sub")}</p>
       </div>
 
       {loadingData ? (
@@ -85,7 +89,7 @@ function TertiaryBillingView({
         />
       ) : (
         <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 text-sm text-gray-700">
-          No billing estimate available.
+          {t("noEst")}
         </div>
       )}
     </div>
@@ -93,6 +97,8 @@ function TertiaryBillingView({
 }
 
 export default function UpgradePage() {
+  const t = useTranslations("upgrade");
+  const _locale = useLocale();
   const [cycle, setCycle] = useState<"termly" | "annual">("termly");
   const [quote, setQuote] = useState<Quote | null>(null);
   const [orgType, setOrgType] = useState<"school" | "tertiary">("school");
@@ -117,7 +123,7 @@ export default function UpgradePage() {
         data: { user },
       } = await supabase.auth.getUser();
       if (!user) {
-        setTertiaryError("Not authenticated");
+        setTertiaryError(t("notAuth"));
         return;
       }
 
@@ -127,7 +133,7 @@ export default function UpgradePage() {
         .eq("id", user.id)
         .single();
       if (profileError || !profile?.organization_id) {
-        setTertiaryError(profileError?.message ?? "Organization not found");
+        setTertiaryError(profileError?.message ?? t("noOrg"));
         return;
       }
 
@@ -151,7 +157,7 @@ export default function UpgradePage() {
       }
 
       const billingEst = est as TertiaryBillingEstimate | null;
-      const currency = billingEst?.currency ?? org?.tertiary_billing_currency ?? "NGN";
+      const currency = billingEst?.currency ?? org?.tertiary_billing_cycle ? org?.tertiary_billing_currency ?? "NGN" : "NGN";
       const billingCycle = billingEst?.billing_cycle ?? org?.tertiary_billing_cycle ?? "termly";
       const studentCount = billingEst?.student_count ?? 0;
 
@@ -170,7 +176,7 @@ export default function UpgradePage() {
         pendingQuote: (pq as PendingQuote | null) ?? null,
       });
     } catch (err) {
-      setTertiaryError(err instanceof Error ? err.message : "Failed to load tertiary billing");
+      setTertiaryError(err instanceof Error ? err.message : t("loadFail"));
     } finally {
       setTertiaryLoading(false);
     }
@@ -187,7 +193,7 @@ export default function UpgradePage() {
       });
       if (!res.ok) {
         const err = await res.json();
-        throw new Error(err.error || "Failed to load quote");
+        throw new Error(err.error || t("quoteFail"));
       }
       const data = await res.json();
       setQuote(data.quote);
@@ -227,11 +233,20 @@ export default function UpgradePage() {
       <div className="max-w-2xl mx-auto p-6">
         <div className="bg-red-50 border border-red-200 rounded-lg p-4">
           <AlertCircle className="w-5 h-5 text-red-600 inline mr-2" />
-          <span className="text-red-800">{error || "Could not load pricing"}</span>
+          <span className="text-red-800">{error || t("noPrice")}</span>
         </div>
       </div>
     );
   }
 
-  return <K12BillingPanel />;
+  return (
+    <>
+      <K12BillingPanel />
+      <div className="max-w-4xl mx-auto px-6 pb-8">
+        <a href="/settings/billing/addons" className="text-sm underline text-blue-700">
+          Add-ons: custom domain and white-label
+        </a>
+      </div>
+    </>
+  );
 }

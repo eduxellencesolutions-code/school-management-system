@@ -3,6 +3,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
+import { useTranslations, useLocale } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { updateBranding } from './actions'
 
@@ -14,13 +15,18 @@ function isValidHexColor(value: string): boolean {
 }
 
 export default function BrandingSettingsPage() {
+  const t = useTranslations('brand')
+  const _locale = useLocale()
   const supabase = createClient()
   const router = useRouter()
   const searchParams = useSearchParams()
   const error = searchParams.get('error')
   const success = searchParams.get('success')
 
+  const show = (m: string) => (t.has(`msg.${m}`) ? t(`msg.${m}`) : decodeURIComponent(m))
+
   const [allowed, setAllowed] = useState(false)
+  const [wlStatus, setWlStatus] = useState('unknown')
   const [loading, setLoading] = useState(true)
   const [org, setOrg] = useState<{ name: string; logo_url: string | null; colors: { primary?: string; secondary?: string } | null } | null>(null)
 
@@ -61,6 +67,12 @@ export default function BrandingSettingsPage() {
       return
     }
     setAllowed(true)
+
+    const { data: orgType } = await supabase.from('organizations').select('type').eq('id', profile.organization_id).single()
+    if (orgType?.type === 'school') {
+      const { data: addonRows } = await (supabase as any).rpc('get_my_addons')
+      setWlStatus((addonRows ?? []).find((a: any) => a.addon === 'white_label')?.status ?? 'unknown')
+    }
 
     const { data: orgData } = await supabase
       .from('organizations')
@@ -104,12 +116,12 @@ export default function BrandingSettingsPage() {
     if (!file) return
 
     if (!ALLOWED_MIME_TYPES.includes(file.type)) {
-      setLogoError('Logo must be a PNG, JPEG, or WebP image.')
+      setLogoError(t('logoType'))
       e.target.value = ''
       return
     }
     if (file.size > MAX_LOGO_BYTES) {
-      setLogoError('Logo file must be under 2MB.')
+      setLogoError(t('logoSize'))
       e.target.value = ''
       return
     }
@@ -123,7 +135,7 @@ export default function BrandingSettingsPage() {
   const previewSecondary = isValidHexColor(secondary) ? secondary : '#0f766e'
 
   if (loading) {
-    return <p className="text-sm text-ink-faint">Loading…</p>
+    return <p className="text-sm text-ink-faint">{t('loading')}</p>
   }
 
   if (!allowed || !org) {
@@ -132,26 +144,34 @@ export default function BrandingSettingsPage() {
 
   return (
     <div className="max-w-lg">
-      <h1 className="page-title mb-1">Branding</h1>
+      <h1 className="page-title mb-1">{t('title')}</h1>
       <p className="page-subtitle mb-6">
-        This appears on your institution's login page and portal whenever visitors
-        arrive through your domain.
+        {t('sub')}
       </p>
+
+      {(wlStatus === 'none' || wlStatus === 'expired') && (
+        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
+          <p className="text-sm text-blue-800">
+            Your logo and colours are saved. They appear on your portal and login page while the White-Label add-on is active.{' '}
+            <a href="/settings/billing/addons" className="underline font-medium">See add-ons</a>
+          </p>
+        </div>
+      )}
 
       {error && (
         <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-4">
-          <p className="text-sm text-red-700">{decodeURIComponent(error)}</p>
+          <p className="text-sm text-red-700">{show(error)}</p>
         </div>
       )}
       {success && (
         <div className="bg-green-50 border border-green-200 rounded-lg p-4 mb-4">
-          <p className="text-sm text-green-700">{decodeURIComponent(success)}</p>
+          <p className="text-sm text-green-700">{show(success)}</p>
         </div>
       )}
 
       <form action={updateBranding} className="card p-6 flex flex-col gap-4">
         <div>
-          <label className="block text-sm font-medium text-ink mb-1">Logo</label>
+          <label className="block text-sm font-medium text-ink mb-1">{t('logo')}</label>
           <input
             ref={fileInputRef}
             type="file"
@@ -161,14 +181,14 @@ export default function BrandingSettingsPage() {
             className="input"
           />
           <p className="text-xs text-ink-faint mt-1">
-            PNG, JPEG, or WebP. Under 2MB. Square images work best.
+            {t('logoHelp')}
           </p>
           {logoError && <p className="text-xs text-red-600 mt-1">{logoError}</p>}
         </div>
 
         <div className="flex gap-4">
           <div className="flex-1">
-            <label className="block text-sm font-medium text-ink mb-1">Primary color</label>
+            <label className="block text-sm font-medium text-ink mb-1">{t('primary')}</label>
             <div className="flex items-center gap-2">
               <input
                 type="color"
@@ -186,7 +206,7 @@ export default function BrandingSettingsPage() {
             </div>
           </div>
           <div className="flex-1">
-            <label className="block text-sm font-medium text-ink mb-1">Secondary color</label>
+            <label className="block text-sm font-medium text-ink mb-1">{t('secondary')}</label>
             <div className="flex items-center gap-2">
               <input
                 type="color"
@@ -211,18 +231,18 @@ export default function BrandingSettingsPage() {
         >
           {logoPreviewUrl && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={logoPreviewUrl} alt="Logo preview" className="w-12 h-12 rounded object-contain bg-white" />
+            <img src={logoPreviewUrl} alt={t('logoAlt')} className="w-12 h-12 rounded object-contain bg-white" />
           )}
           <div>
-            <p className="text-xs text-ink-faint mb-1">Preview</p>
+            <p className="text-xs text-ink-faint mb-1">{t('preview')}</p>
             <p className="text-lg font-bold" style={{ color: previewPrimary }}>
               {org.name}
             </p>
-            <p className="text-xs text-ink-muted">Powered by Eduxellence Results</p>
+            <p className="text-xs text-ink-muted">{t('powered')}</p>
           </div>
         </div>
 
-        <button type="submit" className="btn-primary btn w-fit">Save branding</button>
+        <button type="submit" className="btn-primary btn w-fit">{t('save')}</button>
       </form>
     </div>
   )

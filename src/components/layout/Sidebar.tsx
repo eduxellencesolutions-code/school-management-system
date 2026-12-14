@@ -15,7 +15,7 @@ import {
   TicketIcon, LineChart, Receipt, FilePlus2, CreditCard,
   Menu, X, AlertCircle,
   Building2, Building, GraduationCap, Layers, BookMarked,
-  UserCog, CheckSquare, Workflow, Award,
+  UserCog, CheckSquare, Workflow, Award, MessageSquare,
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 
@@ -27,7 +27,7 @@ interface Props {
   permissions: string[]
 }
 
-type NavEntry = { key: string; href: string; icon: any }
+type NavEntry = { key: string; href: string; icon: any; label?: string }
 
 export default function Sidebar({ user, org, features, isSchoolAdmin, permissions }: Props) {
   const t = useTranslations('nav')
@@ -59,6 +59,17 @@ export default function Sidebar({ user, org, features, isSchoolAdmin, permission
   const orgType = org?.type ?? 'school'
   const isTertiary = orgType === 'university'
   const isCentre = orgType === 'centre'
+
+  const MESSAGING_ROLES = ['proprietor', 'admin', 'school_admin', 'principal']
+  const canMessage = !isSoloTeacher && !isTertiary && !isCentre && MESSAGING_ROLES.includes(String(user?.role))
+  const messagingNav: NavEntry[] = canMessage
+    ? [
+        { key: 'contacts', href: '/messaging/contacts', icon: MessageSquare, label: 'Contacts' },
+        { key: 'messagingWallet', href: '/messaging/wallet', icon: Wallet, label: 'Messaging wallet' },
+      ]
+    : []
+
+  const canManageAddons = !isSoloTeacher && !isTertiary && !isCentre && MESSAGING_ROLES.includes(String(user?.role))
 
   const planName = t.has(`plans.${plan}`) ? t(`plans.${plan}`) : plan
   const roleKey = user?.role ?? 'teacher'
@@ -125,7 +136,7 @@ export default function Sidebar({ user, org, features, isSchoolAdmin, permission
     { key: 'support', href: '/school-support', icon: TicketIcon },
   ]
 
-  const renderLink = ({ key, href, icon: Icon }: NavEntry) => {
+  const renderLink = ({ key, href, icon: Icon, label }: NavEntry) => {
     const active = pathname === href || pathname.startsWith(href + '/')
     return (
       <Link
@@ -140,7 +151,7 @@ export default function Sidebar({ user, org, features, isSchoolAdmin, permission
         )}
       >
         <Icon size={15} className="shrink-0" />
-        {t(`items.${key}`)}
+        {label ?? t(`items.${key}`)}
         {active && <ChevronRight size={12} className="ml-auto text-brand-400" />}
       </Link>
     )
@@ -206,7 +217,7 @@ export default function Sidebar({ user, org, features, isSchoolAdmin, permission
               </div>
               <div className="min-w-0">
                 <p className="text-xs font-semibold text-ink truncate">{org.name}</p>
-                <span className="badge badge-blue text-[10px]">{planName}</span>
+                {org.type !== 'school' && <span className="badge badge-blue text-[10px]">{planName}</span>}
               </div>
             </div>
           </div>
@@ -253,7 +264,17 @@ export default function Sidebar({ user, org, features, isSchoolAdmin, permission
             </div>
           )}
 
+          {messagingNav.length > 0 && (
+            <div className="flex flex-col gap-0.5">
+              <p className="px-3 pt-2 pb-1 text-[10px] font-semibold text-ink-faint uppercase tracking-wider">
+                Messaging
+              </p>
+              {messagingNav.map(renderLink)}
+            </div>
+          )}
+
           <div className="flex flex-col gap-0.5 mt-auto">
+            {canManageAddons && renderLink({ key: 'addons', href: '/settings/billing/addons', icon: CreditCard, label: 'Add-ons' })}
             {renderLink({ key: 'settings', href: '/settings', icon: Settings })}
           </div>
         </nav>

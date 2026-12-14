@@ -2,6 +2,7 @@ import { createServerClient } from '@supabase/ssr'
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { NAV_ITEMS } from '@/lib/auth/navConfig'
+import { getCustomDomainFallback, isCustomDomainHost } from '@/lib/domains/fallback'
 
 export async function middleware(request: NextRequest) {
   const hostname = request.headers.get('host') || ''
@@ -23,6 +24,17 @@ export async function middleware(request: NextRequest) {
 
   if (isPrefetch) {
     return response
+  }
+
+  if (!isAdminHost && !pathname.startsWith('/_next') && !pathname.startsWith('/api') && isCustomDomainHost(host)) {
+    const fallbackHost = await getCustomDomainFallback(host)
+    if (fallbackHost) {
+      const url = request.nextUrl.clone()
+      url.protocol = 'https:'
+      url.host = fallbackHost
+      url.port = ''
+      return NextResponse.redirect(url, 307)
+    }
   }
 
   if (

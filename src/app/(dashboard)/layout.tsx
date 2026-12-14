@@ -7,6 +7,7 @@ import { getSchoolPermissions } from '@/lib/auth/getSchoolPermissions'
 import GracePeriodBanner from '@/components/billing/GracePeriodBanner'
 import ExpiredBanner from '@/components/billing/ExpiredBanner'
 import ExpiringSoonBanner from '@/components/billing/ExpiringSoonBanner'
+import AddonExpiryBanner from '@/components/billing/AddonExpiryBanner'
 import NotificationBell from '@/components/notifications/NotificationBell'
 import RepresentativeBanner from '@/components/dashboard/RepresentativeBanner'
 import FoundingBanner from '@/components/founding-500/FoundingBanner'
@@ -112,6 +113,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
             {subState.isExpiringSoon && subState.daysUntilExpiry !== null && (
               <ExpiringSoonBanner daysUntilExpiry={subState.daysUntilExpiry} />
             )}
+            {org?.type === 'school' && <AddonExpiryBanner />}
           </div>
           {children}
         </div>

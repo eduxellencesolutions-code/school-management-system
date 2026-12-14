@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { useTranslations, useLocale } from "next-intl";
 import { Loader2, AlertCircle, CheckCircle2, Info, Download, Users, X } from "lucide-react";
-import { EXCLUDED_LABELS, ISSUE_LABELS } from "@/lib/billing/labels";
+import { labelText } from "@/lib/billing/labelText";
 import BillingQueryPanel from "@/components/billing/BillingQueryPanel";
 import PaymentReturnBanner from "@/components/billing/PaymentReturnBanner";
 
@@ -23,10 +24,13 @@ interface Summary {
 }
 interface StudentRow { admission_number: string; first_name: string; last_name: string; class: string }
 
-const fmt = (n: number, cur: string) =>
-  new Intl.NumberFormat(undefined, { style: "currency", currency: cur, maximumFractionDigits: 2 }).format(n);
+const fmt = (n: number, cur: string, locale?: string) =>
+  new Intl.NumberFormat(locale, { style: "currency", currency: cur, maximumFractionDigits: 2 }).format(n);
 
 export default function K12BillingPanel() {
+  const t = useTranslations("k12Bill");
+  const tl = useTranslations("billLabels");
+  const locale = useLocale();
   const [cycle, setCycle] = useState<Cycle>("termly");
   const [quote, setQuote] = useState<Quote | null>(null);
   const [founding, setFounding] = useState(false);
@@ -49,18 +53,18 @@ export default function K12BillingPanel() {
         body: JSON.stringify({ billingCycle: cycle }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.detail ?? data.error ?? "Failed to load quote");
+      if (!res.ok) throw new Error(data.detail ?? data.error ?? t("errLoadQuote"));
       setQuote(data.quote);
       setFounding(Boolean(data.founding_token));
       setSummary(data.summary ?? null);
       setTtl(data.invoice_ttl_hours ?? 24);
       setRecommended(data.recommended_gateway ?? null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Unknown error");
+      setError(e instanceof Error ? e.message : t("errUnknown"));
     } finally {
       setLoading(false);
     }
-  }, [cycle]);
+  }, [cycle, t]);
 
   useEffect(() => { loadQuote(); }, [loadQuote]);
 
@@ -70,10 +74,10 @@ export default function K12BillingPanel() {
     try {
       const res = await fetch("/api/billing/students");
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Could not load students");
+      if (!res.ok) throw new Error(data.error ?? t("errLoadStudents"));
       setRows(data.rows ?? []);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not load students");
+      setError(e instanceof Error ? e.message : t("errLoadStudents"));
     } finally {
       setListLoading(false);
     }
@@ -88,10 +92,10 @@ export default function K12BillingPanel() {
         body: JSON.stringify({ billingCycle: cycle, preferredGateway: gateway }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.detail ?? data.error ?? "Failed to create checkout");
+      if (!res.ok) throw new Error(data.detail ?? data.error ?? t("errCheckout"));
       window.location.href = data.checkout_url;
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Unknown error");
+      setError(e instanceof Error ? e.message : t("errUnknown"));
       setPaying(null);
     }
   }
@@ -102,7 +106,7 @@ export default function K12BillingPanel() {
   if (!quote) {
     return (
       <div className="max-w-2xl mx-auto p-6 bg-red-50 border border-red-200 rounded-lg text-sm text-red-800">
-        <AlertCircle className="w-5 h-5 inline mr-2" />{error ?? "Could not load pricing"}
+        <AlertCircle className="w-5 h-5 inline mr-2" />{error ?? t("errNoPricing")}
       </div>
     );
   }
@@ -114,24 +118,24 @@ export default function K12BillingPanel() {
 
   const gateways: { id: Gateway; label: string; description: string; amount: string }[] = [];
   if (cur === "NGN" && quote.local_amount) {
-    gateways.push({ id: "paystack", label: "Paystack", description: "Nigerian cards, bank transfer and USSD.", amount: fmt(quote.local_amount, "NGN") });
+    gateways.push({ id: "paystack", label: t("gw.paystack.name"), description: t("gw.paystack.desc"), amount: fmt(quote.local_amount, "NGN", locale) });
   }
   if (quote.local_amount) {
-    gateways.push({ id: "flutterwave", label: "Flutterwave", description: "Cards, bank transfer and mobile money where supported.", amount: fmt(quote.local_amount, cur) });
+    gateways.push({ id: "flutterwave", label: t("gw.flutterwave.name"), description: t("gw.flutterwave.desc"), amount: fmt(quote.local_amount, cur, locale) });
   }
-  gateways.push({ id: "polar", label: "Polar", description: "International cards, billed in US dollars.", amount: fmt(quote.total_usd, "USD") });
+  gateways.push({ id: "polar", label: t("gw.polar.name"), description: t("gw.polar.desc"), amount: fmt(quote.total_usd, "USD", locale) });
 
   return (
     <div className="max-w-4xl mx-auto p-6 space-y-6">
       <PaymentReturnBanner />
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Subscription & Billing</h1>
-        <p className="text-gray-600 mt-1">You pay only for active students. Payment is required only when you generate results.</p>
+        <h1 className="text-2xl font-bold text-gray-900">{t("title")}</h1>
+        <p className="text-gray-600 mt-1">{t("sub")}</p>
       </div>
 
       {founding && (
         <div className="bg-green-50 border border-green-200 rounded-lg p-4 text-sm text-green-900">
-          Founding 500 offer: you pay a ₦2,000 token for the current term. From the next term you pay by active students.
+          {t("foundingBanner", { tokenAmount: fmt(2000, "NGN", locale) })}
         </div>
       )}
 
@@ -142,35 +146,44 @@ export default function K12BillingPanel() {
       )}
 
       <section className="bg-white border border-gray-200 rounded-lg p-6 space-y-3">
-        <h2 className="font-semibold text-gray-900">Your students</h2>
+        <h2 className="font-semibold text-gray-900">{t("studentsHeading")}</h2>
         <button onClick={openList} className="text-left">
-          <span className="text-3xl font-bold text-blue-700 underline decoration-dotted">{quote.active_student_count}</span>
-          <span className="ml-2 text-sm text-gray-600">active students counted for billing (click to see who)</span>
+          <span className="text-3xl font-bold text-blue-700 underline decoration-dotted">{quote.active_student_count.toLocaleString(locale)}</span>
+          <span className="ml-2 text-sm text-gray-600">{t("activeStudentsLabel")}</span>
         </button>
         {summary && (
           <p className="text-sm text-gray-600">
-            {summary.total_records} total records. Not counted:{" "}
+            {t("totalRecords", { count: summary.total_records.toLocaleString(locale) })}{" "}
             {Object.keys(summary.excluded ?? {}).length === 0
-              ? "none"
-              : Object.entries(summary.excluded).map(([k, v]) => `${EXCLUDED_LABELS[k] ?? k.replace(/_/g, " ")} (${v})`).join(", ")}.
+              ? t("excludedNone")
+              : t("excludedList", {
+                  items: Object.entries(summary.excluded)
+                    .map(([k, v]) => `${labelText(tl, "excluded", k)} (${v})`)
+                    .join(", "),
+                })}
           </p>
         )}
         {summary?.blocking?.map((b, i) => (
           <div key={i} className="text-sm text-red-700">
             <AlertCircle className="w-4 h-4 inline mr-1" />
-            Fix before paying: {b.count ?? b.groups?.length} {ISSUE_LABELS[b.code] ?? b.code}.{" "}
-            <Link href="/students" className="underline">Review students</Link>
+            {t("blockingIssue", {
+              count: b.count ?? b.groups?.length ?? 0,
+              issue: labelText(tl, "issue", b.code),
+            })}{" "}
+            <Link href="/students" className="underline">{t("reviewStudents")}</Link>
           </div>
         ))}
         {summary?.warnings?.map((w, i) => (
-          <div key={i} className="text-xs text-amber-700">Note: {w.count} {ISSUE_LABELS[w.code] ?? w.code}.</div>
+          <div key={i} className="text-xs text-amber-700">
+            {t("warningIssue", { count: w.count ?? 0, issue: labelText(tl, "issue", w.code) })}
+          </div>
         ))}
         <div className="flex gap-3 pt-1">
           <a href="/api/billing/students?format=csv" className="inline-flex items-center gap-1 text-sm text-blue-700 underline">
-            <Download className="w-4 h-4" /> Download list (CSV)
+            <Download className="w-4 h-4" /> {t("downloadCsv")}
           </a>
           <button onClick={openList} className="inline-flex items-center gap-1 text-sm text-blue-700 underline">
-            <Users className="w-4 h-4" /> View list
+            <Users className="w-4 h-4" /> {t("viewList")}
           </button>
         </div>
       </section>
@@ -179,84 +192,120 @@ export default function K12BillingPanel() {
 
       <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 text-sm text-blue-900">
         <Info className="w-5 h-5 text-blue-600 inline mr-2" />
-        Price = the larger of the ${quote.minimum_usd.toFixed(2)} minimum and {quote.active_student_count} students × ${quote.rate_usd.toFixed(2)}.
+        {t("formulaNote", {
+          min: quote.minimum_usd.toFixed(2),
+          count: quote.active_student_count,
+          rate: quote.rate_usd.toFixed(2),
+        })}
       </div>
 
       <div className="flex gap-2">
         {(["termly", "annual"] as Cycle[]).map((c) => (
           <button key={c} onClick={() => setCycle(c)}
             className={`flex-1 px-4 py-3 rounded-lg font-medium ${cycle === c ? "bg-blue-600 text-white shadow-md" : "bg-gray-100 text-gray-700 hover:bg-gray-200"}`}>
-            <div>{c === "termly" ? "Termly" : `Annual (save ${Math.round(quote.annual_discount_pct * 100)}%)`}</div>
+            <div>{c === "termly" ? t("cycleTermly") : t("cycleAnnual", { pct: Math.round(quote.annual_discount_pct * 100) })}</div>
             <div className="text-xs font-normal opacity-90">
-              {c === "termly" ? `$${termlyAmount.toFixed(2)} per term` : `3 terms, ${Math.round(quote.annual_discount_pct * 100)}% off`}
+              {c === "termly"
+                ? t("perTermUsd", { amount: termlyAmount.toFixed(2) })
+                : t("threeTermsOff", { pct: Math.round(quote.annual_discount_pct * 100) })}
             </div>
           </button>
         ))}
       </div>
 
       <section className="bg-white border border-gray-200 rounded-lg p-6 space-y-2 text-sm">
-        <h2 className="font-semibold text-gray-900 mb-2">Breakdown</h2>
-        <div className="flex justify-between"><span className="text-gray-600">{quote.active_student_count} students × ${quote.rate_usd.toFixed(2)}</span><span>${(quote.active_student_count * quote.rate_usd).toFixed(2)}</span></div>
-        <div className="flex justify-between"><span className="text-gray-600">Minimum charge</span><span>${quote.minimum_usd.toFixed(2)}</span></div>
-        <div className="flex justify-between border-t pt-2"><span className="text-gray-600">{cycle === "annual" ? "3-term subtotal" : "Termly subtotal"}</span><span>${gross.toFixed(2)}</span></div>
+        <h2 className="font-semibold text-gray-900 mb-2">{t("breakdownHeading")}</h2>
+        <div className="flex justify-between">
+          <span className="text-gray-600">{t("lineStudentsRate", { count: quote.active_student_count, rate: quote.rate_usd.toFixed(2) })}</span>
+          <span>${(quote.active_student_count * quote.rate_usd).toFixed(2)}</span>
+        </div>
+        <div className="flex justify-between">
+          <span className="text-gray-600">{t("lineMinimum")}</span>
+          <span>${quote.minimum_usd.toFixed(2)}</span>
+        </div>
+        <div className="flex justify-between border-t pt-2">
+          <span className="text-gray-600">{cycle === "annual" ? t("subtotalAnnual") : t("subtotalTermly")}</span>
+          <span>${gross.toFixed(2)}</span>
+        </div>
         {quote.discount_usd > 0 && (
           <div className="flex justify-between text-green-600">
-            <span>{founding ? "Founding 500 first-term offer" : "Annual prepayment discount"}</span>
+            <span>{founding ? t("discountFounding") : t("discountAnnual")}</span>
             <span>-${quote.discount_usd.toFixed(2)}</span>
           </div>
         )}
-        <div className="flex justify-between border-t pt-2 text-base font-semibold"><span>Total (USD)</span><span>${quote.total_usd.toFixed(2)}</span></div>
+        <div className="flex justify-between border-t pt-2 text-base font-semibold">
+          <span>{t("totalUsd")}</span>
+          <span>${quote.total_usd.toFixed(2)}</span>
+        </div>
         {quote.fx_rate && quote.local_amount && (
           <div className="border-t pt-2 space-y-1">
-            <div className="flex justify-between text-blue-700 font-semibold"><span>Amount payable ({cur})</span><span>{fmt(quote.local_amount, cur)}</span></div>
-            <div className="text-xs text-gray-500">
-              Exchange rate: 1 USD = {quote.fx_rate.toLocaleString()} {cur}
-              {quote.fx_adjustment_pct > 0 ? ` (includes ${(quote.fx_adjustment_pct * 100).toFixed(2)}% adjustment)` : ""}
-              {quote.fx_source ? ` · Source: ${quote.fx_source}` : ""}
-              {quote.fx_retrieved_at ? ` · Retrieved: ${new Date(quote.fx_retrieved_at).toLocaleString()}` : ""}
+            <div className="flex justify-between text-blue-700 font-semibold">
+              <span>{t("amountPayable", { cur })}</span>
+              <span>{fmt(quote.local_amount, cur, locale)}</span>
             </div>
-            <div className="text-xs text-gray-500">When you confirm checkout, this amount is locked for {ttl} hours. After that a new invoice is generated at the then-current rate.</div>
+            <div className="text-xs text-gray-500">
+              {t("fxRate", { rate: quote.fx_rate.toLocaleString(locale), cur })}
+              {quote.fx_adjustment_pct > 0 ? ` ${t("fxAdj", { pct: (quote.fx_adjustment_pct * 100).toFixed(2) })}` : ""}
+              {quote.fx_source ? ` \u00b7 ${t("fxSource", { source: quote.fx_source })}` : ""}
+              {quote.fx_retrieved_at ? ` \u00b7 ${t("fxRetrieved", { time: new Date(quote.fx_retrieved_at).toLocaleString(locale) })}` : ""}
+            </div>
+            <div className="text-xs text-gray-500">{t("lockNote", { ttl })}</div>
           </div>
         )}
       </section>
 
       <section className="space-y-3">
-        <h2 className="font-semibold text-gray-900">Choose payment method</h2>
+        <h2 className="font-semibold text-gray-900">{t("chooseMethod")}</h2>
         {gateways.map((g) => (
           <button key={g.id} onClick={() => pay(g.id)} disabled={!canPay}
             className={`w-full flex items-center justify-between p-4 border-2 rounded-lg disabled:opacity-50 ${recommended === g.id ? "border-green-400 bg-green-50" : "border-gray-200 hover:border-blue-500"}`}>
             <div className="text-left">
-              <div className="font-medium text-gray-900">Pay with {g.label}{recommended === g.id ? " (recommended)" : ""}</div>
+              <div className="font-medium text-gray-900">
+                {t("payWith", { provider: g.label })}
+                {recommended === g.id ? ` ${t("recommended")}` : ""}
+              </div>
               <div className="text-xs text-gray-500">{g.description}</div>
             </div>
             <div className="text-right font-semibold text-gray-900">
               {g.amount}
-              <div className="text-xs font-normal text-gray-500">{paying === g.id ? "Creating checkout..." : ""}</div>
+              <div className="text-xs font-normal text-gray-500">{paying === g.id ? t("creatingCheckout") : ""}</div>
             </div>
           </button>
         ))}
       </section>
 
       <div className="flex items-center justify-center gap-6 text-xs text-gray-500 pt-4 border-t">
-        <span><CheckCircle2 className="w-4 h-4 text-green-600 inline mr-1" />Secure checkout</span>
-        <span><CheckCircle2 className="w-4 h-4 text-green-600 inline mr-1" />Price locked for {ttl} hours at checkout</span>
-        <span><CheckCircle2 className="w-4 h-4 text-green-600 inline mr-1" />No automatic renewals</span>
+        <span><CheckCircle2 className="w-4 h-4 text-green-600 inline mr-1" />{t("trustSecure")}</span>
+        <span><CheckCircle2 className="w-4 h-4 text-green-600 inline mr-1" />{t("trustLocked", { ttl })}</span>
+        <span><CheckCircle2 className="w-4 h-4 text-green-600 inline mr-1" />{t("trustNoAutoRenew")}</span>
       </div>
 
       {listOpen && (
         <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" onClick={() => setListOpen(false)}>
           <div className="bg-white rounded-lg max-w-3xl w-full max-h-[80vh] flex flex-col" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between p-4 border-b">
-              <h3 className="font-semibold">Students counted for billing ({rows.length || quote.active_student_count})</h3>
-              <button onClick={() => setListOpen(false)} aria-label="Close"><X className="w-5 h-5" /></button>
+              <h3 className="font-semibold">
+                {t("modalTitle", { count: rows.length || quote.active_student_count })}
+              </h3>
+              <button onClick={() => setListOpen(false)} aria-label={t("closeModal")}><X className="w-5 h-5" /></button>
             </div>
             <div className="overflow-auto p-4">
               {listLoading ? <Loader2 className="w-6 h-6 animate-spin mx-auto" /> : (
                 <table className="w-full text-sm">
-                  <thead><tr className="text-left text-gray-500"><th className="py-1">Admission no.</th><th>Name</th><th>Class</th></tr></thead>
+                  <thead>
+                    <tr className="text-left text-gray-500">
+                      <th className="py-1">{t("colAdmNo")}</th>
+                      <th>{t("colName")}</th>
+                      <th>{t("colClass")}</th>
+                    </tr>
+                  </thead>
                   <tbody>
                     {rows.map((r, i) => (
-                      <tr key={i} className="border-t"><td className="py-1">{r.admission_number}</td><td>{r.first_name} {r.last_name}</td><td>{r.class}</td></tr>
+                      <tr key={i} className="border-t">
+                        <td className="py-1">{r.admission_number}</td>
+                        <td>{r.first_name} {r.last_name}</td>
+                        <td>{r.class}</td>
+                      </tr>
                     ))}
                   </tbody>
                 </table>

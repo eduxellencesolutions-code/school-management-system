@@ -2,6 +2,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { useTranslations, useLocale } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { setInstitutionType, setGradingScale, setTertiaryPlan } from './actions'
 import { useSearchParams, useRouter } from 'next/navigation'
@@ -33,10 +34,10 @@ interface BillingEstimate {
   currency?: string
 }
 
-function displayCountry(code: string | null | undefined): string {
-  if (!code) return '—'
+function displayCountry(code: string | null | undefined, locale: string): string {
+  if (!code) return '\u2014'
   try {
-    const name = new Intl.DisplayNames(['en'], { type: 'region' }).of(code.toUpperCase())
+    const name = new Intl.DisplayNames([locale], { type: 'region' }).of(code.toUpperCase())
     return name && name !== code ? name : code
   } catch {
     return code
@@ -44,11 +45,15 @@ function displayCountry(code: string | null | undefined): string {
 }
 
 export default function InstitutionSettingsPage() {
+  const t = useTranslations('inst')
+  const locale = useLocale()
   const supabase = createClient()
   const router = useRouter()
   const searchParams = useSearchParams()
   const error = searchParams.get('error')
   const success = searchParams.get('success')
+
+  const show = (m: string) => (t.has(`msg.${m}`) ? t(`msg.${m}`) : decodeURIComponent(m))
 
   const [orgType, setOrgType] = useState<string>('school')
   const [activeScale, setActiveScale] = useState<any>(null)
@@ -166,86 +171,85 @@ export default function InstitutionSettingsPage() {
 
   const isTertiary = orgType === 'university'
   const money = (n: number | null | undefined, currency: string = billingEstimate?.currency ?? orgCurrency) => formatCurrency(n, currency)
-  const priceFor = (t: Tier) => tierPrices.find(p => p.tier_key === t.tier_key && p.currency === orgCurrency)?.price_per_student_per_term ?? null
-  const usdPriceFor = (t: Tier) => tierPrices.find(p => p.tier_key === t.tier_key && p.currency === 'USD')?.price_per_student_per_term ?? null
+  const priceFor = (tier: Tier) => tierPrices.find(p => p.tier_key === tier.tier_key && p.currency === orgCurrency)?.price_per_student_per_term ?? null
+  const usdPriceFor = (tier: Tier) => tierPrices.find(p => p.tier_key === tier.tier_key && p.currency === 'USD')?.price_per_student_per_term ?? null
   const shownRate = (base: number | null) =>
     base == null ? null
       : selectedBillingCycle === 'annual' ? (base * termsPerYear * (1 - discountRate)) : base
 
   return (
     <div className="max-w-lg">
-      <h1 className="page-title mb-1">Institution Settings</h1>
-      <p className="page-subtitle mb-6">Set your institution type and, for tertiary institutions, your grading scale and billing plan.</p>
+      <h1 className="page-title mb-1">{t('title')}</h1>
+      <p className="page-subtitle mb-6">{t('sub')}</p>
 
-      {error && <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-4"><p className="text-sm text-red-700">{decodeURIComponent(error)}</p></div>}
-      {success && <div className="bg-green-50 border border-green-200 rounded-lg p-4 mb-4"><p className="text-sm text-green-700">{decodeURIComponent(success)}</p></div>}
+      {error && <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-4"><p className="text-sm text-red-700">{show(error)}</p></div>}
+      {success && <div className="bg-green-50 border border-green-200 rounded-lg p-4 mb-4"><p className="text-sm text-green-700">{show(success)}</p></div>}
 
       <div className="card p-6 flex flex-col gap-4 mb-6">
-        <h2 className="font-semibold text-sm text-ink">Location</h2>
+        <h2 className="font-semibold text-sm text-ink">{t('location')}</h2>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
           <div>
-            <p className="text-xs text-ink-faint mb-0.5">Country</p>
-            <p className="text-ink">{displayCountry(location.country_code)}</p>
+            <p className="text-xs text-ink-faint mb-0.5">{t('country')}</p>
+            <p className="text-ink">{displayCountry(location.country_code, locale)}</p>
           </div>
           <div>
-            <p className="text-xs text-ink-faint mb-0.5">Region / State</p>
-            <p className="text-ink">{location.region_name ?? '—'}</p>
+            <p className="text-xs text-ink-faint mb-0.5">{t('region')}</p>
+            <p className="text-ink">{location.region_name ?? '\u2014'}</p>
           </div>
           <div>
-            <p className="text-xs text-ink-faint mb-0.5">City / Town</p>
-            <p className="text-ink">{location.city ?? '—'}</p>
+            <p className="text-xs text-ink-faint mb-0.5">{t('city')}</p>
+            <p className="text-ink">{location.city ?? '\u2014'}</p>
           </div>
         </div>
         <p className="text-xs text-ink-faint">
-          Location is set when the institution is registered. To correct it, contact support with the correct country, region and city.
+          {t('locHelp')}
         </p>
       </div>
 
       <form action={setInstitutionType} className="card p-6 flex flex-col gap-4 mb-6">
         <div>
-          <label className="block text-sm font-medium text-ink mb-1">Institution type</label>
+          <label className="block text-sm font-medium text-ink mb-1">{t('type')}</label>
           <select name="type" defaultValue={orgType} className="input">
-            <option value="school">Nursery, Primary & Secondary School</option>
-            <option value="university">University / Polytechnic / College</option>
-            <option value="centre">Tutorial Centre / Training Institute</option>
+            <option value="school">{t('typeSchool')}</option>
+            <option value="university">{t('typeUni')}</option>
+            <option value="centre">{t('typeCentre')}</option>
           </select>
         </div>
-        <button type="submit" className="btn-primary btn">Save institution type</button>
+        <button type="submit" className="btn-primary btn">{t('saveType')}</button>
       </form>
 
       {isTertiary && (
         <div className="card p-6 flex flex-col gap-4 mb-6">
           <div>
-            <p className="text-sm font-medium text-ink mb-1">Current grading scale</p>
+            <p className="text-sm font-medium text-ink mb-1">{t('scaleCurrent')}</p>
             {loading ? (
-              <p className="text-xs text-ink-faint">Loading…</p>
+              <p className="text-xs text-ink-faint">{t('loading')}</p>
             ) : activeScale ? (
-              <p className="text-sm text-ink-muted">{activeScale.scale_type} — max {activeScale.max_point}.00</p>
+              <p className="text-sm text-ink-muted">{t('scaleMax', { scale: activeScale.scale_type, max: activeScale.max_point })}</p>
             ) : (
-              <p className="text-xs text-ink-faint">No grading scale configured yet.</p>
+              <p className="text-xs text-ink-faint">{t('scaleNone')}</p>
             )}
           </div>
 
           <form action={setGradingScale} className="flex flex-col gap-3">
-            <label className="block text-sm font-medium text-ink mb-1">Select grading scale</label>
+            <label className="block text-sm font-medium text-ink mb-1">{t('scaleSelect')}</label>
             <div className="flex flex-col gap-2">
               <label className="flex items-center gap-2 text-sm">
                 <input type="radio" name="scale" value="4_point" defaultChecked={activeScale?.scale_type === 'tertiary_4_point'} />
-                4-Point Scale (common for Polytechnics / Colleges of Education)
+                {t('s4')}
               </label>
               <label className="flex items-center gap-2 text-sm">
                 <input type="radio" name="scale" value="5_point" defaultChecked={activeScale?.scale_type === 'tertiary_5_point'} />
-                5-Point Scale
+                {t('s5')}
               </label>
               <label className="flex items-center gap-2 text-sm">
                 <input type="radio" name="scale" value="7_point" defaultChecked={activeScale?.scale_type === 'tertiary_7_point'} />
-                7-Point Scale
+                {t('s7')}
               </label>
             </div>
-            <button type="submit" className="btn-primary btn w-fit">Apply grading scale</button>
+            <button type="submit" className="btn-primary btn w-fit">{t('applyScale')}</button>
             <p className="text-xs text-ink-faint">
-              Note: switching scales is blocked once results have been finalized in a session that's still open —
-              close the current session first. Historical results always keep the scale that was active when they were finalized.
+              {t('scaleNote')}
             </p>
           </form>
         </div>
@@ -254,24 +258,30 @@ export default function InstitutionSettingsPage() {
       {isTertiary && (
         <div className="card p-6 flex flex-col gap-4">
           <div>
-            <p className="text-sm font-medium text-ink mb-1">Billing plan</p>
+            <p className="text-sm font-medium text-ink mb-1">{t('billingPlan')}</p>
             {billingLoading ? (
-              <p className="text-xs text-ink-faint">Loading…</p>
+              <p className="text-xs text-ink-faint">{t('loading')}</p>
             ) : currentTierKey ? (
               <div className="flex flex-col gap-1">
                 <p className="text-sm text-ink-muted">
-                  {tiers.find(t => t.tier_key === currentTierKey)?.name ?? currentTierKey} · billed {currentBillingCycle}
+                  {t('billedAs', {
+                    plan: tiers.find(tier => tier.tier_key === currentTierKey)?.name ?? currentTierKey,
+                    cycle: t(currentBillingCycle === 'annual' ? 'annual' : 'termly'),
+                  })}
                 </p>
                 {billingEstimate && !billingEstimate.note && (
                   <div className="text-xs text-ink-muted bg-surface-50 rounded p-3 mt-1 flex flex-col gap-1">
-                    <span>{billingEstimate.student_count} active student{billingEstimate.student_count !== 1 ? 's' : ''} × {money(billingEstimate.price_per_student_per_term)}/term</span>
-                    <span>Termly amount: {money(billingEstimate.termly_amount)}</span>
+                    <span>{t('students', { count: billingEstimate.student_count, price: money(billingEstimate.price_per_student_per_term) })}</span>
+                    <span>{t('termlyAmount', { amount: money(billingEstimate.termly_amount) })}</span>
                     {billingEstimate.billing_cycle === 'annual' && (
                       <span>
-                        Annual (prepaid, {Math.round((billingEstimate.annual_discount_rate ?? 0) * 100)}% discount vs paying termly): {money(billingEstimate.annual_discounted_amount)}
+                        {t('annualAmount', {
+                          pct: Math.round((billingEstimate.annual_discount_rate ?? 0) * 100),
+                          amount: money(billingEstimate.annual_discounted_amount),
+                        })}
                       </span>
                     )}
-                    <span className="font-medium text-ink">Amount due this cycle: {money(billingEstimate.amount_due)}</span>
+                    <span className="font-medium text-ink">{t('due', { amount: money(billingEstimate.amount_due) })}</span>
                   </div>
                 )}
                 {billingEstimate?.note && (
@@ -286,7 +296,7 @@ export default function InstitutionSettingsPage() {
                 )}
               </div>
             ) : (
-              <p className="text-xs text-ink-faint">No billing plan set yet.</p>
+              <p className="text-xs text-ink-faint">{t('noPlan')}</p>
             )}
           </div>
 
@@ -303,32 +313,34 @@ export default function InstitutionSettingsPage() {
           )}
 
           <form action={setTertiaryPlan} className="flex flex-col gap-3">
-            <label className="block text-sm font-medium text-ink mb-1">Select plan</label>
+            <label className="block text-sm font-medium text-ink mb-1">{t('selectPlan')}</label>
             <div className="flex flex-col gap-2">
-              {tiers.map(t => (
-                <label key={t.tier_key} className="flex items-start gap-2 text-sm border border-surface-200 rounded-lg p-3 cursor-pointer hover:border-brand-300">
+              {tiers.map(tier => (
+                <label key={tier.tier_key} className="flex items-start gap-2 text-sm border border-surface-200 rounded-lg p-3 cursor-pointer hover:border-brand-300">
                   <input
                     type="radio"
                     name="tier_key"
-                    value={t.tier_key}
-                    checked={selectedTierKey === t.tier_key}
-                    onChange={() => setSelectedTierKey(t.tier_key)}
+                    value={tier.tier_key}
+                    checked={selectedTierKey === tier.tier_key}
+                    onChange={() => setSelectedTierKey(tier.tier_key)}
                     className="mt-0.5"
                   />
                   <span className="flex-1">
-                    <span className="font-medium text-ink block">{t.name}</span>
+                    <span className="font-medium text-ink block">{tier.name}</span>
                     <span className="text-xs text-ink-muted">
-                      {t.max_students ? `${t.min_students.toLocaleString()}–${t.max_students.toLocaleString()} students` : `${t.min_students.toLocaleString()}+ students`}
-                      {' · '}
-                      {t.is_custom ? 'Custom pricing, contact us'
+                      {tier.max_students
+                        ? t('range', { min: tier.min_students.toLocaleString(locale), max: tier.max_students.toLocaleString(locale) })
+                        : t('rangeOpen', { min: tier.min_students.toLocaleString(locale) })}
+                      {' \u00b7 '}
+                      {tier.is_custom ? t('custom')
                         : selectedBillingCycle === 'annual'
-                          ? `${money(shownRate(priceFor(t)))} / student / year (${Math.round(discountRate * 100)}% off ${termsPerYear} terms)`
-                          : `${money(priceFor(t))} / student / term`}
-                      {!t.is_custom && usdPriceFor(t) != null && (
+                          ? t('perYear', { price: money(shownRate(priceFor(tier))), pct: Math.round(discountRate * 100), terms: termsPerYear })
+                          : t('perTerm', { price: money(priceFor(tier)) })}
+                      {!tier.is_custom && usdPriceFor(tier) != null && (
                         <span className="block text-[11px] text-ink-faint">
                           {selectedBillingCycle === 'annual'
-                            ? `${money(shownRate(usdPriceFor(t)), 'USD')} / student / year`
-                            : `${money(usdPriceFor(t), 'USD')} / student / term`} for international institutions
+                            ? t('usdYear', { price: money(shownRate(usdPriceFor(tier)), 'USD') })
+                            : t('usdTerm', { price: money(usdPriceFor(tier), 'USD') })} for international institutions
                         </span>
                       )}
                     </span>
@@ -337,7 +349,7 @@ export default function InstitutionSettingsPage() {
               ))}
             </div>
 
-            <label className="block text-sm font-medium text-ink mb-1 mt-2">Billing cycle</label>
+            <label className="block text-sm font-medium text-ink mb-1 mt-2">{t('cycleLabel')}</label>
             <div className="flex gap-4">
               <label className="flex items-center gap-2 text-sm">
                 <input
@@ -345,7 +357,7 @@ export default function InstitutionSettingsPage() {
                   checked={selectedBillingCycle === 'termly'}
                   onChange={() => setSelectedBillingCycle('termly')}
                 />
-                Termly
+                {t('termly')}
               </label>
               <label className="flex items-center gap-2 text-sm">
                 <input
@@ -353,19 +365,19 @@ export default function InstitutionSettingsPage() {
                   checked={selectedBillingCycle === 'annual'}
                   onChange={() => setSelectedBillingCycle('annual')}
                 />
-                Annual (prepaid, discounted)
+                {t('annual')}
               </label>
             </div>
 
             <p className="text-xs text-ink-faint">
-              {usdEnabled ? 'Online payment in US dollars is available.' : 'Online payment is currently in Nigerian naira. US dollar prices are shown for reference. Contact us to pay in USD.'}
+              {usdEnabled ? t('usdOn') : t('usdOff')}
             </p>
 
             <button type="submit" className="btn-primary btn w-fit mt-2" disabled={!selectedTierKey}>
-              {currentTierKey ? 'Update billing plan' : 'Set billing plan'}
+              {currentTierKey ? t('update') : t('set')}
             </button>
             <p className="text-xs text-ink-faint">
-              Institutions with finalized results in an open session cannot switch to a different tier until that session is closed.
+              {t('tierNote')}
             </p>
           </form>
         </div>

@@ -303,7 +303,7 @@ export default async function ReportsPage() {
               <p className="font-semibold text-amber-900">Payment required to generate results</p>
               <p className="text-sm text-amber-800 mt-1">
                 You have <strong>{quote.active_student_count} active students</strong> this term.
-                Total: <strong>{quote.local_currency === 'NGN' ? 'â‚¦' : ''}{quote.local_amount?.toLocaleString()}</strong>
+                Total: <strong>{quote.local_currency === 'NGN' ? '₦' : ''}{quote.local_amount?.toLocaleString()}</strong>
               </p>
               <Link
                 href="/settings/billing/upgrade"

@@ -3,13 +3,15 @@
 import { useState, useRef, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import { useTranslations } from 'next-intl'
 import Papa from 'papaparse'
 import * as XLSX from 'xlsx'
 import toast from 'react-hot-toast'
 import { createClient } from '@/lib/supabase/client'
 import { generateLearnerCSVTemplate, cn } from '@/lib/utils'
+import { gateText } from '@/lib/subscription/gateText'
 import { Upload, Download, CheckCircle2, XCircle, AlertCircle, Loader2 } from 'lucide-react'
-import { importStudents } from '../actions'
+import { importStudents } from './actions'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 
 interface CSVRow {
@@ -63,6 +65,7 @@ function normalizeDate(value: unknown): string | null {
 
 export default function ImportStudentsPage() {
   const router = useRouter()
+  const tg = useTranslations('gate')
   const supabase = createClient()
   const fileInputRef = useRef<HTMLInputElement>(null)
 
@@ -211,7 +214,6 @@ export default function ImportStudentsPage() {
     if (file) handleFile(file)
   }
 
-  // ✅ UPDATED: Uses FormData to match the server action signature
   async function runImport() {
     if (!selectedGroup) { toast.error('Select a class first'); return }
     const validRows = parsed.filter(r => r._status === 'valid')
@@ -219,25 +221,17 @@ export default function ImportStudentsPage() {
 
     setImporting(true)
 
-    const formData = new FormData()
-    formData.append('group_id', selectedGroup)
-    formData.append('rows', JSON.stringify(validRows.map(r => ({
-      first_name: r.first_name,
-      last_name: r.last_name,
-      other_names: r.other_names,
-      admission_number: r.admission_number,
-      gender: r.gender,
-      date_of_birth: r.date_of_birth,
-      guardian_name: r.guardian_name,
-      guardian_phone: r.guardian_phone,
-      email: r.email,
-    }))))
-
-    const result = await importStudents(formData)
+    const result = await importStudents(
+      selectedGroup,
+      validRows.map(r => ({
+        first_name: r.first_name, last_name: r.last_name, other_names: r.other_names,
+        admission_number: r.admission_number, gender: r.gender, date_of_birth: r.date_of_birth,
+        guardian_name: r.guardian_name, guardian_phone: r.guardian_phone, email: r.email,
+      })),
+    )
     setImporting(false)
-
     if (!result.success) {
-      toast.error(result.message || 'Import failed')
+      toast.error(gateText(tg, result) || result.error || 'Import failed')
       return
     }
 

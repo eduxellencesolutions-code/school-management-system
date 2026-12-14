@@ -2,7 +2,7 @@ import { createClient as createJsClient } from "@supabase/supabase-js";
 import { createClient as createServerSupabase } from "@/lib/supabase/server";
 import { getAuthenticatedUser } from "@/lib/supabase/authHelpers";
 
-export const BILLING_ROLES = ["proprietor", "admin", "school_admin"];
+export const BILLING_ROLES = ["proprietor", "admin", "school_admin", "principal"];
 
 export async function getRequestUserId(request: Request): Promise<string | null> {
   const authHeader = request.headers.get("authorization") ?? "";

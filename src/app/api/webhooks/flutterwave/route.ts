@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { applyWebhookPayment } from "@/lib/billing/engine";
 import { verifyFlutterwaveSignature } from "@/lib/billing/flutterwave";
+import { isWalletTopupReference, confirmWalletTopup } from "@/lib/messaging/topup";
 
 export const runtime = "nodejs";
 
@@ -45,6 +46,18 @@ export async function POST(request: NextRequest) {
 
   try {
     if (event.event === "charge.completed" && event.data.status === "successful") {
+      if (isWalletTopupReference(event.data.tx_ref)) {
+        const topup = await confirmWalletTopup({
+          reference: event.data.tx_ref,
+          gateway: "flutterwave",
+          gatewayRef: String(event.data.id),
+          amount: event.data.amount,
+          currency: event.data.currency.toUpperCase(),
+        });
+        console.log("[flutterwave webhook] wallet top-up:", { reference: event.data.tx_ref, ok: topup.ok, duplicate: topup.duplicate, error: topup.error });
+        return NextResponse.json({ received: true });
+      }
+
       const result = await applyWebhookPayment({
         gateway: "flutterwave",
         eventId: `flw-${event.data.id}`,

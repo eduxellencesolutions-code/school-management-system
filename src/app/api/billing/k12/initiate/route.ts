@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getRequestUserId, getServiceClient } from "@/lib/auth/requestUser";
+import { getRequestUserId, getServiceClient, BILLING_ROLES } from "@/lib/auth/requestUser";
 import { createBillingSnapshot, chooseGateway } from "@/lib/billing/engine";
 import { createPolarCheckout } from "@/lib/billing/polar";
 import { paystackInitialize } from "@/lib/billing/paystack";
@@ -22,7 +22,7 @@ export async function POST(request: NextRequest) {
   if (!profile?.organization_id) {
     return NextResponse.json({ error: "User not linked to organization" }, { status: 400 });
   }
-  if (!["proprietor", "admin", "school_admin"].includes(profile.role)) {
+  if (!BILLING_ROLES.includes(profile.role)) {
     return NextResponse.json({ error: "Insufficient role" }, { status: 403 });
   }
   if ((profile.organization as any)?.type !== "school") {

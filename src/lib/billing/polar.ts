@@ -50,6 +50,7 @@ export async function createPolarCheckout(
     products: [input.productId],
     external_customer_id: input.organizationId,
     success_url: input.successUrl,
+    allow_discount_codes: false,
     prices: {
       [input.productId]: [
         {
