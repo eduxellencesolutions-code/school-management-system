@@ -29,3 +29,62 @@ export function analyseSms(text: string): SmsAnalysis {
   const single = len <= 70
   return { encoding: 'unicode', segmentType: 'unicode', units: len, perPart: single ? 70 : 67, segments: Math.max(1, single ? 1 : Math.ceil(len / 67)) }
 }
+
+// ---- Merge fields -------------------------------------------------------
+export const MERGE_FIELDS = [
+  { token: 'parent_name', label: 'Parent name' },
+  { token: 'school_name', label: 'School name' },
+  { token: 'student_name', label: 'Student name' },
+  { token: 'class', label: 'Class' },
+] as const
+
+const KNOWN = new Set<string>(MERGE_FIELDS.map((f) => f.token))
+const TOKEN_RE = /\{([a-zA-Z_]+)\}/g
+
+export function findUnknownFields(template: string, allowed?: readonly string[]): string[] {
+  const known = allowed ? new Set<string>(allowed) : KNOWN
+  const bad = new Set<string>()
+  for (const m of template.matchAll(TOKEN_RE)) if (!known.has(m[1].toLowerCase())) bad.add(m[1])
+  return Array.from(bad)
+}
+
+export function renderTemplate(
+  template: string,
+  vars: Record<string, string | undefined | null>,
+  allowed?: readonly string[],
+): { text: string; missing: string[] } {
+  const known = allowed ? new Set<string>(allowed) : KNOWN
+  const missing: string[] = []
+  const text = template.replace(TOKEN_RE, (whole, name: string) => {
+    const key = name.toLowerCase()
+    if (!known.has(key)) return whole
+    const v = (vars[key] ?? '').toString().trim()
+    if (!v) { missing.push(key); return whole }
+    return v
+  })
+  return { text, missing }
+}
+
+export interface RecipientLearner { id?: string; n: string; g: string | null; gn: string | null }
+
+export function joinNames(list: string[]): string {
+  const items = Array.from(new Set(list.map((x) => x.trim()).filter(Boolean)))
+  if (items.length <= 1) return items[0] ?? ''
+  return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`
+}
+
+// groupIds: when sending to chosen classes, only those classes' students are named.
+export function mergeVars(
+  r: { name: string; learners: RecipientLearner[] },
+  groupIds: string[] | null,
+  schoolName: string,
+): Record<string, string> {
+  const set = groupIds ? new Set(groupIds) : null
+  const ls = set ? r.learners.filter((l) => l.g && set.has(l.g)) : r.learners
+  return {
+    parent_name: r.name,
+    school_name: schoolName,
+    student_name: joinNames(ls.map((l) => l.n)),
+    class: joinNames(ls.map((l) => l.gn ?? '')),
+  }
+}

@@ -15,7 +15,7 @@ import {
   TicketIcon, LineChart, Receipt, FilePlus2, CreditCard,
   Menu, X, AlertCircle,
   Building2, Building, GraduationCap, Layers, BookMarked,
-  UserCog, CheckSquare, Workflow, Award, MessageSquare,
+  UserCog, CheckSquare, Workflow, Award, MessageSquare, History, Bell,
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 
@@ -65,6 +65,8 @@ export default function Sidebar({ user, org, features, isSchoolAdmin, permission
   const messagingNav: NavEntry[] = canMessage
     ? [
         { key: 'messagingSend', href: '/messaging/send', icon: Megaphone, label: 'Send message' },
+        { key: 'messagingHistory', href: '/messaging/history', icon: History, label: 'Message history' },
+        { key: 'messagingAutomations', href: '/messaging/automations', icon: Bell, label: 'Automatic messages' },
         { key: 'contacts', href: '/messaging/contacts', icon: MessageSquare, label: 'Contacts' },
         { key: 'messagingWallet', href: '/messaging/wallet', icon: Wallet, label: 'Messaging wallet' },
       ]

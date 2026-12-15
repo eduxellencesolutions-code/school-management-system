@@ -4,12 +4,14 @@ import { createHash } from 'node:crypto'
 import { requireMessagingAdmin } from '@/lib/messaging/access'
 import { messagingAdminClient } from '@/lib/messaging/admin'
 import { getUsdToNgn } from '@/lib/messaging/fx'
-import { analyseSms, MAX_SEGMENTS } from '@/lib/messaging/sms'
+import { analyseSms, findUnknownFields, MAX_SEGMENTS, MERGE_FIELDS, mergeVars, renderTemplate } from '@/lib/messaging/sms'
+import { loadRecipients } from '@/lib/messaging/recipients'
 import { twilioConfigured } from '@/lib/messaging/providers/twilio'
 import { nigeriaRouteReady } from '@/lib/messaging/dispatch'
 
 const PURPOSES = ['academic', 'administrative', 'fee_reminder', 'emergency', 'marketing', 'general']
 const MAX_RECIPIENTS = 500
+const DAILY_LIMIT = Math.max(1, Number.parseInt(process.env.MESSAGING_DAILY_LIMIT_PER_USER ?? '1000', 10) || 1000)
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 export type QueueResult = {
@@ -26,8 +28,9 @@ export async function queueMessages(input: {
   batchId: string
   body: string
   purpose: string
+  mode: 'all' | 'selected' | 'groups'
   contactIds: string[]
-  allActive: boolean
+  groupIds: string[]
 }): Promise<QueueResult> {
   const fail = (error: string): QueueResult => ({ ok: false, error, queued: 0, duplicates: 0, failures: {}, chargedNgn: 0, balanceNgn: null })
 
@@ -35,47 +38,77 @@ export async function queueMessages(input: {
 
   if (!twilioConfigured()) return fail('Messaging is not connected yet. Please try again later.')
 
-  const body = String(input.body ?? '').replace(/\r\n/g, '\n').trim()
-  if (!body) return fail('Write a message first.')
+  const template = String(input.body ?? '').replace(/\r\n/g, '\n').trim()
+  if (!template) return fail('Write a message first.')
   if (!PURPOSES.includes(input.purpose)) return fail('Choose what this message is for.')
   if (!UUID.test(String(input.batchId))) return fail('Please refresh the page and try again.')
 
-  const sms = analyseSms(body)
-  if (sms.segments > MAX_SEGMENTS) return fail(`That message is too long (${sms.segments} parts). Keep it to ${MAX_SEGMENTS} parts or fewer.`)
+  const unknown = findUnknownFields(template)
+  if (unknown.length) {
+    return fail(`Unknown field ${unknown.map((u) => `{${u}}`).join(', ')}. You can use ${MERGE_FIELDS.map((f) => `{${f.token}}`).join(', ')}.`)
+  }
 
   const rate = await getUsdToNgn()
   if (!rate) return fail('The exchange rate is unavailable right now. Please try again shortly.')
 
-  let query = supabase.from('contacts').select('id, phone_e164').eq('organization_id', orgId).eq('is_active', true)
-  if (!input.allActive) {
-    const ids = Array.from(new Set((input.contactIds ?? []).filter((x) => UUID.test(String(x))))).slice(0, MAX_RECIPIENTS + 1)
-    if (ids.length === 0) return fail('Choose at least one contact.')
-    query = query.in('id', ids)
-  }
-  const { data: contacts, error } = await query.limit(MAX_RECIPIENTS + 1)
-  if (error) return fail('Could not load your contacts.')
-
-  const list = (contacts ?? []) as { id: string; phone_e164: string }[]
-  if (list.length === 0) return fail('No matching contacts.')
-  if (list.length > MAX_RECIPIENTS) return fail(`You can send to up to ${MAX_RECIPIENTS} contacts at a time.`)
-
-  const bodyKey = createHash('sha1').update(`${input.purpose}|${body}`).digest('hex').slice(0, 10)
-  const ngReady = nigeriaRouteReady()
   const admin: any = messagingAdminClient()
+  const clean = (xs: string[]) => Array.from(new Set((xs ?? []).filter((x) => UUID.test(String(x))))).slice(0, 1000)
 
+  let groupIds: string[] | null = null
+  let contactIds: string[] | null = null
+  if (input.mode === 'groups') {
+    groupIds = clean(input.groupIds)
+    if (groupIds.length === 0) return fail('Choose at least one class.')
+    await admin.rpc('sync_contacts_from_learners', { p_org: orgId }) // make sure new guardians are saved as contacts
+  } else if (input.mode === 'selected') {
+    contactIds = clean(input.contactIds)
+    if (contactIds.length === 0) return fail('Choose at least one contact.')
+  } else if (input.mode !== 'all') {
+    return fail('Choose who should receive the message.')
+  }
+
+  const loaded = await loadRecipients(orgId, { contactIds, groupIds, limit: MAX_RECIPIENTS + 1 })
+  if (loaded.error) return fail('Could not load your contacts.')
+  const list = loaded.rows
+  if (list.length === 0) return fail('No matching contacts.')
+  if (list.length > MAX_RECIPIENTS) return fail(`You can send to up to ${MAX_RECIPIENTS} contacts at a time. Choose fewer classes or contacts.`)
+
+  // Per-user safety limit over the last 24 hours.
+  const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString()
+  const { count: sentToday } = await (supabase as any)
+    .from('messages')
+    .select('id', { count: 'exact', head: true })
+    .eq('organization_id', orgId)
+    .eq('created_by', userId)
+    .gte('created_at', since)
+  if ((sentToday ?? 0) + list.length > DAILY_LIMIT) {
+    return fail(`Daily sending limit reached (${DAILY_LIMIT} messages per person per day). You have sent ${sentToday ?? 0} in the last 24 hours.`)
+  }
+
+  const { data: org } = await (supabase as any).from('organizations').select('name, school_name').eq('id', orgId).maybeSingle()
+  const schoolName = String(org?.school_name || org?.name || '').trim()
+
+  const bodyKey = createHash('sha1').update(`${input.purpose}|${template}`).digest('hex').slice(0, 10)
+  const ngReady = nigeriaRouteReady()
   const out: QueueResult = { ok: true, queued: 0, duplicates: 0, failures: {}, chargedNgn: 0, balanceNgn: null }
   const bump = (k: string) => { out.failures[k] = (out.failures[k] ?? 0) + 1 }
 
   for (let i = 0; i < list.length; i += 10) {
     await Promise.all(
       list.slice(i, i + 10).map(async (c) => {
-        if (c.phone_e164.startsWith('+234') && !ngReady) { bump('nigeria_route_unavailable'); return }
+        if (c.phone.startsWith('+234') && !ngReady) { bump('nigeria_route_unavailable'); return }
+
+        const { text, missing } = renderTemplate(template, mergeVars(c, groupIds, schoolName))
+        if (missing.length) { bump('missing_merge_data'); return }
+        const sms = analyseSms(text)
+        if (sms.segments > MAX_SEGMENTS) { bump('too_long'); return }
+
         const { data, error: rpcErr } = await admin.rpc('queue_message', {
           p_org: orgId,
           p_user: userId,
           p_channel: 'sms',
           p_contact_id: c.id,
-          p_body: body,
+          p_body: text,
           p_purpose: input.purpose,
           p_segment_type: sms.segmentType,
           p_segments: sms.segments,

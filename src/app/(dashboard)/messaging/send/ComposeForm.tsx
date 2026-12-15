@@ -1,18 +1,22 @@
 'use client'
 
-import { useMemo, useState } from 'react'
-import { analyseSms, MAX_SEGMENTS } from '@/lib/messaging/sms'
+import { useMemo, useRef, useState } from 'react'
+import { analyseSms, findUnknownFields, MAX_SEGMENTS, MERGE_FIELDS, mergeVars, renderTemplate } from '@/lib/messaging/sms'
+import type { RecipientLearner } from '@/lib/messaging/sms'
 import { queueMessages } from './actions'
 import type { QueueResult } from './actions'
 
-interface Contact { id: string; name: string; phone: string; type: string }
+interface Contact { id: string; name: string; phone: string; learners: RecipientLearner[] }
+interface Group { id: string; name: string; code: string | null; learners: number; guardians: number }
 interface Prices { standard?: number; unicode?: number }
 interface Props {
   contacts: Contact[]
+  groups: Group[]
   balance: number
   rate: number | null
   prices: { ng: Prices; intl: Prices }
   batchId: string
+  schoolName: string
   ready: boolean
   nigeriaReady: boolean
 }
@@ -36,6 +40,8 @@ const REASONS: Record<string, string> = {
   nigeria_route_unavailable: 'Nigerian numbers are not connected yet',
   fx_unavailable: 'exchange rate unavailable',
   wallet_error: 'a wallet error',
+  missing_merge_data: 'a field such as the school name was empty',
+  too_long: 'the personalised message became too long',
 }
 
 function newBatchId(): string {
@@ -48,10 +54,11 @@ function newBatchId(): string {
 
 const naira = (n: number) => new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', maximumFractionDigits: 0 }).format(n)
 
-export default function ComposeForm({ contacts, balance, rate, prices, batchId: initialBatch, ready, nigeriaReady }: Props) {
+export default function ComposeForm({ contacts, groups, balance, rate, prices, batchId: initialBatch, schoolName, ready, nigeriaReady }: Props) {
   const [body, setBody] = useState('')
   const [purpose, setPurpose] = useState('academic')
-  const [mode, setMode] = useState<'all' | 'selected'>('selected')
+  const [mode, setMode] = useState<'all' | 'selected' | 'groups'>(groups.length ? 'groups' : 'selected')
+  const [pickedGroups, setPickedGroups] = useState<Set<string>>(new Set())
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [filter, setFilter] = useState('')
   const [batchId, setBatchId] = useState(initialBatch)
@@ -61,26 +68,58 @@ export default function ComposeForm({ contacts, balance, rate, prices, batchId: 
   const [error, setError] = useState<string | null>(null)
   const [waiting, setWaiting] = useState(0)
 
-  const analysis = useMemo(() => analyseSms(body), [body])
-  const recipients = mode === 'all' ? contacts : contacts.filter((c) => selected.has(c.id))
+  const area = useRef<HTMLTextAreaElement>(null)
+  const groupIds = useMemo(() => Array.from(pickedGroups), [pickedGroups])
+  const recipients = useMemo(() => {
+    if (mode === 'all') return contacts
+    if (mode === 'selected') return contacts.filter((c) => selected.has(c.id))
+    return contacts.filter((c) => c.learners.some((l) => l.g && pickedGroups.has(l.g)))
+  }, [mode, contacts, selected, pickedGroups])
+  const activeGroups = mode === 'groups' ? groupIds : null
+  const unknown = useMemo(() => findUnknownFields(body), [body])
+
+  const rendered = useMemo(
+    () => recipients.map((c) => {
+      const r = renderTemplate(body, mergeVars(c, activeGroups, schoolName))
+      return { c, ...r, a: analyseSms(r.text) }
+    }),
+    [recipients, body, schoolName, activeGroups],
+  )
+  const sample = rendered[0] ?? (() => {
+    const r = renderTemplate(body, { parent_name: 'Mrs Adeyemi', school_name: schoolName || 'Your School', student_name: 'Ada Okafor', class: 'JSS 1A' })
+    return { c: null, ...r, a: analyseSms(r.text) }
+  })()
+  const analysis = rendered.length ? rendered.reduce((m, r) => (r.a.segments > m.segments ? r.a : m), rendered[0].a) : sample.a
+  const missingCount = rendered.filter((r) => r.missing.length > 0).length
+
+  function insertToken(token: string) {
+    const el = area.current
+    const text = `{${token}}`
+    if (!el) { setBody((b) => b + text); return }
+    const start = el.selectionStart ?? body.length
+    const end = el.selectionEnd ?? body.length
+    setBody(body.slice(0, start) + text + body.slice(end))
+    requestAnimationFrame(() => { el.focus(); el.setSelectionRange(start + text.length, start + text.length) })
+  }
 
   const estimate = useMemo(() => {
     if (!rate) return null
     let total = 0
     let unpriced = 0
-    for (const c of recipients) {
-      const set = c.phone.startsWith('+234') ? prices.ng : prices.intl
-      const unit = set[analysis.segmentType]
+    for (const r of rendered) {
+      const set = r.c.phone.startsWith('+234') ? prices.ng : prices.intl
+      const unit = set[r.a.segmentType]
       if (!unit) { unpriced++; continue }
-      total += Math.ceil(unit * analysis.segments * rate)
+      total += Math.ceil(unit * r.a.segments * rate)
     }
     return { total, unpriced }
-  }, [recipients, rate, prices, analysis])
+  }, [rendered, rate, prices])
 
   const shown = contacts.filter((c) => !filter || c.name.toLowerCase().includes(filter.toLowerCase()) || c.phone.includes(filter))
-  const tooLong = analysis.segments > MAX_SEGMENTS
+  const tooLong = analysis.segments > MAX_SEGMENTS || (rendered.length > 0 && rendered.some((r) => r.a.segments > MAX_SEGMENTS))
   const short = estimate ? estimate.total > balance : false
-  const canSend = ready && !busy && body.trim().length > 0 && recipients.length > 0 && !tooLong && !!rate
+  const tooMany = recipients.length > 500
+  const canSend = ready && !busy && !tooMany && body.trim().length > 0 && recipients.length > 0 && !tooLong && unknown.length === 0 && !!rate
 
   function toggle(id: string) {
     setSelected((prev) => {
@@ -102,13 +141,13 @@ export default function ComposeForm({ contacts, balance, rate, prices, batchId: 
     setProgress('Preparing your messages…')
 
     try {
-      const queued = await queueMessages({ batchId, body, purpose, contactIds: Array.from(selected), allActive: mode === 'all' })
+      const queued = await queueMessages({ batchId, body, purpose, mode, contactIds: Array.from(selected), groupIds })
       setResult(queued)
       if (!queued.ok) { setError(queued.error ?? 'Could not queue the messages.'); setBusy(false); setProgress(null); return }
 
       let rounds = 0
       let remaining = queued.queued
-      while (remaining > 0 && rounds < 60) {
+      while (remaining > 0 && rounds < 120) {
         setProgress(`Sending… ${remaining} to go`)
         const res = await fetch('/api/messaging/dispatch', { method: 'POST' })
         const data = await res.json().catch(() => ({}))
@@ -148,7 +187,14 @@ export default function ComposeForm({ contacts, balance, rate, prices, batchId: 
           <p className="text-xs text-ink-faint">{PURPOSES.find((p) => p.value === purpose)?.note}</p>
 
           <label className="block text-sm font-medium text-ink pt-1">Message</label>
+          <div className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
+            <span>Insert:</span>
+            {MERGE_FIELDS.map((f) => (
+              <button key={f.token} type="button" onClick={() => insertToken(f.token)} className="rounded border border-surface-200 px-2 py-0.5 hover:bg-surface-50">{f.label}</button>
+            ))}
+          </div>
           <textarea
+            ref={area}
             value={body}
             onChange={(e) => setBody(e.target.value)}
             rows={5}
@@ -161,16 +207,49 @@ export default function ComposeForm({ contacts, balance, rate, prices, batchId: 
             {analysis.encoding === 'unicode' ? ' · special characters make each part shorter (70 characters)' : ''}
             {tooLong ? ` · too long, the limit is ${MAX_SEGMENTS} parts` : ''}
           </p>
+          {unknown.length > 0 && <p className="text-xs text-red-600">Unknown field {unknown.map((u) => `{${u}}`).join(', ')}. Use the Insert buttons.</p>}
+          {missingCount > 0 && <p className="text-xs text-amber-700">{missingCount} contact{missingCount === 1 ? ' has' : 's have'} no value for a field you used and will be skipped.</p>}
+          {body.trim() && (
+            <div className="rounded bg-surface-50 border border-surface-200 p-2 text-sm text-ink-muted">
+              <p className="text-xs text-ink-faint mb-1">Preview{sample.c ? ` for ${sample.c.name}` : ''}</p>
+              <p className="whitespace-pre-wrap">{sample.text}</p>
+            </div>
+          )}
         </div>
 
         <div className="card p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-semibold text-ink">Who should receive it?</h2>
-            <div className="flex gap-3 text-sm">
+            <div className="flex flex-wrap gap-3 text-sm">
+              <label className="flex items-center gap-1"><input type="radio" checked={mode === 'groups'} onChange={() => setMode('groups')} /> Classes</label>
               <label className="flex items-center gap-1"><input type="radio" checked={mode === 'selected'} onChange={() => setMode('selected')} /> Choose contacts</label>
-              <label className="flex items-center gap-1"><input type="radio" checked={mode === 'all'} onChange={() => setMode('all')} /> All {contacts.length} active contacts</label>
+              <label className="flex items-center gap-1"><input type="radio" checked={mode === 'all'} onChange={() => setMode('all')} /> All {contacts.length} contacts</label>
             </div>
           </div>
+          {mode === 'groups' && (
+            <>
+              {groups.length === 0 && <p className="text-sm text-ink-faint">No classes found.</p>}
+              <div className="flex gap-3 text-xs">
+                <button type="button" className="underline" onClick={() => setPickedGroups(new Set(groups.filter((g) => g.guardians > 0).map((g) => g.id)))}>Select all classes</button>
+                <button type="button" className="underline" onClick={() => setPickedGroups(new Set())}>Clear</button>
+              </div>
+              <div className="max-h-72 overflow-y-auto border border-surface-200 rounded divide-y divide-surface-100">
+                {groups.map((g) => (
+                  <label key={g.id} className={`flex items-center gap-3 px-3 py-2 text-sm ${g.guardians ? 'cursor-pointer hover:bg-surface-50' : 'opacity-50'}`}>
+                    <input
+                      type="checkbox"
+                      disabled={!g.guardians}
+                      checked={pickedGroups.has(g.id)}
+                      onChange={() => setPickedGroups((prev) => { const n = new Set(prev); if (n.has(g.id)) n.delete(g.id); else n.add(g.id); return n })}
+                    />
+                    <span className="flex-1">{g.name}{g.code ? ` (${g.code})` : ''}</span>
+                    <span className="text-xs text-ink-faint">{g.learners} learner{g.learners === 1 ? '' : 's'} · {g.guardians} guardian number{g.guardians === 1 ? '' : 's'}</span>
+                  </label>
+                ))}
+              </div>
+              <p className="text-xs text-ink-faint">Each parent receives one message, even with several children in the chosen classes. Guardians with no valid phone number are left out.</p>
+            </>
+          )}
           {mode === 'selected' && (
             <>
               <div className="flex gap-2">
@@ -180,7 +259,7 @@ export default function ComposeForm({ contacts, balance, rate, prices, batchId: 
               </div>
               <div className="max-h-72 overflow-y-auto border border-surface-200 rounded divide-y divide-surface-100">
                 {shown.length === 0 && <p className="p-3 text-sm text-ink-faint">No contacts found. Add contacts first.</p>}
-                {shown.map((c) => (
+                {shown.slice(0, 500).map((c) => (
                   <label key={c.id} className="flex items-center gap-3 px-3 py-2 text-sm cursor-pointer hover:bg-surface-50">
                     <input type="checkbox" checked={selected.has(c.id)} onChange={() => toggle(c.id)} />
                     <span className="flex-1">{c.name}</span>
@@ -190,6 +269,7 @@ export default function ComposeForm({ contacts, balance, rate, prices, batchId: 
               </div>
             </>
           )}
+          {tooMany && <p className="text-xs text-red-600">That is {recipients.length} contacts. You can send to 500 at a time, so choose fewer classes or contacts.</p>}
         </div>
       </div>
 
@@ -197,7 +277,7 @@ export default function ComposeForm({ contacts, balance, rate, prices, batchId: 
         <div className="card p-4 space-y-2">
           <h2 className="text-sm font-semibold text-ink">Summary</h2>
           <p className="text-sm text-ink-muted">Recipients: <strong>{recipients.length}</strong></p>
-          <p className="text-sm text-ink-muted">Parts per contact: <strong>{analysis.segments}</strong></p>
+          <p className="text-sm text-ink-muted">Parts per contact: <strong>{analysis.segments}</strong>{recipients.length > 1 ? ' (longest)' : ''}</p>
           <p className="text-sm text-ink-muted">Estimated cost: <strong>{estimate ? naira(estimate.total) : 'unavailable'}</strong></p>
           {estimate && estimate.unpriced > 0 && <p className="text-xs text-amber-700">{estimate.unpriced} recipient{estimate.unpriced === 1 ? ' has' : 's have'} no price (country not supported yet) and will be skipped.</p>}
           <p className="text-sm text-ink-muted">Wallet balance: <strong>{naira(balance)}</strong></p>

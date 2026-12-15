@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import { Inter, JetBrains_Mono } from 'next/font/google'
+import Script from 'next/script'
 import { Toaster } from 'react-hot-toast'
 import { NextIntlClientProvider } from 'next-intl'
 import { getLocale, getMessages } from 'next-intl/server'
@@ -123,6 +124,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             success: { iconTheme: { primary: '#22c55e', secondary: '#fff' } },
             error:   { iconTheme: { primary: '#ef4444', secondary: '#fff' } },
           }}
+        />
+        <Script
+          id="hs-script-loader"
+          src="https://js-eu1.hs-scripts.com/149783007.js"
+          strategy="afterInteractive"
         />
       </body>
     </html>
