@@ -2755,7 +2755,9 @@
     "permissions": "Permisos",
     "assignStaff": "Asignar al personal",
     "remove": "Quitar",
-    "assign": "Asignar"
+    "assign": "Asignar",
+    "suggested": "Sugerido",
+    "meta": "{desc} · {staff, plural, =0 {sin personal} one {# miembro del personal} other {# miembros del personal}} · {perms, plural, =0 {sin permisos} one {# permiso} other {# permisos}}"
   },
   "support": {
     "title": "Centro de soporte",
@@ -2778,6 +2780,8 @@
     "createNew": "Crear un nuevo ticket",
     "reply": "Responder",
     "sending": "Enviando…",
-    "send": "Enviar"
+    "send": "Enviar",
+    "linked": "Este ticket está vinculado a su cuenta y es visible para el equipo de soporte de Eduxellence.",
+    "closedPrompt": "Este ticket está cerrado. Cree un nuevo ticket si necesita más ayuda."
   }
 }

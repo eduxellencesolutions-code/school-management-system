@@ -47,6 +47,10 @@
     {
       "path": "/api/cron/domain-health",
       "schedule": "0 5 * * *"
+    },
+    {
+      "path": "/api/cron/dispatch-messages",
+      "schedule": "0 8 * * *"
     }
   ]
 }

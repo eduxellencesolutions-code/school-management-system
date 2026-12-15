@@ -2755,7 +2755,9 @@
     "permissions": "Permissions",
     "assignStaff": "Attribuer au personnel",
     "remove": "Retirer",
-    "assign": "Attribuer"
+    "assign": "Attribuer",
+    "suggested": "Suggéré",
+    "meta": "{desc} · {staff, plural, =0 {aucun membre du personnel} one {# membre du personnel} other {# membres du personnel}} · {perms, plural, =0 {aucune permission} one {# permission} other {# permissions}}"
   },
   "support": {
     "title": "Centre d'assistance",
@@ -2778,6 +2780,8 @@
     "createNew": "Créer un nouveau ticket",
     "reply": "Répondre",
     "sending": "Envoi…",
-    "send": "Envoyer"
+    "send": "Envoyer",
+    "linked": "Ce ticket est lié à votre compte et visible par l'équipe d'assistance Eduxellence.",
+    "closedPrompt": "Ce ticket est clos. Créez un nouveau ticket si vous avez besoin d'aide supplémentaire."
   }
 }

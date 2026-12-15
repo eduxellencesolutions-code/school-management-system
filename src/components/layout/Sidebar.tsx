@@ -64,6 +64,7 @@ export default function Sidebar({ user, org, features, isSchoolAdmin, permission
   const canMessage = !isSoloTeacher && !isTertiary && !isCentre && MESSAGING_ROLES.includes(String(user?.role))
   const messagingNav: NavEntry[] = canMessage
     ? [
+        { key: 'messagingSend', href: '/messaging/send', icon: Megaphone, label: 'Send message' },
         { key: 'contacts', href: '/messaging/contacts', icon: MessageSquare, label: 'Contacts' },
         { key: 'messagingWallet', href: '/messaging/wallet', icon: Wallet, label: 'Messaging wallet' },
       ]

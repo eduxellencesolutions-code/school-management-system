@@ -2755,7 +2755,9 @@
     "permissions": "Permissions",
     "assignStaff": "Assign to staff",
     "remove": "Remove",
-    "assign": "Assign"
+    "assign": "Assign",
+    "suggested": "Suggested",
+    "meta": "{desc} · {staff, plural, =0 {no staff} one {# staff member} other {# staff members}} · {perms, plural, =0 {no permissions} one {# permission} other {# permissions}}"
   },
   "support": {
     "title": "Support Center",
@@ -2778,6 +2780,8 @@
     "createNew": "Create a new ticket",
     "reply": "Reply",
     "sending": "Sending…",
-    "send": "Send"
+    "send": "Send",
+    "linked": "This ticket is linked to your account and visible to the Eduxellence support team.",
+    "closedPrompt": "This ticket is closed. Create a new ticket if you need more help."
   }
 }
