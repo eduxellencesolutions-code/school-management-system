@@ -2,21 +2,23 @@
 
 import React from 'react'
 import { useLocale } from 'next-intl'
-import { useRouter } from 'next/navigation'
+import { useRouter, usePathname } from '@/i18n/navigation'
 
 const LOCALES = [
   { code: 'en', label: 'English' },
-  { code: 'fr', label: 'Fran\u00e7ais' },
-  { code: 'es', label: 'Espa\u00f1ol' },
+  { code: 'fr', label: 'Français' },
+  { code: 'es', label: 'Español' },
 ]
 
 export default function LocaleSwitcher() {
   const locale = useLocale()
   const router = useRouter()
+  const pathname = usePathname()
 
   function change(next: string) {
-    document.cookie = `NEXT_LOCALE=${next}; path=/; max-age=31536000; SameSite=Lax`
-    router.refresh()
+    // Navigate to the same pathname but with the new locale prefix
+    // next-intl's router.replace handles the cookie + URL change
+    router.replace(pathname, { locale: next })
   }
 
   return (
@@ -32,7 +34,7 @@ export default function LocaleSwitcher() {
         boxShadow: '0 1px 3px rgba(0,0,0,.2)',
       }}
     >
-      <span aria-hidden="true" style={{ fontSize: '1rem', lineHeight: 1 }}>{'\uD83C\uDF10'}</span>
+      <span aria-hidden="true" style={{ fontSize: '1rem', lineHeight: 1 }}>🌐</span>
       <select
         aria-label="Language switcher"
         value={locale}

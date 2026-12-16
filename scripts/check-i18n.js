@@ -31,6 +31,7 @@ for (const f of walk("src")) {
     const call = new RegExp("\\b" + v + "(?:\\.rich|\\.has)?\\(\\s*['\"]([^'\"]+)['\"]", "g");
     let c;
     while ((c = call.exec(src))) {
+      if (c[1].endsWith(".")) continue;
       const full = ns + "." + c[1];
       if (!msgs.en.has(full)) { console.log("MISSING en  ", full, "  (" + f + ")"); problems++; }
     }
