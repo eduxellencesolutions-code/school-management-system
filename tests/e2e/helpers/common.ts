@@ -41,12 +41,12 @@ export async function signInAsAdmin(page: Page) {
 
 export async function adminOrg(db: any) {
   const { email } = adminCreds()
-  const { data, error } = await db.from('users').select('id, organization_id, role').eq('email', email).single()
-  if (error || !data?.organization_id) throw new Error('The E2E admin account must belong to a school')
+  const { data, error } = await db.from('users').select('id, organization_id, role').ilike('email', email.trim()).limit(1).maybeSingle()
+  if (error || !data?.organization_id) throw new Error(`The E2E admin account (${email}) must belong to a school${error ? `: ${error.message}` : ' (no matching user found)'}`)
   return { orgId: data.organization_id as string, userId: data.id as string, role: data.role as string }
 }
 
-function must<T = any>(res: { data: T | null; error: any }, what: string): T {
+function must(res: { data: any; error: any }, what: string): any {
   if (res.error || !res.data) throw new Error(`${what} failed: ${res.error?.message ?? 'no data'}`)
   return res.data
 }

@@ -41,7 +41,12 @@
       "duplicate_existing": "Este número de admisión ya existe",
       "duplicate_in_file": "Este número de admisión aparece antes en el archivo",
       "import_failed": "No se pudo importar la fila"
-    }
+    },
+    "crumb": "Estudiantes",
+    "headersNote": "Se aceptan encabezados de columna en francés o en inglés (matricule, nom, prénom, filière, campus...).",
+    "rowsRange": "Filas {from}-{to}: {message}",
+    "rowN": "Fila {n}: {message}",
+    "stalled": "La importación se detuvo; revise el registro de errores"
   },
   "results": {
     "ue": "Unidad de enseñanza (UE)",

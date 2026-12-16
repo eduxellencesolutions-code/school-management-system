@@ -52,6 +52,14 @@ test.describe.serial('Term-scoped scores', () => {
     await expect(cell(page)).toHaveValue('40')
   })
 
+  test('the subject breakdown count can be limited to one term', async () => {
+    const all = await db.from('subjects').select('id, score_count:scores(count)').eq('id', s.subjectId).single()
+    expect(all.data?.score_count?.[0]?.count).toBe(2)
+    const one = await db.from('subjects').select('id, score_count:scores(count)').eq('id', s.subjectId).eq('score_count.term_id', s.t1.id).single()
+    expect(one.error).toBeNull()
+    expect(one.data?.score_count?.[0]?.count).toBe(1)
+  })
+
   test('a closed term is read-only in the screen and in the database', async ({ page }) => {
     await db.from('terms').update({ status: 'closed', is_active: false }).eq('id', s.t1.id)
     await signInAsAdmin(page)

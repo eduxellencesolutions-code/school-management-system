@@ -158,6 +158,7 @@ export default async function DashboardPage() {
       const { data: subjects } = await supabase
         .from('subjects')
         .select('id, name, code, group:groups(name), score_count:scores(count)')
+        .eq('score_count.term_id', TERM)
         .in('group_id', ids)
         .eq('is_active', true).order('name').limit(10)
       subjectStats = subjects || []
@@ -228,6 +229,7 @@ export default async function DashboardPage() {
     const { data: subjects } = await supabase
       .from('subjects')
       .select('id, name, code, group:groups(name), score_count:scores(count)')
+        .eq('score_count.term_id', TERM)
       .eq('organization_id', orgId).eq('is_active', true).order('name').limit(10)
     subjectStats = subjects || []
 
@@ -312,6 +314,7 @@ export default async function DashboardPage() {
       const { data: subjects } = await supabase
         .from('subjects')
         .select('id, name, code, group:groups(name), score_count:scores(count)')
+        .eq('score_count.term_id', TERM)
         .in('id', subjectIds)
         .eq('is_active', true).order('name').limit(10)
       subjectStats = subjects || []

@@ -49,13 +49,13 @@ export default function StudentAttemptsPage() {
         .filter(x => one(x.group)?.type === 'cohort')
         .map(x => {
           const g = one(x.group)
-          return { id: x.id, offering_kind: x.offering_kind, label: `${x.code ?? '—'} · ${x.name} — ${g?.name ?? ''}${one(g?.term)?.name ? ' · ' + one(g?.term)?.name : ''} [${x.offering_kind}]` }
+          return { id: x.id, offering_kind: x.offering_kind, label: `${x.code ?? '—'} · ${x.name} — ${g?.name ?? ''}${one(g?.term)?.name ? ' · ' + one(g?.term)?.name : ''} [${kindShort(x.offering_kind)}]` }
         }),
     )
     const lr = l.data as { first_name: string; last_name: string; admission_number: string } | null
     setName(lr ? `${lr.last_name} ${lr.first_name} (${lr.admission_number})` : '')
     setLoading(false)
-  }, [supabase, learnerId])
+  }, [supabase, learnerId, t])
 
   useEffect(() => { void load() }, [load])
 

@@ -41,7 +41,12 @@
       "duplicate_existing": "Ce matricule existe déjà",
       "duplicate_in_file": "Ce matricule apparaît déjà plus haut dans le fichier",
       "import_failed": "La ligne n'a pas pu être importée"
-    }
+    },
+    "crumb": "Étudiants",
+    "headersNote": "Les en-têtes de colonnes en français ou en anglais sont acceptés (matricule, nom, prénom, filière, campus...).",
+    "rowsRange": "Lignes {from}-{to} : {message}",
+    "rowN": "Ligne {n} : {message}",
+    "stalled": "L'importation est bloquée ; consultez le journal des erreurs"
   },
   "results": {
     "ue": "Unité d'enseignement (UE)",

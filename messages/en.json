@@ -41,7 +41,12 @@
       "duplicate_existing": "This admission number already exists",
       "duplicate_in_file": "This admission number appears earlier in the file",
       "import_failed": "The row could not be imported"
-    }
+    },
+    "crumb": "Students",
+    "headersNote": "French or English column headers are accepted (matricule, nom, prénom, filière, campus...).",
+    "rowsRange": "Rows {from}-{to}: {message}",
+    "rowN": "Row {n}: {message}",
+    "stalled": "Import stalled; check the error log"
   },
   "results": {
     "ue": "Teaching unit (UE)",
