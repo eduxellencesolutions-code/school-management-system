@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useTranslations } from 'next-intl'
 
 export interface AddonOption { period: 'annual' | 'term'; label: string; priceUsd: number }
 
@@ -20,13 +21,20 @@ const BADGE: Record<string, string> = {
   grace: 'bg-yellow-50 text-yellow-700 border-yellow-200',
   expired: 'bg-red-50 text-red-700 border-red-200',
 }
-const BADGE_TEXT: Record<string, string> = { none: 'Not purchased', active: 'Active', grace: 'Expired, in grace period', expired: 'Expired' }
 
 export default function AddonCard({ addonKey, title, points, status, statusLine, includedNote, options }: Props) {
+  const t = useTranslations('addonCard')
   const [period, setPeriod] = useState<'annual' | 'term'>(options[0]?.period ?? 'annual')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const chosen = options.find((o) => o.period === period) ?? options[0]
+
+  const BADGE_TEXT: Record<string, string> = {
+    none: t('notPurchased'),
+    active: t('active'),
+    grace: t('grace'),
+    expired: t('expired'),
+  }
 
   async function buy() {
     setError(null)
@@ -39,15 +47,19 @@ export default function AddonCard({ addonKey, title, points, status, statusLine,
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok || !data.checkout_url) {
-        setError(data.error ?? 'Could not start the payment. Please try again.')
+        setError(data.error ?? t('paymentError'))
         setBusy(false)
         return
       }
-      window.location.href = data.checkout_url
+      // Success — redirect handled by the response URL
+      if (data.checkout_url) {
+        window.location.href = data.checkout_url
+        return
+      }
     } catch {
-      setError('Could not start the payment. Please check your connection and try again.')
-      setBusy(false)
+      setError(t('connectionError'))
     }
+    setBusy(false)
   }
 
   return (
@@ -66,17 +78,17 @@ export default function AddonCard({ addonKey, title, points, status, statusLine,
       ) : (
         <div className="flex flex-wrap items-center gap-3">
           {options.length > 1 && (
-            <select value={period} onChange={(e) => setPeriod(e.target.value as 'annual' | 'term')} className="input w-auto" aria-label="Billing period">
+            <select value={period} onChange={(e) => setPeriod(e.target.value as 'annual' | 'term')} className="input w-auto" aria-label={t('billingPeriod')}>
               {options.map((o) => <option key={o.period} value={o.period}>{o.label}: ${o.priceUsd}</option>)}
             </select>
           )}
           {options.length === 1 && chosen && <span className="text-sm font-medium text-ink">{chosen.label}: ${chosen.priceUsd}</span>}
           <button type="button" onClick={buy} disabled={busy || !chosen} className="btn-primary btn btn-sm">
-            {busy ? 'Opening checkout…' : status === 'none' ? 'Buy' : 'Renew'}
+            {busy ? t('openingCheckout') : status === 'none' ? t('buy') : t('renew')}
           </button>
         </div>
       )}
-      <p className="text-xs text-ink-faint mt-2">Charged in your local currency at the exchange rate locked on your invoice. No automatic renewals.</p>
+      <p className="text-xs text-ink-faint mt-2">{t('chargeNote')}</p>
       {error && <p className="text-sm text-red-600 mt-2">{error}</p>}
     </div>
   )

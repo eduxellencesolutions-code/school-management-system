@@ -1,7 +1,10 @@
-// ─── EmptyState ──────────────────────────────────────────────────────────────
+// EmptyState
 import { type LucideIcon } from 'lucide-react'
 import Link from 'next/link'
+import { useTranslations } from 'next-intl'
 import { cn } from '@/lib/utils'
+import { Lock } from 'lucide-react'
+import { getInitials } from '@/lib/utils'
 
 interface EmptyStateProps {
   icon: LucideIcon
@@ -36,7 +39,6 @@ export function EmptyState({ icon: Icon, title, description, action, secondaryAc
   )
 }
 
-// ─── Spinner ─────────────────────────────────────────────────────────────────
 export function Spinner({ size = 20, className }: { size?: number; className?: string }) {
   return (
     <svg
@@ -52,7 +54,6 @@ export function Spinner({ size = 20, className }: { size?: number; className?: s
   )
 }
 
-// ─── PageLoader ───────────────────────────────────────────────────────────────
 export function PageLoader() {
   return (
     <div className="flex items-center justify-center py-20">
@@ -61,10 +62,7 @@ export function PageLoader() {
   )
 }
 
-// ─── PlanGate ─────────────────────────────────────────────────────────────────
-// Wraps content that requires a paid plan - shows upgrade prompt if locked
 import type { SubscriptionPlan } from '@/types'
-import { Lock } from 'lucide-react'
 
 interface PlanGateProps {
   currentPlan: SubscriptionPlan
@@ -74,6 +72,7 @@ interface PlanGateProps {
 }
 
 export function PlanGate({ currentPlan, requiredPlans, children, featureName }: PlanGateProps) {
+  const t = useTranslations('uiComponents')
   if (requiredPlans.includes(currentPlan)) {
     return <>{children}</>
   }
@@ -87,18 +86,16 @@ export function PlanGate({ currentPlan, requiredPlans, children, featureName }: 
         <Lock size={20} className="text-ink-muted mb-2" />
         <p className="text-sm font-semibold text-ink mb-1">{featureName}</p>
         <p className="text-xs text-ink-muted mb-3 text-center max-w-[200px]">
-          Upgrade to unlock this feature
+          {t('upgradeToUnlock')}
         </p>
         <Link href="/settings" className="btn-primary btn-sm btn">
-          View plans →
+          {t('viewPlans')}
         </Link>
       </div>
     </div>
   )
 }
 
-// ─── ConfirmDialog ────────────────────────────────────────────────────────────
-// Simple inline confirm — avoids browser confirm() on mobile
 interface ConfirmProps {
   message: string
   onConfirm: () => void
@@ -107,27 +104,25 @@ interface ConfirmProps {
   dangerous?: boolean
 }
 
-export function ConfirmDialog({ message, onConfirm, onCancel, confirmLabel = 'Confirm', dangerous = false }: ConfirmProps) {
+export function ConfirmDialog({ message, onConfirm, onCancel, confirmLabel, dangerous = false }: ConfirmProps) {
+  const t = useTranslations('uiComponents')
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/40 backdrop-blur-sm">
       <div className="bg-white rounded-lg shadow-modal max-w-sm w-full p-6">
         <p className="text-sm text-ink mb-6">{message}</p>
         <div className="flex gap-2 justify-end">
-          <button onClick={onCancel} className="btn-secondary btn">Cancel</button>
+          <button onClick={onCancel} className="btn-secondary btn">{t('cancel')}</button>
           <button
             onClick={onConfirm}
             className={dangerous ? 'btn-danger btn' : 'btn-primary btn'}
           >
-            {confirmLabel}
+            {confirmLabel ?? t('confirm')}
           </button>
         </div>
       </div>
     </div>
   )
 }
-
-// ─── Avatar ───────────────────────────────────────────────────────────────────
-import { getInitials } from '@/lib/utils'
 
 interface AvatarProps {
   name: string

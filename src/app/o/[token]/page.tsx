@@ -1,10 +1,15 @@
 import type { ReactNode } from 'react'
+import { getTranslations } from 'next-intl/server'
 import { messagingAdminClient } from '@/lib/messaging/admin'
 import { verifyOptOutToken } from '@/lib/messaging/optout'
 import { confirmOptOut } from './actions'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Stop messages', robots: { index: false, follow: false } }
+
+export async function generateMetadata() {
+  const t = await getTranslations('optOutPage')
+  return { title: t('metadataTitle'), robots: { index: false, follow: false } }
+}
 
 type Props = { params: Promise<{ token: string }>; searchParams: Promise<Record<string, string | undefined>> }
 
@@ -16,19 +21,20 @@ function Shell({ children }: { children: ReactNode }) {
   )
 }
 
-function mask(phone: string) {
+function mask(phone: string, endingLabel: string) {
   const digits = phone.replace(/\D/g, '')
-  return digits.length > 4 ? `ending ${digits.slice(-4)}` : ''
+  return digits.length > 4 ? endingLabel.replace('{last4}', digits.slice(-4)) : ''
 }
 
 export default async function OptOutPage({ params, searchParams }: Props) {
+  const t = await getTranslations('optOutPage')
   const { token } = await params
   const sp = await searchParams
 
   const invalid = (
     <Shell>
-      <h1 className="text-lg font-semibold text-ink">This link is not valid</h1>
-      <p className="text-sm text-ink-muted">It may have been copied incorrectly. Please use the link in your latest message.</p>
+      <h1 className="text-lg font-semibold text-ink">{t('invalidTitle')}</h1>
+      <p className="text-sm text-ink-muted">{t('invalidBody')}</p>
     </Shell>
   )
 
@@ -43,14 +49,14 @@ export default async function OptOutPage({ params, searchParams }: Props) {
     admin.from('organizations').select('name, school_name').eq('id', contact.organization_id).maybeSingle(),
     admin.from('contact_suppression').select('id').eq('contact_id', contactId).eq('channel', 'sms').limit(1),
   ])
-  const school = String(org?.school_name || org?.name || 'your school')
+  const school = String(org?.school_name || org?.name || t('schoolFallback'))
   const already = (blocked?.length ?? 0) > 0
 
   if (sp.done === '1') {
     return (
       <Shell>
-        <h1 className="text-lg font-semibold text-ink">You have been opted out.</h1>
-        <p className="text-sm text-ink-muted">{school} will no longer send text messages to this number. This can take a moment to apply everywhere.</p>
+        <h1 className="text-lg font-semibold text-ink">{t('doneTitle')}</h1>
+        <p className="text-sm text-ink-muted">{t('doneBody', { school })}</p>
       </Shell>
     )
   }
@@ -58,22 +64,22 @@ export default async function OptOutPage({ params, searchParams }: Props) {
   if (already) {
     return (
       <Shell>
-        <h1 className="text-lg font-semibold text-ink">You have already opted out.</h1>
-        <p className="text-sm text-ink-muted">{school} does not send text messages to this number.</p>
+        <h1 className="text-lg font-semibold text-ink">{t('alreadyTitle')}</h1>
+        <p className="text-sm text-ink-muted">{t('alreadyBody', { school })}</p>
       </Shell>
     )
   }
 
   return (
     <Shell>
-      <h1 className="text-lg font-semibold text-ink">Stop messages from {school}?</h1>
+      <h1 className="text-lg font-semibold text-ink">{t('confirmTitle', { school })}</h1>
       <p className="text-sm text-ink-muted">
-        You will no longer get text messages from {school} on the number {mask(contact.phone_e164)}. This includes results, fees and notices.
+        {t('confirmBody', { school, mask: mask(contact.phone_e164, t('maskEnding')) })}
       </p>
-      {sp.error === '1' && <p className="text-sm text-red-700">Something went wrong. Please try again.</p>}
+      {sp.error === '1' && <p className="text-sm text-red-700">{t('errorMsg')}</p>}
       <form action={confirmOptOut}>
         <input type="hidden" name="token" value={token} />
-        <button type="submit" className="btn btn-primary w-full">Stop messages</button>
+        <button type="submit" className="btn btn-primary w-full">{t('submit')}</button>
       </form>
     </Shell>
   )

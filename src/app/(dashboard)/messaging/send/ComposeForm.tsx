@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo, useRef, useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { analyseSms, findUnknownFields, MAX_SEGMENTS, MERGE_FIELDS, mergeVars, OPTOUT_PREVIEW, renderTemplate, withOptOut } from '@/lib/messaging/sms'
 import type { RecipientLearner } from '@/lib/messaging/sms'
 import { queueMessages } from './actions'
@@ -21,29 +22,6 @@ interface Props {
   nigeriaReady: boolean
 }
 
-const PURPOSES: { value: string; label: string; note: string }[] = [
-  { value: 'academic', label: 'Academic update', note: 'Results, reports, timetables.' },
-  { value: 'administrative', label: 'School notice', note: 'Events, closures, general notices.' },
-  { value: 'fee_reminder', label: 'Fee reminder', note: 'Payment reminders.' },
-  { value: 'emergency', label: 'Emergency', note: 'Urgent safety messages.' },
-  { value: 'marketing', label: 'Promotion', note: 'Needs the contact\u2019s recorded consent.' },
-  { value: 'general', label: 'General', note: 'Needs the contact\u2019s recorded consent.' },
-]
-
-const REASONS: Record<string, string> = {
-  consent_required: 'no recorded consent for this type of message',
-  consent_withdrawn: 'consent was withdrawn',
-  suppressed: 'the contact opted out',
-  insufficient_balance: 'not enough wallet balance',
-  pricing_unavailable: 'no price available for that country',
-  contact_not_found: 'contact not found',
-  nigeria_route_unavailable: 'Nigerian numbers are not connected yet',
-  fx_unavailable: 'exchange rate unavailable',
-  wallet_error: 'a wallet error',
-  missing_merge_data: 'a field such as the school name was empty',
-  too_long: 'the personalised message became too long',
-}
-
 function newBatchId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') return crypto.randomUUID()
   return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (ch) => {
@@ -55,6 +33,7 @@ function newBatchId(): string {
 const naira = (n: number) => new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', maximumFractionDigits: 0 }).format(n)
 
 export default function ComposeForm({ contacts, groups, balance, rate, prices, batchId: initialBatch, schoolName, ready, nigeriaReady }: Props) {
+  const t = useTranslations('msgCompose')
   const [body, setBody] = useState('')
   const [purpose, setPurpose] = useState('academic')
   const [mode, setMode] = useState<'all' | 'selected' | 'groups'>(groups.length ? 'groups' : 'selected')
@@ -68,6 +47,29 @@ export default function ComposeForm({ contacts, groups, balance, rate, prices, b
   const [error, setError] = useState<string | null>(null)
   const [waiting, setWaiting] = useState(0)
 
+  const PURPOSES: { value: string; label: string; note: string }[] = [
+    { value: 'academic', label: t('purposeAcademic'), note: t('purposeAcademicNote') },
+    { value: 'administrative', label: t('purposeAdmin'), note: t('purposeAdminNote') },
+    { value: 'fee_reminder', label: t('purposeFee'), note: t('purposeFeeNote') },
+    { value: 'emergency', label: t('purposeEmergency'), note: t('purposeEmergencyNote') },
+    { value: 'marketing', label: t('purposeMarketing'), note: t('purposeMarketingNote') },
+    { value: 'general', label: t('purposeGeneral'), note: t('purposeGeneralNote') },
+  ]
+
+  const REASONS: Record<string, string> = {
+    consent_required: 'no recorded consent for this type of message',
+    consent_withdrawn: 'consent was withdrawn',
+    suppressed: 'the contact opted out',
+    insufficient_balance: 'not enough wallet balance',
+    pricing_unavailable: 'no price available for that country',
+    contact_not_found: 'contact not found',
+    nigeria_route_unavailable: 'Nigerian numbers are not connected yet',
+    fx_unavailable: 'exchange rate unavailable',
+    wallet_error: 'a wallet error',
+    missing_merge_data: 'a field such as the school name was empty',
+    too_long: 'the personalised message became too long',
+  }
+
   const area = useRef<HTMLTextAreaElement>(null)
   const groupIds = useMemo(() => Array.from(pickedGroups), [pickedGroups])
   const recipients = useMemo(() => {
@@ -77,7 +79,7 @@ export default function ComposeForm({ contacts, groups, balance, rate, prices, b
   }, [mode, contacts, selected, pickedGroups])
   const activeGroups = mode === 'groups' ? groupIds : null
   const unknown = useMemo(() => findUnknownFields(body), [body])
-  const finalBody = useMemo(() => withOptOut(body, purpose), [body, purpose]) // adds the opt-out link to Promotion and General
+  const finalBody = useMemo(() => withOptOut(body, purpose), [body, purpose])
 
   const rendered = useMemo(
     () => recipients.map((c) => {
@@ -132,27 +134,28 @@ export default function ComposeForm({ contacts, groups, balance, rate, prices, b
 
   async function send() {
     if (!canSend) return
-    const sure = window.confirm(`Send this message to ${recipients.length} contact${recipients.length === 1 ? '' : 's'}${estimate ? ` for about ${naira(estimate.total)}` : ''}?`)
+    const costLine = estimate ? t('confirmCost', { cost: naira(estimate.total) }) : ''
+    const sure = window.confirm(t('confirmSend', { count: recipients.length, cost: costLine }))
     if (!sure) return
 
     setBusy(true)
     setError(null)
     setResult(null)
     setWaiting(0)
-    setProgress('Preparing your messages…')
+    setProgress(t('preparing'))
 
     try {
       const queued = await queueMessages({ batchId, body, purpose, mode, contactIds: Array.from(selected), groupIds })
       setResult(queued)
-      if (!queued.ok) { setError(queued.error ?? 'Could not queue the messages.'); setBusy(false); setProgress(null); return }
+      if (!queued.ok) { setError(queued.error ?? t('couldNotQueue')); setBusy(false); setProgress(null); return }
 
       let rounds = 0
       let remaining = queued.queued
       while (remaining > 0 && rounds < 120) {
-        setProgress(`Sending… ${remaining} to go`)
+        setProgress(t('sendingProgress', { remaining }))
         const res = await fetch('/api/messaging/dispatch', { method: 'POST' })
         const data = await res.json().catch(() => ({}))
-        if (!res.ok) { setError(data.error ?? 'Sending paused. The remaining messages are queued.'); break }
+        if (!res.ok) { setError(data.error ?? t('sendingPaused')); break }
         remaining = data.remainingQueued ?? 0
         if (!data.claimed) break
         rounds++
@@ -161,7 +164,7 @@ export default function ComposeForm({ contacts, groups, balance, rate, prices, b
       setProgress(null)
       setBatchId(newBatchId())
     } catch {
-      setError('Something went wrong. Your wallet is only charged for messages that were queued; check Recent messages in the wallet.')
+      setError(t('somethingWrong'))
       setProgress(null)
     } finally {
       setBusy(false)
@@ -174,22 +177,22 @@ export default function ComposeForm({ contacts, groups, balance, rate, prices, b
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
       <div className="lg:col-span-2 space-y-4">
         {!ready && (
-          <div className="rounded border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">Messaging is not connected yet, so sending is switched off.</div>
+          <div className="rounded border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">{t('messagingNotConnected')}</div>
         )}
         {!nigeriaReady && contacts.some((c) => c.phone.startsWith('+234')) && (
-          <div className="rounded border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">Nigerian numbers cannot be messaged until the Nigerian route is connected. They will be skipped and not charged.</div>
+          <div className="rounded border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">{t('nigeriaNotConnected')}</div>
         )}
 
         <div className="card p-4 space-y-3">
-          <label className="block text-sm font-medium text-ink">What is this message for?</label>
+          <label className="block text-sm font-medium text-ink">{t('whatFor')}</label>
           <select value={purpose} onChange={(e) => setPurpose(e.target.value)} className="border border-surface-200 rounded px-2 py-1.5 text-sm w-full bg-white">
             {PURPOSES.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
           </select>
           <p className="text-xs text-ink-faint">{PURPOSES.find((p) => p.value === purpose)?.note}</p>
 
-          <label className="block text-sm font-medium text-ink pt-1">Message</label>
+          <label className="block text-sm font-medium text-ink pt-1">{t('message')}</label>
           <div className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
-            <span>Insert:</span>
+            <span>{t('insert')}</span>
             {MERGE_FIELDS.map((f) => (
               <button key={f.token} type="button" onClick={() => insertToken(f.token)} className="rounded border border-surface-200 px-2 py-0.5 hover:bg-surface-50">{f.label}</button>
             ))}
@@ -201,18 +204,18 @@ export default function ComposeForm({ contacts, groups, balance, rate, prices, b
             rows={5}
             maxLength={1200}
             className="border border-surface-200 rounded px-2 py-1.5 text-sm w-full bg-white"
-            placeholder="Type your message. Start with your school name so parents know who it is from."
+            placeholder={t('messagePh')}
           />
           <p className={`text-xs ${tooLong ? 'text-red-600' : 'text-ink-faint'}`}>
-            {analysis.units} characters · {analysis.segments} part{analysis.segments === 1 ? '' : 's'} per contact
-            {analysis.encoding === 'unicode' ? ' · special characters make each part shorter (70 characters)' : ''}
-            {tooLong ? ` · too long, the limit is ${MAX_SEGMENTS} parts` : ''}
+            {t('chars', { count: analysis.units })} · {t('parts', { count: analysis.segments })}
+            {analysis.encoding === 'unicode' ? ` · ${t('unicodeNote')}` : ''}
+            {tooLong ? ` · ${t('tooLongNote', { max: MAX_SEGMENTS })}` : ''}
           </p>
-          {unknown.length > 0 && <p className="text-xs text-red-600">Unknown field {unknown.map((u) => `{${u}}`).join(', ')}. Use the Insert buttons.</p>}
-          {missingCount > 0 && <p className="text-xs text-amber-700">{missingCount} contact{missingCount === 1 ? ' has' : 's have'} no value for a field you used and will be skipped.</p>}
+          {unknown.length > 0 && <p className="text-xs text-red-600">{t('unknownField', { fields: unknown.map((u) => `{${u}}`).join(', ') })}</p>}
+          {missingCount > 0 && <p className="text-xs text-amber-700">{t('missingField', { count: missingCount })}</p>}
           {body.trim() && (
             <div className="rounded bg-surface-50 border border-surface-200 p-2 text-sm text-ink-muted">
-              <p className="text-xs text-ink-faint mb-1">Preview{sample.c ? ` for ${sample.c.name}` : ''}</p>
+              <p className="text-xs text-ink-faint mb-1">{sample.c ? t('previewFor', { name: sample.c.name }) : t('preview')}</p>
               <p className="whitespace-pre-wrap">{sample.text}</p>
             </div>
           )}
@@ -220,19 +223,19 @@ export default function ComposeForm({ contacts, groups, balance, rate, prices, b
 
         <div className="card p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold text-ink">Who should receive it?</h2>
+            <h2 className="text-sm font-semibold text-ink">{t('whoReceives')}</h2>
             <div className="flex flex-wrap gap-3 text-sm">
-              <label className="flex items-center gap-1"><input type="radio" checked={mode === 'groups'} onChange={() => setMode('groups')} /> Classes</label>
-              <label className="flex items-center gap-1"><input type="radio" checked={mode === 'selected'} onChange={() => setMode('selected')} /> Choose contacts</label>
-              <label className="flex items-center gap-1"><input type="radio" checked={mode === 'all'} onChange={() => setMode('all')} /> All {contacts.length} contacts</label>
+              <label className="flex items-center gap-1"><input type="radio" checked={mode === 'groups'} onChange={() => setMode('groups')} /> {t('modeGroups')}</label>
+              <label className="flex items-center gap-1"><input type="radio" checked={mode === 'selected'} onChange={() => setMode('selected')} /> {t('modeSelected')}</label>
+              <label className="flex items-center gap-1"><input type="radio" checked={mode === 'all'} onChange={() => setMode('all')} /> {t('modeAll', { count: contacts.length })}</label>
             </div>
           </div>
           {mode === 'groups' && (
             <>
-              {groups.length === 0 && <p className="text-sm text-ink-faint">No classes found.</p>}
+              {groups.length === 0 && <p className="text-sm text-ink-faint">{t('noClasses')}</p>}
               <div className="flex gap-3 text-xs">
-                <button type="button" className="underline" onClick={() => setPickedGroups(new Set(groups.filter((g) => g.guardians > 0).map((g) => g.id)))}>Select all classes</button>
-                <button type="button" className="underline" onClick={() => setPickedGroups(new Set())}>Clear</button>
+                <button type="button" className="underline" onClick={() => setPickedGroups(new Set(groups.filter((g) => g.guardians > 0).map((g) => g.id)))}>{t('selectAllClasses')}</button>
+                <button type="button" className="underline" onClick={() => setPickedGroups(new Set())}>{t('clear')}</button>
               </div>
               <div className="max-h-72 overflow-y-auto border border-surface-200 rounded divide-y divide-surface-100">
                 {groups.map((g) => (
@@ -244,22 +247,22 @@ export default function ComposeForm({ contacts, groups, balance, rate, prices, b
                       onChange={() => setPickedGroups((prev) => { const n = new Set(prev); if (n.has(g.id)) n.delete(g.id); else n.add(g.id); return n })}
                     />
                     <span className="flex-1">{g.name}{g.code ? ` (${g.code})` : ''}</span>
-                    <span className="text-xs text-ink-faint">{g.learners} learner{g.learners === 1 ? '' : 's'} · {g.guardians} guardian number{g.guardians === 1 ? '' : 's'}</span>
+                    <span className="text-xs text-ink-faint">{t('learnersAndGuardians', { learners: g.learners, guardians: g.guardians })}</span>
                   </label>
                 ))}
               </div>
-              <p className="text-xs text-ink-faint">Each parent receives one message, even with several children in the chosen classes. Guardians with no valid phone number are left out.</p>
+              <p className="text-xs text-ink-faint">{t('eachParentReceivesOnce')}</p>
             </>
           )}
           {mode === 'selected' && (
             <>
               <div className="flex gap-2">
-                <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Search by name or number" className="border border-surface-200 rounded px-2 py-1.5 text-sm flex-1 bg-white" />
-                <button type="button" className="text-xs underline" onClick={() => setSelected(new Set(shown.map((c) => c.id)))}>Select shown</button>
-                <button type="button" className="text-xs underline" onClick={() => setSelected(new Set())}>Clear</button>
+                <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder={t('searchPh')} className="border border-surface-200 rounded px-2 py-1.5 text-sm flex-1 bg-white" />
+                <button type="button" className="text-xs underline" onClick={() => setSelected(new Set(shown.map((c) => c.id)))}>{t('selectShown')}</button>
+                <button type="button" className="text-xs underline" onClick={() => setSelected(new Set())}>{t('clear')}</button>
               </div>
               <div className="max-h-72 overflow-y-auto border border-surface-200 rounded divide-y divide-surface-100">
-                {shown.length === 0 && <p className="p-3 text-sm text-ink-faint">No contacts found. Add contacts first.</p>}
+                {shown.length === 0 && <p className="p-3 text-sm text-ink-faint">{t('noContacts')}</p>}
                 {shown.slice(0, 500).map((c) => (
                   <label key={c.id} className="flex items-center gap-3 px-3 py-2 text-sm cursor-pointer hover:bg-surface-50">
                     <input type="checkbox" checked={selected.has(c.id)} onChange={() => toggle(c.id)} />
@@ -270,35 +273,33 @@ export default function ComposeForm({ contacts, groups, balance, rate, prices, b
               </div>
             </>
           )}
-          {tooMany && <p className="text-xs text-red-600">That is {recipients.length} contacts. You can send to 500 at a time, so choose fewer classes or contacts.</p>}
+          {tooMany && <p className="text-xs text-red-600">{t('tooMany', { count: recipients.length })}</p>}
         </div>
       </div>
 
-      <div className="space-y-4">
-        <div className="card p-4 space-y-2">
-          <h2 className="text-sm font-semibold text-ink">Summary</h2>
-          <p className="text-sm text-ink-muted">Recipients: <strong>{recipients.length}</strong></p>
-          <p className="text-sm text-ink-muted">Parts per contact: <strong>{analysis.segments}</strong>{recipients.length > 1 ? ' (longest)' : ''}</p>
-          <p className="text-sm text-ink-muted">Estimated cost: <strong>{estimate ? naira(estimate.total) : 'unavailable'}</strong></p>
-          {estimate && estimate.unpriced > 0 && <p className="text-xs text-amber-700">{estimate.unpriced} recipient{estimate.unpriced === 1 ? ' has' : 's have'} no price (country not supported yet) and will be skipped.</p>}
-          <p className="text-sm text-ink-muted">Wallet balance: <strong>{naira(balance)}</strong></p>
-          {short && <p className="text-xs text-red-600">Your balance is below the estimate. <a href="/messaging/wallet" className="underline">Top up your wallet</a>.</p>}
-          <button type="button" onClick={send} disabled={!canSend} className="btn-primary btn w-full disabled:opacity-50">
-            {busy ? 'Sending…' : 'Send message'}
-          </button>
-          {progress && <p className="text-xs text-ink-faint">{progress}</p>}
-          <p className="text-xs text-ink-faint">A message that cannot be delivered because of a failure on our side is refunded to your wallet.</p>
-        </div>
+      <div className="card p-4 space-y-2">
+        <h2 className="text-sm font-semibold text-ink">{t('summary')}</h2>
+        <p className="text-sm text-ink-muted">{t('recipients')} <strong>{recipients.length}</strong></p>
+        <p className="text-sm text-ink-muted">{t('partsPerContact')} <strong>{analysis.segments}</strong>{recipients.length > 1 ? ` ${t('longest')}` : ''}</p>
+        <p className="text-sm text-ink-muted">{t('estimatedCost')} <strong>{estimate ? naira(estimate.total) : t('unavailable')}</strong></p>
+        {estimate && estimate.unpriced > 0 && <p className="text-xs text-amber-700">{t('noPrice', { count: estimate.unpriced })}</p>}
+        <p className="text-sm text-ink-muted">{t('walletBalance')} <strong>{naira(balance)}</strong></p>
+        {short && <p className="text-xs text-red-600">{t('balanceLow')} <a href="/messaging/wallet" className="underline">{t('topUpWallet')}</a>.</p>}
+        <button type="button" onClick={send} disabled={!canSend} className="btn-primary btn w-full disabled:opacity-50">
+          {busy ? t('sending') : t('send')}
+        </button>
+        {progress && <p className="text-xs text-ink-faint">{progress}</p>}
+        <p className="text-xs text-ink-faint">{t('refundNote')}</p>
 
         {error && <div className="rounded border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</div>}
 
         {result && result.ok && (
           <div className="rounded border border-green-200 bg-green-50 p-3 text-sm text-green-900 space-y-1">
-            <p><strong>{result.queued}</strong> message{result.queued === 1 ? '' : 's'} sent for delivery{result.chargedNgn ? `, ${naira(result.chargedNgn)} charged` : ''}.</p>
-            {result.duplicates > 0 && <p>{result.duplicates} were already sent in this batch and were not charged again.</p>}
+            <p><strong>{result.queued}</strong> {t('messagesSent', { count: result.queued })}{result.chargedNgn ? t('charged', { amount: naira(result.chargedNgn) }) : ''}.</p>
+            {result.duplicates > 0 && <p>{t('duplicatesNote', { count: result.duplicates })}</p>}
             {failureLines.map((l) => <p key={l} className="text-amber-800">{l}</p>)}
-            {waiting > 0 && <p className="text-amber-800">{waiting} still waiting to go out. They will be retried automatically.</p>}
-            <p><a href="/messaging/wallet" className="underline">See delivery status in your wallet</a></p>
+            {waiting > 0 && <p className="text-amber-800">{t('stillWaiting', { count: waiting })}</p>}
+            <p><a href="/messaging/wallet" className="underline">{t('seeDeliveryStatus')}</a></p>
           </div>
         )}
       </div>
