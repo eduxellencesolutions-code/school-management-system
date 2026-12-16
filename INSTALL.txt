@@ -1,0 +1,11 @@
+1. Unzip into the project root (the folder that contains package.json). Folders merge; nothing existing is overwritten
+   except files with the same name.
+2. Delete the old messaging files that were written for tables that do not exist:
+     Remove-Item src\lib\messaging\send.ts, src\lib\messaging\termii.ts, src\lib\messaging\text.ts
+     Remove-Item src\app\api\messaging\send\route.ts, src\app\api\webhooks\termii\route.ts
+3. Run: npm run type-check
+4. Open /messaging/contacts and /messaging/wallet while signed in as a principal, proprietor or school admin.
+5. Database: see docs/MIGRATIONS.md. Run the two test files in supabase/tests in the SQL editor.
+
+6. Browser tests: tests/e2e/messaging-screens.spec.ts (same prerequisites as the phase 1 spec). Run:
+     npx playwright test tests/e2e/messaging-screens.spec.ts

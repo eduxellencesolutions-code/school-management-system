@@ -1,5 +1,6 @@
 import { requireMessagingAdmin } from '@/lib/messaging/access'
 import { getUsdToNgn } from '@/lib/messaging/fx'
+import TopUpForm from './TopUpForm'
 
 const naira = (n: number) =>
   new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', maximumFractionDigits: 2 }).format(n)
@@ -41,7 +42,7 @@ export default async function WalletPage() {
     supabase.from('wallets').select('balance, low_balance_threshold, currency').eq('currency', 'NGN').maybeSingle(),
     supabase.from('wallet_ledger').select('id, entry_type, amount, balance_after, notes, created_at').order('created_at', { ascending: false }).limit(30),
     supabase.from('messages').select('id, channel, recipient_e164, status, charge_amount, failed_reason, created_at').order('created_at', { ascending: false }).limit(20),
-    supabase.from('message_pricing').select('channel, segment_type, base_cost_usd, service_fee_usd, tax_pct').eq('country_code', 'NG').eq('is_active', true),
+    (supabase as any).rpc('get_message_prices', { p_country: 'NG' }),
   ])
 
   const balance = Number(walletRes.data?.balance ?? 0)
@@ -66,10 +67,7 @@ export default async function WalletPage() {
         </div>
         <div className="card p-4 md:col-span-2">
           <p className="text-sm font-semibold text-ink">Top up</p>
-          <p className="text-sm text-ink-muted mt-1">
-            Online top-up opens when wallet checkout is connected to the payment gateway. Credit is added to this balance the moment
-            the payment is confirmed.
-          </p>
+          <TopUpForm />
         </div>
       </div>
 
@@ -83,7 +81,7 @@ export default async function WalletPage() {
               <thead><tr className="text-left text-xs text-ink-faint border-b border-surface-200"><th className="py-2">Message type</th><th className="py-2 text-right">Price each</th></tr></thead>
               <tbody>
                 {prices.map((p) => {
-                  const usd = (Number(p.base_cost_usd) + Number(p.service_fee_usd)) * (1 + Number(p.tax_pct) / 100)
+                  const usd = Number(p.price_usd)
                   const label = PRICE_LABELS[`${p.channel}|${p.segment_type}`] ?? `${p.channel} ${p.segment_type}`
                   return (
                     <tr key={`${p.channel}|${p.segment_type}`} className="border-b border-surface-100">

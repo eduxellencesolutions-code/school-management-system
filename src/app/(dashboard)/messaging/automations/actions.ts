@@ -47,7 +47,7 @@ export async function saveAutomations(formData: FormData) {
     },
     { onConflict: 'organization_id' },
   )
-  if (error) finish('error', 'Could not save your settings.')
+  if (error) finish('error', `Could not save your settings: ${error.message}`)
   finish('ok', 'Settings saved.')
 }
 

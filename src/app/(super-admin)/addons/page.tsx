@@ -1,4 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
+import { redirect } from 'next/navigation'
+import { getStaffAccess } from '@/lib/auth/getStaffAccess'
+import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 
 export const dynamic = 'force-dynamic'
 
@@ -53,6 +56,10 @@ function Table({ title, rows }: { title: string; rows: any[] }) {
 
 export default async function AddonsAdminPage() {
   const supabase: any = await createClient()
+  const { user } = await getAuthenticatedUser(supabase)
+  if (!user) redirect('/login')
+  const access = await getStaffAccess(supabase, user.id)
+  if (!access.isSuperAdmin) redirect('/welcome')
   const [{ data: rows, error }, { data: summary }] = await Promise.all([
     supabase.rpc('admin_addons_overview'),
     supabase.rpc('admin_addons_summary'),

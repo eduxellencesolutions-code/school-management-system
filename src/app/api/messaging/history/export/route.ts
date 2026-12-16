@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
 
   let query = admin
     .from('messages')
-    .select('created_at, contact_id, recipient_e164, status, purpose, segments, charge_amount, failed_reason, body')
+    .select('created_at, contact_id, recipient_e164, status, purpose, segments, charge_amount, failed_reason, body, idempotency_key')
     .eq('organization_id', orgId)
     .order('created_at', { ascending: false })
     .limit(5000)
@@ -43,11 +43,11 @@ export async function GET(request: NextRequest) {
     for (const c of cs ?? []) names.set(c.id, c.display_name ?? '')
   }
 
-  const header = ['Date (UTC)', 'Contact', 'Phone', 'Status', 'Purpose', 'Parts', 'Charged (NGN)', 'Failure reason', 'Message']
+  const header = ['Date (UTC)', 'Contact', 'Phone', 'Status', 'Purpose', 'Parts', 'Charged (NGN)', 'Failure reason', 'Message', 'Source']
   const lines = [header.map(csvCell).join(',')]
   for (const r of rows ?? []) {
     lines.push([
-      r.created_at, names.get(r.contact_id) ?? '', r.recipient_e164, r.status, r.purpose, r.segments, r.charge_amount, r.failed_reason ?? '', r.body ?? '',
+      r.created_at, names.get(r.contact_id) ?? '', r.recipient_e164, r.status, r.purpose, r.segments, r.charge_amount, r.failed_reason ?? '', r.body ?? '', String(r.idempotency_key ?? '').startsWith('auto:') ? 'Automatic' : 'Manual',
     ].map(csvCell).join(','))
   }
 

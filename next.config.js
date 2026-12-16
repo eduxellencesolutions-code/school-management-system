@@ -1,5 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  allowedDevOrigins: ['e2e-test-active.eduxellence.org'],
   eslint: {
     ignoreDuringBuilds: true,
   },
