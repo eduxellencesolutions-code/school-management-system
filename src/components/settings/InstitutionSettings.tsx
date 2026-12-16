@@ -23,6 +23,7 @@ interface Organization {
   email: string | null
   website: string | null
   established_year: number | null
+  report_language: string | null
   colors: { primary: string; secondary: string } | null
   report_card_settings: {
     show_attendance: boolean
@@ -58,6 +59,7 @@ export default function InstitutionSettings({ organization, userId }: Props) {
     email: organization?.email || '',
     website: organization?.website || '',
     established_year: organization?.established_year || '',
+    report_language: organization?.report_language || 'en',
     principal_name: organization?.principal_name || '',
     principal_title: organization?.principal_title || 'Principal',
     primary_color: organization?.colors?.primary || '#1a56db',
@@ -277,6 +279,7 @@ export default function InstitutionSettings({ organization, userId }: Props) {
         email: formData.email,
         website: formData.website,
         established_year: formData.established_year ? parseInt(formData.established_year as string) : null,
+        report_language: formData.report_language,
         principal_name: formData.principal_name,
         principal_title: formData.principal_title,
         colors: {
@@ -705,6 +708,17 @@ export default function InstitutionSettings({ organization, userId }: Props) {
               min={0}
               max={100}
             />
+          </div>
+          <div className="md:col-span-2">
+            <label className="block text-xs font-medium text-ink mb-1">Report card language</label>
+            <select name="report_language" value={formData.report_language} onChange={handleChange} className="input">
+              <option value="en">English</option>
+              <option value="fr">Français</option>
+              <option value="es">Español</option>
+            </select>
+            <p className="text-xs text-ink-muted mt-1">
+              Report cards, broadsheets and activation slips are produced in this language, whichever language each teacher uses.
+            </p>
           </div>
         </div>
 

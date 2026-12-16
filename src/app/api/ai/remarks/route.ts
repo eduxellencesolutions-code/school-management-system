@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
+import { getCurrentTerm } from '@/lib/academic/currentTerm'
 
 // POST /api/ai/remarks
 // Body: { learner_id, subject_id, percentage, grade, subject_name, learner_name }
@@ -40,17 +41,21 @@ export async function POST(req: NextRequest) {
   // We cache by a stable key: learner + subject + percentage bucket (rounded to 5)
   const pctBucket = Math.round(percentage / 5) * 5
   const cacheKey = `remark:${learner_id}:${subject_id}:${pctBucket}`
+  const current = await getCurrentTerm(supabase)
 
-  const { data: cached } = await supabase
-    .from('scores')
-    .select('remarks')
-    .eq('learner_id', learner_id)
-    .eq('subject_id', subject_id)
-    .not('remarks', 'is', null)
-    .limit(1)
-    .single()
+  const { data: cached } = current.termId
+    ? await supabase
+        .from('scores')
+        .select('remarks, metadata')
+        .eq('learner_id', learner_id)
+        .eq('subject_id', subject_id)
+        .eq('term_id', current.termId)
+        .not('remarks', 'is', null)
+        .limit(1)
+        .maybeSingle()
+    : { data: null }
 
-  if (cached?.remarks) {
+  if (cached?.remarks && (cached.metadata as any)?.remark_key === cacheKey) {
     return NextResponse.json({ remark: cached.remarks, cached: true })
   }
 
@@ -98,12 +103,13 @@ export async function POST(req: NextRequest) {
     const remark = cleanRemark(raw) || generateTemplateRemark(percentage, grade, subject_name)
 
     // Cache the remark back to the score record
-    await supabase
-      .from('scores')
-      .update({ remarks: remark })
-      .eq('learner_id', learner_id)
-      .eq('subject_id', subject_id)
-      .is('remarks', null)
+    await (supabase as any).rpc('set_score_remark', {
+      p_learner_id: learner_id,
+      p_subject_id: subject_id,
+      p_term_id: current.termId,
+      p_remark: remark,
+      p_key: cacheKey,
+    })
 
     return NextResponse.json({ remark, cached: false, source: 'ai' })
   } catch {

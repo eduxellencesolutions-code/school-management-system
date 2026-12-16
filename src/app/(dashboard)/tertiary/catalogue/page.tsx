@@ -1,7 +1,7 @@
-// FILE: src/app/(dashboard)/tertiary/catalogue/page.tsx
 'use client'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useTranslations } from 'next-intl'
 import toast from 'react-hot-toast'
 import { Loader2 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
@@ -16,6 +16,7 @@ const RELATIONS = ['same', 'replaced_by', 'merged_into', 'split_into', 'substitu
 const KINDS = ['regular', 'resit', 'reassessment', 'repeat']
 
 export default function CourseCataloguePage() {
+  const t = useTranslations('tcat')
   const supabase = useMemo(() => createClient(), [])
   const [courses, setCourses] = useState<Course[]>([])
   const [offerings, setOfferings] = useState<Offering[]>([])
@@ -27,6 +28,9 @@ export default function CourseCataloguePage() {
   const [title, setTitle] = useState('')
   const [links, setLinks] = useState<Record<string, { course: string; kind: string }>>({})
   const [eq, setEq] = useState({ from: '', to: '', relation: 'same', reason: '' })
+
+  const rel = (r: string) => (t.has(`relation.${r}`) ? t(`relation.${r}`) : r.replace(/_/g, ' '))
+  const kindName = (k: string) => (t.has(`kind.${k}`) ? t(`kind.${k}`) : k)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -67,9 +71,9 @@ export default function CourseCataloguePage() {
     const c = courses.find(x => x.id === id)
     return c ? `${c.code} · ${c.title}` : id
   }
-  const reasonFor = (what: string) => window.prompt(`Reason for ${what} (required):`)?.trim() ?? ''
+  const ask = (prompt: string) => window.prompt(prompt)?.trim() ?? ''
 
-  if (loading) return <div className="p-6 text-sm text-ink-muted flex items-center gap-2"><Loader2 size={14} className="animate-spin" /> Loading…</div>
+  if (loading) return <div className="p-6 text-sm text-ink-muted flex items-center gap-2"><Loader2 size={14} className="animate-spin" /> {t('loading')}</div>
 
   const unlinked = offerings.filter(o => !o.course_id)
   const linked = offerings.filter(o => o.course_id)
@@ -77,39 +81,39 @@ export default function CourseCataloguePage() {
   return (
     <div className="max-w-5xl space-y-6">
       <div>
-        <h1 className="page-title mb-1">Course catalogue</h1>
-        <p className="page-subtitle">Each course has one identity that stays the same when its code or title changes. Link every course offering to its course so that resits and repeats can be tracked.</p>
+        <h1 className="page-title mb-1">{t('title')}</h1>
+        <p className="page-subtitle">{t('sub')}</p>
       </div>
       {error && <p className="text-sm text-red-600">{error}</p>}
 
       <div className="card">
-        <div className="card-header"><h2 className="font-semibold text-sm text-ink">Courses</h2></div>
+        <div className="card-header"><h2 className="font-semibold text-sm text-ink">{t('courses')}</h2></div>
         <div className="card-body space-y-3">
           <div className="flex flex-wrap gap-2">
-            <input className="input w-32" placeholder="Code" aria-label="Course code" value={code} onChange={e => setCode(e.target.value)} />
-            <input className="input flex-1 min-w-[12rem]" placeholder="Title" aria-label="Course title" value={title} onChange={e => setTitle(e.target.value)} />
+            <input className="input w-32" placeholder={t('codePh')} aria-label={t('codeAria')} value={code} onChange={e => setCode(e.target.value)} />
+            <input className="input flex-1 min-w-[12rem]" placeholder={t('titlePh')} aria-label={t('titleAria')} value={title} onChange={e => setTitle(e.target.value)} />
             <button className="btn-primary btn btn-sm" disabled={busy === 'create' || !code.trim() || !title.trim()}
-              onClick={async () => { if (await call('create', () => supabase.rpc('create_tertiary_course', { p_code: code, p_title: title }), 'Course created')) { setCode(''); setTitle('') } }}>
-              Add course
+              onClick={async () => { if (await call('create', () => supabase.rpc('create_tertiary_course', { p_code: code, p_title: title }), t('created'))) { setCode(''); setTitle('') } }}>
+              {t('addCourse')}
             </button>
           </div>
           <table className="table">
-            <thead><tr><th>Code</th><th>Title</th><th>Status</th><th /></tr></thead>
+            <thead><tr><th>{t('thCode')}</th><th>{t('thTitle')}</th><th>{t('thStatus')}</th><th /></tr></thead>
             <tbody>
               {courses.map(c => (
                 <tr key={c.id}>
                   <td className="font-mono text-xs">{c.code}</td><td>{c.title}</td>
-                  <td>{c.is_active ? <span className="badge-green">Active</span> : <span className="badge-gray">Retired</span>}</td>
+                  <td>{c.is_active ? <span className="badge-green">{t('active')}</span> : <span className="badge-gray">{t('retired')}</span>}</td>
                   <td className="text-right">
                     {c.is_active && (
-                      <button className="btn-ghost btn btn-sm" onClick={() => { const r = reasonFor('retiring this course'); if (r) void call('ret' + c.id, () => supabase.rpc('retire_tertiary_course', { p_course_id: c.id, p_reason: r }), 'Course retired') }}>
-                        Retire
+                      <button className="btn-ghost btn btn-sm" onClick={() => { const r = ask(t('promptRetire')); if (r) void call('ret' + c.id, () => supabase.rpc('retire_tertiary_course', { p_course_id: c.id, p_reason: r }), t('retiredOk')) }}>
+                        {t('retire')}
                       </button>
                     )}
                   </td>
                 </tr>
               ))}
-              {courses.length === 0 && <tr><td colSpan={4} className="text-ink-muted">No courses yet.</td></tr>}
+              {courses.length === 0 && <tr><td colSpan={4} className="text-ink-muted">{t('noCourses')}</td></tr>}
             </tbody>
           </table>
         </div>
@@ -117,12 +121,12 @@ export default function CourseCataloguePage() {
 
       <div className="card">
         <div className="card-header">
-          <h2 className="font-semibold text-sm text-ink">Course offerings</h2>
-          <p className="text-xs text-ink-muted mt-0.5">{unlinked.length} not linked yet, {linked.length} linked. A link cannot be changed later; record an equivalency instead. The offering type can be set only before students are registered.</p>
+          <h2 className="font-semibold text-sm text-ink">{t('offerings')}</h2>
+          <p className="text-xs text-ink-muted mt-0.5">{t('offeringsSub', { unlinked: unlinked.length, linked: linked.length })}</p>
         </div>
         <div className="overflow-x-auto">
           <table className="table">
-            <thead><tr><th>Offering</th><th>Cohort</th><th>Course</th><th>Type</th><th /></tr></thead>
+            <thead><tr><th>{t('thOffering')}</th><th>{t('thCohort')}</th><th>{t('thCourse')}</th><th>{t('thType')}</th><th /></tr></thead>
             <tbody>
               {unlinked.map(o => {
                 const l = links[o.id] ?? { course: '', kind: 'regular' }
@@ -130,20 +134,20 @@ export default function CourseCataloguePage() {
                   <tr key={o.id}>
                     <td>{o.code} · {o.name}</td><td>{o.group_name}</td>
                     <td>
-                      <select className="input w-56" aria-label="Course" value={l.course} onChange={e => setLinks(p => ({ ...p, [o.id]: { ...l, course: e.target.value } }))}>
-                        <option value="">Choose…</option>
+                      <select className="input w-56" aria-label={t('thCourse')} value={l.course} onChange={e => setLinks(p => ({ ...p, [o.id]: { ...l, course: e.target.value } }))}>
+                        <option value="">{t('choose')}</option>
                         {courses.filter(c => c.is_active).map(c => <option key={c.id} value={c.id}>{c.code} · {c.title}</option>)}
                       </select>
                     </td>
                     <td>
-                      <select className="input w-36" aria-label="Offering type" value={l.kind} onChange={e => setLinks(p => ({ ...p, [o.id]: { ...l, kind: e.target.value } }))}>
-                        {KINDS.map(k => <option key={k} value={k}>{k}</option>)}
+                      <select className="input w-36" aria-label={t('offeringType')} value={l.kind} onChange={e => setLinks(p => ({ ...p, [o.id]: { ...l, kind: e.target.value } }))}>
+                        {KINDS.map(k => <option key={k} value={k}>{kindName(k)}</option>)}
                       </select>
                     </td>
                     <td className="text-right">
                       <button className="btn-secondary btn btn-sm" disabled={!l.course || busy === 'link' + o.id}
-                        onClick={() => void call('link' + o.id, () => supabase.rpc('set_subject_course', { p_subject_id: o.id, p_course_id: l.course, p_offering_kind: l.kind }), 'Offering linked')}>
-                        Link
+                        onClick={() => void call('link' + o.id, () => supabase.rpc('set_subject_course', { p_subject_id: o.id, p_course_id: l.course, p_offering_kind: l.kind }), t('linkedOk'))}>
+                        {t('link')}
                       </button>
                     </td>
                   </tr>
@@ -151,10 +155,10 @@ export default function CourseCataloguePage() {
               })}
               {linked.map(o => (
                 <tr key={o.id}>
-                  <td>{o.code} · {o.name}</td><td>{o.group_name}</td><td>{o.course_id ? label(o.course_id) : ''}</td><td>{o.offering_kind}</td><td />
+                  <td>{o.code} · {o.name}</td><td>{o.group_name}</td><td>{o.course_id ? label(o.course_id) : ''}</td><td>{kindName(o.offering_kind)}</td><td />
                 </tr>
               ))}
-              {offerings.length === 0 && <tr><td colSpan={5} className="text-ink-muted">No cohort offerings yet.</td></tr>}
+              {offerings.length === 0 && <tr><td colSpan={5} className="text-ink-muted">{t('noOfferings')}</td></tr>}
             </tbody>
           </table>
         </div>
@@ -162,37 +166,37 @@ export default function CourseCataloguePage() {
 
       <div className="card">
         <div className="card-header">
-          <h2 className="font-semibold text-sm text-ink">Equivalencies</h2>
-          <p className="text-xs text-ink-muted mt-0.5">Use these when a course is replaced, merged, split or substituted. Approved by an administrator or Senate authority, never edited, only revoked with a reason.</p>
+          <h2 className="font-semibold text-sm text-ink">{t('equiv')}</h2>
+          <p className="text-xs text-ink-muted mt-0.5">{t('equivSub')}</p>
         </div>
         <div className="card-body space-y-3">
           <div className="flex flex-wrap gap-2">
-            <select className="input w-56" aria-label="From course" value={eq.from} onChange={e => setEq({ ...eq, from: e.target.value })}>
-              <option value="">From course…</option>{courses.map(c => <option key={c.id} value={c.id}>{c.code} · {c.title}</option>)}
+            <select className="input w-56" aria-label={t('fromAria')} value={eq.from} onChange={e => setEq({ ...eq, from: e.target.value })}>
+              <option value="">{t('fromPh')}</option>{courses.map(c => <option key={c.id} value={c.id}>{c.code} · {c.title}</option>)}
             </select>
-            <select className="input w-40" aria-label="Relation" value={eq.relation} onChange={e => setEq({ ...eq, relation: e.target.value })}>
-              {RELATIONS.map(r => <option key={r} value={r}>{r.replace('_', ' ')}</option>)}
+            <select className="input w-40" aria-label={t('relationAria')} value={eq.relation} onChange={e => setEq({ ...eq, relation: e.target.value })}>
+              {RELATIONS.map(r => <option key={r} value={r}>{rel(r)}</option>)}
             </select>
-            <select className="input w-56" aria-label="To course" value={eq.to} onChange={e => setEq({ ...eq, to: e.target.value })}>
-              <option value="">To course…</option>{courses.map(c => <option key={c.id} value={c.id}>{c.code} · {c.title}</option>)}
+            <select className="input w-56" aria-label={t('toAria')} value={eq.to} onChange={e => setEq({ ...eq, to: e.target.value })}>
+              <option value="">{t('toPh')}</option>{courses.map(c => <option key={c.id} value={c.id}>{c.code} · {c.title}</option>)}
             </select>
-            <input className="input flex-1 min-w-[12rem]" placeholder="Reason or regulation reference" aria-label="Reason" value={eq.reason} onChange={e => setEq({ ...eq, reason: e.target.value })} />
+            <input className="input flex-1 min-w-[12rem]" placeholder={t('reasonPh')} aria-label={t('reasonAria')} value={eq.reason} onChange={e => setEq({ ...eq, reason: e.target.value })} />
             <button className="btn-primary btn btn-sm" disabled={!eq.from || !eq.to || !eq.reason.trim() || busy === 'eq'}
-              onClick={async () => { if (await call('eq', () => supabase.rpc('set_course_equivalency', { p_from_course_id: eq.from, p_to_course_id: eq.to, p_relation: eq.relation, p_reason: eq.reason }), 'Equivalency recorded')) setEq({ from: '', to: '', relation: 'same', reason: '' }) }}>
-              Record
+              onClick={async () => { if (await call('eq', () => supabase.rpc('set_course_equivalency', { p_from_course_id: eq.from, p_to_course_id: eq.to, p_relation: eq.relation, p_reason: eq.reason }), t('recorded'))) setEq({ from: '', to: '', relation: 'same', reason: '' }) }}>
+              {t('record')}
             </button>
           </div>
           <ul className="text-sm space-y-1">
             {equivs.map(x => (
               <li key={x.id} className="flex flex-wrap items-center gap-2">
-                <span className={x.revoked_at ? 'line-through text-ink-faint' : 'text-ink'}>{label(x.from_course_id)} → {x.relation.replace('_', ' ')} → {label(x.to_course_id)}</span>
+                <span className={x.revoked_at ? 'line-through text-ink-faint' : 'text-ink'}>{label(x.from_course_id)} → {rel(x.relation)} → {label(x.to_course_id)}</span>
                 <span className="text-xs text-ink-muted">{x.reason}</span>
-                {x.revoked_at ? <span className="badge-gray">Revoked</span> : (
-                  <button className="btn-ghost btn btn-sm" onClick={() => { const r = reasonFor('revoking this equivalency'); if (r) void call('rev' + x.id, () => supabase.rpc('revoke_course_equivalency', { p_equivalency_id: x.id, p_reason: r }), 'Equivalency revoked') }}>Revoke</button>
+                {x.revoked_at ? <span className="badge-gray">{t('revokedBadge')}</span> : (
+                  <button className="btn-ghost btn btn-sm" onClick={() => { const r = ask(t('promptRevoke')); if (r) void call('rev' + x.id, () => supabase.rpc('revoke_course_equivalency', { p_equivalency_id: x.id, p_reason: r }), t('revokedOk')) }}>{t('revoke')}</button>
                 )}
               </li>
             ))}
-            {equivs.length === 0 && <li className="text-ink-muted">None recorded.</li>}
+            {equivs.length === 0 && <li className="text-ink-muted">{t('none')}</li>}
           </ul>
         </div>
       </div>

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useTranslations, useLocale } from 'next-intl'
 import * as XLSX from 'xlsx'
 import JSZip from 'jszip'
 import { pdf } from '@react-pdf/renderer'
@@ -8,13 +9,9 @@ import { saveAs } from 'file-saver'
 import { Download, FileSpreadsheet, FileDown, Loader2 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { StudentReportCard } from './StudentReportCard'
+import { getReportLabels } from '@/lib/pdf/reportLabels'
 
-interface School {
-  name: string
-  motto?: string
-  logo_url?: string
-  address?: string
-}
+interface School { name: string; motto?: string; logo_url?: string; address?: string }
 
 interface ReportCardSettings {
   showAttendance: boolean
@@ -40,29 +37,40 @@ interface Props {
   studentRemarks: Record<string, { teacher_remark?: string; principal_remark?: string }>
   generatedDate?: string
   canDownloadPdf: boolean
-  isSolo: boolean  // ✅ NEW - account type for layout
+  isSolo: boolean
   reportCardSettings?: ReportCardSettings
   subjectComponentsMap: Record<string, string[]>
+  /** The school's report_language. Solo teachers have none, so the viewer's language is used. */
+  reportLanguage?: string | null
+}
+
+const q = (v: unknown) => {
+  const s = String(v ?? '')
+  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
 }
 
 export default function ReportDownloadButtons({
   reportId, groupName, termName, sessionName, learners, subjects,
   school, teacherName, teacherSignature, principalName, principalTitle, principalSignature,
-  studentRemarks, generatedDate, canDownloadPdf, isSolo, reportCardSettings,  // ✅ add isSolo
-  subjectComponentsMap,
+  studentRemarks, generatedDate, canDownloadPdf, isSolo, reportCardSettings,
+  subjectComponentsMap, reportLanguage,
 }: Props) {
+  const t = useTranslations('reportDl')
+  const viewerLocale = useLocale()
+  const L = getReportLabels(reportLanguage ?? viewerLocale)
   const [generatingPdf, setGeneratingPdf] = useState(false)
 
-  function downloadCSV() {
-    // ✅ Build headers with components
-    const headers = ['#', 'Student', 'Adm. No',
+  function buildHeaders() {
+    return [L.colNo, L.colStudent, L.colAdm,
       ...subjects.flatMap((s: any) => [
         ...(subjectComponentsMap[s.id] ?? []).map((name: string) => `${s.name} (${name})`),
-        `${s.name} (Total)`,
+        `${s.name} (${L.subjectTotal})`,
       ]),
-      'Total', 'Average', 'Grade', 'Pos.']
+      L.colTotal, L.colAverage, L.colGrade, L.colPos]
+  }
 
-    const rows = learners.map((r: any, i: number) => [
+  function buildRows() {
+    return learners.map((r: any, i: number) => [
       i + 1, `${r.last_name} ${r.first_name}`, r.admission_number ?? '',
       ...subjects.flatMap((s: any) => {
         const detail = r.subject_details?.find((d: any) => d.subject_id === s.id)
@@ -71,75 +79,40 @@ export default function ReportDownloadButtons({
       }),
       r.overall_total, r.average, r.grade, r.position,
     ])
+  }
 
-    const csv = [headers, ...rows].map(row => row.join(',')).join('\n')
-    const blob = new Blob([csv], { type: 'text/csv' })
+  function downloadCSV() {
+    const csv = [buildHeaders(), ...buildRows()].map(row => row.map(q).join(',')).join('\n')
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
-    a.href = url; a.download = `${groupName}_${termName}_Broadsheet.csv`; a.click()
+    a.href = url; a.download = `${groupName}_${termName}_${L.fileBroadsheet}.csv`; a.click()
     URL.revokeObjectURL(url)
-    toast.success('CSV downloaded!')
+    toast.success(t('csvOk'))
   }
 
   function downloadExcel() {
     const wb = XLSX.utils.book_new()
-    
-    // ✅ Build headers with components
-    const headerRow = ['#', 'Student', 'Adm. No',
-      ...subjects.flatMap((s: any) => [
-        ...(subjectComponentsMap[s.id] ?? []).map((name: string) => `${s.name} (${name})`),
-        `${s.name} (Total)`,
-      ]),
-      'Total', 'Average', 'Grade', 'Pos.']
-
-    const titleRows: unknown[][] = [
-      [`${groupName} — ${termName} Result Broadsheet`], [],
-      headerRow,
-    ]
-
-    const dataRows = learners.map((r: any, i: number) => [
-      i + 1, `${r.last_name} ${r.first_name}`, r.admission_number ?? '',
-      ...subjects.flatMap((s: any) => {
-        const detail = r.subject_details?.find((d: any) => d.subject_id === s.id)
-        const comps = detail?.component_scores ?? []
-        return [...comps.map((c: any) => c.score ?? ''), detail?.total ?? r.subject_totals?.[s.id] ?? '']
-      }),
-      r.overall_total, r.average, r.grade, r.position,
-    ])
-
-    const ws = XLSX.utils.aoa_to_sheet([...titleRows, ...dataRows])
-    
-    // ✅ Build column widths based on the expanded header
+    const headerRow = buildHeaders()
+    const titleRows: unknown[][] = [[L.broadsheetTitle(groupName, termName)], [], headerRow]
+    const ws = XLSX.utils.aoa_to_sheet([...titleRows, ...buildRows()])
     const totalColumns = headerRow.length
     ws['!cols'] = [
-      { wch: 4 },   // #
-      { wch: 24 },  // Student
-      { wch: 12 },  // Adm. No
-      ...Array(totalColumns - 6).fill({ wch: 10 }), // Subject columns
-      { wch: 8 },   // Total
-      { wch: 8 },   // Average
-      { wch: 7 },   // Grade
-      { wch: 6 },   // Pos.
+      { wch: 4 }, { wch: 24 }, { wch: 12 },
+      ...Array(Math.max(0, totalColumns - 7)).fill({ wch: 10 }),
+      { wch: 8 }, { wch: 8 }, { wch: 9 }, { wch: 6 },
     ]
-
-    XLSX.utils.book_append_sheet(wb, ws, 'Broadsheet')
-    XLSX.writeFile(wb, `${groupName}_${termName}_Broadsheet.xlsx`)
-    toast.success('Excel downloaded!')
+    XLSX.utils.book_append_sheet(wb, ws, L.sheetName)
+    XLSX.writeFile(wb, `${groupName}_${termName}_${L.fileBroadsheet}.xlsx`)
+    toast.success(t('excelOk'))
   }
 
   async function downloadPDF() {
-    // ✅ FIX: Use canDownloadPdf instead of isInstitution
-    if (!canDownloadPdf) {
-      toast.error('PDF export is not available on your current plan. Upgrade to unlock this feature.')
-      return
-    }
-    if (learners.length === 0) {
-      toast.error('No students to export')
-      return
-    }
+    if (!canDownloadPdf) { toast.error(t('pdfNoPlan')); return }
+    if (learners.length === 0) { toast.error(t('noStudents')); return }
 
     setGeneratingPdf(true)
-    const loadingToast = toast.loading(`Generating PDFs for ${learners.length} students…`)
+    const loadingToast = toast.loading(t('generatingAll', { count: learners.length }))
 
     try {
       const pdfBlobs: { name: string; blob: Blob }[] = []
@@ -149,20 +122,15 @@ export default function ReportDownloadButtons({
 
       for (let i = 0; i < learners.length; i++) {
         const row = learners[i]
-        toast.loading(`Generating PDF ${i + 1}/${learners.length}…`, { id: loadingToast })
+        toast.loading(t('generatingOne', { i: i + 1, n: learners.length }), { id: loadingToast })
 
         const subjectResults = subjects.map((s: any) => {
           const detail = row.subject_details?.find((d: any) => d.subject_id === s.id)
           const components = (detail?.component_scores ?? []).map((c: any) => ({
-            name: c.name,
-            score: c.score,
-            max_score: c.max_score,
+            name: c.name, score: c.score, max_score: c.max_score,
           }))
-
           return {
-            subject_id: s.id,
-            subject_name: s.name,
-            components,
+            subject_id: s.id, subject_name: s.name, components,
             total: detail?.total ?? row.subject_totals?.[s.id] ?? 0,
             max_score: detail?.max_score ?? 100,
             percentage: detail?.percentage ?? 0,
@@ -174,22 +142,14 @@ export default function ReportDownloadButtons({
 
         const pdfDoc = (
           <StudentReportCard
-            student={{
-              first_name: row.first_name,
-              last_name: row.last_name,
-              admission_number: row.admission_number,
-            }}
+            student={{ first_name: row.first_name, last_name: row.last_name, admission_number: row.admission_number }}
             school={school}
             results={{
               subjects: subjectResults,
               grand_total: row.overall_total,
               max_possible: subjectResults.reduce((sum, s) => sum + s.max_score, 0),
-              average: row.average,
-              percentage: row.percentage,
-              grade: row.grade,
-              position: row.position,
-              class_size: learners.length,
-              class_average: classAverage,
+              average: row.average, percentage: row.percentage, grade: row.grade, position: row.position,
+              class_size: learners.length, class_average: classAverage,
             }}
             className={groupName}
             termName={termName}
@@ -207,12 +167,13 @@ export default function ReportDownloadButtons({
             showSignatoryRemark={reportCardSettings?.showSignatoryRemark ?? true}
             showSignatorySignature={reportCardSettings?.showSignatorySignature ?? true}
             showSchoolSeal={reportCardSettings?.showSchoolSeal ?? true}
-            isSolo={isSolo}  // ✅ ADD THIS
+            isSolo={isSolo}
+            labels={L}
           />
         )
 
         const blob = await pdf(pdfDoc).toBlob()
-        pdfBlobs.push({ name: `${row.last_name}_${row.first_name}_report_card.pdf`, blob })
+        pdfBlobs.push({ name: `${row.last_name}_${row.first_name}_${L.fileCard}.pdf`, blob })
       }
 
       toast.dismiss(loadingToast)
@@ -223,13 +184,13 @@ export default function ReportDownloadButtons({
         const zip = new JSZip()
         pdfBlobs.forEach(({ name, blob }) => zip.file(name, blob))
         const zipBlob = await zip.generateAsync({ type: 'blob' })
-        saveAs(zipBlob, `${groupName}_${termName}_ResultCards.zip`)
+        saveAs(zipBlob, `${groupName}_${termName}_${L.fileCards}.zip`)
       }
-      toast.success(`Downloaded ${pdfBlobs.length} report card${pdfBlobs.length > 1 ? 's' : ''}`)
+      toast.success(t('downloaded', { count: pdfBlobs.length }))
     } catch (error) {
       console.error('PDF generation error:', error)
       toast.dismiss(loadingToast)
-      toast.error('Failed to generate PDFs: ' + (error instanceof Error ? error.message : 'Unknown error'))
+      toast.error(t('failed', { message: error instanceof Error ? error.message : t('unknown') }))
     } finally {
       setGeneratingPdf(false)
     }
@@ -245,7 +206,7 @@ export default function ReportDownloadButtons({
       </button>
       {canDownloadPdf && (
         <button onClick={downloadPDF} disabled={generatingPdf} className="btn-primary btn-sm btn flex items-center gap-1.5 disabled:opacity-50">
-          {generatingPdf ? <><Loader2 size={13} className="animate-spin" /> Generating…</> : <><FileDown size={13} /> PDF (per student)</>}
+          {generatingPdf ? <><Loader2 size={13} className="animate-spin" /> {t('generating')}</> : <><FileDown size={13} /> {t('pdfBtn')}</>}
         </button>
       )}
     </div>

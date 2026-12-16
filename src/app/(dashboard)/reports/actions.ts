@@ -110,8 +110,8 @@ export async function generateReport(formData: FormData) {
     const termName = termRow?.name ?? ''
     const sessionName = (termRow?.session as any)?.name ?? ''
 
-    // ✅ FIX: Pass termName and sessionName to generateReportData
-    const reportData = await generateReportData(groupId, supabase, termName, sessionName)
+    // ✅ FIX: Pass termName, sessionName, and termId to generateReportData
+    const reportData = await generateReportData(groupId, supabase, termName, sessionName, termId as string)
 
     const { data: report, error: insertError } = await supabase
       .from('reports')
@@ -155,8 +155,8 @@ export async function generateReport(formData: FormData) {
   }
 }
 
-// ✅ FIX: Updated to accept termName and sessionName
-async function generateReportData(groupId: string, supabase: any, termName: string, sessionName: string) {
+// ✅ FIX: Updated to accept termName, sessionName, and termId
+async function generateReportData(groupId: string, supabase: any, termName: string, sessionName: string, termId: string) {
   const { data: learners } = await supabase
     .from('learners')
     .select('id, first_name, last_name, admission_number')
@@ -228,6 +228,7 @@ async function generateReportData(groupId: string, supabase: any, termName: stri
     .from('scores')
     .select('learner_id, subject_id, component_id, score')
     .in('learner_id', learnerIds)
+    .eq('term_id', termId)
 
   const reportData = learners.map((learner: any) => {
     const learnerScores = scores?.filter((s: any) => s.learner_id === learner.id) || []

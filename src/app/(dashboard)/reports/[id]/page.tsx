@@ -242,6 +242,7 @@ export default async function ReportDetailPage({ params }: Props) {
             generatedDate={report.completed_at ?? report.created_at}
             canDownloadPdf={canDownloadPdf}
             isSolo={isSolo}  // ✅ ADDED: Pass isSolo to ReportDownloadButtons
+            reportLanguage={orgFull?.report_language ?? null}
             reportCardSettings={reportCardSettings}
             subjectComponentsMap={subjectComponentsMap}
           />

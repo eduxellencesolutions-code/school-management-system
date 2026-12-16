@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 import { BookOpen } from 'lucide-react'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
+import { getCurrentTerm } from '@/lib/academic/currentTerm'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
@@ -111,6 +112,8 @@ export default async function ScoresPage({ searchParams }: Props) {
     subjects = subjectsRaw
   }
 
+  const current = await getCurrentTerm(supabase)
+
   let learners = null
   let components = null
   let existingScores = null
@@ -143,11 +146,12 @@ export default async function ScoresPage({ searchParams }: Props) {
       components = comps
     }
 
-    if (learners && components) {
+    if (learners && components && current.termId) {
       const { data: scoresData } = await supabase
         .from('scores')
         .select('learner_id, component_id, score')
         .eq('subject_id', selectedSubjectId)
+        .eq('term_id', current.termId)
         .in('learner_id', learners.map(l => l.id))
       existingScores = scoresData
     }
@@ -171,6 +175,18 @@ export default async function ScoresPage({ searchParams }: Props) {
         lockSubject={!!restrictedSubjectIds || !!restrictedSubjectId}
       />
 
+      {!current.termId && (
+        <div className="rounded border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+          No current term is set. Ask your administrator to set one in Settings, Academic Periods, then come back to enter scores.
+        </div>
+      )}
+      {current.termId && (
+        <p className="text-sm text-ink-muted">
+          Entering scores for <strong>{current.termName}</strong>{current.sessionName ? ` (${current.sessionName})` : ''}.
+          {current.readOnly ? ' This term is closed, so scores are read-only.' : ''}
+        </p>
+      )}
+
       {selectedGroupId && selectedSubjectId && learners && components && selectedSubject && existingScores ? (
         learners.length === 0 ? (
           <div className="card py-12 flex flex-col items-center text-center">
@@ -190,6 +206,8 @@ export default async function ScoresPage({ searchParams }: Props) {
             components={components}
             existingScores={existingScores}
             canImport={canImport}
+            termId={current.termId as string}
+            readOnly={current.readOnly}
           />
         )
       ) : selectedGroupId && subjects?.length === 0 ? (

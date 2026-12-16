@@ -1,17 +1,20 @@
 // FILE: src/app/(dashboard)/tertiary/students/activation-slips/page.tsx
 'use client'
 import { useState, useEffect } from 'react'
+import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { pdf } from '@react-pdf/renderer'
 import { saveAs } from 'file-saver'
 import toast from 'react-hot-toast'
 import { Loader2, FileDown } from 'lucide-react'
 import { StudentActivationSlipsPDF } from '@/components/tertiary/StudentActivationSlipsPDF'
+import { getReportLabels } from '@/lib/pdf/reportLabels'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 
 interface CohortOption { id: string; name: string }
 
 export default function ActivationSlipsPage() {
+  const ts = useTranslations('slips')
   const supabase = createClient()
   const [cohorts, setCohorts] = useState<CohortOption[]>([])
   const [groupId, setGroupId] = useState('')
@@ -36,7 +39,7 @@ export default function ActivationSlipsPage() {
   }, [])
 
   async function generateSlips() {
-    if (!groupId) { toast.error('Select a cohort'); return }
+    if (!groupId) { toast.error(ts('selectCohort')); return }
     setGenerating(true)
     setSkipped([])
     try {
@@ -54,7 +57,7 @@ export default function ActivationSlipsPage() {
       setSkipped(skippedRows)
 
       if (generated.length === 0) {
-        toast.error('No students needed activation credentials (all already activated or generation failed)')
+        toast.error(ts('noneNeeded'))
         return
       }
 
@@ -67,7 +70,7 @@ export default function ActivationSlipsPage() {
       const { data: profile } = await supabase
         .from('users').select('organization_id').eq('id', (await getAuthenticatedUser(supabase)).user!.id).single()
       const { data: org } = await supabase
-        .from('organizations').select('name, logo_url').eq('id', profile!.organization_id).single()
+        .from('organizations').select('name, logo_url, report_language').eq('id', profile!.organization_id).single()
 
       const students = generated.map((r: any) => {
         const l = (learners ?? []).find((x: any) => x.id === r.learner_id)
@@ -86,14 +89,19 @@ export default function ActivationSlipsPage() {
           institution={{ name: org?.name ?? '', logo_url: org?.logo_url ?? undefined }}
           portalUrl={portalUrl}
           students={students}
+          labels={getReportLabels(org?.report_language)}
         />
       )
       const blob = await pdf(doc).toBlob()
       saveAs(blob, `Activation_Slips_${groupId}_${new Date().toISOString().split('T')[0]}.pdf`)
 
-      toast.success(`Generated ${generated.length} activation slip(s)${skippedRows.length ? `, ${skippedRows.length} skipped` : ''}`)
+      toast.success(
+        skippedRows.length
+          ? ts('generatedSkipped', { count: generated.length, skipped: skippedRows.length })
+          : ts('generated', { count: generated.length })
+      )
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Failed to generate activation slips')
+      toast.error(e instanceof Error ? e.message : ts('failed'))
     } finally {
       setGenerating(false)
     }
@@ -102,24 +110,22 @@ export default function ActivationSlipsPage() {
   return (
     <div className="max-w-2xl flex flex-col gap-6">
       <div>
-        <h1 className="page-title">Student Activation Slips</h1>
+        <h1 className="page-title">{ts('title')}</h1>
         <p className="page-subtitle">
-          Generate secure, single-use activation codes for a cohort and download printable slips.
+          {ts('sub')}
         </p>
       </div>
 
       <div className="card p-5 flex flex-col gap-3">
         <div>
-          <label className="block text-xs font-medium text-ink mb-1">Cohort</label>
+          <label className="block text-xs font-medium text-ink mb-1">{ts('cohort')}</label>
           <select value={groupId} onChange={e => setGroupId(e.target.value)} className="input">
             {cohorts.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
         </div>
 
         <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-amber-800">
-          Generating slips revokes any previously issued, unused activation code for each student in
-          this cohort. Only the newly generated codes will work. Codes are shown once and cannot be
-          retrieved again — reprint by generating fresh codes if a slip is lost.
+          {ts('warn')}
         </div>
 
         <button
@@ -128,12 +134,12 @@ export default function ActivationSlipsPage() {
           className="btn-primary btn-sm btn flex items-center gap-1.5 w-fit"
         >
           {generating ? <Loader2 size={13} className="animate-spin" /> : <FileDown size={13} />}
-          Generate &amp; Download Slips
+          {ts('generate')}
         </button>
 
         {skipped.length > 0 && (
           <div className="text-xs text-ink-muted">
-            {skipped.length} student(s) skipped (already activated or an error occurred).
+            {ts('skipped', { count: skipped.length })}
           </div>
         )}
       </div>

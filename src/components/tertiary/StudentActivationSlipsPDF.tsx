@@ -2,6 +2,7 @@
 'use client'
 
 import { Document, Page, Text, View, StyleSheet, Image } from '@react-pdf/renderer'
+import { getReportLabels, type ReportLabels } from '@/lib/pdf/reportLabels'
 
 // Same palette as TertiaryTranscript.tsx / StudentReportCard.tsx.
 const gold = '#C8960C'
@@ -54,14 +55,14 @@ interface Props {
   portalUrl: string
   students: SlipEntry[]
   generatedDate?: string
+  labels?: ReportLabels
 }
 
-export function StudentActivationSlipsPDF({ institution, portalUrl, students, generatedDate }: Props) {
-  // 4 slips per page, matching the 2-column grid's natural wrap.
+export function StudentActivationSlipsPDF({ institution, portalUrl, students, generatedDate, labels }: Props) {
+  const L = labels ?? getReportLabels('en')
   const pages: SlipEntry[][] = []
-  for (let i = 0; i < students.length; i += 4) {
-    pages.push(students.slice(i, i + 4))
-  }
+  for (let i = 0; i < students.length; i += 4) pages.push(students.slice(i, i + 4))
+  const day = (d: string | Date) => new Date(d).toLocaleDateString(L.dateLocale)
 
   return (
     <Document>
@@ -74,30 +75,24 @@ export function StudentActivationSlipsPDF({ institution, portalUrl, students, ge
                   {institution.logo_url && <Image src={institution.logo_url} style={styles.logo} />}
                   <Text style={styles.institutionName}>{institution.name}</Text>
                 </View>
-                <Text style={styles.docTitle}>STUDENT PORTAL ACTIVATION</Text>
                 <View style={styles.row}>
-                  <Text style={styles.label}>Name</Text>
+                  <Text style={styles.label}>{L.slipName}</Text>
                   <Text style={styles.value}>{s.last_name} {s.first_name}</Text>
                 </View>
                 <View style={styles.row}>
-                  <Text style={styles.label}>Admission No.</Text>
+                  <Text style={styles.label}>{L.slipAdm}</Text>
                   <Text style={styles.value}>{s.admission_number}</Text>
                 </View>
                 <View style={styles.row}>
-                  <Text style={styles.label}>Portal</Text>
+                  <Text style={styles.label}>{L.slipPortal}</Text>
                   <Text style={[styles.value, { fontSize: 7.5 }]}>{portalUrl}</Text>
                 </View>
                 <View style={styles.tokenBox}>
-                  <Text style={styles.tokenLabel}>ACTIVATION CODE</Text>
+                  <Text style={styles.tokenLabel}>{L.slipCode}</Text>
                   <Text style={styles.tokenValue}>{s.token}</Text>
-                  <Text style={styles.expiryText}>
-                    Expires {new Date(s.expires_at).toLocaleDateString('en-NG')}
-                  </Text>
+                  <Text style={styles.expiryText}>{L.slipExpires(day(s.expires_at))}</Text>
                 </View>
-                <Text style={styles.instructions}>
-                  Visit the portal, enter your admission number and this code, then set your password.
-                  This code is single-use and cannot be reused once activated.
-                </Text>
+                <Text style={styles.instructions}>{L.slipInstructions}</Text>
               </View>
             ))}
           </View>
@@ -105,9 +100,7 @@ export function StudentActivationSlipsPDF({ institution, portalUrl, students, ge
       ))}
       <Page size="A4" style={styles.page}>
         <Text style={{ fontSize: 6.5, color: muted, textAlign: 'center' }}>
-          {students.length} activation slip(s) generated{' '}
-          {(generatedDate ? new Date(generatedDate) : new Date()).toLocaleDateString('en-NG')} ·{' '}
-          Keep these codes confidential — each is valid for one student only.
+          {L.slipFooter(students.length, day(generatedDate ?? new Date()))}
         </Text>
       </Page>
     </Document>

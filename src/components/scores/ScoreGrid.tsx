@@ -22,9 +22,11 @@ interface Props {
   subject: Subject
   existingScores: { learner_id: string; component_id: string; score: number | null }[]
   canImport?: boolean
+  termId: string
+  readOnly?: boolean
 }
 
-export default function ScoreGrid({ groupId, subjectId, learners, components, subject, existingScores, canImport = false }: Props) {
+export default function ScoreGrid({ groupId, subjectId, learners, components, subject, existingScores, canImport = false, termId, readOnly = false }: Props) {
   const t = useTranslations('grid')
   const supabase = createClient()
   const [scores, setScores] = useState<ScoreMap>(() => {
@@ -62,9 +64,10 @@ export default function ScoreGrid({ groupId, subjectId, learners, components, su
       learner_id: learnerId,
       subject_id: subjectId,
       component_id: componentId,
+      term_id: termId,
       score: value,
       entered_by: userData.user?.id,
-    }, { onConflict: 'learner_id,subject_id,component_id' })
+    }, { onConflict: 'learner_id,subject_id,component_id,term_id' })
 
     setScores(prev => ({
       ...prev,
@@ -75,7 +78,7 @@ export default function ScoreGrid({ groupId, subjectId, learners, components, su
     }))
 
     if (error) toast.error(t('saveFailed'))
-  }, [supabase, subjectId, components, t])
+  }, [supabase, subjectId, components, termId, t])
 
   // Per-cell debounce with individual timeouts
   const timeoutRefs = useRef<Record<string, NodeJS.Timeout>>({})
@@ -100,6 +103,7 @@ export default function ScoreGrid({ groupId, subjectId, learners, components, su
   }, [])
 
   function handleChange(learnerId: string, componentId: string, raw: string) {
+    if (readOnly) return
     const value = raw === '' ? null : parseFloat(raw)
     setScores(prev => ({
       ...prev,
@@ -228,7 +232,7 @@ export default function ScoreGrid({ groupId, subjectId, learners, components, su
               : <><Loader2 size={12} className="animate-spin" /> {t('saving')}</>
             }
           </div>
-          {canImport && (
+          {canImport && !readOnly && (
             <label className="btn-secondary btn-sm btn cursor-pointer">
               <Download size={13} /> {t('import')}
               <input
@@ -287,6 +291,7 @@ export default function ScoreGrid({ groupId, subjectId, learners, components, su
                             min={0}
                             max={c.max_score}
                             step="0.5"
+                            disabled={readOnly}
                             value={cell?.value ?? ''}
                             onChange={e => handleChange(learner.id, c.id, e.target.value)}
                             className={cn(

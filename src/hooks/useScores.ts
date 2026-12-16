@@ -7,6 +7,7 @@ interface ScoreRecord {
   learner_id: string
   subject_id: string
   component_id: string
+  term_id: string
   score: number | null
   is_final: boolean
 }
@@ -14,10 +15,11 @@ interface ScoreRecord {
 interface UseScoresOptions {
   subjectId: string
   learnerIds: string[]
+  termId?: string
   enabled?: boolean
 }
 
-export function useScores({ subjectId, learnerIds, enabled = true }: UseScoresOptions) {
+export function useScores({ subjectId, learnerIds, termId, enabled = true }: UseScoresOptions) {
   const supabase = createClient()
   const [scores, setScores]   = useState<ScoreRecord[]>([])
   const [loading, setLoading] = useState(true)
@@ -32,11 +34,17 @@ export function useScores({ subjectId, learnerIds, enabled = true }: UseScoresOp
 
     async function fetchScores() {
       setLoading(true)
-      const { data, error: fetchErr } = await supabase
+      let query = supabase
         .from('scores')
-        .select('id, learner_id, subject_id, component_id, score, is_final')
+        .select('id, learner_id, subject_id, component_id, term_id, score, is_final')
         .eq('subject_id', subjectId)
         .in('learner_id', learnerIds)
+
+      if (termId) {
+        query = query.eq('term_id', termId)
+      }
+
+      const { data, error: fetchErr } = await query
 
       if (fetchErr) {
         setError(fetchErr.message)
@@ -47,14 +55,14 @@ export function useScores({ subjectId, learnerIds, enabled = true }: UseScoresOp
     }
 
     fetchScores()
-  }, [subjectId, learnerIds.join(','), enabled]) // eslint-disable-line
+  }, [subjectId, learnerIds.join(','), termId, enabled]) // eslint-disable-line
 
   // Real-time subscription
   useEffect(() => {
     if (!enabled || !subjectId || learnerIds.length === 0) return
 
     const channel = supabase
-      .channel(`scores:subject:${subjectId}`)
+      .channel(`scores:subject:${subjectId}${termId ? `:${termId}` : ''}`)
       .on(
         'postgres_changes',
         {
@@ -64,6 +72,15 @@ export function useScores({ subjectId, learnerIds, enabled = true }: UseScoresOp
           filter: `subject_id=eq.${subjectId}`,
         },
         (payload: RealtimePostgresChangesPayload<ScoreRecord>) => {
+          const incomingTermId =
+            payload.eventType === 'DELETE'
+              ? (payload.old as Partial<ScoreRecord>).term_id
+              : (payload.new as Partial<ScoreRecord>).term_id
+
+          if (termId && incomingTermId && incomingTermId !== termId) {
+            return
+          }
+
           setScores(prev => {
             if (payload.eventType === 'INSERT') {
               return [...prev, payload.new as ScoreRecord]
@@ -85,7 +102,7 @@ export function useScores({ subjectId, learnerIds, enabled = true }: UseScoresOp
     return () => {
       supabase.removeChannel(channel)
     }
-  }, [subjectId, enabled]) // eslint-disable-line
+  }, [subjectId, termId, enabled]) // eslint-disable-line
 
   // Helper: get score for a learner + component
   const getScore = useCallback(

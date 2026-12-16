@@ -1,0 +1,914 @@
+﻿================================================================================
+FILE: src\app\(dashboard)\tertiary\catalogue\page.tsx
+================================================================================
+// FILE: src/app/(dashboard)/tertiary/catalogue/page.tsx
+'use client'
+
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import toast from 'react-hot-toast'
+import { Loader2 } from 'lucide-react'
+import { createClient } from '@/lib/supabase/client'
+
+interface Course { id: string; code: string; title: string; is_active: boolean }
+interface Offering { id: string; code: string | null; name: string; course_id: string | null; offering_kind: string; group_name: string }
+interface Equiv { id: string; from_course_id: string; to_course_id: string; relation: string; reason: string; revoked_at: string | null }
+interface RawGroup { name: string; type: string }
+interface RawOffering { id: string; code: string | null; name: string; course_id: string | null; offering_kind: string; group: RawGroup | RawGroup[] | null }
+
+const RELATIONS = ['same', 'replaced_by', 'merged_into', 'split_into', 'substitute_for']
+const KINDS = ['regular', 'resit', 'reassessment', 'repeat']
+
+export default function CourseCataloguePage() {
+  const supabase = useMemo(() => createClient(), [])
+  const [courses, setCourses] = useState<Course[]>([])
+  const [offerings, setOfferings] = useState<Offering[]>([])
+  const [equivs, setEquivs] = useState<Equiv[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState<string | null>(null)
+  const [code, setCode] = useState('')
+  const [title, setTitle] = useState('')
+  const [links, setLinks] = useState<Record<string, { course: string; kind: string }>>({})
+  const [eq, setEq] = useState({ from: '', to: '', relation: 'same', reason: '' })
+
+  const load = useCallback(async () => {
+    setLoading(true)
+    setError(null)
+    const [c, o, e] = await Promise.all([
+      supabase.from('tertiary_courses').select('id, code, title, is_active').order('code'),
+      supabase.from('subjects').select('id, code, name, course_id, offering_kind, group:groups(name, type)').order('code').limit(500),
+      supabase.from('tertiary_course_equivalencies').select('id, from_course_id, to_course_id, relation, reason, revoked_at').order('approved_at', { ascending: false }),
+    ])
+    const first = c.error || o.error || e.error
+    if (first) setError(first.message)
+    setCourses((c.data ?? []) as Course[])
+    setOfferings(
+      ((o.data ?? []) as unknown as RawOffering[])
+        .map(x => {
+          const g = Array.isArray(x.group) ? x.group[0] : x.group
+          return { id: x.id, code: x.code, name: x.name, course_id: x.course_id, offering_kind: x.offering_kind, group_name: g?.name ?? '', type: g?.type ?? '' }
+        })
+        .filter(x => x.type === 'cohort'),
+    )
+    setEquivs((e.data ?? []) as Equiv[])
+    setLoading(false)
+  }, [supabase])
+
+  useEffect(() => { void load() }, [load])
+
+  async function call(key: string, fn: () => PromiseLike<{ error: any }>, ok: string) {
+    setBusy(key)
+    const { error: e } = await fn()
+    setBusy(null)
+    if (e) { toast.error(e.message); return false }
+    toast.success(ok)
+    await load()
+    return true
+  }
+
+  const label = (id: string) => {
+    const c = courses.find(x => x.id === id)
+    return c ? `${c.code} Â· ${c.title}` : id
+  }
+  const reasonFor = (what: string) => window.prompt(`Reason for ${what} (required):`)?.trim() ?? ''
+
+  if (loading) return <div className="p-6 text-sm text-ink-muted flex items-center gap-2"><Loader2 size={14} className="animate-spin" /> Loadingâ€¦</div>
+
+  const unlinked = offerings.filter(o => !o.course_id)
+  const linked = offerings.filter(o => o.course_id)
+
+  return (
+    <div className="max-w-5xl space-y-6">
+      <div>
+        <h1 className="page-title mb-1">Course catalogue</h1>
+        <p className="page-subtitle">Each course has one identity that stays the same when its code or title changes. Link every course offering to its course so that resits and repeats can be tracked.</p>
+      </div>
+      {error && <p className="text-sm text-red-600">{error}</p>}
+
+      <div className="card">
+        <div className="card-header"><h2 className="font-semibold text-sm text-ink">Courses</h2></div>
+        <div className="card-body space-y-3">
+          <div className="flex flex-wrap gap-2">
+            <input className="input w-32" placeholder="Code" aria-label="Course code" value={code} onChange={e => setCode(e.target.value)} />
+            <input className="input flex-1 min-w-[12rem]" placeholder="Title" aria-label="Course title" value={title} onChange={e => setTitle(e.target.value)} />
+            <button className="btn-primary btn btn-sm" disabled={busy === 'create' || !code.trim() || !title.trim()}
+              onClick={async () => { if (await call('create', () => supabase.rpc('create_tertiary_course', { p_code: code, p_title: title }), 'Course created')) { setCode(''); setTitle('') } }}>
+              Add course
+            </button>
+          </div>
+          <table className="table">
+            <thead><tr><th>Code</th><th>Title</th><th>Status</th><th /></tr></thead>
+            <tbody>
+              {courses.map(c => (
+                <tr key={c.id}>
+                  <td className="font-mono text-xs">{c.code}</td><td>{c.title}</td>
+                  <td>{c.is_active ? <span className="badge-green">Active</span> : <span className="badge-gray">Retired</span>}</td>
+                  <td className="text-right">
+                    {c.is_active && (
+                      <button className="btn-ghost btn btn-sm" onClick={() => { const r = reasonFor('retiring this course'); if (r) void call('ret' + c.id, () => supabase.rpc('retire_tertiary_course', { p_course_id: c.id, p_reason: r }), 'Course retired') }}>
+                        Retire
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+              {courses.length === 0 && <tr><td colSpan={4} className="text-ink-muted">No courses yet.</td></tr>}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="card-header">
+          <h2 className="font-semibold text-sm text-ink">Course offerings</h2>
+          <p className="text-xs text-ink-muted mt-0.5">{unlinked.length} not linked yet, {linked.length} linked. A link cannot be changed later; record an equivalency instead. The offering type can be set only before students are registered.</p>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="table">
+            <thead><tr><th>Offering</th><th>Cohort</th><th>Course</th><th>Type</th><th /></tr></thead>
+            <tbody>
+              {unlinked.map(o => {
+                const l = links[o.id] ?? { course: '', kind: 'regular' }
+                return (
+                  <tr key={o.id}>
+                    <td>{o.code} Â· {o.name}</td><td>{o.group_name}</td>
+                    <td>
+                      <select className="input w-56" aria-label="Course" value={l.course} onChange={e => setLinks(p => ({ ...p, [o.id]: { ...l, course: e.target.value } }))}>
+                        <option value="">Chooseâ€¦</option>
+                        {courses.filter(c => c.is_active).map(c => <option key={c.id} value={c.id}>{c.code} Â· {c.title}</option>)}
+                      </select>
+                    </td>
+                    <td>
+                      <select className="input w-36" aria-label="Offering type" value={l.kind} onChange={e => setLinks(p => ({ ...p, [o.id]: { ...l, kind: e.target.value } }))}>
+                        {KINDS.map(k => <option key={k} value={k}>{k}</option>)}
+                      </select>
+                    </td>
+                    <td className="text-right">
+                      <button className="btn-secondary btn btn-sm" disabled={!l.course || busy === 'link' + o.id}
+                        onClick={() => void call('link' + o.id, () => supabase.rpc('set_subject_course', { p_subject_id: o.id, p_course_id: l.course, p_offering_kind: l.kind }), 'Offering linked')}>
+                        Link
+                      </button>
+                    </td>
+                  </tr>
+                )
+              })}
+              {linked.map(o => (
+                <tr key={o.id}>
+                  <td>{o.code} Â· {o.name}</td><td>{o.group_name}</td><td>{o.course_id ? label(o.course_id) : ''}</td><td>{o.offering_kind}</td><td />
+                </tr>
+              ))}
+              {offerings.length === 0 && <tr><td colSpan={5} className="text-ink-muted">No cohort offerings yet.</td></tr>}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="card-header">
+          <h2 className="font-semibold text-sm text-ink">Equivalencies</h2>
+          <p className="text-xs text-ink-muted mt-0.5">Use these when a course is replaced, merged, split or substituted. Approved by an administrator or Senate authority, never edited, only revoked with a reason.</p>
+        </div>
+        <div className="card-body space-y-3">
+          <div className="flex flex-wrap gap-2">
+            <select className="input w-56" aria-label="From course" value={eq.from} onChange={e => setEq({ ...eq, from: e.target.value })}>
+              <option value="">From courseâ€¦</option>{courses.map(c => <option key={c.id} value={c.id}>{c.code} Â· {c.title}</option>)}
+            </select>
+            <select className="input w-40" aria-label="Relation" value={eq.relation} onChange={e => setEq({ ...eq, relation: e.target.value })}>
+              {RELATIONS.map(r => <option key={r} value={r}>{r.replace('_', ' ')}</option>)}
+            </select>
+            <select className="input w-56" aria-label="To course" value={eq.to} onChange={e => setEq({ ...eq, to: e.target.value })}>
+              <option value="">To courseâ€¦</option>{courses.map(c => <option key={c.id} value={c.id}>{c.code} Â· {c.title}</option>)}
+            </select>
+            <input className="input flex-1 min-w-[12rem]" placeholder="Reason or regulation reference" aria-label="Reason" value={eq.reason} onChange={e => setEq({ ...eq, reason: e.target.value })} />
+            <button className="btn-primary btn btn-sm" disabled={!eq.from || !eq.to || !eq.reason.trim() || busy === 'eq'}
+              onClick={async () => { if (await call('eq', () => supabase.rpc('set_course_equivalency', { p_from_course_id: eq.from, p_to_course_id: eq.to, p_relation: eq.relation, p_reason: eq.reason }), 'Equivalency recorded')) setEq({ from: '', to: '', relation: 'same', reason: '' }) }}>
+              Record
+            </button>
+          </div>
+          <ul className="text-sm space-y-1">
+            {equivs.map(x => (
+              <li key={x.id} className="flex flex-wrap items-center gap-2">
+                <span className={x.revoked_at ? 'line-through text-ink-faint' : 'text-ink'}>{label(x.from_course_id)} â†’ {x.relation.replace('_', ' ')} â†’ {label(x.to_course_id)}</span>
+                <span className="text-xs text-ink-muted">{x.reason}</span>
+                {x.revoked_at ? <span className="badge-gray">Revoked</span> : (
+                  <button className="btn-ghost btn btn-sm" onClick={() => { const r = reasonFor('revoking this equivalency'); if (r) void call('rev' + x.id, () => supabase.rpc('revoke_course_equivalency', { p_equivalency_id: x.id, p_reason: r }), 'Equivalency revoked') }}>Revoke</button>
+                )}
+              </li>
+            ))}
+            {equivs.length === 0 && <li className="text-ink-muted">None recorded.</li>}
+          </ul>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+================================================================================
+FILE: src\app\(dashboard)\tertiary\graduation\page.tsx
+================================================================================
+// FILE: src/app/(dashboard)/tertiary/graduation/page.tsx
+'use client'
+
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import Link from 'next/link'
+import toast from 'react-hot-toast'
+import { Loader2 } from 'lucide-react'
+import { createClient } from '@/lib/supabase/client'
+
+interface Row {
+  learner_id: string
+  first_name: string
+  last_name: string
+  admission_number: string
+  programme_name: string
+  current_level: string | null
+  cgpa: number | null
+  credits_earned: number | null
+  credits_required: number | null
+  pending_courses: number | null
+  outcomes_not_configured: number | null
+  approved_at: string | null
+  final_cgpa: number | null
+  classification: string | null
+  blockers: string[]
+}
+interface Session { id: string; name: string }
+
+export default function GraduationPage() {
+  const supabase = useMemo(() => createClient(), [])
+  const [rows, setRows] = useState<Row[]>([])
+  const [sessions, setSessions] = useState<Session[]>([])
+  const [search, setSearch] = useState('')
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [openId, setOpenId] = useState<string | null>(null)
+  const [mode, setMode] = useState<'approve' | 'revoke' | null>(null)
+  const [sessionId, setSessionId] = useState('')
+  const [classification, setClassification] = useState('')
+  const [reason, setReason] = useState('')
+  const [confirmed, setConfirmed] = useState(false)
+  const [busy, setBusy] = useState(false)
+
+  const load = useCallback(async () => {
+    setLoading(true)
+    setError(null)
+    const [ov, ses] = await Promise.all([
+      supabase.rpc('get_tertiary_graduation_overview', { p_search: search.trim() || null, p_limit: 100 }),
+      supabase.from('academic_sessions').select('id, name, start_date').order('start_date', { ascending: false, nullsFirst: false }),
+    ])
+    if (ov.error) {
+      setError(ov.error.message)
+      setLoading(false)
+      return
+    }
+    setRows(((ov.data as { students?: Row[] } | null)?.students ?? []) as Row[])
+    setSessions(((ses.data ?? []) as Session[]))
+    setLoading(false)
+  }, [supabase, search])
+
+  useEffect(() => {
+    void load()
+  }, [load])
+
+  function open(row: Row, m: 'approve' | 'revoke') {
+    setOpenId(row.learner_id)
+    setMode(m)
+    setSessionId('')
+    setClassification('')
+    setReason('')
+    setConfirmed(false)
+  }
+  function close() {
+    setOpenId(null)
+    setMode(null)
+  }
+
+  async function submit(row: Row) {
+    setBusy(true)
+    const result = mode === 'approve'
+      ? await supabase.rpc('approve_tertiary_graduation', {
+          p_learner_id: row.learner_id, p_graduation_session_id: sessionId,
+          p_classification: classification.trim() || null, p_override_reason: reason.trim() || null,
+        })
+      : await supabase.rpc('revoke_tertiary_graduation', { p_learner_id: row.learner_id, p_reason: reason.trim() })
+    setBusy(false)
+    if (result.error) {
+      toast.error(result.error.message)
+      return
+    }
+    toast.success(mode === 'approve' ? 'Graduation approval recorded' : 'Graduation approval revoked')
+    close()
+    await load()
+  }
+
+  if (error) {
+    return (
+      <div className="card p-6 max-w-2xl">
+        <h1 className="page-title mb-2">Graduation approval</h1>
+        <p className="text-sm text-red-600">{error}</p>
+        <p className="text-xs text-ink-muted mt-2">This page is for institution administrators and people with Senate approval authority.</p>
+      </div>
+    )
+  }
+
+  return (
+    <div className="max-w-5xl">
+      <h1 className="page-title mb-1">Graduation approval</h1>
+      <p className="page-subtitle mb-4">
+        Approving records programme completion, and the student&apos;s Final view then shows it. The system never calculates a classification: type exactly what Senate awarded.
+      </p>
+
+      <div className="flex gap-2 mb-4">
+        <input className="input max-w-xs" placeholder="Search name or matric number" value={search} onChange={e => setSearch(e.target.value)} aria-label="Search students" />
+        <button className="btn-secondary btn btn-sm" onClick={() => void load()}>Search</button>
+      </div>
+
+      {loading ? (
+        <div className="text-sm text-ink-muted flex items-center gap-2"><Loader2 size={14} className="animate-spin" /> Loadingâ€¦</div>
+      ) : rows.length === 0 ? (
+        <div className="card p-6"><p className="text-sm text-ink-muted">No students found.</p></div>
+      ) : (
+        <div className="space-y-3">
+          {rows.map(r => {
+            const isOpen = openId === r.learner_id
+            return (
+              <div key={r.learner_id} className="card p-4">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="font-semibold text-ink">{r.last_name} {r.first_name} <span className="text-xs text-ink-muted font-normal">{r.admission_number}</span></p>
+                    <p className="text-sm text-ink-muted">{r.programme_name}{r.current_level ? ` Â· Level ${r.current_level}` : ''}</p>
+                    <p className="text-sm text-ink mt-1">
+                      CGPA {r.cgpa !== null && r.cgpa !== undefined ? Number(r.cgpa).toFixed(2) : 'â€”'}
+                      {' Â· '}credits {r.credits_earned ?? 'â€”'}{r.credits_required ? ` of ${r.credits_required}` : ''}
+                    </p>
+                  </div>
+                  <div className="text-right text-sm">
+                    {r.approved_at ? (
+                      <>
+                        <span className="badge-green">Approved {new Date(r.approved_at).toLocaleDateString('en-NG')}</span>
+                        <p className="text-xs text-ink-muted mt-1">Final CGPA {r.final_cgpa !== null ? Number(r.final_cgpa).toFixed(2) : 'â€”'}{r.classification ? ` Â· ${r.classification}` : ''}</p>
+                      </>
+                    ) : (
+                      <span className="badge-gray">Not approved</span>
+                    )}
+                    <div className="flex gap-2 justify-end mt-2">
+                      <Link href={`/tertiary/students/${r.learner_id}/results`} className="btn-ghost btn btn-sm">View as student</Link>
+                      <Link href={`/tertiary/students/${r.learner_id}/attempts`} className="btn-ghost btn btn-sm">Attempts</Link>
+                      {r.approved_at
+                        ? <button className="btn-secondary btn btn-sm" onClick={() => open(r, 'revoke')}>Revoke</button>
+                        : <button className="btn-primary btn btn-sm" onClick={() => open(r, 'approve')}>Review &amp; approve</button>}
+                    </div>
+                  </div>
+                </div>
+
+                {isOpen && mode === 'approve' && (
+                  <div className="mt-4 border-t border-surface-200 pt-4 space-y-3">
+                    {r.blockers.length > 0 ? (
+                      <div className="rounded border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+                        <p className="font-medium">Things to resolve or explain before approving:</p>
+                        <ul className="list-disc pl-5 mt-1">{r.blockers.map((b, i) => <li key={i}>{b}</li>)}</ul>
+                        <p className="mt-1">You can approve anyway with a written reason. The reason and these items are recorded permanently.</p>
+                      </div>
+                    ) : (
+                      <p className="text-sm text-green-800">No outstanding items were found in the published results.</p>
+                    )}
+                    <label className="block text-sm">
+                      <span className="text-ink-muted">Graduation session (required)</span>
+                      <select className="input mt-1" value={sessionId} onChange={e => setSessionId(e.target.value)}>
+                        <option value="">Chooseâ€¦</option>
+                        {sessions.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+                      </select>
+                    </label>
+                    <label className="block text-sm">
+                      <span className="text-ink-muted">Classification as awarded (optional, typed exactly)</span>
+                      <input className="input mt-1" maxLength={120} value={classification} onChange={e => setClassification(e.target.value)} />
+                    </label>
+                    {r.blockers.length > 0 && (
+                      <label className="block text-sm">
+                        <span className="text-ink-muted">Reason for approving despite the items above (required)</span>
+                        <textarea className="input mt-1" rows={3} value={reason} onChange={e => setReason(e.target.value)} />
+                      </label>
+                    )}
+                    <label className="flex items-start gap-2 text-sm">
+                      <input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} />
+                      <span>I confirm this approval is authorised under my institution&apos;s regulations.</span>
+                    </label>
+                    <div className="flex gap-2">
+                      <button
+                        className="btn-primary btn btn-sm"
+                        disabled={busy || !confirmed || !sessionId || (r.blockers.length > 0 && !reason.trim())}
+                        onClick={() => void submit(r)}
+                      >
+                        {busy ? 'Savingâ€¦' : 'Approve graduation'}
+                      </button>
+                      <button className="btn-ghost btn btn-sm" onClick={close}>Cancel</button>
+                    </div>
+                  </div>
+                )}
+
+                {isOpen && mode === 'revoke' && (
+                  <div className="mt-4 border-t border-surface-200 pt-4 space-y-3">
+                    <p className="text-sm text-ink-muted">Revoking clears the recorded approval, and the student&apos;s Final view returns to showing progress. The earlier approval stays in the audit trail.</p>
+                    <label className="block text-sm">
+                      <span className="text-ink-muted">Reason (required)</span>
+                      <textarea className="input mt-1" rows={3} value={reason} onChange={e => setReason(e.target.value)} />
+                    </label>
+                    <div className="flex gap-2">
+                      <button className="btn-danger btn btn-sm" disabled={busy || !reason.trim()} onClick={() => void submit(r)}>{busy ? 'Savingâ€¦' : 'Revoke approval'}</button>
+                      <button className="btn-ghost btn btn-sm" onClick={close}>Cancel</button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )
+          })}
+        </div>
+      )}
+    </div>
+  )
+}
+
+================================================================================
+FILE: src\app\(dashboard)\tertiary\students\activation-slips\page.tsx
+================================================================================
+// FILE: src/app/(dashboard)/tertiary/students/activation-slips/page.tsx
+'use client'
+import { useState, useEffect } from 'react'
+import { useTranslations } from 'next-intl'
+import { createClient } from '@/lib/supabase/client'
+import { pdf } from '@react-pdf/renderer'
+import { saveAs } from 'file-saver'
+import toast from 'react-hot-toast'
+import { Loader2, FileDown } from 'lucide-react'
+import { StudentActivationSlipsPDF } from '@/components/tertiary/StudentActivationSlipsPDF'
+import { getReportLabels } from '@/lib/pdf/reportLabels'
+import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
+
+interface CohortOption { id: string; name: string }
+
+export default function ActivationSlipsPage() {
+  const ts = useTranslations('slips')
+  const supabase = createClient()
+  const [cohorts, setCohorts] = useState<CohortOption[]>([])
+  const [groupId, setGroupId] = useState('')
+  const [generating, setGenerating] = useState(false)
+  const [skipped, setSkipped] = useState<{ learner_id: string; skipped_reason: string }[]>([])
+
+  useEffect(() => {
+    async function load() {
+      const { user } = await getAuthenticatedUser(supabase)
+      if (!user) return
+      const { data: profile } = await supabase.from('users').select('organization_id').eq('id', user.id).single()
+      if (!profile?.organization_id) return
+
+      const { data: groupData } = await supabase
+        .from('groups').select('id, name')
+        .eq('organization_id', profile.organization_id).eq('type', 'cohort').eq('is_active', true)
+        .order('name')
+      setCohorts(groupData ?? [])
+      if (groupData && groupData.length > 0) setGroupId(groupData[0].id)
+    }
+    load()
+  }, [])
+
+  async function generateSlips() {
+    if (!groupId) { toast.error('Select a cohort'); return }
+    setGenerating(true)
+    setSkipped([])
+    try {
+      // Confirm before consuming credentials â€” this call REVOKES any
+      // prior unconsumed token for each student and cannot be undone
+      // or re-fetched; it must be re-run (and re-printed) if lost.
+      const { data: results, error } = await supabase.rpc('bulk_generate_activation_tokens', {
+        p_group_id: groupId,
+        p_expires_in_hours: 168,
+      })
+      if (error) throw error
+
+      const generated = (results ?? []).filter((r: any) => r.token !== null)
+      const skippedRows = (results ?? []).filter((r: any) => r.token === null)
+      setSkipped(skippedRows)
+
+      if (generated.length === 0) {
+        toast.error(ts('noneNeeded'))
+        return
+      }
+
+      const learnerIds = generated.map((r: any) => r.learner_id)
+      const { data: learners } = await supabase
+        .from('learners')
+        .select('id, first_name, last_name, admission_number')
+        .in('id', learnerIds)
+
+      const { data: profile } = await supabase
+        .from('users').select('organization_id').eq('id', (await getAuthenticatedUser(supabase)).user!.id).single()
+      const { data: org } = await supabase
+        .from('organizations').select('name, logo_url, report_language').eq('id', profile!.organization_id).single()
+
+      const students = generated.map((r: any) => {
+        const l = (learners ?? []).find((x: any) => x.id === r.learner_id)
+        return {
+          admission_number: l?.admission_number ?? 'â€”',
+          first_name: l?.first_name ?? '',
+          last_name: l?.last_name ?? '',
+          token: r.token,
+          expires_at: r.expires_at,
+        }
+      })
+
+      const portalUrl = process.env.NEXT_PUBLIC_SITE_URL ?? ''
+      const doc = (
+        <StudentActivationSlipsPDF
+          institution={{ name: org?.name ?? '', logo_url: org?.logo_url ?? undefined }}
+          portalUrl={portalUrl}
+          students={students}
+          labels={getReportLabels(org?.report_language)}
+        />
+      )
+      const blob = await pdf(doc).toBlob()
+      saveAs(blob, `Activation_Slips_${groupId}_${new Date().toISOString().split('T')[0]}.pdf`)
+
+      toast.success(`Generated ${generated.length} activation slip(s)${skippedRows.length ? `, ${skippedRows.length} skipped` : ''}`)
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Failed to generate activation slips')
+    } finally {
+      setGenerating(false)
+    }
+  }
+
+  return (
+    <div className="max-w-2xl flex flex-col gap-6">
+      <div>
+        <h1 className="page-title">Student Activation Slips</h1>
+        <p className="page-subtitle">
+          Generate secure, single-use activation codes for a cohort and download printable slips.
+        </p>
+      </div>
+
+      <div className="card p-5 flex flex-col gap-3">
+        <div>
+          <label className="block text-xs font-medium text-ink mb-1">Cohort</label>
+          <select value={groupId} onChange={e => setGroupId(e.target.value)} className="input">
+            {cohorts.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
+        </div>
+
+        <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-amber-800">
+          Generating slips revokes any previously issued, unused activation code for each student in
+          this cohort. Only the newly generated codes will work. Codes are shown once and cannot be
+          retrieved again â€” reprint by generating fresh codes if a slip is lost.
+        </div>
+
+        <button
+          onClick={generateSlips}
+          disabled={generating || !groupId}
+          className="btn-primary btn-sm btn flex items-center gap-1.5 w-fit"
+        >
+          {generating ? <Loader2 size={13} className="animate-spin" /> : <FileDown size={13} />}
+          Generate &amp; Download Slips
+        </button>
+
+        {skipped.length > 0 && (
+          <div className="text-xs text-ink-muted">
+            {skipped.length} student(s) skipped (already activated or an error occurred).
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+================================================================================
+FILE: src\app\(dashboard)\tertiary\students\[learnerId]\attempts\page.tsx
+================================================================================
+// FILE: src/app/(dashboard)/tertiary/students/[learnerId]/attempts/page.tsx
+'use client'
+
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import Link from 'next/link'
+import { useParams } from 'next/navigation'
+import toast from 'react-hot-toast'
+import { Loader2 } from 'lucide-react'
+import { createClient } from '@/lib/supabase/client'
+import AttemptHistory from '@/components/results/AttemptHistory'
+
+type Kind = 'resit' | 'reassessment' | 'repeat'
+interface Reg { id: string; label: string }
+interface Offer { id: string; label: string; offering_kind: string }
+interface RawReg { id: string; subject: { code: string | null; name: string } | { code: string | null; name: string }[] | null; term: { name: string } | { name: string }[] | null }
+interface RawOffer { id: string; code: string | null; name: string; offering_kind: string; group: { name: string; type: string; term: { name: string } | { name: string }[] | null } | { name: string; type: string; term: { name: string } | { name: string }[] | null }[] | null }
+
+function one<T>(v: T | T[] | null | undefined): T | null {
+  return Array.isArray(v) ? (v[0] ?? null) : (v ?? null)
+}
+
+export default function StudentAttemptsPage() {
+  const params = useParams<{ learnerId: string }>()
+  const learnerId = params.learnerId
+  const supabase = useMemo(() => createClient(), [])
+  const [regs, setRegs] = useState<Reg[]>([])
+  const [offers, setOffers] = useState<Offer[]>([])
+  const [name, setName] = useState('')
+  const [loading, setLoading] = useState(true)
+  const [prior, setPrior] = useState('')
+  const [kind, setKind] = useState<Kind>('resit')
+  const [target, setTarget] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [refresh, setRefresh] = useState(0)
+
+  const load = useCallback(async () => {
+    setLoading(true)
+    const [r, o, l] = await Promise.all([
+      supabase.from('course_registrations').select('id, subject:subjects(code, name), term:terms(name)').eq('learner_id', learnerId).eq('status', 'registered'),
+      supabase.from('subjects').select('id, code, name, offering_kind, group:groups(name, type, term:terms(name))').not('course_id', 'is', null).order('code'),
+      supabase.from('learners').select('first_name, last_name, admission_number').eq('id', learnerId).single(),
+    ])
+    setRegs(((r.data ?? []) as unknown as RawReg[]).map(x => ({ id: x.id, label: `${one(x.subject)?.code ?? 'â€”'} Â· ${one(x.subject)?.name ?? ''} (${one(x.term)?.name ?? ''})` })))
+    setOffers(
+      ((o.data ?? []) as unknown as RawOffer[])
+        .filter(x => one(x.group)?.type === 'cohort')
+        .map(x => {
+          const g = one(x.group)
+          return { id: x.id, offering_kind: x.offering_kind, label: `${x.code ?? 'â€”'} Â· ${x.name} â€” ${g?.name ?? ''}${one(g?.term)?.name ? ' Â· ' + one(g?.term)?.name : ''} [${x.offering_kind}]` }
+        }),
+    )
+    const lr = l.data as { first_name: string; last_name: string; admission_number: string } | null
+    setName(lr ? `${lr.last_name} ${lr.first_name} (${lr.admission_number})` : '')
+    setLoading(false)
+  }, [supabase, learnerId])
+
+  useEffect(() => { void load() }, [load])
+
+  const allowed = offers.filter(o => (kind === 'repeat' ? o.offering_kind === 'regular' || o.offering_kind === 'repeat' : o.offering_kind === kind))
+
+  async function submit() {
+    setBusy(true)
+    const { error } = await supabase.rpc('register_attempt', { p_learner_id: learnerId, p_subject_id: target, p_prior_registration_id: prior, p_kind: kind })
+    setBusy(false)
+    if (error) { toast.error(error.message); return }
+    toast.success('Attempt registered')
+    setTarget('')
+    setRefresh(n => n + 1)
+    await load()
+  }
+
+  if (loading) return <div className="p-6 text-sm text-ink-muted flex items-center gap-2"><Loader2 size={14} className="animate-spin" /> Loadingâ€¦</div>
+
+  return (
+    <div className="max-w-3xl space-y-6">
+      <div>
+        <Link href={`/tertiary/students/${learnerId}/results`} className="text-sm text-brand-600 hover:underline">â† Results</Link>
+        <h1 className="page-title mt-2 mb-1">Attempts</h1>
+        <p className="page-subtitle">{name}</p>
+      </div>
+
+      <div className="card">
+        <div className="card-header"><h2 className="font-semibold text-sm text-ink">Register a further attempt</h2></div>
+        <div className="card-body space-y-3">
+          <p className="text-xs text-ink-muted">The earlier attempt needs a published result. A resit or reassessment is registered in an offering of that type; a repeat is registered in a later term. The system never registers a student on its own.</p>
+          <label className="block text-sm"><span className="text-ink-muted">Earlier attempt</span>
+            <select className="input mt-1" value={prior} onChange={e => setPrior(e.target.value)}>
+              <option value="">Chooseâ€¦</option>{regs.map(r => <option key={r.id} value={r.id}>{r.label}</option>)}
+            </select>
+          </label>
+          <label className="block text-sm"><span className="text-ink-muted">Type of attempt</span>
+            <select className="input mt-1" value={kind} onChange={e => { setKind(e.target.value as Kind); setTarget('') }}>
+              <option value="resit">Resit (same term)</option><option value="reassessment">Reassessment</option><option value="repeat">Repeat (later term)</option>
+            </select>
+          </label>
+          <label className="block text-sm"><span className="text-ink-muted">Course offering</span>
+            <select className="input mt-1" value={target} onChange={e => setTarget(e.target.value)}>
+              <option value="">Chooseâ€¦</option>{allowed.map(o => <option key={o.id} value={o.id}>{o.label}</option>)}
+            </select>
+          </label>
+          {allowed.length === 0 && <p className="text-xs text-amber-700">No linked {kind} offerings exist yet. Link one in the course catalogue first.</p>}
+          <button className="btn-primary btn btn-sm" disabled={busy || !prior || !target} onClick={() => void submit()}>{busy ? 'Savingâ€¦' : 'Register attempt'}</button>
+        </div>
+      </div>
+
+      <AttemptHistory key={refresh} learnerId={learnerId} showAll />
+    </div>
+  )
+}
+
+================================================================================
+FILE: src\app\(dashboard)\tertiary\students\[learnerId]\results\page.tsx
+================================================================================
+// FILE: src/app/(dashboard)/tertiary/students/[learnerId]/results/page.tsx
+import ResultsExperience from '@/components/results/ResultsExperience'
+
+export default async function StaffStudentResultsPage({ params }: { params: Promise<{ learnerId: string }> }) {
+  const { learnerId } = await params
+  return (
+    <div>
+      <p className="text-xs text-ink-muted mb-3">You are viewing this student&apos;s published results exactly as the student sees them.</p>
+      <ResultsExperience learnerId={learnerId} />
+    </div>
+  )
+}
+
+================================================================================
+FILE: src\app\(dashboard)\tertiary\transcripts\page.tsx
+================================================================================
+// FILE: src/app/(dashboard)/tertiary/transcripts/page.tsx
+'use client'
+
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import toast from 'react-hot-toast'
+import { Loader2 } from 'lucide-react'
+import { createClient } from '@/lib/supabase/client'
+import { downloadOfficialTranscript } from '@/lib/results/transcriptFiles'
+import type { OfficialIssue } from '@/lib/results/officialTranscriptPdf'
+
+interface ReqRow {
+  id: string; status: string; purpose: string; recipient: string | null; created_at: string
+  learner_id: string; student_name: string; admission_number: string
+  verified_at: string | null; verification_notes: string | null; issue_id: string | null
+}
+interface IssueRow { id: string; reference: string; issued_at: string; status: string; student_may_download: boolean; student_name: string; admission_number: string }
+type Act = { id: string; kind: 'verify' | 'reject' | 'issue' | 'revoke' } | null
+
+const STATUS: Record<string, string> = {
+  requested: 'Awaiting verification', verified: 'Verified, awaiting approval', issued: 'Issued', rejected: 'Rejected', cancelled: 'Cancelled',
+}
+const msg = (e: unknown): string => (e as { message?: string }).message ?? 'Something went wrong'
+
+export default function TranscriptRegistryPage() {
+  const supabase = useMemo(() => createClient(), [])
+  const [tab, setTab] = useState<'requests' | 'issued'>('requests')
+  const [reqs, setReqs] = useState<ReqRow[]>([])
+  const [issues, setIssues] = useState<IssueRow[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [act, setAct] = useState<Act>(null)
+  const [text, setText] = useState('')
+  const [allow, setAllow] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [justIssued, setJustIssued] = useState<{ issueId: string; reference: string; code: string } | null>(null)
+
+  const load = useCallback(async () => {
+    setLoading(true)
+    const [a, b] = await Promise.all([
+      supabase.rpc('list_tertiary_transcript_requests', { p_status: null }),
+      supabase.rpc('list_tertiary_transcript_issues'),
+    ])
+    if (a.error) { setError(a.error.message); setLoading(false); return }
+    setError(null)
+    setReqs((a.data ?? []) as ReqRow[])
+    setIssues((b.data ?? []) as IssueRow[])
+    setLoading(false)
+  }, [supabase])
+
+  useEffect(() => { void load() }, [load])
+
+  function start(id: string, kind: 'verify' | 'reject' | 'issue' | 'revoke') {
+    setAct({ id, kind })
+    setText('')
+    setAllow(false)
+  }
+
+  async function run() {
+    if (!act) return
+    setBusy(true)
+    try {
+      if (act.kind === 'verify') {
+        const { data, error: e } = await supabase.rpc('verify_tertiary_transcript_request', { p_request_id: act.id, p_notes: text })
+        if (e) throw e
+        const d = data as { outcomes_not_configured: number; pending_courses: number }
+        toast.success(`Verified. ${d.pending_courses} pending course(s); ${d.outcomes_not_configured} result(s) without a configured outcome.`)
+      } else if (act.kind === 'reject') {
+        const { error: e } = await supabase.rpc('reject_tertiary_transcript_request', { p_request_id: act.id, p_reason: text })
+        if (e) throw e
+        toast.success('Request rejected')
+      } else if (act.kind === 'issue') {
+        const { data, error: e } = await supabase.rpc('issue_tertiary_transcript', { p_request_id: act.id, p_override_reason: text.trim() || null, p_student_may_download: allow })
+        if (e) throw e
+        const d = data as { issue_id: string; reference: string; verification_code: string }
+        setJustIssued({ issueId: d.issue_id, reference: d.reference, code: d.verification_code })
+        toast.success('Transcript issued')
+      } else {
+        const { error: e } = await supabase.rpc('revoke_tertiary_transcript', { p_issue_id: act.id, p_reason: text })
+        if (e) throw e
+        toast.success('Transcript revoked')
+      }
+      setAct(null)
+      await load()
+    } catch (e) {
+      toast.error(msg(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function download(issueId: string, code?: string) {
+    try {
+      const { data, error: e } = await supabase.rpc('get_tertiary_transcript_issue', { p_issue_id: issueId })
+      if (e) throw e
+      await downloadOfficialTranscript(data as OfficialIssue, code)
+    } catch (e) {
+      toast.error(msg(e))
+    }
+  }
+
+  if (loading) return <div className="p-6 text-sm text-ink-muted flex items-center gap-2"><Loader2 size={14} className="animate-spin" /> Loadingâ€¦</div>
+  if (error) return <div className="card p-6 max-w-2xl"><h1 className="page-title mb-2">Official transcripts</h1><p className="text-sm text-red-600">{error}</p></div>
+
+  const panel = (id: string, kind: 'verify' | 'reject' | 'issue' | 'revoke') =>
+    act && act.id === id && act.kind === kind ? (
+      <div className="mt-3 border-t border-surface-200 pt-3 space-y-2">
+        <label className="block text-sm">
+          <span className="text-ink-muted">
+            {kind === 'verify' ? 'What did you check in the academic record? (required)'
+              : kind === 'issue' ? 'Override reason (only needed if some results have no configured outcome)'
+              : 'Reason (required)'}
+          </span>
+          <textarea className="input mt-1" rows={2} value={text} onChange={e => setText(e.target.value)} />
+        </label>
+        {kind === 'issue' && (
+          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={allow} onChange={e => setAllow(e.target.checked)} /> Allow the student to download this copy</label>
+        )}
+        <div className="flex gap-2">
+          <button className={kind === 'reject' || kind === 'revoke' ? 'btn-danger btn btn-sm' : 'btn-primary btn btn-sm'} disabled={busy} onClick={() => void run()}>
+            {busy ? 'Savingâ€¦' : kind === 'verify' ? 'Record verification' : kind === 'issue' ? 'Issue transcript' : kind === 'reject' ? 'Reject request' : 'Revoke transcript'}
+          </button>
+          <button className="btn-ghost btn btn-sm" onClick={() => setAct(null)}>Cancel</button>
+        </div>
+      </div>
+    ) : null
+
+  return (
+    <div className="max-w-4xl space-y-4">
+      <div>
+        <h1 className="page-title mb-1">Official transcripts</h1>
+        <p className="page-subtitle">The registry verifies each request against the published record. A different person with Senate authority (or an administrator) then issues it. An issued transcript is a frozen copy and can only be revoked.</p>
+      </div>
+
+      {justIssued && (
+        <div className="card p-4 border-green-300 bg-green-50 space-y-2" role="status">
+          <p className="font-medium text-green-900">Issued. Record the verification code now: it is shown only once.</p>
+          <p className="text-sm text-green-900">Reference <b className="font-mono">{justIssued.reference}</b> Â· Code <b className="font-mono">{justIssued.code}</b></p>
+          <div className="flex gap-2">
+            <button className="btn-primary btn btn-sm" onClick={() => void download(justIssued.issueId, justIssued.code)}>Download transcript with verification QR</button>
+            <button className="btn-ghost btn btn-sm" onClick={() => setJustIssued(null)}>I have recorded the code</button>
+          </div>
+        </div>
+      )}
+
+      <div className="flex gap-2" role="tablist">
+        <button role="tab" aria-selected={tab === 'requests'} className={tab === 'requests' ? 'btn-primary btn btn-sm' : 'btn-secondary btn btn-sm'} onClick={() => setTab('requests')}>Requests</button>
+        <button role="tab" aria-selected={tab === 'issued'} className={tab === 'issued' ? 'btn-primary btn btn-sm' : 'btn-secondary btn btn-sm'} onClick={() => setTab('issued')}>Issued</button>
+      </div>
+
+      {tab === 'requests' && (
+        <div className="space-y-3">
+          {reqs.map(r => (
+            <div key={r.id} className="card p-4">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <p className="font-medium text-ink">{r.student_name} <span className="text-xs text-ink-muted font-normal">{r.admission_number}</span></p>
+                  <p className="text-sm text-ink-muted">{r.purpose}{r.recipient ? ` Â· for ${r.recipient}` : ''}</p>
+                  {r.verification_notes && <p className="text-xs text-ink-muted mt-1">Verification: {r.verification_notes}</p>}
+                </div>
+                <span className="badge-gray">{STATUS[r.status] ?? r.status}</span>
+              </div>
+              {(r.status === 'requested' || r.status === 'verified') && (
+                <div className="flex flex-wrap gap-2 mt-3">
+                  {r.status === 'requested' && <button className="btn-secondary btn btn-sm" onClick={() => start(r.id, 'verify')}>Verify record</button>}
+                  {r.status === 'verified' && <button className="btn-primary btn btn-sm" onClick={() => start(r.id, 'issue')}>Issue</button>}
+                  <button className="btn-ghost btn btn-sm" onClick={() => start(r.id, 'reject')}>Reject</button>
+                </div>
+              )}
+              {panel(r.id, 'verify')}
+              {panel(r.id, 'issue')}
+              {panel(r.id, 'reject')}
+            </div>
+          ))}
+          {reqs.length === 0 && <p className="text-sm text-ink-muted">No requests.</p>}
+        </div>
+      )}
+
+      {tab === 'issued' && (
+        <div className="space-y-3">
+          {issues.map(i => (
+            <div key={i.id} className="card p-4">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <p className="font-medium text-ink">{i.student_name} <span className="text-xs text-ink-muted font-normal">{i.admission_number}</span></p>
+                  <p className="text-sm text-ink-muted"><span className="font-mono">{i.reference}</span> Â· issued {new Date(i.issued_at).toLocaleDateString('en-NG')}</p>
+                </div>
+                <span className={i.status === 'valid' ? 'badge-green' : 'badge-gray'}>{i.status === 'valid' ? 'Valid' : 'Revoked'}</span>
+              </div>
+              <div className="flex gap-2 mt-3">
+                <button className="btn-secondary btn btn-sm" onClick={() => void download(i.id)}>Download copy</button>
+                {i.status === 'valid' && <button className="btn-ghost btn btn-sm" onClick={() => start(i.id, 'revoke')}>Revoke</button>}
+              </div>
+              {panel(i.id, 'revoke')}
+            </div>
+          ))}
+          {issues.length === 0 && <p className="text-sm text-ink-muted">Nothing issued yet.</p>}
+        </div>
+      )}
+    </div>
+  )
+}
+
