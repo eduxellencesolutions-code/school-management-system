@@ -50,6 +50,7 @@ export async function middleware(request: NextRequest) {
     pathname.startsWith('/founding-institutions') ||
     pathname.startsWith('/pricing') ||
     pathname.startsWith('/verify') ||
+    pathname.startsWith('/o/') ||
     pathname === '/' ||
     pathname.includes('.')
   ) {
@@ -143,6 +144,6 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$|parent|access|api/parent|api/parents|login|signup|auth/set-password|api/auth|founding-institutions|pricing|verify).*)',
+    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$|parent|access|api/parent|api/parents|login|signup|auth/set-password|api/auth|founding-institutions|pricing|verify|o/).*)',
   ],
 }

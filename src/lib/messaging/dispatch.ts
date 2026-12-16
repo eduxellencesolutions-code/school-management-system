@@ -52,6 +52,8 @@ export async function dispatchQueuedMessages(limit = 25): Promise<DispatchSummar
       await admin.rpc('release_message_for_retry', { p_message_id: m.r_message_id, p_error: result.error ?? 'temporary error', p_delay_seconds: 120 })
       summary.requeued++
     } else {
+      // 21610: the person replied STOP to Twilio. Remember it so no school pays to message them again.
+      if (result.errorCode === 21610 && m.r_to) await admin.rpc('opt_out_by_phone', { p_phone: m.r_to, p_source: 'twilio_21610' })
       await admin.rpc('finalize_message', {
         p_message_id: m.r_message_id, p_status: 'failed', p_provider: 'twilio', p_provider_reference: null,
         p_failed_reason: result.errorCode ? `Twilio ${result.errorCode}: ${result.error}` : result.error ?? 'rejected',

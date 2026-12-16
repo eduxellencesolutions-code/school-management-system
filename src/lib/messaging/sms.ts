@@ -36,7 +36,18 @@ export const MERGE_FIELDS = [
   { token: 'school_name', label: 'School name' },
   { token: 'student_name', label: 'Student name' },
   { token: 'class', label: 'Class' },
+  { token: 'optout_link', label: 'Opt-out link' },
 ] as const
+
+// Promotion and General messages always carry an opt-out link. Other types may add {optout_link} themselves.
+export const OPTOUT_PURPOSES = ['marketing', 'general']
+export const OPTOUT_PREVIEW = 'https://results.eduxellence.org/o/' + 'x'.repeat(33) // same length as a real link, for previews only
+
+export function withOptOut(body: string, purpose: string): string {
+  if (!body.trim() || !OPTOUT_PURPOSES.includes(purpose)) return body
+  if (/\{optout_link\}/i.test(body)) return body
+  return `${body.trimEnd()}\nOpt out: {optout_link}`
+}
 
 const KNOWN = new Set<string>(MERGE_FIELDS.map((f) => f.token))
 const TOKEN_RE = /\{([a-zA-Z_]+)\}/g
@@ -86,5 +97,6 @@ export function mergeVars(
     school_name: schoolName,
     student_name: joinNames(ls.map((l) => l.n)),
     class: joinNames(ls.map((l) => l.gn ?? '')),
+    optout_link: OPTOUT_PREVIEW, // the server replaces this with the contact's real link
   }
 }

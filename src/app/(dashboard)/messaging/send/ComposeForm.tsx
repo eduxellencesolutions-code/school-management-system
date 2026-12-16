@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo, useRef, useState } from 'react'
-import { analyseSms, findUnknownFields, MAX_SEGMENTS, MERGE_FIELDS, mergeVars, renderTemplate } from '@/lib/messaging/sms'
+import { analyseSms, findUnknownFields, MAX_SEGMENTS, MERGE_FIELDS, mergeVars, OPTOUT_PREVIEW, renderTemplate, withOptOut } from '@/lib/messaging/sms'
 import type { RecipientLearner } from '@/lib/messaging/sms'
 import { queueMessages } from './actions'
 import type { QueueResult } from './actions'
@@ -77,16 +77,17 @@ export default function ComposeForm({ contacts, groups, balance, rate, prices, b
   }, [mode, contacts, selected, pickedGroups])
   const activeGroups = mode === 'groups' ? groupIds : null
   const unknown = useMemo(() => findUnknownFields(body), [body])
+  const finalBody = useMemo(() => withOptOut(body, purpose), [body, purpose]) // adds the opt-out link to Promotion and General
 
   const rendered = useMemo(
     () => recipients.map((c) => {
-      const r = renderTemplate(body, mergeVars(c, activeGroups, schoolName))
+      const r = renderTemplate(finalBody, mergeVars(c, activeGroups, schoolName))
       return { c, ...r, a: analyseSms(r.text) }
     }),
-    [recipients, body, schoolName, activeGroups],
+    [recipients, finalBody, schoolName, activeGroups],
   )
   const sample = rendered[0] ?? (() => {
-    const r = renderTemplate(body, { parent_name: 'Mrs Adeyemi', school_name: schoolName || 'Your School', student_name: 'Ada Okafor', class: 'JSS 1A' })
+    const r = renderTemplate(finalBody, { parent_name: 'Mrs Adeyemi', school_name: schoolName || 'Your School', student_name: 'Ada Okafor', class: 'JSS 1A', optout_link: OPTOUT_PREVIEW })
     return { c: null, ...r, a: analyseSms(r.text) }
   })()
   const analysis = rendered.length ? rendered.reduce((m, r) => (r.a.segments > m.segments ? r.a : m), rendered[0].a) : sample.a

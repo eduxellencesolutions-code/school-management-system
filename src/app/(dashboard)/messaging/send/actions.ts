@@ -4,7 +4,8 @@ import { createHash } from 'node:crypto'
 import { requireMessagingAdmin } from '@/lib/messaging/access'
 import { messagingAdminClient } from '@/lib/messaging/admin'
 import { getUsdToNgn } from '@/lib/messaging/fx'
-import { analyseSms, findUnknownFields, MAX_SEGMENTS, MERGE_FIELDS, mergeVars, renderTemplate } from '@/lib/messaging/sms'
+import { analyseSms, findUnknownFields, MAX_SEGMENTS, MERGE_FIELDS, mergeVars, renderTemplate, withOptOut } from '@/lib/messaging/sms'
+import { optOutConfigured, optOutLink } from '@/lib/messaging/optout'
 import { loadRecipients } from '@/lib/messaging/recipients'
 import { twilioConfigured } from '@/lib/messaging/providers/twilio'
 import { nigeriaRouteReady } from '@/lib/messaging/dispatch'
@@ -38,10 +39,13 @@ export async function queueMessages(input: {
 
   if (!twilioConfigured()) return fail('Messaging is not connected yet. Please try again later.')
 
-  const template = String(input.body ?? '').replace(/\r\n/g, '\n').trim()
-  if (!template) return fail('Write a message first.')
+  const rawTemplate = String(input.body ?? '').replace(/\r\n/g, '\n').trim()
+  if (!rawTemplate) return fail('Write a message first.')
   if (!PURPOSES.includes(input.purpose)) return fail('Choose what this message is for.')
   if (!UUID.test(String(input.batchId))) return fail('Please refresh the page and try again.')
+
+  const template = withOptOut(rawTemplate, input.purpose)
+  if (/\{optout_link\}/i.test(template) && !optOutConfigured()) return fail('Opt-out links are not set up yet. Please contact support.')
 
   const unknown = findUnknownFields(template)
   if (unknown.length) {
@@ -98,7 +102,7 @@ export async function queueMessages(input: {
       list.slice(i, i + 10).map(async (c) => {
         if (c.phone.startsWith('+234') && !ngReady) { bump('nigeria_route_unavailable'); return }
 
-        const { text, missing } = renderTemplate(template, mergeVars(c, groupIds, schoolName))
+        const { text, missing } = renderTemplate(template, { ...mergeVars(c, groupIds, schoolName), optout_link: /\{optout_link\}/i.test(template) ? optOutLink(c.id) : '' })
         if (missing.length) { bump('missing_merge_data'); return }
         const sms = analyseSms(text)
         if (sms.segments > MAX_SEGMENTS) { bump('too_long'); return }
