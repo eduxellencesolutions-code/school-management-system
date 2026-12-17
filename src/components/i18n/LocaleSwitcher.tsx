@@ -13,9 +13,7 @@ export default function LocaleSwitcher() {
   const locale = useLocale()
 
   function change(next: string) {
-    // 1. Persist the choice in a cookie (request.ts reads NEXT_LOCALE)
     document.cookie = `NEXT_LOCALE=${next}; path=/; max-age=31536000; SameSite=Lax`
-    // 2. Full page reload — guaranteed to re-run getRequestConfig
     window.location.reload()
   }
 
