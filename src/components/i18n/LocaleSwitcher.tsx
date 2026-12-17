@@ -2,7 +2,6 @@
 
 import React from 'react'
 import { useLocale } from 'next-intl'
-import { useRouter } from 'next/navigation'
 
 const LOCALES = [
   { code: 'en', label: 'English' },
@@ -12,13 +11,12 @@ const LOCALES = [
 
 export default function LocaleSwitcher() {
   const locale = useLocale()
-  const router = useRouter()
 
   function change(next: string) {
-    // 1. Persist the choice in a cookie (next-intl reads NEXT_LOCALE)
+    // 1. Persist the choice in a cookie (request.ts reads NEXT_LOCALE)
     document.cookie = `NEXT_LOCALE=${next}; path=/; max-age=31536000; SameSite=Lax`
-    // 2. Force server components to re-render with the new locale
-    router.refresh()
+    // 2. Full page reload — guaranteed to re-run getRequestConfig
+    window.location.reload()
   }
 
   return (

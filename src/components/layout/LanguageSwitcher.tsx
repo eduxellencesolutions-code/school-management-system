@@ -1,13 +1,11 @@
 'use client'
 import { useLocale } from 'next-intl'
-import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 
 const LABELS: Record<string, string> = { en: 'English', fr: 'Français' }
 
 export default function LanguageSwitcher({ supported = ['en', 'fr'] }: { supported?: string[] }) {
   const locale = useLocale()
-  const router = useRouter()
 
   async function change(next: string) {
     document.cookie = `NEXT_LOCALE=${next}; path=/; max-age=31536000; samesite=lax`
@@ -16,7 +14,7 @@ export default function LanguageSwitcher({ supported = ['en', 'fr'] }: { support
     } catch {
       // ignore failures for anonymous visitors and parents
     }
-    router.refresh()
+    window.location.reload()
   }
 
   return (
