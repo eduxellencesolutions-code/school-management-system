@@ -22,6 +22,16 @@ export async function middleware(request: NextRequest) {
     request.headers.get('purpose') === 'prefetch' ||
     request.headers.get('sec-purpose')?.includes('prefetch')
 
+  // School website: on a school hostname (not a platform host), "/" serves that school's public site.
+  const isPlatformHostName =
+    host === 'localhost' || host === 'eduxellence.org' || host === 'www.eduxellence.org' ||
+    host === 'results.eduxellence.org' || host === 'admin.eduxellence.org' ||
+    host.endsWith('.vercel.app') || host.endsWith('.localhost')
+  if (pathname === '/' && !isPlatformHostName) {
+    const siteUrl = request.nextUrl.clone()
+    siteUrl.pathname = '/site'
+    return NextResponse.rewrite(siteUrl)
+  }
   if (isPrefetch) {
     return response
   }
