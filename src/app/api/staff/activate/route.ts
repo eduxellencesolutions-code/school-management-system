@@ -54,8 +54,8 @@ export async function POST(req: Request) {
   if (new Date(match.expires_at).getTime() <= now) {
     return fail('This invitation has expired. Ask your administrator to generate a new code.')
   }
-  if (password.length < 8 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) {
-    return fail('Choose a password of at least 8 characters with letters and numbers.')
+  if (password.length < 8 || !/[a-z]/.test(password) || !/[A-Z]/.test(password) || !/\d/.test(password) || !/[^A-Za-z0-9]/.test(password)) {
+    return fail('Choose a password of at least 8 characters with a small letter, a capital letter, a number and a symbol such as ! or @.')
   }
   if (password.toLowerCase() === staffNumber.toLowerCase()) return fail('Your password cannot be your Staff ID.')
 
@@ -83,7 +83,9 @@ export async function POST(req: Request) {
     app_metadata: { edux_org_id: match.organization_id, edux_role: match.intended_role },
   })
   if (createErr || !created?.user) {
+    console.error('staff activation createUser failed:', createErr?.message, createErr?.status)
     await release()
+    if (/password/i.test(createErr?.message ?? '')) return fail('That password is not strong enough. Use a small letter, a capital letter, a number and a symbol such as ! or @.')
     const exists = /already|registered|exists/i.test(createErr?.message ?? '')
     return fail(exists
       ? 'An account with this email already exists. Sign in instead, or ask your administrator for help.'
@@ -100,6 +102,7 @@ export async function POST(req: Request) {
     invitation_accepted_at: nowIso,
   }).eq('id', userId)
   if (updateErr) {
+    console.error('staff activation users update failed:', updateErr.message)
     await admin.auth.admin.deleteUser(userId)
     await release()
     return fail('We could not finish setting up your account. Please try again.', 500)

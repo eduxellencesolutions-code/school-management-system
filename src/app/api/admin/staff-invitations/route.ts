@@ -1,5 +1,9 @@
 import { NextResponse } from 'next/server'
 import { requireOrgAdmin, writeAudit } from '@/lib/staff/adminGuard'
+import { createClient as createServerClient } from '@/lib/supabase/server'
+import { checkPlanLimit } from '@/lib/subscription/checkPlanLimit'
+import { hasFeature } from '@/lib/plans/gating'
+import { effectivePlanFor } from '@/lib/plans/config'
 import {
   STAFF_INVITE_ROLES, MAX_BATCH, PUBLIC_COLUMNS,
   generateCode, hashCode, expiryFromDays, effectiveStatus,
@@ -28,6 +32,17 @@ export async function GET() {
 export async function POST(req: Request) {
   const ctx = await requireOrgAdmin({ subscription: true })
   if (ctx instanceof NextResponse) return ctx
+
+  const supabase = await createServerClient()
+  const { data: org } = await supabase.from('organizations').select('subscription_plan, type').eq('id', ctx.orgId).single()
+  const plan = effectivePlanFor(org?.type, org?.subscription_plan)
+  if (!hasFeature(plan, 'teacherManagement')) {
+    return NextResponse.json({ error: 'Teacher management is not available on your current plan.' }, { status: 403 })
+  }
+  const limit = await checkPlanLimit(supabase, ctx.userId, 'maxTeachers')
+  if (!limit.allowed) {
+    return NextResponse.json({ error: limit.message, code: limit.code, params: limit.params }, { status: 403 })
+  }
 
   let body: { records?: Rec[]; expiresInDays?: number }
   try { body = await req.json() } catch { return NextResponse.json({ error: 'Invalid request' }, { status: 400 }) }

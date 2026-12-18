@@ -52,7 +52,7 @@ export default function StaffActivatePage() {
         <label className="block">Invitation code
           <input data-testid="act-code" required autoComplete="off" placeholder="XXXXX-XXXXX" value={code} onChange={e => setCode(e.target.value)} className="mt-1 w-full rounded border px-3 py-2 font-mono uppercase" />
         </label>
-        <label className="block">Choose a password
+        <label className="block">Choose a password (8+ characters: small letter, capital letter, number and symbol)
           <input data-testid="act-password" required type="password" autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)} className="mt-1 w-full rounded border px-3 py-2" />
         </label>
         <label className="block">Repeat the password
