@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { useTranslations } from 'next-intl'
 import { Loader2, User, CalendarCheck, TrendingUp } from 'lucide-react'
 import Link from 'next/link'
 
@@ -14,6 +15,7 @@ interface Child {
 }
 
 export default function ParentDashboard() {
+  const t = useTranslations('parentDash2')
   const [children, setChildren] = useState<Child[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -28,14 +30,14 @@ export default function ParentDashboard() {
           setChildren(data.children ?? [])
         }
       })
-      .catch(() => setError('Could not load your children.'))
+      .catch(() => setError(t('loadFail')))
       .finally(() => setLoading(false))
-  }, [])
+  }, [t])
 
   if (loading) {
     return (
       <div className="p-8 text-center text-sm text-ink-muted flex items-center justify-center gap-2">
-        <Loader2 size={16} className="animate-spin" /> Loading...
+        <Loader2 size={16} className="animate-spin" /> {t('loading')}
       </div>
     )
   }
@@ -47,7 +49,7 @@ export default function ParentDashboard() {
   if (children.length === 0) {
     return (
       <div className="card p-8 text-center text-sm text-ink-muted">
-        No children are currently linked to your account. Please contact your school.
+        {t('none')}
       </div>
     )
   }
@@ -64,7 +66,7 @@ export default function ParentDashboard() {
               <div>
                 <p className="text-sm font-semibold text-ink">{child.name}</p>
                 <p className="text-xs text-ink-faint">
-                  {child.className ?? 'Class not assigned'}
+                  {child.className ?? t('noClass')}
                   {child.admissionNumber && ` • ${child.admissionNumber}`}
                 </p>
               </div>
@@ -72,15 +74,15 @@ export default function ParentDashboard() {
             <div className="flex items-center gap-6">
               <div className="text-right">
                 <div className="flex items-center gap-1 text-xs text-ink-muted justify-end">
-                  <TrendingUp size={12} /> Average
+                  <TrendingUp size={12} /> {t('average')}
                 </div>
                 <p className="text-sm font-semibold text-ink font-mono">
-                  {child.average !== null && child.average !== undefined ? `${child.average}%` : 'Not yet published'}
+                  {child.average !== null && child.average !== undefined ? `${child.average}%` : t('notPublished')}
                 </p>
               </div>
               <div className="text-right">
                 <div className="flex items-center gap-1 text-xs text-ink-muted justify-end">
-                  <CalendarCheck size={12} /> Attendance
+                  <CalendarCheck size={12} /> {t('attendance')}
                 </div>
                 <p className="text-sm font-semibold text-ink font-mono">
                   {child.attendanceRate !== null && child.attendanceRate !== undefined ? `${child.attendanceRate}%` : '—'}
@@ -90,17 +92,17 @@ export default function ParentDashboard() {
           </div>
           <div className="mt-4 pt-4 border-t border-surface-100 flex justify-end gap-2">
             <Link href={`/parent/fees/${child.id}`} className="btn-secondary btn-sm btn">
-              Fees
+              {t('fees')}
             </Link>
             <Link href={`/parent/homework/${child.id}`} className="btn-secondary btn-sm btn">
-              Homework
+              {t('homework')}
             </Link>
-            <Link href="/parent/results" className="btn-secondary btn-sm btn">University results</Link>
+            <Link href="/parent/results" className="btn-secondary btn-sm btn">{t('uniResults')}</Link>
             <Link href={`/parent/history/${child.id}`} className="btn-secondary btn-sm btn">
-              Academic History
+              {t('history')}
             </Link>
             <Link href={`/parent/report/${child.id}`} className="btn-primary btn-sm btn">
-              View Report Card
+              {t('report')}
             </Link>
           </div>
         </div>

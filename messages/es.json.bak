@@ -1,0 +1,1656 @@
+{
+  "common": {
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "download": "Descargar",
+    "language": "Idioma",
+    "loading": "Cargando..."
+  },
+  "import": {
+    "title": "Importar estudiantes admitidos",
+    "subtitle": "CSV o Excel. La facultad, el departamento, el programa y el campus deben existir previamente; el campus se identifica por su código.",
+    "template": "Plantilla",
+    "chooseFile": "Elija un archivo .csv, .xlsx o .xls",
+    "rowsRead": "{count, plural, one {# fila leída.} other {# filas leídas.}}",
+    "validate": "Validar {count} filas",
+    "validating": "Validando... {percent} %",
+    "ready": "{count} listas",
+    "errors": "{count} errores",
+    "duplicates": "{count} duplicados",
+    "imported": "{count} importadas",
+    "downloadErrors": "Descargar el registro de errores",
+    "importValid": "Importar {count} filas válidas",
+    "importing": "Importando...",
+    "finished": "Finalizado",
+    "errorCodes": {
+      "required": "Falta un valor obligatorio",
+      "too_long": "Valor demasiado largo",
+      "invalid_email": "Dirección de correo electrónico no válida",
+      "invalid_phone": "Número de teléfono no válido",
+      "invalid_gender": "Género no reconocido",
+      "invalid_date": "Fecha ilegible (use AAAA-MM-DD o DD/MM/AAAA)",
+      "out_of_range": "Fecha fuera de rango",
+      "unknown_session": "Año académico desconocido",
+      "unknown_faculty": "Facultad no encontrada (nombre o código)",
+      "unknown_department": "Departamento no encontrado en esta facultad",
+      "unknown_programme": "Programa no encontrado en este departamento",
+      "unknown_campus": "Campus no encontrado; use el código del campus",
+      "ambiguous_campus": "Varios campus coinciden; use el código del campus",
+      "campus_required": "El campus es obligatorio (use el código del campus)",
+      "programme_not_offered_at_campus": "Este programa no se ofrece en este campus",
+      "duplicate_existing": "Este número de admisión ya existe",
+      "duplicate_in_file": "Este número de admisión aparece antes en el archivo",
+      "import_failed": "No se pudo importar la fila"
+    }
+  },
+  "results": {
+    "ue": "Unidad de enseñanza (UE)",
+    "ec": "Asignatura (EC)",
+    "coefficient": "Coeficiente",
+    "mark": "Nota /20",
+    "average": "Promedio",
+    "credits": "Créditos",
+    "creditsAwarded": "Créditos obtenidos",
+    "semester": "Semestre",
+    "status": {
+      "validated": "Aprobada",
+      "not_validated": "No aprobada",
+      "compensated": "Aprobada por compensación",
+      "pending": "Pendiente"
+    },
+    "reason": {
+      "below_pass": "Promedio inferior a la nota mínima de aprobación",
+      "eliminatory_ec": "Una asignatura está por debajo de la nota eliminatoria",
+      "compensated": "Compensada por el promedio del semestre",
+      "awaiting_published_courses": "A la espera de la publicación de las asignaturas",
+      "missing_coefficients": "Faltan coeficientes"
+    }
+  },
+  "workflow": {
+    "department": "Revisión del departamento",
+    "faculty": "Revisión de la facultad",
+    "registry": "Revisión de secretaría académica",
+    "jury": "Aprobación del jurado",
+    "senate": "Ratificación del Senado"
+  },
+  "notifications": {
+    "reportSubmitted": {
+      "title": "Informe enviado para aprobación",
+      "body": "{submitterName} envió el informe de {className} para su aprobación"
+    },
+    "reportApproved": {
+      "title": "Informe aprobado",
+      "body": "{approverName} aprobó el informe de {className} y está listo para bloquear"
+    },
+    "roleAssigned": {
+      "title": "Nuevo rol asignado",
+      "body": "Se le ha asignado el rol de {roleName}."
+    },
+    "commissionEarned": {
+      "title": "Comisión ganada",
+      "body": "Ha ganado {amount} de comisión. Pasa por un periodo de retención de {days} días antes de poder retirarse."
+    },
+    "commissionAvailable": {
+      "title": "Comisión ya disponible",
+      "body": "{amount} ha terminado su periodo de retención y ya está disponible para retirar."
+    },
+    "schoolExpiry": {
+      "title": "Escuela en riesgo de caducar",
+      "body": "{school} (gestionada por {rep}) caduca el {date}"
+    },
+    "founding500Expiry": {
+      "title": "Su acceso Founding 500 caducará pronto",
+      "body": "Su acceso Premium Founding 500 caduca el {date}. Elija un plan regular de Eduxellence para seguir usando las funciones Premium."
+    },
+    "resourcePublished": {
+      "title": "Nuevo recurso publicado",
+      "body": "«{title}» ya está disponible en el Centro de recursos."
+    },
+    "passportApproved": {
+      "title": "Foto de pasaporte aprobada",
+      "body": "Su foto de pasaporte ha sido aprobada. Su cuenta de Representante ya está totalmente verificada."
+    },
+    "founding500Welcome": {
+      "title": "¡Bienvenido a Founding 500!",
+      "body": "Su escuela es la Escuela Fundadora n.º {number} de 500. Tiene acceso Premium completo hasta el {date} (fin del trimestre actual)."
+    },
+    "subscriptionExpiring": {
+      "title": "Su suscripción caducará pronto",
+      "body": "Su suscripción caduca el {date}. Renóvela ahora para evitar cualquier interrupción en su cuenta."
+    },
+    "passportDeclined": {
+      "title": "Foto de pasaporte rechazada",
+      "body": "Su foto de pasaporte fue rechazada. Suba una foto nueva."
+    },
+    "passportDeclinedReason": {
+      "title": "Foto de pasaporte rechazada",
+      "body": "Su foto de pasaporte fue rechazada: {reason} Suba una foto nueva."
+    },
+    "topupIssued": {
+      "title": "Se ha emitido un presupuesto de ampliación",
+      "body": "Su plan cubre hasta {capacity} {unit, select, learners {aprendices} other {estudiantes}} activos, o {tolerance} con el margen del 10 %. Su recuento verificado es {verified}. Una ampliación al plan {plan} cuesta {currency} {amount} por los {remaining} de {period} días que quedan de su periodo pagado, calculado como (precio del plan nuevo - precio del plan actual) x días restantes / días del periodo. Vence el {date}. Revíselo en Configuración > Plan y pago antes de pagar. La matrícula, los registros, la facturación, el soporte y las exportaciones no se ven afectados."
+    },
+    "topupDue": {
+      "title": "Su presupuesto de ampliación vence pronto",
+      "body": "Su presupuesto de ampliación de {currency} {amount} vence el {date}. Revíselo en Configuración > Plan y pago. Si cree que su recuento o el presupuesto es incorrecto, puede disputarlo allí."
+    },
+    "topupOverdue": {
+      "title": "Su presupuesto de ampliación ha superado su fecha de vencimiento",
+      "body": "Su presupuesto de ampliación de {currency} {amount} superó su fecha de vencimiento del {date}. Revíselo en Configuración > Plan y pago. Si cree que su recuento o el presupuesto es incorrecto, puede disputarlo allí."
+    },
+    "pilotCheckin": {
+      "title": "Seguimiento del piloto",
+      "body": "Lleva unos 30 días de piloto. Complete la breve encuesta de opinión; también organizaremos una llamada."
+    },
+    "pilotOptions": {
+      "title": "Sus opciones de conversión del piloto",
+      "body": "Su piloto termina el {date}. Las opciones de plan están en Configuración → Plan y pago. Nada se convierte ni se cobra automáticamente."
+    },
+    "pilotQuote": {
+      "title": "Ya hay presupuestos de plan disponibles",
+      "body": "Ahora puede solicitar un presupuesto de plan en Configuración → Plan y pago. No se cobra nada hasta que confirme y pague."
+    },
+    "pilotEnded": {
+      "title": "Su piloto ha terminado",
+      "body": "Su piloto terminó el {date}. Su acceso continúa durante un periodo de gracia hasta el {grace}. Sus registros se conservan y nada se convierte automáticamente."
+    },
+    "pilotEnding": {
+      "title": "Su piloto termina pronto",
+      "body": "Su piloto termina el {date}. Sus registros se conservan y nada se convierte ni se cobra automáticamente."
+    }
+  },
+  "landing": {
+    "pricing": "Precios",
+    "hero": {
+      "badge": "Gratis para escuelas — no se requiere tarjeta de crédito",
+      "title1": "El sistema operativo académico",
+      "title2": "para instituciones educativas modernas",
+      "sub": "Gestione estudiantes, estructuras académicas, cursos, inscripciones, resultados, asistencia, tarifas, comunicación y procesos institucionales desde una sola plataforma conectada — creada tanto para escuelas como para instituciones de educación superior.",
+      "startFree": "Empezar gratis",
+      "exploreHE": "Explorar la educación superior"
+    },
+    "audience": {
+      "schools": "Escuelas",
+      "universities": "Universidades",
+      "polytechnics": "Politécnicos",
+      "colleges": "Colegios de educación",
+      "providers": "Proveedores educativos"
+    },
+    "platform": {
+      "title": "Una plataforma. Instituciones diferentes.",
+      "sub": "El mismo núcleo conectado — estructura académica, registros, aprobaciones e informes — se adapta a cómo una escuela gestiona un trimestre y una universidad un semestre.",
+      "schoolItems": [
+        "Admisiones y registros de estudiantes",
+        "Clases y asignaturas",
+        "Calificaciones, resultados y boletines",
+        "Asistencia y tareas",
+        "Libro de tarifas",
+        "Portal de padres",
+        "Motor de promoción",
+        "Roles y permisos del personal"
+      ],
+      "heLabel": "Instituciones de educación superior",
+      "heItems": [
+        "Facultades y departamentos",
+        "Programas y catálogo de cursos",
+        "Admisiones de estudiantes e importación masiva",
+        "Cohortes académicas y versiones del plan de estudios",
+        "Inscripción en cursos y asignación de profesores",
+        "Revisión departamental -> Aprobación del Senado",
+        "CGPA y registros académicos",
+        "Informes institucionales"
+      ]
+    },
+    "connected": {
+      "title": "Operaciones académicas conectadas",
+      "sub": "No un conjunto de herramientas desconectadas — un solo flujo de trabajo, de principio a fin.",
+      "steps": [
+        "Admisión",
+        "Incorporación",
+        "Plan de estudios",
+        "Inscripción",
+        "Asistencia",
+        "Evaluación",
+        "Resultados",
+        "Revisión",
+        "Aprobación",
+        "Expediente académico"
+      ]
+    },
+    "he": {
+      "badge": "EDUCACIÓN SUPERIOR",
+      "title": "Un sistema operativo académico para universidades, politécnicos y colegios",
+      "sub": "De la estructura de facultades a la aprobación del Senado — todo el ciclo académico superior, conectado.",
+      "pricingCta": "Ver precios para educación superior"
+    },
+    "tertiary": {
+      "faculty": {
+        "title": "Estructura de facultades y departamentos",
+        "description": "Modele la estructura académica real de su institución — facultades, departamentos y programas."
+      },
+      "programmes": {
+        "title": "Programas y catálogo de cursos",
+        "description": "Mantenga todo su catálogo de cursos con versiones del plan de estudios a lo largo del tiempo."
+      },
+      "admission": {
+        "title": "Admisión e importación masiva",
+        "description": "Importe cohortes completas con detección de duplicados, o admita estudiantes uno por uno."
+      },
+      "cohorts": {
+        "title": "Cohortes y versiones del plan de estudios",
+        "description": "Siga a los estudiantes por promoción y sepa qué versión del plan de estudios se aplica a cada uno."
+      },
+      "registration": {
+        "title": "Inscripción en cursos",
+        "description": "Inscripción autogestionada con plazos, grupos de optativas y asignación de profesores."
+      },
+      "approval": {
+        "title": "Revisión departamental → Aprobación del Senado",
+        "description": "Una cadena de aprobación real de varias etapas — departamento, facultad, registro y luego Senado."
+      },
+      "gpa": {
+        "title": "GPA, CGPA e historial académico",
+        "description": "Cálculo automático de GPA/CGPA con un expediente académico completo por estudiante."
+      },
+      "deadlines": {
+        "title": "Plazos de inscripción y recordatorios",
+        "description": "Plazos configurables con recordatorios automáticos para los estudiantes."
+      },
+      "publication": {
+        "title": "Publicación de resultados y certificados",
+        "description": "Publique los resultados a los estudiantes, con exportación a PDF para registros oficiales."
+      }
+    },
+    "schoolSection": {
+      "title": "Todo lo que una escuela necesita, en un solo lugar",
+      "sub": "Desde el ingreso continuo de calificaciones hasta las decisiones de promoción y los padres que consultan resultados en su teléfono — un sistema conectado, no una docena de hojas de cálculo."
+    },
+    "features": {
+      "autosave": {
+        "title": "Guardado automático al escribir",
+        "description": "Cada pulsación se guarda automáticamente. Sin botón de guardar. Sin trabajo perdido. Nunca."
+      },
+      "calc": {
+        "title": "Cálculos instantáneos",
+        "description": "Totales, promedios, porcentajes, notas y posiciones de clase se calculan en el momento en que se ingresa una calificación."
+      },
+      "broadsheet": {
+        "title": "Cuadro de clase en un clic",
+        "description": "Genere el cuadro completo de la clase en un archivo Excel con formato cuando lo necesite."
+      },
+      "reports": {
+        "title": "Boletines profesionales",
+        "description": "Boletines en PDF personalizados con el logotipo de la escuela, el lema y la firma del director."
+      },
+      "bulk": {
+        "title": "Carga masiva por CSV",
+        "description": "Inscriba a toda su clase de una vez subiendo una hoja de cálculo. Los duplicados se detectan automáticamente."
+      },
+      "ai": {
+        "title": "Comentarios generados por IA",
+        "description": "Comentarios adaptados a cada estudiante — generados automáticamente, editables en cualquier momento."
+      },
+      "attendance": {
+        "title": "Control de asistencia",
+        "description": "Pase lista en segundos. Los porcentajes se calculan automáticamente y pasan directo a los boletines."
+      },
+      "affective": {
+        "title": "Valoraciones afectivas y psicomotoras",
+        "description": "Haga seguimiento del desarrollo del carácter y las habilidades — puntualidad, liderazgo, orden y más — durante todo el trimestre."
+      },
+      "homework": {
+        "title": "Seguimiento de tareas",
+        "description": "Asigne tareas y siga las entregas por estudiante, con tasas de cumplimiento que aparecen en los boletines."
+      },
+      "fees": {
+        "title": "Libro de tarifas",
+        "description": "Una cuenta de tarifas real por estudiante y trimestre — cargos, pagos, recibos y saldos pendientes, siempre exactos."
+      },
+      "parent": {
+        "title": "Portal de padres, sin contraseña",
+        "description": "Los padres reciben un código de acceso sencillo — sin usuario ni contraseña — para ver los resultados, la asistencia y las tareas de cada hijo en un solo lugar."
+      },
+      "promotion": {
+        "title": "Motor de promoción",
+        "description": "Defina sus reglas de promoción una vez, previsualice las recomendaciones de toda la clase y confirme con un clic — conservando todo el historial académico."
+      },
+      "lock": {
+        "title": "Bloqueo de resultados",
+        "description": "Publique los resultados para los padres y luego bóquelos formalmente como registro oficial — sin ediciones accidentales después."
+      },
+      "roles": {
+        "title": "Roles y permisos del personal",
+        "description": "Cree roles personalizados — Tesorero, Oficial de Exámenes, Coordinador Académico — y otorgue exactamente el acceso que cada persona necesita."
+      },
+      "announcements": {
+        "title": "Anuncios",
+        "description": "Publique avisos para todo el personal o los padres, con caducidad automática — sin tener que perseguir a la gente por WhatsApp."
+      }
+    },
+    "scale": {
+      "title": "Creado para la escala institucional",
+      "sub": "La infraestructura que las instituciones realmente necesitan, no solo una hoja de cálculo más bonita.",
+      "items": [
+        "Arquitectura multiinquilino",
+        "Permisos basados en roles",
+        "Aislamiento seguro de datos institucionales",
+        "Registros de auditoría",
+        "Flujos de trabajo académicos configurables",
+        "Marca de la institución",
+        "Dominios institucionales personalizados",
+        "Operaciones masivas",
+        "Flujos de trabajo y recordatorios automatizados",
+        "Notificaciones",
+        "Informes institucionales",
+        "Autenticación segura basada en sesión"
+      ]
+    },
+    "chaos": {
+      "title": "Del caos de hojas de cálculo a un sistema académico conectado",
+      "without": "Sin Eduxellence",
+      "with": "Con Eduxellence",
+      "withoutItems": [
+        "Hojas de cálculo fragmentadas entre departamentos",
+        "Cálculo y recopilación manual de resultados",
+        "Registros de estudiantes desconectados",
+        "Cuellos de botella de inscripción cada semestre",
+        "Limpieza de datos de admisión tras cada ingreso",
+        "Aprobaciones ausentes o informales",
+        "Poca visibilidad del estado institucional",
+        "Comunicación manual y dispersa"
+      ],
+      "withItems": [
+        "Una estructura académica, una fuente de verdad",
+        "Resultados calculados y revisados automáticamente",
+        "Cada registro de estudiante conectado de extremo a extremo",
+        "Inscripción autogestionada con plazos",
+        "Importación masiva de admisiones con detección de duplicados",
+        "Flujo estructurado de revisión → aprobación",
+        "Paneles en tiempo real para cada rol",
+        "Notificaciones y anuncios integrados"
+      ]
+    },
+    "ecosystem": {
+      "title": "Un ecosistema completo de funciones"
+    },
+    "security": {
+      "title": "Seguridad y gobernanza",
+      "sub": "El software institucional necesita protección de datos de nivel institucional — no una ocurrencia tardía.",
+      "isolation": {
+        "title": "Aislamiento de datos a nivel de fila",
+        "description": "Los datos de cada institución están aislados a nivel de base de datos — no solo filtrados en la aplicación."
+      },
+      "roles": {
+        "title": "Permisos basados en roles",
+        "description": "Roles granulares y asignables — otorgue exactamente el acceso que necesita cada miembro del personal."
+      },
+      "audit": {
+        "title": "Registros de auditoría",
+        "description": "Las acciones sensibles se registran con quién, qué y cuándo — no solo el estado final."
+      },
+      "lock": {
+        "title": "Bloqueo de resultados",
+        "description": "Publique y luego bloquee formalmente los resultados como registro oficial — sin ediciones silenciosas después."
+      },
+      "domains": {
+        "title": "Dominios institucionales personalizados",
+        "description": "Ejecute su portal en su propio dominio, con SSL verificado."
+      },
+      "auth": {
+        "title": "Autenticación segura",
+        "description": "Autenticación basada en sesión con autorización verificada en el servidor en cada solicitud."
+      }
+    },
+    "pricingSection": {
+      "title": "Precios simples y transparentes",
+      "sub": "Elija el camino que mejor se adapte a su institución.",
+      "popular": "Más popular",
+      "startFree": "Empezar gratis",
+      "getStarted": "Comenzar",
+      "heLabel": "Instituciones de educación superior",
+      "heTitle": "Precios por estudiante y por trimestre que crecen con usted",
+      "heSub": "Desde un piloto en una sola facultad hasta una gran universidad, con un nivel negociado exclusivo para las instituciones más grandes.",
+      "heCta": "Ver precios para educación superior"
+    },
+    "plans": {
+      "free": {
+        "name": "Gratis",
+        "period": " ",
+        "description": "Para docentes que quieren probar antes de comprometerse.",
+        "features": [
+          "1 clase",
+          "Hasta 30 estudiantes",
+          "Cálculos automáticos",
+          "Boletines en PDF",
+          "Exportación a Excel"
+        ]
+      },
+      "solo": {
+        "name": "Docente Solo Pro",
+        "period": "por trimestre",
+        "description": "Para docentes que gestionan cualquier número de clases.",
+        "features": [
+          "Clases ilimitadas",
+          "Hasta 150 estudiantes",
+          "Boletines en PDF",
+          "Comentarios con IA",
+          "Generación del cuadro de clase"
+        ]
+      },
+      "small": {
+        "name": "Escuela pequeña",
+        "period": "por trimestre",
+        "description": "Para escuelas muy pequeñas que están empezando.",
+        "features": [
+          "Hasta 100 estudiantes",
+          "Asistencia y valoraciones afectivas/psicomotoras",
+          "Portal de padres con códigos de acceso",
+          "Motor de promoción",
+          "Logotipo y marca de la escuela"
+        ]
+      },
+      "standard": {
+        "name": "Escuela estándar",
+        "period": "por trimestre",
+        "description": "Para escuelas en crecimiento — nuestro mejor valor por estudiante.",
+        "features": [
+          "Hasta 300 estudiantes",
+          "Todo lo de Escuela pequeña",
+          "Seguimiento de tareas",
+          "Registros de auditoría avanzados",
+          "Soporte prioritario"
+        ]
+      },
+      "premium": {
+        "name": "Escuela premium",
+        "period": "por trimestre",
+        "description": "Para escuelas consolidadas. La capacidad crece con usted.",
+        "features": [
+          "Hasta 500 estudiantes (capacidad ampliable)",
+          "Todo lo de Escuela estándar",
+          "Libro de tarifas con recibos",
+          "Roles y permisos de personal personalizados",
+          "Soporte dedicado"
+        ]
+      }
+    },
+    "finalCta": {
+      "title": "¿Listo para modernizar su institución?",
+      "sub": "Explore Eduxellence Results o háblenos de su institución.",
+      "start": "Empezar gratis",
+      "explore": "Explorar la educación superior",
+      "talk": "Hablar con Eduxellence"
+    },
+    "contactSection": {
+      "badge": "CONTACTO Y SOPORTE",
+      "title": "¿Necesita ayuda o tiene una pregunta?",
+      "sub": "Contacte a nuestro equipo de soporte para asistencia, consultas o comentarios.",
+      "phone": "Teléfono",
+      "email": "Correo electrónico"
+    },
+    "schools": "Escuelas",
+    "higherEducation": "Educación superior",
+    "contact": "Contacto",
+    "signIn": "Iniciar sesión",
+    "getStarted": "Comenzar gratis"
+  },
+  "footer": {
+    "tagline": "El sistema operativo académico para instituciones educativas modernas.",
+    "help": "Centro de ayuda"
+  },
+  "auth": {
+    "layout": {
+      "tagline": "Gestión inteligente de resultados académicos",
+      "poweredBy": "Con tecnología de Eduxellence Results",
+      "logoAlt": "Logotipo de la institución"
+    },
+    "login": {
+      "title": "Inicie sesión en su cuenta",
+      "noAccount": "¿No tiene una cuenta?",
+      "createFree": "Cree una gratis",
+      "email": "Correo electrónico",
+      "password": "Contraseña",
+      "forgot": "¿Olvidó su contraseña?",
+      "signIn": "Iniciar sesión",
+      "signingIn": "Iniciando sesión…",
+      "invalidEmail": "Introduzca un correo electrónico válido",
+      "passwordMin": "La contraseña debe tener al menos 6 caracteres",
+      "welcomeBack": "¡Bienvenido de nuevo!",
+      "confirmEmail": "Confirme su correo electrónico antes de iniciar sesión.",
+      "somethingWrong": "Algo salió mal. Inténtelo de nuevo."
+    },
+    "signup": {
+      "title": "Cree su cuenta gratuita",
+      "haveAccount": "¿Ya tiene una cuenta?",
+      "signInLink": "Iniciar sesión",
+      "signingUpAs": "Me registro como",
+      "individual": "Docente individual",
+      "organization": "Escuela / Institución",
+      "representative": "Representante",
+      "fullName": "Nombre completo",
+      "emailAddress": "Correo electrónico",
+      "password": "Contraseña",
+      "passwordPlaceholder": "Al menos 8 caracteres",
+      "confirmPassword": "Confirmar contraseña",
+      "confirmPlaceholder": "Confirme su contraseña",
+      "noMatch": "Las contraseñas no coinciden",
+      "match": "Las contraseñas coinciden",
+      "referralCode": "Código de referido",
+      "optional": "(opcional)",
+      "referralHelp": "¿Le recomendó alguien? Introduzca su código aquí.",
+      "phone": "Número de teléfono",
+      "state": "Estado",
+      "selectState": "Seleccione su estado",
+      "repInfo": "Recibirá un código de referido y un panel para seguir los referidos y las comisiones.",
+      "nextSchool": "Siguiente: configurar su escuela",
+      "individualInfo": "Los docentes individuales reciben gratis <b>1 clase, hasta 30 estudiantes</b> y exportaciones a Excel/CSV.",
+      "creating": "Creando cuenta…",
+      "createRep": "Crear cuenta y postularse",
+      "createFree": "Crear cuenta gratuita",
+      "back": "Atrás",
+      "schoolDetails": "Datos de la escuela",
+      "schoolName": "Nombre de la escuela / institución",
+      "institutionType": "Tipo de institución",
+      "proposed": "(propuesto)",
+      "typeSchool": "Escuela (infantil / primaria / secundaria)",
+      "typeUniversity": "Universidad / Politécnico / Colegio universitario",
+      "typeCentre": "Centro de tutorías / Instituto de formación",
+      "typeHelp": "Confirmamos el tipo de institución antes de que comience la facturación. Mientras tanto, puede configurar su cuenta y matricular estudiantes.",
+      "country": "País",
+      "selectCountry": "Seleccione un país",
+      "region": "Estado / Provincia / Región",
+      "selectRegion": "Seleccione una región",
+      "city": "Ciudad / Localidad",
+      "selectCity": "Seleccione una ciudad",
+      "adminGets": "Lo que obtiene como administrador:",
+      "adminItems": [
+        "Crear y gestionar todas las clases",
+        "Invitar docentes a su escuela",
+        "Definir el logotipo, el lema y las firmas de la escuela",
+        "Generar boletines en PDF con su marca",
+        "Ver todas las calificaciones e informes"
+      ],
+      "freePlan": "Comienza con el <b>plan gratuito</b> — 1 clase, hasta 30 estudiantes. ¿Tiene un código de referido de un representante? Introdúzcalo en el paso anterior y nos pondremos en contacto con usted sobre el acceso a Founding 500. Mejore su plan en cualquier momento desde Configuración.",
+      "settingUp": "Configurando su escuela…",
+      "createSchool": "Crear cuenta de la escuela",
+      "errName": "Introduzca su nombre completo",
+      "errEmail": "Introduzca un correo electrónico válido",
+      "errPassword": "La contraseña debe tener al menos 8 caracteres",
+      "errConfirm": "Confirme su contraseña",
+      "errMismatch": "Las contraseñas no coinciden",
+      "errSchool": "El nombre de la escuela es obligatorio",
+      "errState": "Seleccione su estado",
+      "failedTry": "El registro falló — inténtelo de nuevo",
+      "failed": "El registro falló",
+      "exists": "Ya existe una cuenta con este correo electrónico.",
+      "createdRep": "¡Cuenta creada! Confirme su correo, inicie sesión y visite «Solicitar ser representante» para terminar la configuración.",
+      "createdCheck": "¡Cuenta creada! Revise su correo para confirmarlo antes de iniciar sesión.",
+      "repFailed": "Cuenta creada, pero la solicitud de representante falló. Inténtelo de nuevo desde su panel.",
+      "welcomeRep": "¡Bienvenido! Su código de referido es {code}.",
+      "welcomeSchool": "¡Bienvenido! Su escuela «{school}» ha sido configurada.",
+      "welcomeGeneric": "¡Cuenta creada! Bienvenido a Eduxellence."
+    },
+    "forgot": {
+      "checkEmail": "Revise su correo",
+      "sentBody": "Enviamos un enlace para restablecer la contraseña. Caduca en 1 hora.",
+      "backToSignIn": "Volver a iniciar sesión",
+      "title": "Restablezca su contraseña",
+      "sub": "Introduzca su correo y le enviaremos un enlace de restablecimiento.",
+      "send": "Enviar enlace",
+      "sending": "Enviando…"
+    },
+    "reset": {
+      "title": "Restablezca su contraseña",
+      "sub": "Introduzca su nueva contraseña a continuación.",
+      "newPassword": "Nueva contraseña",
+      "newPlaceholder": "Al menos 8 caracteres",
+      "confirm": "Confirmar contraseña",
+      "confirmPlaceholder": "Confirme su nueva contraseña",
+      "update": "Actualizar contraseña",
+      "updating": "Actualizando contraseña…",
+      "back": "Volver a iniciar sesión",
+      "errPassword": "La contraseña debe tener al menos 8 caracteres",
+      "errConfirm": "Confirme su contraseña",
+      "errMismatch": "Las contraseñas no coinciden",
+      "success": "¡Contraseña actualizada correctamente!",
+      "failed": "No se pudo restablecer la contraseña"
+    },
+    "setPassword": {
+      "invalidTitle": "Enlace de invitación no válido o caducado",
+      "invalidBody": "Pida al administrador de su escuela que le envíe una nueva invitación.",
+      "goLogin": "Ir a iniciar sesión",
+      "invalidToast": "Este enlace de invitación no es válido o ha caducado.",
+      "tagline": "Defina su contraseña para empezar",
+      "newPassword": "Nueva contraseña",
+      "minPlaceholder": "Mín. 8 caracteres",
+      "confirm": "Confirmar contraseña",
+      "reenter": "Vuelva a escribir la contraseña",
+      "submit": "Definir contraseña y continuar",
+      "submitting": "Guardando contraseña…",
+      "min8": "La contraseña debe tener al menos 8 caracteres",
+      "noMatch": "Las contraseñas no coinciden",
+      "failed": "No se pudo definir la contraseña. Inténtelo de nuevo.",
+      "success": "¡Contraseña definida! Redirigiendo…"
+    }
+  },
+  "nav": {
+    "common": {
+      "signOut": "Cerrar sesión",
+      "openMenu": "Abrir menú",
+      "closeMenu": "Cerrar menú",
+      "userFallback": "Usuario"
+    },
+    "sections": {
+      "tertiary": "Educación superior",
+      "training": "Centro de formación",
+      "studentLife": "Vida estudiantil",
+      "governance": "Gobernanza académica"
+    },
+    "plans": {
+      "free": "Gratis",
+      "teacher": "Docente",
+      "solo_teacher_pro": "Docente Pro",
+      "small_school": "Escuela pequeña",
+      "standard_school": "Escuela estándar",
+      "premium_school": "Premium",
+      "founding_500": "Promoción Founding 500"
+    },
+    "roles": {
+      "admin": "Administrador",
+      "teacher": "Docente",
+      "parent": "Padre/Madre",
+      "student": "Estudiante",
+      "representative": "Representante"
+    },
+    "items": {
+      "dashboard": "Panel",
+      "classes": "Clases",
+      "students": "Estudiantes",
+      "scores": "Calificaciones",
+      "reports": "Boletines",
+      "announcements": "Anuncios",
+      "faculties": "Facultades",
+      "departments": "Departamentos",
+      "programmes": "Programas",
+      "cohorts": "Cohortes",
+      "courses": "Cursos",
+      "catalogue": "Catálogo de cursos",
+      "transcripts": "Certificados de notas",
+      "graduation": "Graduación",
+      "myCourses": "Mis cursos",
+      "resultReview": "Revisión de resultados",
+      "trainingProgrammes": "Programas",
+      "trainingModules": "Módulos",
+      "batches": "Grupos",
+      "learners": "Aprendices",
+      "enrolments": "Matrículas",
+      "myModules": "Mis módulos",
+      "completionsReview": "Revisión de finalizaciones",
+      "attendance": "Asistencia",
+      "attendanceReports": "Informes de asistencia",
+      "psychomotor": "Afectivo y psicomotriz",
+      "homework": "Tareas",
+      "fees": "Pagos",
+      "feeStructures": "Estructuras de pago",
+      "issueInvoices": "Emitir facturas",
+      "recordPayments": "Registrar pagos",
+      "financialAnalytics": "Análisis financiero",
+      "executive": "Panel ejecutivo",
+      "executiveNotifications": "Notificaciones ejecutivas",
+      "lockResults": "Bloquear resultados",
+      "parentManagement": "Gestión de padres",
+      "promotionCenter": "Centro de promoción",
+      "promotionRules": "Reglas de promoción",
+      "roles": "Roles y permisos",
+      "setupStatus": "Estado de la configuración",
+      "support": "Soporte",
+      "settings": "Configuración"
+    }
+  },
+  "settingsNav": {
+    "profile": "Perfil",
+    "account": "Cuenta",
+    "notifications": "Notificaciones",
+    "institution": "Institución",
+    "domains": "Dominios",
+    "branding": "Imagen de marca",
+    "teachers": "Docentes",
+    "remarks": "Observaciones",
+    "templates": "Plantillas",
+    "subjects": "Asignaturas",
+    "academic": "Periodos académicos",
+    "tertiaryGrading": "Calificación superior",
+    "billing": "Facturación",
+    "logout": "Cerrar sesión"
+  },
+  "credit": {
+    "designedBy": "Diseñado y desarrollado por {name}",
+    "phone": "Teléfono",
+    "email": "Correo"
+  },
+  "billing": {
+    "renewSub": "Renovar suscripción",
+    "renewNow": "Renovar ahora",
+    "expired": "Su suscripción ha caducado. Renuévela ahora para recuperar el acceso completo a la edición y a la generación de boletines.",
+    "graceFinal": "Último aviso: renueve hoy para no perder el acceso de edición.",
+    "graceDays": "{days, plural, one {Queda # día antes de que su cuenta pase a solo lectura.} other {Quedan # días antes de que su cuenta pase a solo lectura.}}",
+    "graceLong": "Su suscripción ha caducado, pero está en periodo de gracia. Renueve en un plazo de {days} días para seguir editando y generando boletines.",
+    "renewsToday": "Su suscripción se renueva hoy",
+    "renewsIn": "{days, plural, one {Su suscripción se renueva en # día} other {Su suscripción se renueva en # días}}"
+  },
+  "repBanner": {
+    "text": "¿Conoce una escuela o un docente al que le encantaría Eduxellence?",
+    "cta": "Hágase representante y gane comisión",
+    "dismiss": "Cerrar"
+  },
+  "founding": {
+    "title": "Es elegible para Founding 500",
+    "price": "{price} por acceso Premium completo este trimestre.",
+    "slots": "Solo quedan {slots} de 500 plazas.",
+    "payPaystack": "Pagar {price} con Paystack",
+    "payFlutterwave": "Pagar con Flutterwave",
+    "starting": "Iniciando…",
+    "couldNot": "No se pudo iniciar el pago"
+  },
+  "bell": {
+    "title": "Notificaciones",
+    "markAllRead": "Marcar todo como leído",
+    "none": "Aún no hay notificaciones",
+    "viewAll": "Ver todas las notificaciones",
+    "markFail": "No se pudo marcar la notificación como leída",
+    "allMarked": "Todas las notificaciones se marcaron como leídas",
+    "markAllFail": "No se pudo marcar todo como leído"
+  },
+  "dash": {
+    "morning": "Buenos días",
+    "afternoon": "Buenas tardes",
+    "evening": "Buenas noches",
+    "soloTeacher": "Docente independiente",
+    "schoolAdmin": "Administrador de la escuela",
+    "classTeacher": "Tutor de clase",
+    "subjectTeacher": "Docente de asignatura",
+    "subjects": "Asignaturas",
+    "classes": "Clases",
+    "students": "Estudiantes",
+    "scoresEntered": "Calificaciones registradas",
+    "reportsReady": "Boletines listos",
+    "viewAll": "Ver todo",
+    "youTeach": "{count, plural, one {Usted imparte # asignatura} other {Usted imparte # asignaturas}}",
+    "youTeachDot": "{count, plural, one {Usted imparte # asignatura.} other {Usted imparte # asignaturas.}}",
+    "subtitle": "Esto es lo que está pasando hoy en sus clases.",
+    "classTeacherOf": "Tutor de {name}",
+    "subjectTeacherOf": "Docente de {subject}",
+    "subjectTeacherIn": "Docente de {subject} — {name}",
+    "subjectFallback": "Asignatura",
+    "newClass": "+ Nueva clase",
+    "mySubjects": "Mis asignaturas",
+    "recentClasses": "Clases recientes",
+    "unassigned": "Clase sin asignar",
+    "enterScores": "Registrar calificaciones",
+    "studentCount": "{count, plural, one {# estudiante} other {# estudiantes}}",
+    "reportReady": "✓ Boletín listo",
+    "generateReport": "Generar boletín",
+    "noAssigned": "Aún no tiene clases ni asignaturas asignadas",
+    "noClasses": "Aún no hay clases",
+    "createFirst": "Cree su primera clase",
+    "quickActions": "Acciones rápidas",
+    "addClass": "Añadir una clase",
+    "enrolStudents": "Matricular estudiantes",
+    "viewStudents": "Ver estudiantes",
+    "viewReports": "Ver boletines",
+    "addSubjects": "Añadir asignaturas",
+    "freePlan": "Plan gratuito",
+    "upgradeText": "Mejore a Docente Pro para tener clases ilimitadas, boletines en PDF, cuadros de resultados y observaciones con IA.",
+    "subjectBreakdown": "Desglose por asignatura",
+    "manageSubjects": "Gestionar asignaturas",
+    "colSubject": "Asignatura",
+    "colClass": "Clase",
+    "colScores": "Calificaciones",
+    "colStudent": "Estudiante",
+    "colComponent": "Componente",
+    "colScore": "Nota",
+    "colDate": "Fecha",
+    "recentScores": "Últimas calificaciones registradas",
+    "scoreGrid": "Cuadro de calificaciones: {name}",
+    "classFallback": "Clase",
+    "showing": "Mostrando {students, plural, one {# estudiante} other {# estudiantes}} y {subjects, plural, one {# asignatura} other {# asignaturas}}"
+  },
+  "featureCards": {
+    "title": "Gestione su escuela",
+    "included": "Incluido con Founding 500",
+    "higherPlan": "un plan superior",
+    "lockedTitle": "Esta función está disponible en el plan {plan}",
+    "lockedBody": "Actualmente está en el plan <b>{current}</b>. Mejore su suscripción para desbloquear: {feature}.",
+    "maybeLater": "Quizás más tarde",
+    "viewPlans": "Ver planes",
+    "cards": {
+      "attendance": {
+        "label": "Asistencia",
+        "desc": "Registre la asistencia diaria de su clase"
+      },
+      "psychomotor": {
+        "label": "Afectivo y psicomotriz",
+        "desc": "Registre las valoraciones de carácter y habilidades"
+      },
+      "homework": {
+        "label": "Tareas",
+        "desc": "Cree tareas y siga las entregas"
+      },
+      "fees": {
+        "label": "Pagos",
+        "desc": "Siga los saldos de pagos de cada estudiante"
+      },
+      "lockResults": {
+        "label": "Bloquear resultados",
+        "desc": "Finalice los resultados antes de la promoción"
+      },
+      "promotionCenter": {
+        "label": "Centro de promoción",
+        "desc": "Revise y confirme las promociones de estudiantes"
+      },
+      "parentManagement": {
+        "label": "Gestión de padres",
+        "desc": "Vea y gestione el acceso al portal de padres"
+      },
+      "announcements": {
+        "label": "Anuncios",
+        "desc": "Publique comunicados para todos los padres de la escuela"
+      },
+      "promotionRules": {
+        "label": "Reglas de promoción",
+        "desc": "Defina los criterios de las recomendaciones de promoción"
+      }
+    }
+  },
+  "onboarding": {
+    "welcomeSchool": "¡Bienvenido de nuevo! La configuración de su escuela está completa al {percent} %.",
+    "welcomeClassroom": "¡Bienvenido de nuevo! La configuración de su aula está completa al {percent} %.",
+    "steps": "{completed} de {total} pasos completados — continúe donde lo dejó.",
+    "continue": "Continuar la configuración →",
+    "dismiss": "Cerrar el recordatorio de configuración"
+  },
+  "announce": {
+    "platformWide": "Toda la plataforma",
+    "dismiss": "Cerrar"
+  },
+  "upgrade": {
+    "termly": "Por trimestre",
+    "annualSave": "Anual · Ahorre {percent} %",
+    "perYear": "año",
+    "perTerm": "trimestre",
+    "solo": "Continuar a la facturación para docentes",
+    "flutterwave": "Pagar con Flutterwave",
+    "paystack": "Pagar con Paystack",
+    "failed": "No se pudo iniciar el pago"
+  },
+  "uni": {
+    "roleAdmin": "Administrador académico",
+    "subtitleAdmin": "Este es el estado de su institución hoy.",
+    "roleLecturer": "Docente",
+    "subtitleLecturer": "Este es el estado de sus cursos.",
+    "faculties": "Facultades",
+    "departments": "Departamentos",
+    "programmes": "Programas",
+    "cohorts": "Cohortes",
+    "courses": "Cursos",
+    "lecturers": "Docentes",
+    "pendingReview": "Pendientes de revisión",
+    "returnedToLecturer": "Devueltos al docente",
+    "setupGaps": "Pendientes de configuración",
+    "fix": "Corregir →",
+    "awaitingReview": "Resultados pendientes de revisión",
+    "review": "Revisar",
+    "awaitingResub": "A la espera de reenvío",
+    "severity": {
+      "blocking": "bloqueante",
+      "warning": "advertencia",
+      "info": "información"
+    },
+    "stage": {
+      "lecturer_submitted": "Pendiente de revisión del departamento",
+      "pending_faculty": "Pendiente de revisión de la facultad",
+      "pending_registry": "Pendiente de revisión de secretaría académica",
+      "pending_senate": "Pendiente de aprobación del Senado",
+      "senate_approved": "Aprobado — pendiente de publicación"
+    },
+    "badge": {
+      "lecturer_submitted": "Enviado",
+      "pending_faculty": "Facultad pendiente",
+      "pending_registry": "Secretaría pendiente",
+      "pending_senate": "Senado pendiente",
+      "senate_approved": "Aprobado por el Senado",
+      "published": "Publicado"
+    },
+    "myCourses": "Mis cursos",
+    "students": "Estudiantes",
+    "missingScores": "Calificaciones faltantes",
+    "submittedForReview": "Enviados a revisión",
+    "studentCount": "{count, plural, one {# estudiante} other {# estudiantes}}",
+    "missingCount": "{count, plural, one {# calificación faltante} other {# calificaciones faltantes}}",
+    "noCourses": "Aún no tiene cursos asignados."
+  },
+  "train": {
+    "roleAdmin": "Administrador de formación",
+    "subtitleAdmin": "Esto es lo que está pasando hoy en su centro.",
+    "roleTrainer": "Formador",
+    "subtitleTrainer": "Este es el estado de sus módulos asignados.",
+    "programmes": "Programas",
+    "modules": "Módulos",
+    "batches": "Grupos",
+    "trainers": "Formadores",
+    "learners": "Aprendices",
+    "enrolments": "Matrículas",
+    "awaitingConfirmation": "Pendientes de confirmación",
+    "programmesCompleted": "Programas completados",
+    "recentProgrammes": "Programas recientes",
+    "viewModules": "Ver módulos",
+    "noProgrammes": "Aún no hay programas de formación.",
+    "createFirst": "Cree su primer programa",
+    "moduleCount": "{count, plural, one {# módulo} other {# módulos}}",
+    "learnerCount": "{count, plural, one {# aprendiz} other {# aprendices}}",
+    "batchCount": "{count, plural, one {# grupo} other {# grupos}}",
+    "pendingNotice": "{count, plural, one {<b>#</b> envío de módulo espera su confirmación.} other {<b>#</b> envíos de módulo esperan su confirmación.}}",
+    "reviewNow": "Revisar ahora →",
+    "assignedModules": "Módulos asignados",
+    "confirmed": "Confirmados",
+    "myModules": "Mis módulos",
+    "pendingReview": "{count} pendientes de revisión",
+    "confirmedBadge": "{count} confirmados",
+    "noModules": "Aún no tiene módulos asignados."
+  },
+  "classesPage": {
+    "title": "Clases",
+    "subInstitution": "Gestione todas las clases de {org}",
+    "orgFallback": "su organización",
+    "subAssigned": "Clases asignadas a usted",
+    "subSolo": "Gestione sus clases personales",
+    "newClass": "Nueva clase",
+    "deleted": "¡Clase eliminada correctamente!",
+    "hasStudents": "No se puede eliminar la clase: aún hay estudiantes matriculados.",
+    "deleteFailed": "No se pudo eliminar la clase. Inténtelo de nuevo.",
+    "active": "Activa",
+    "inactive": "Inactiva",
+    "students": "{count, plural, one {# estudiante} other {# estudiantes}}",
+    "subjects": "{count, plural, one {# asignatura} other {# asignaturas}}",
+    "teacher": "Docente: {name}",
+    "scores": "Calificaciones",
+    "view": "Ver",
+    "manage": "Gestionar",
+    "noneAssigned": "Aún no tiene clases asignadas",
+    "noneYet": "Aún no hay clases",
+    "noneAssignedBody": "Todavía no se le ha asignado ninguna clase. Contacte con el administrador de su escuela.",
+    "noneYetBody": "Cree su primera clase para empezar a matricular estudiantes y registrar calificaciones.",
+    "createFirst": "Crear la primera clase",
+    "wentWrong": "Algo salió mal",
+    "tryRefresh": "Intente actualizar la página.",
+    "tryAgain": "Reintentar",
+    "unknownError": "Error desconocido"
+  },
+  "studentsPage": {
+    "title": "Estudiantes",
+    "found": "{count, plural, one {# estudiante encontrado} other {# estudiantes encontrados}}",
+    "importCsv": "Importar CSV",
+    "addStudent": "Añadir estudiante",
+    "msgDeleted": "¡Estudiante eliminado correctamente!",
+    "msgAdded": "¡Estudiante añadido correctamente!",
+    "msgDeleteFailed": "No se pudo eliminar al estudiante. Inténtelo de nuevo.",
+    "msgUnexpected": "Algo salió mal. Inténtelo de nuevo.",
+    "msgNoId": "El identificador del estudiante es obligatorio.",
+    "msgNoClass": "Seleccione una clase.",
+    "msgMissingName": "El nombre y el apellido son obligatorios.",
+    "msgAdmExists": "El número de matrícula ya existe. Use un número de matrícula único.",
+    "msgAddFailed": "No se pudo añadir al estudiante. Inténtelo de nuevo.",
+    "colStudent": "Estudiante",
+    "colAdm": "N.º de matrícula",
+    "colClass": "Clase",
+    "colGender": "Género",
+    "colEnrolled": "Matriculado",
+    "male": "Masculino",
+    "female": "Femenino",
+    "other": "Otro",
+    "view": "Ver",
+    "none": "Aún no hay estudiantes",
+    "noneBody": "Añada estudiantes uno por uno o impórtelos todos a la vez con un archivo CSV.",
+    "importShort": "Importar CSV",
+    "addShort": "Añadir estudiante",
+    "noneAssigned": "Aún no tiene estudiantes asignados."
+  },
+  "scoresPage": {
+    "title": "Registro de calificaciones",
+    "subMixed": "Registre las calificaciones de sus clases y asignaturas asignadas",
+    "subSelect": "Seleccione una clase y una asignatura para empezar a registrar calificaciones",
+    "noStudents": "Aún no hay estudiantes matriculados en esta clase.",
+    "enrol": "Matricular estudiantes",
+    "expired": "Suscripción caducada — modo de solo lectura",
+    "colStudent": "Estudiante",
+    "noSubjects": "No tiene asignaturas disponibles en esta clase.",
+    "selectClass": "Seleccione una clase arriba para empezar a registrar calificaciones."
+  },
+  "reportsPage": {
+    "title": "Boletines",
+    "help": "Revise resultados, genere cuadros de resultados y boletines.",
+    "subtitle": "Consulte y gestione todos los boletines generados",
+    "generate": "Generar nuevo boletín",
+    "archive": "Ver archivo",
+    "trash": "Ver papelera",
+    "total": "Total de boletines",
+    "ready": "Listos",
+    "processing": "En proceso",
+    "failed": "Fallidos",
+    "myReports": "Mis boletines",
+    "pending": "Pendientes de aprobación",
+    "allReports": "Todos los boletines",
+    "count": "{count, plural, one {# boletín} other {# boletines}}",
+    "awaitingCount": "{count, plural, one {# boletín espera su revisión} other {# boletines esperan su revisión}}",
+    "noReports": "No hay boletines que mostrar.",
+    "noPending": "No hay boletines pendientes de su aprobación.",
+    "createdBy": "Creado por {name}",
+    "download": "Descargar",
+    "view": "Ver",
+    "status": {
+      "ready": "Listo",
+      "processing": "En proceso",
+      "failed": "Fallido",
+      "pending": "Pendiente"
+    },
+    "reportStatus": {
+      "draft": "Borrador",
+      "submitted": "Pendiente de aprobación",
+      "approved": "Aprobado — listo para bloquear",
+      "published": "Publicado",
+      "archived": "Archivado"
+    }
+  },
+  "comp": {
+    "delete": "Eliminar",
+    "deleting": "Eliminando...",
+    "needHelp": "¿Necesita ayuda?",
+    "openGuide": "Abrir la guía de configuración →",
+    "allClasses": "Todas las clases",
+    "selectClass": "Seleccione una clase…",
+    "selectSubject": "Seleccione una asignatura…",
+    "class": "Clase",
+    "subject": "Asignatura",
+    "yourSubject": "(Su asignatura asignada)",
+    "roleAdmin": "Administrador",
+    "roleClassTeacher": "Tutor de clase",
+    "roleSubjectTeacher": "Docente de asignatura",
+    "roleSolo": "Docente independiente",
+    "deleteClassConfirm": "⚠️ ¿Eliminar la clase «{name}»?\n\nSe eliminará de forma permanente la clase y todas sus asignaturas. Los estudiantes matriculados en esta clase deberán ser reasignados.",
+    "deleteStudentConfirm": "⚠️ ¿Eliminar al estudiante «{name}»?\n\nSe eliminará de forma permanente al estudiante y todas sus calificaciones. Esta acción no se puede deshacer.",
+    "reportPermConfirm": "¿Seguro que desea eliminar de forma permanente el boletín de «{name}»? Esta acción no se puede deshacer.",
+    "reportTrashConfirm": "¿Mover el boletín de «{name}» a la papelera? Un administrador podrá restaurarlo.",
+    "reportDeleteFailed": "No se pudo eliminar el boletín",
+    "reportDeletedPerm": "Boletín eliminado de forma permanente",
+    "reportTrashed": "Boletín movido a la papelera",
+    "reportDeleteError": "No se pudo eliminar el boletín. Inténtelo de nuevo.",
+    "approve": "Aprobar",
+    "approving": "Aprobando...",
+    "approved": "¡Boletín aprobado correctamente!",
+    "approveFailed": "No se pudo aprobar el boletín",
+    "approveError": "Algo salió mal al aprobar este boletín"
+  },
+  "grid": {
+    "allSaved": "Todo guardado",
+    "saving": "Guardando…",
+    "import": "Importar",
+    "exportExcel": "Exportar a Excel",
+    "student": "Estudiante",
+    "total": "Total",
+    "classAverage": "Promedio de la clase",
+    "saved": "Guardado",
+    "error": "Error",
+    "autosave": "Las calificaciones se guardan solas • No hace falta botón de guardar",
+    "exceeds": "La calificación no puede superar {max}",
+    "saveFailed": "No se pudo guardar la calificación",
+    "excelDownloaded": "Archivo de Excel descargado",
+    "processing": "Procesando el archivo de importación...",
+    "importFailed": "No se pudo importar el archivo",
+    "imported": "{count, plural, one {Calificaciones importadas para # entrada} other {Calificaciones importadas para # entradas}}",
+    "unmatched": "{count, plural, one {# estudiante no encontrado} other {# estudiantes no encontrados}}",
+    "invalid": "{count, plural, one {# calificación no válida omitida} other {# calificaciones no válidas omitidas}}"
+  },
+  "notifPage": {
+    "title": "Notificaciones",
+    "unread": "{count, plural, one {Tiene # notificación sin leer} other {Tiene # notificaciones sin leer}}",
+    "caughtUp": "¡Está al día!",
+    "none": "No hay notificaciones",
+    "noneBody": "¡Está al día!"
+  },
+  "reportErr": {
+    "not_found": "Boletín no encontrado",
+    "published_locked": "Este boletín está publicado y bloqueado. Pida a un administrador que lo desbloquee.",
+    "not_allowed": "No tiene permiso para hacer esto.",
+    "only_class_teacher": "Solo el tutor de la clase puede enviar este boletín para su aprobación.",
+    "only_draft": "Solo se pueden enviar boletines en borrador.",
+    "only_principal": "Solo el director puede aprobar este boletín.",
+    "only_submitted": "Solo se pueden aprobar boletines enviados.",
+    "only_admin": "Solo los administradores pueden hacer esto.",
+    "needs_approval": "Este boletín debe ser aprobado por el director antes de poder bloquearse.",
+    "no_permission": "Es posible que no tenga permiso para actualizar este boletín.",
+    "failed": "La acción falló. Inténtelo de nuevo."
+  },
+  "ticker": {
+    "dismiss": "Cerrar",
+    "expiringSoon": {
+      "title": "⚠️ Su suscripción caducará pronto",
+      "body": "Su suscripción caduca el {date}. Renóvela ahora para evitar cualquier interrupción en su cuenta."
+    },
+    "gracePeriod": {
+      "title": "🔴 Suscripción caducada — periodo de gracia",
+      "body": "Su suscripción ha caducado. Tiene hasta el {date} para renovarla antes de que se restrinja el acceso."
+    },
+    "expired": {
+      "title": "🔴 Suscripción caducada",
+      "body": "Su suscripción ha caducado y su acceso está ahora limitado. Renóvela ahora para recuperar el acceso completo."
+    },
+    "welcomeFree": {
+      "title": "👋 ¡Bienvenido a Eduxellence!",
+      "body": "Pase a un plan de pago para desbloquear clases ilimitadas, boletines en PDF, cuadros de resultados, observaciones con IA y mucho más."
+    },
+    "thankYouSubscriber": {
+      "title": "💙 Gracias",
+      "body": "Gracias por suscribirse a Eduxellence. Agradecemos su fidelidad y su confianza en nuestra plataforma."
+    },
+    "thankYouRep": {
+      "title": "🤝 Gracias, socio",
+      "body": "Gracias por representar a Eduxellence y hacer crecer nuestra comunidad. ¡Siga compartiendo su código de referido para ganar más!"
+    },
+    "thankYouStaff": {
+      "title": "🌟 Gracias por su trabajo",
+      "body": "Gracias por formar parte del equipo de la plataforma Eduxellence. Su trabajo mantiene en marcha a escuelas y docentes."
+    }
+  },
+  "attend": {
+    "title": "Asistencia",
+    "subTerm": "Registro de asistencia de {term}",
+    "subDefault": "Registre la asistencia diaria de su clase.",
+    "noTerm": "No hay un periodo académico actual. Defínalo en Configuración antes de registrar la asistencia.",
+    "noClasses": "No se encontraron clases. Cree una clase primero.",
+    "markAll": "Marcar todos presentes",
+    "loading": "Cargando estudiantes...",
+    "noStudents": "No hay estudiantes en esta clase.",
+    "present": "Presente",
+    "late": "Tarde",
+    "absent": "Ausente",
+    "loadFail": "No se pudieron cargar los estudiantes de esta clase.",
+    "saveFail": "No se pudo guardar la asistencia.",
+    "saved": "Asistencia guardada.",
+    "save": "Guardar asistencia",
+    "saving": "Guardando..."
+  },
+  "attRep": {
+    "title": "Informes de asistencia",
+    "subtitle": "Genere informes de asistencia listos para inspección y registros diarios.",
+    "class": "Clase",
+    "term": "Trimestre",
+    "startDate": "Fecha de inicio",
+    "endDate": "Fecha de fin",
+    "btnReport": "Informe de asistencia PDF",
+    "btnRegister": "Registro diario PDF",
+    "btnExcel": "Excel",
+    "selectErr": "Seleccione clase, trimestre e intervalo de fechas",
+    "reportDone": "Informe generado",
+    "registerDone": "Registro generado",
+    "excelDone": "Excel descargado",
+    "failReport": "No se pudo generar el informe",
+    "failRegister": "No se pudo generar el registro",
+    "failExcel": "No se pudo generar el Excel",
+    "prepAdmin": "Administrador de la escuela",
+    "prepTeacher": "Tutor de clase",
+    "excelTitle": "{name} — Informe de asistencia",
+    "colNum": "#",
+    "colStudent": "Estudiante",
+    "colAdm": "N.º de matrícula",
+    "colPresent": "Presente",
+    "colAbsent": "Ausente",
+    "colLate": "Tarde",
+    "colPct": "Asistencia %",
+    "sheet": "Asistencia"
+  },
+  "attPdf": {
+    "reportTitle": "INFORME DE ASISTENCIA DE ESTUDIANTES",
+    "class": "Clase",
+    "classTeacher": "Tutor de clase",
+    "registeredStudents": "Estudiantes matriculados",
+    "totalStudents": "Total de estudiantes",
+    "totalSchoolDays": "Total de días lectivos",
+    "avgAttendance": "Asistencia media",
+    "below80": "Asistencia inferior al 80 %",
+    "student": "Estudiante",
+    "admNo": "N.º matrícula",
+    "present": "Presente",
+    "absent": "Ausente",
+    "late": "Tarde",
+    "attPct": "Asistencia %",
+    "preparedBy": "Preparado por",
+    "headSig": "Firma del director",
+    "stamp": "Sello de la escuela",
+    "footer": "EDUXELLENCE RESULTS · Generado electrónicamente por Eduxellence Results el {date}",
+    "registerTitle": "REGISTRO DIARIO DE ASISTENCIA",
+    "page": "Página {n} de {total}",
+    "symP": "P",
+    "symA": "A",
+    "symL": "T",
+    "legendP": "P = Presente",
+    "legendA": "A = Ausente",
+    "legendL": "T = Tarde",
+    "legendNone": "— = Sin registrar"
+  },
+  "hw": {
+    "title": "Tareas",
+    "subtitle": "Cree tareas y siga las entregas de los estudiantes.",
+    "noClasses": "No se encontraron clases.",
+    "newAssignment": "Nueva tarea",
+    "selectSubject": "Seleccione una asignatura...",
+    "titlePh": "Título de la tarea",
+    "issued": "Fecha de entrega al alumno",
+    "due": "Fecha límite",
+    "create": "Crear tarea",
+    "creating": "Creando...",
+    "assignments": "Tareas",
+    "loading": "Cargando...",
+    "none": "Aún no hay tareas.",
+    "dueOn": "Vence el {date}",
+    "submissionsOf": "{title} — Entregas",
+    "selectAssignment": "Seleccione una tarea",
+    "chooseAssignment": "Elija una tarea para marcar las entregas.",
+    "submitted": "Entregada",
+    "late": "Tarde",
+    "notSubmitted": "No entregada",
+    "createFail": "No se pudo crear la tarea.",
+    "loadFail": "No se pudieron cargar las tareas.",
+    "saveFail": "No se pudo guardar esta entrega."
+  },
+  "psy": {
+    "title": "Afectivo y psicomotriz",
+    "subTerm": "Registro de valoraciones de {term}",
+    "subDefault": "Registre las valoraciones de carácter y habilidades de sus estudiantes.",
+    "noTerm": "No hay un periodo académico actual. Defínalo en Configuración antes de registrar valoraciones.",
+    "noClasses": "No se encontraron clases. Cree una clase primero.",
+    "class": "Clase",
+    "domain": "Dominio",
+    "affective": "Afectivo",
+    "psychomotor": "Psicomotriz",
+    "students": "Estudiantes",
+    "loading": "Cargando...",
+    "noStudents": "No hay estudiantes en esta clase.",
+    "selectStudent": "Seleccione un estudiante",
+    "affDomain": "Dominio afectivo",
+    "psyDomain": "Dominio psicomotriz",
+    "loadingRatings": "Cargando valoraciones...",
+    "selectToBegin": "Seleccione un estudiante para comenzar.",
+    "loadLearnersFail": "No se pudieron cargar los estudiantes de esta clase.",
+    "loadRatingsFail": "No se pudieron cargar las valoraciones existentes.",
+    "saveFail": "No se pudo guardar la valoración de {trait}.",
+    "traits": {
+      "punctuality": "Puntualidad",
+      "regularity": "Asistencia/Regularidad",
+      "neatness": "Pulcritud",
+      "responsibility": "Responsabilidad",
+      "selfControl": "Autocontrol",
+      "cooperation": "Cooperación",
+      "respect": "Respeto",
+      "honesty": "Honestidad",
+      "leadership": "Liderazgo",
+      "initiative": "Iniciativa",
+      "perseverance": "Perseverancia",
+      "attitude": "Actitud hacia el aprendizaje",
+      "obedience": "Obediencia",
+      "courtesy": "Cortesía",
+      "relationships": "Relación con los demás",
+      "handwriting": "Escritura",
+      "drawing": "Dibujo/Habilidades artísticas",
+      "practical": "Habilidades prácticas",
+      "fitness": "Condición física",
+      "coordination": "Coordinación",
+      "dexterity": "Destreza manual",
+      "sports": "Participación deportiva",
+      "tools": "Uso de herramientas/equipos",
+      "creativity": "Creatividad",
+      "craftsmanship": "Artesanía"
+    },
+    "scale": {
+      "excellent": "Excelente",
+      "veryGood": "Muy bien",
+      "good": "Bien",
+      "fair": "Regular",
+      "needsImprovement": "Necesita mejorar"
+    }
+  },
+  "newClass": {
+    "crumbClasses": "Clases",
+    "crumb": "Nueva clase",
+    "title": "Crear una nueva clase",
+    "sub": "Configure una clase o curso para empezar a registrar calificaciones.",
+    "name": "Nombre de la clase",
+    "namePh": "ej. 2.º A, 4.º Oro, BIO 101",
+    "code": "Código de la clase (opcional)",
+    "codePh": "ej. 2A",
+    "section": "Ciclo (opcional)",
+    "notSet": "Sin definir",
+    "nursery": "Infantil",
+    "primary": "Primaria",
+    "secondary": "Secundaria",
+    "arm": "Grupo (opcional)",
+    "armPh": "ej. A, B, Oro",
+    "type": "Tipo",
+    "typeClass": "Clase (escuela)",
+    "typeCourse": "Curso (universidad / politécnico)",
+    "typeDept": "Departamento",
+    "period": "Periodo académico (opcional)",
+    "manage": "Gestionar años y trimestres",
+    "loading": "Cargando…",
+    "noSessions": "Aún no hay años académicos. <a>Añada uno primero</a> u omita este paso por ahora.",
+    "session": "Año académico",
+    "selectSession": "Seleccione un año",
+    "term": "Trimestre / Semestre",
+    "selectTerm": "Seleccione un trimestre",
+    "selectSessionFirst": "Seleccione primero un año",
+    "submit": "Crear clase",
+    "creating": "Creando...",
+    "cancel": "Cancelar",
+    "errName": "El nombre de la clase es obligatorio"
+  },
+  "classDetail": {
+    "back": "Clases",
+    "active": "Activa",
+    "inactive": "Inactiva",
+    "teacher": "Docente: {name}",
+    "enterScores": "Registrar calificaciones",
+    "reports": "Boletines",
+    "statStudents": "Estudiantes",
+    "statSubjects": "Asignaturas",
+    "statEnter": "Registrar calificaciones",
+    "statBroadsheet": "Cuadro de resultados",
+    "students": "Estudiantes",
+    "importCsv": "Importar CSV",
+    "add": "+ Añadir",
+    "viewAll": "Ver los {count} estudiantes",
+    "noStudents": "Aún no hay estudiantes",
+    "addFirst": "Añadir el primer estudiante"
+  },
+  "subjectMgr": {
+    "heading": "Asignaturas",
+    "addSubject": "Añadir asignatura",
+    "newSubject": "Nueva asignatura",
+    "subjectName": "Nombre de la asignatura *",
+    "namePh": "ej. Matemáticas",
+    "code": "Código (opcional)",
+    "codePh": "ej. MATH",
+    "template": "Plantilla de evaluación",
+    "noTemplate": "Sin plantilla (solo calificaciones)",
+    "templatesHelp": "Las plantillas definen los componentes de evaluación (CA1, CA2, Examen…). <a>Gestionar plantillas →</a>",
+    "adding": "Añadiendo…",
+    "add": "Añadir asignatura",
+    "cancel": "Cancelar",
+    "templateBadge": "plantilla",
+    "scores": "Calificaciones",
+    "remove": "Quitar asignatura",
+    "nameRequired": "El nombre de la asignatura es obligatorio",
+    "addFail": "No se pudo añadir la asignatura",
+    "added": "{name} añadida",
+    "removeConfirm": "¿Quitar «{name}» de esta clase? Se eliminarán las calificaciones de esta asignatura.",
+    "removeFail": "No se pudo quitar la asignatura",
+    "removed": "{name} quitada",
+    "noSubjects": "No hay asignaturas añadidas",
+    "noSubjectsHelp": "Añada asignaturas para empezar a registrar calificaciones"
+  },
+  "classStats": {
+    "noScores": "Aún no hay calificaciones — las estadísticas aparecerán cuando se registren",
+    "analytics": "Estadísticas de la clase",
+    "classAvg": "Promedio de la clase",
+    "passRate": "Tasa de aprobados",
+    "subjectAvgs": "Promedios por asignatura",
+    "gradeDist": "Distribución de notas"
+  },
+  "genReport": {
+    "loadingClasses": "Cargando clases...",
+    "back": "Volver a boletines",
+    "title": "Generar boletín",
+    "subtitle": "Revise las calificaciones y genere un cuadro de resultados de la clase",
+    "generatingFor": "Generando para el trimestre: <b>{term}</b>",
+    "changeTerm": "Cambiar trimestre",
+    "noTermSet": "No hay un trimestre actual. Pida a su administrador que defina uno en <a>Configuración → Periodos académicos</a>.",
+    "term": "Trimestre",
+    "noTerms": "Aún no hay trimestres configurados. <a>Añada uno primero</a>.",
+    "selectTerm": "Seleccione un trimestre…",
+    "step1": "Paso 1: seleccionar clase",
+    "noClassesAvail": "No hay clases disponibles para generar boletines",
+    "onlyClassTeacher": "Solo se muestran las clases de las que usted es tutor",
+    "createClassFirst": "Cree una clase primero",
+    "selectClassOpt": "Seleccione una clase...",
+    "step2": "Paso 2: revisar calificaciones",
+    "studentsCount": "{count, plural, one {# estudiante} other {# estudiantes}}",
+    "subjectsCount": "{count, plural, one {# asignatura} other {# asignaturas}}",
+    "completeCount": "{count} completas",
+    "loading": "Cargando...",
+    "noSubjects": "No se encontraron asignaturas",
+    "addSubjects": "Añadir asignaturas",
+    "colSubject": "Asignatura",
+    "colTemplate": "Plantilla",
+    "colScores": "Calificaciones",
+    "colStudents": "Estudiantes",
+    "colStatus": "Estado",
+    "assigned": "✓ Asignada",
+    "missing": "⚠ Falta",
+    "complete": "Completa",
+    "partial": "Parcial",
+    "noScoresStatus": "Sin calificaciones",
+    "missingTemplates": "Asigne una plantilla a {names} en <a>Configuración → Asignaturas</a> antes de generar.",
+    "scoresFound": "Calificaciones encontradas",
+    "noScoresFound": "No se encontraron calificaciones",
+    "generateNow": "Generar ahora",
+    "generating": "Generando...",
+    "errSelectClass": "Seleccione una clase",
+    "errTemplates": "Asigne una plantilla a: {names}",
+    "errSelectTerm": "Seleccione un trimestre",
+    "generated": "¡Boletín generado!",
+    "genFail": "No se pudo generar el boletín",
+    "loadFail": "No se pudieron cargar los datos de la clase"
+  },
+  "lockPage": {
+    "title": "Centro de control académico",
+    "subtitle": "Revise si cada clase está lista y luego bloquee los resultados para cerrar el registro académico.",
+    "none": "No se encontraron clases para su organización.",
+    "noBroadsheet": "Aún no se ha generado un cuadro de resultados",
+    "locked": "Bloqueado",
+    "lockedOn": "Bloqueado el {date}",
+    "finalized": "Finalizado",
+    "notPublished": "Aún no publicado"
+  },
+  "lockBtn": {
+    "allPassed": "Todas las comprobaciones superadas",
+    "confirm": "Confirmar bloqueo",
+    "locking": "Bloqueando...",
+    "check": "Comprobar disponibilidad",
+    "checking": "Comprobando...",
+    "checkFail": "No se pudo comprobar la disponibilidad. Inténtelo de nuevo.",
+    "lockFail": "No se pudieron bloquear los resultados.",
+    "lockFailNet": "No se pudieron bloquear los resultados. Inténtelo de nuevo."
+  },
+  "actionErr": {
+    "no_id": "No se pudo identificar el elemento.",
+    "check_failed": "No se pudo comprobar la clase. Inténtelo de nuevo.",
+    "delete_failed": "No se pudo eliminar. Inténtelo de nuevo.",
+    "has_students": "No se puede eliminar la clase: aún hay estudiantes matriculados.",
+    "unexpected": "Algo salió mal. Inténtelo de nuevo.",
+    "not_authorized": "No tiene permiso para hacer esto.",
+    "missing_name": "El nombre es obligatorio.",
+    "create_failed": "No se pudo crear la clase.",
+    "not_found": "No encontrado.",
+    "invalid_status": "Estado no válido.",
+    "status_update_failed": "No se pudo actualizar el estado.",
+    "no_class": "Seleccione una clase.",
+    "adm_exists": "El número de matrícula ya existe. Use un número de matrícula único.",
+    "add_failed": "No se pudo añadir al estudiante. Inténtelo de nuevo."
+  },
+  "studentNew": {
+    "crumb": "Añadir estudiante",
+    "title": "Añadir un estudiante",
+    "sub": "¿Va a añadir muchos? <a>Impórtelos por CSV</a>.",
+    "classAssign": "Asignación de clase",
+    "class": "Clase",
+    "selectClass": "Seleccione una clase…",
+    "personal": "Información personal",
+    "lastName": "Apellidos",
+    "firstName": "Nombre",
+    "otherNames": "Otros nombres",
+    "otherPh": "Segundo(s) nombre(s)",
+    "admission": "N.º de matrícula",
+    "gender": "Género",
+    "notSpecified": "No especificado",
+    "male": "Masculino",
+    "female": "Femenino",
+    "other": "Otro",
+    "dob": "Fecha de nacimiento",
+    "guardianTitle": "Contacto del tutor / padre o madre",
+    "guardianName": "Nombre del tutor",
+    "guardianPhone": "Teléfono del tutor",
+    "studentEmail": "Correo del estudiante (opcional)",
+    "submit": "Añadir estudiante",
+    "adding": "Añadiendo...",
+    "cancel": "Cancelar",
+    "errFirst": "El nombre es obligatorio",
+    "errLast": "Los apellidos son obligatorios",
+    "errClass": "Seleccione una clase",
+    "errEmail": "Introduzca un correo electrónico válido"
+  },
+  "studentDetail": {
+    "crumb": "Estudiantes",
+    "male": "Masculino",
+    "female": "Femenino",
+    "other": "Otro",
+    "active": "Activo",
+    "inactive": "Inactivo",
+    "enterScores": "Registrar calificaciones",
+    "entries": "Calificaciones registradas",
+    "avg": "Promedio",
+    "enrolled": "Matriculado"
+  },
+  "reportDetail": {
+    "crumb": "Boletines",
+    "counts": "{students, plural, one {# estudiante} other {# estudiantes}} · {subjects, plural, one {# asignatura} other {# asignaturas}} · Generado el {date}",
+    "published": "Este boletín está publicado y bloqueado. Las calificaciones y observaciones no se pueden editar a menos que un administrador lo desbloquee.",
+    "submitted": "Este boletín se ha enviado y espera la aprobación del director.",
+    "noData": "No hay datos de boletín disponibles.",
+    "student": "Estudiante",
+    "adm": "N.º matrícula",
+    "total": "Total",
+    "average": "Promedio",
+    "grade": "Nota",
+    "pos": "Pos.",
+    "classAverage": "Promedio de la clase"
+  },
+  "genErr": {
+    "not_logged_in": "Debe iniciar sesión para generar boletines.",
+    "class_required": "La clase es obligatoria.",
+    "type_required": "El tipo de boletín es obligatorio.",
+    "no_profile": "No se encontró el perfil de usuario.",
+    "not_class_teacher": "Solo el tutor de la clase puede generar un boletín para esta clase.",
+    "own_classes_only": "Solo puede generar boletines de sus propias clases.",
+    "no_term_inst": "Su escuela aún no ha definido un trimestre actual. Pida a su administrador que lo defina en Configuración → Periodos académicos.",
+    "no_term_solo": "Seleccione un trimestre o defina uno predeterminado en Configuración → Periodos académicos.",
+    "no_learners": "No se encontraron estudiantes en esta clase.",
+    "no_subjects": "No se encontraron asignaturas para esta clase.",
+    "no_templates": "Estas asignaturas no tienen plantilla de evaluación asignada: {names}. Asigne una en Configuración → Asignaturas.",
+    "no_components": "No se encontraron componentes de evaluación para las plantillas asignadas.",
+    "failed": "No se pudo generar el boletín."
+  },
+  "lockProblem": {
+    "missing_broadsheet": "{count, plural, one {# estudiante activo falta en el cuadro de resultados} other {# estudiantes activos faltan en el cuadro de resultados}}: {names}",
+    "no_attendance": "{count, plural, one {# estudiante no tiene registro de asistencia en este trimestre} other {# estudiantes no tienen registro de asistencia en este trimestre}}",
+    "no_affective": "{count, plural, one {# estudiante no tiene valoración afectiva en este trimestre} other {# estudiantes no tienen valoración afectiva en este trimestre}}",
+    "no_psychomotor": "{count, plural, one {# estudiante no tiene valoración psicomotriz en este trimestre} other {# estudiantes no tienen valoración psicomotriz en este trimestre}}",
+    "incomplete": "No se pueden bloquear los resultados: faltan datos obligatorios"
+  },
+  "settingsPage": {
+    "title": "Configuración",
+    "sub": "Gestione su cuenta, su suscripción y la configuración de evaluaciones",
+    "profile": "Perfil",
+    "adminTag": "(Admin)",
+    "fullName": "Nombre completo",
+    "email": "Correo electrónico",
+    "phone": "Teléfono",
+    "memberSince": "Miembro desde",
+    "sigTitle": "Firma del docente",
+    "sigHelp": "Suba su firma. Aparecerá en los boletines de las clases de las que usted es tutor.",
+    "adminNote": "<b>Nota:</b> como administrador, su firma se gestiona a nivel de la institución. Puede actualizar la firma del director en <a>Configuración de la institución</a>.",
+    "organization": "Institución",
+    "schoolName": "Nombre de la escuela",
+    "plan": "Plan",
+    "noPlan": "Ningún plan seleccionado",
+    "manageBranding": "Gestionar imagen de marca y ajustes de la escuela",
+    "assess": "Configuración de evaluaciones",
+    "assessHelp": "Configure cómo se estructuran las calificaciones de su escuela. Cada escuela define sus propias plantillas y asignaturas.",
+    "templates": "Plantillas de evaluación",
+    "templatesDesc": "Defina los componentes de calificación (CA1, CA2, Examen) y las notas máximas",
+    "subjects": "Asignaturas",
+    "subjectsDesc": "Añada asignaturas a las clases y asigne plantillas de evaluación",
+    "manage": "Gestionar →",
+    "billing": "Suscripción y facturación",
+    "tertiaryHelp": "Los planes de educación superior se facturan por estudiante y trimestre. Elija su plan y pague en la configuración de la institución.",
+    "wizard": "Abrir el asistente de plan y pago",
+    "managePay": "Gestionar plan y pago",
+    "centreText": "Los planes para centros de formación se están ultimando. Su plan y acceso actuales no cambian.",
+    "payNow": "Pague ahora para evitar cualquier interrupción en su cuenta.",
+    "renewsExpires": "Se renueva / caduca el {date}",
+    "classesUnlimited": "Clases ilimitadas",
+    "classesN": "{count, plural, one {# clase} other {# clases}}",
+    "studentsN": "{count, plural, one {# estudiante} other {# estudiantes}}",
+    "fExcel": "Exportación a Excel",
+    "fPdf": "Boletines en PDF",
+    "fBranding": "Imagen de marca de la escuela",
+    "fAi": "Observaciones con IA",
+    "fBroadsheet": "Generación de cuadro de resultados",
+    "fTeachers": "Varios docentes",
+    "fParent": "Portal para padres",
+    "fStudent": "Portal para estudiantes",
+    "fResult": "Consulta de resultados en línea",
+    "fSupport": "Soporte prioritario",
+    "renewExpired": "Renueve su suscripción",
+    "renewGrace": "Renueve antes de que termine el periodo de gracia",
+    "renewEarly": "Renueve con antelación para evitar interrupciones",
+    "renewBtn": "Renovar suscripción",
+    "upgradeAvail": "Mejora disponible",
+    "upgradeBtn": "Mejorar la suscripción",
+    "statusUnavailable": "Estado no disponible",
+    "pilotUntil": "Piloto fundador hasta el {date}",
+    "paidThrough": "Pagado hasta el {date}",
+    "activeUntil": "Activo hasta el {date}",
+    "overdue": "Pago vencido. El periodo de gracia termina el {date}",
+    "expiredOn": "Caducó el {date}",
+    "noPayment": "Aún no se ha recibido ningún pago",
+    "status": {
+      "active": "Activo",
+      "trial": "Prueba",
+      "expired": "Caducado",
+      "grace_period": "Periodo de gracia"
+    }
+  },
+  "annMgr": {
+    "new": "Nuevo anuncio",
+    "title": "Título",
+    "message": "Mensaje",
+    "all": "Todos",
+    "subscribers": "Solo suscriptores (escuelas y docentes independientes)",
+    "representatives": "Solo representantes",
+    "platform_staff": "Solo personal de la plataforma",
+    "parents": "Solo padres",
+    "expiresTitle": "Caduca el (opcional)",
+    "post": "Publicar anuncio",
+    "posting": "Publicando...",
+    "none": "Aún no hay anuncios de la plataforma.",
+    "audience": "Público",
+    "posted": "Publicado el {date}",
+    "expires": "Caduca el {date}",
+    "delete": "Eliminar",
+    "deleteConfirm": "¿Eliminar este anuncio? Esta acción no se puede deshacer.",
+    "translations": "Traducciones (opcional): se muestran a los usuarios que eligieron ese idioma",
+    "fr": "Francés",
+    "es": "Español",
+    "errLoad": "No se pudieron cargar los anuncios.",
+    "errPost": "No se pudo publicar el anuncio.",
+    "errDelete": "No se pudo eliminar el anuncio."
+  }
+}

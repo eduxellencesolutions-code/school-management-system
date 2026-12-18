@@ -1,10 +1,11 @@
-'use server'
+﻿'use server'
 
 import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
-import { requireActiveSubscription } from '@/lib/subscription/checkAccess'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
+import { checkResultGenerationAccess } from '@/lib/billing/resultGate'
+import { checkSoloGenerationAccess } from '@/lib/billing/soloGate'
 
 class GenError extends Error {
   constructor(public code: string, public params: Record<string, string> = {}) {
@@ -29,9 +30,32 @@ export async function generateReport(formData: FormData) {
       .from('users').select('organization_id, role').eq('id', user.id).single()
     if (!profile) throw new GenError('no_profile')
 
-    // ✅ Subscription gate — expired accounts cannot generate new reports
-    const { allowed, message } = await requireActiveSubscription(supabase, user.id)
-    if (!allowed) throw new Error(message)
+    // ✅ Payment & subscription gate — shows exact quote before blocking
+    if (profile.organization_id) {
+      const access = await checkResultGenerationAccess(supabase, profile.organization_id)
+      if (!access.allowed) {
+        return {
+          success: false as const,
+          code: access.code,
+          params: access.params ?? {},
+          message: access.message,
+          quote: access.quote,
+          payUrl: access.pay_url,
+        }
+      }
+    } else {
+      const solo = await checkSoloGenerationAccess(supabase, user.id)
+      if (!solo.allowed) {
+        return {
+          success: false as const,
+          code: 'payment_required',
+          params: {},
+          message: solo.message,
+          quote: null,
+          payUrl: '/settings#billing',
+        }
+      }
+    }
 
     // ✅ Explicit authorization check — only admin, solo (own class), or the CLASS TEACHER may generate
     const isAdmin = profile.role === 'admin' || profile.role === 'school_admin'
@@ -81,13 +105,13 @@ export async function generateReport(formData: FormData) {
       .select('name, session_id, session:academic_sessions(name)')
       .eq('id', termId)
       .single()
-    
+
     const sessionId = termRow?.session_id ?? null
     const termName = termRow?.name ?? ''
     const sessionName = (termRow?.session as any)?.name ?? ''
 
-    // ✅ FIX: Pass termName and sessionName to generateReportData
-    const reportData = await generateReportData(groupId, supabase, termName, sessionName)
+    // ✅ FIX: Pass termName, sessionName, and termId to generateReportData
+    const reportData = await generateReportData(groupId, supabase, termName, sessionName, termId as string)
 
     const { data: report, error: insertError } = await supabase
       .from('reports')
@@ -131,8 +155,8 @@ export async function generateReport(formData: FormData) {
   }
 }
 
-// ✅ FIX: Updated to accept termName and sessionName
-async function generateReportData(groupId: string, supabase: any, termName: string, sessionName: string) {
+// ✅ FIX: Updated to accept termName, sessionName, and termId
+async function generateReportData(groupId: string, supabase: any, termName: string, sessionName: string, termId: string) {
   const { data: learners } = await supabase
     .from('learners')
     .select('id, first_name, last_name, admission_number')
@@ -204,6 +228,7 @@ async function generateReportData(groupId: string, supabase: any, termName: stri
     .from('scores')
     .select('learner_id, subject_id, component_id, score')
     .in('learner_id', learnerIds)
+    .eq('term_id', termId)
 
   const reportData = learners.map((learner: any) => {
     const learnerScores = scores?.filter((s: any) => s.learner_id === learner.id) || []
@@ -410,10 +435,10 @@ export async function restoreReport(formData: FormData) {
   // Restore the report
   const { error } = await supabase
     .from('reports')
-    .update({ 
-      deleted: false, 
-      deleted_by: null, 
-      deleted_at: null 
+    .update({
+      deleted: false,
+      deleted_by: null,
+      deleted_at: null,
     })
     .eq('id', reportId)
 
@@ -471,7 +496,7 @@ export async function emptyTrash() {
 // Get trash reports older than 30 days (for cron job)
 export async function getTrashReports() {
   const supabase = await createClient()
-  
+
   // Get reports deleted more than 30 days ago
   const thirtyDaysAgo = new Date()
   thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30)

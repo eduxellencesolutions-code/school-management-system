@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
+import { getTranslations, getLocale } from 'next-intl/server'
 import { ArrowLeft, Trash2, RefreshCw, FileText } from 'lucide-react'
 import DeleteReportButton from '@/components/reports/DeleteReportButton'
 import EmptyTrashButton from '@/components/reports/EmptyTrashButton'
@@ -11,6 +12,9 @@ import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 export const runtime = 'nodejs'
 
 export default async function TrashPage() {
+  const t = await getTranslations('trash')
+  const tr = await getTranslations('reportsPage')
+  const locale = await getLocale()
   const supabase = await createClient()
   const { user: authUser } = await getAuthenticatedUser(supabase)
   if (!authUser) redirect('/login')
@@ -56,7 +60,7 @@ export default async function TrashPage() {
   }
 
   const formatDate = (date: string) => {
-    return new Date(date).toLocaleDateString('en-NG', {
+    return new Date(date).toLocaleDateString(locale === 'en' ? 'en-NG' : locale, {
       day: 'numeric',
       month: 'short',
       year: 'numeric',
@@ -74,12 +78,12 @@ export default async function TrashPage() {
         <div>
           <div className="flex items-center gap-2">
             <Link href="/reports" className="text-ink-muted hover:text-ink flex items-center gap-1 text-sm">
-              <ArrowLeft size={14} /> Back to Reports
+              <ArrowLeft size={14} /> {t('back')}
             </Link>
           </div>
-          <h1 className="page-title mt-2">🗑️ Trash</h1>
+          <h1 className="page-title mt-2">{'\uD83D\uDDD1\uFE0F'} {t('title')}</h1>
           <p className="page-subtitle">
-            Reports in trash will be permanently deleted after 30 days.
+            {t('sub')}
           </p>
         </div>
         <div className="flex gap-2">
@@ -91,10 +95,10 @@ export default async function TrashPage() {
         <div className="card overflow-hidden">
           <div className="card-header flex items-center justify-between">
             <h2 className="font-semibold text-sm text-ink">
-              {reports.length} report{reports.length !== 1 ? 's' : ''} in trash
+              {t('count', { count: reports.length })}
             </h2>
             <span className="text-xs text-ink-faint">
-              Auto-delete after 30 days
+              {t('autoDelete')}
             </span>
           </div>
           <div className="divide-y divide-surface-200">
@@ -116,17 +120,17 @@ export default async function TrashPage() {
                         <p className="text-sm font-medium text-ink">{groupName}</p>
                         {daysRemaining <= 7 ? (
                           <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-red-100 text-red-700">
-                            {daysRemaining} day{daysRemaining !== 1 ? 's' : ''} left
+                            {t('daysLeft', { count: daysRemaining })}
                           </span>
                         ) : (
                           <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">
-                            {daysRemaining} days left
+                            {t('daysLeft', { count: daysRemaining })}
                           </span>
                         )}
                       </div>
-                      <p className="text-xs text-ink-muted">Created by {createdBy}</p>
+                      <p className="text-xs text-ink-muted">{tr('createdBy', { name: createdBy })}</p>
                       <p className="text-xs text-ink-faint">
-                        Deleted {formatDate(report.deleted_at)}
+                        {t('deleted', { date: formatDate(report.deleted_at) })}
                       </p>
                     </div>
                   </div>
@@ -138,7 +142,7 @@ export default async function TrashPage() {
                           type="submit"
                           className="btn-secondary btn-sm btn flex items-center gap-1"
                         >
-                          <RefreshCw size={14} /> Restore
+                          <RefreshCw size={14} /> {t('restore')}
                         </button>
                       </form>
                     )}
@@ -157,9 +161,9 @@ export default async function TrashPage() {
       ) : (
         <div className="card py-16 flex flex-col items-center text-center">
           <Trash2 size={48} className="text-surface-200 mb-4" />
-          <h3 className="font-semibold text-ink mb-1">Trash is empty</h3>
+          <h3 className="font-semibold text-ink mb-1">{t('emptyTitle')}</h3>
           <p className="text-sm text-ink-muted">
-            Reports deleted from the main list will appear here.
+            {t('emptyBody')}
           </p>
         </div>
       )}

@@ -1,8 +1,9 @@
-// FILE: src/app/(dashboard)/faculties/page.tsx
 import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
+import { getTranslations } from 'next-intl/server'
 
 export default async function FacultiesPage() {
+  const t = await getTranslations('faculties')
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   const { data: profile } = await supabase.from('users').select('organization_id').eq('id', user!.id).single()
@@ -17,14 +18,14 @@ export default async function FacultiesPage() {
     <div>
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="page-title mb-1">Faculties</h1>
-          <p className="page-subtitle">Manage your institution's faculties/schools.</p>
+          <h1 className="page-title mb-1">{t('title')}</h1>
+          <p className="page-subtitle">{t('sub')}</p>
         </div>
-        <Link href="/faculties/new" className="btn-primary btn">Add Faculty</Link>
+        <Link href="/faculties/new" className="btn-primary btn">{t('add')}</Link>
       </div>
 
       {!faculties || faculties.length === 0 ? (
-        <p className="text-sm text-ink-faint">No faculties yet. Add your first one to get started.</p>
+        <p className="text-sm text-ink-faint">{t('none')}</p>
       ) : (
         <div className="card divide-y divide-surface-200">
           {faculties.map(f => (
@@ -33,7 +34,7 @@ export default async function FacultiesPage() {
                 <p className="font-medium text-ink">{f.name}{f.code ? ` (${f.code})` : ''}</p>
                 {f.description && <p className="text-xs text-ink-muted">{f.description}</p>}
               </div>
-              <Link href={`/departments?faculty_id=${f.id}`} className="text-xs text-brand-500 hover:underline">View departments</Link>
+              <Link href={`/departments?faculty_id=${f.id}`} className="text-xs text-brand-500 hover:underline">{t('viewDepts')}</Link>
             </div>
           ))}
         </div>

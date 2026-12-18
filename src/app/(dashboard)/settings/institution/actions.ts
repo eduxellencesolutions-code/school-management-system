@@ -13,12 +13,12 @@ export async function setInstitutionType(formData: FormData) {
   const orgId = profile?.organization_id
   const type = formData.get('type') as string
 
-  if (!orgId) redirect('/settings/institution?error=' + encodeURIComponent('No organization found for your account'))
+  if (!orgId) redirect('/settings/institution?error=' + encodeURIComponent('no_org'))
 
   const { error } = await supabase.rpc('set_organization_type', { p_org_id: orgId, p_type: type })
   if (error) redirect('/settings/institution?error=' + encodeURIComponent(error.message))
 
-  redirect('/settings/institution?success=' + encodeURIComponent('Institution type updated'))
+  redirect('/settings/institution?success=' + encodeURIComponent('type_updated'))
 }
 
 export async function setGradingScale(formData: FormData) {
@@ -30,7 +30,7 @@ export async function setGradingScale(formData: FormData) {
   const orgId = profile?.organization_id
   const scale = formData.get('scale') as string
 
-  if (!orgId) redirect('/settings/institution?error=' + encodeURIComponent('No organization found for your account'))
+  if (!orgId) redirect('/settings/institution?error=' + encodeURIComponent('no_org'))
 
   const scaleType = 'tertiary_' + scale
 
@@ -53,7 +53,7 @@ export async function setGradingScale(formData: FormData) {
 
   if (error) redirect('/settings/institution?error=' + encodeURIComponent(error.message))
 
-  redirect('/settings/institution?success=' + encodeURIComponent('Grading scale set to ' + scale.replace('_', '-')))
+  redirect('/settings/institution?success=' + encodeURIComponent('scale_set'))
 }
 
 export async function setTertiaryPlan(formData: FormData) {
@@ -66,7 +66,7 @@ export async function setTertiaryPlan(formData: FormData) {
   const tierKey = formData.get('tier_key') as string
   const billingCycle = formData.get('billing_cycle') as string
 
-  if (!orgId) redirect('/settings/institution?error=' + encodeURIComponent('No organization found for your account'))
+  if (!orgId) redirect('/settings/institution?error=' + encodeURIComponent('no_org'))
 
   const { error } = await supabase.rpc('set_tertiary_plan', {
     p_org_id: orgId,
@@ -75,5 +75,5 @@ export async function setTertiaryPlan(formData: FormData) {
   })
   if (error) redirect('/settings/institution?error=' + encodeURIComponent(error.message))
 
-  redirect('/settings/institution?success=' + encodeURIComponent('Billing plan updated'))
+  redirect('/settings/institution?success=' + encodeURIComponent('plan_updated'))
 }

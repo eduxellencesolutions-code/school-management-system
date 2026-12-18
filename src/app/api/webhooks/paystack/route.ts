@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { applyWebhookPayment } from "@/lib/billing/engine";
 import { verifyPaystackSignature } from "@/lib/billing/paystack";
+import { isWalletTopupReference, confirmWalletTopup } from "@/lib/messaging/topup";
 
 export const runtime = "nodejs";
 
@@ -45,12 +46,24 @@ export async function POST(request: NextRequest) {
 
   try {
     if (event.event === "charge.success" && event.data.status === "success") {
+      if (isWalletTopupReference(event.data.reference)) {
+        const topup = await confirmWalletTopup({
+          reference: event.data.reference,
+          gateway: "paystack",
+          gatewayRef: String(event.data.id),
+          amount: event.data.amount / 100,
+          currency: event.data.currency.toUpperCase(),
+        });
+        console.log("[paystack webhook] wallet top-up:", { reference: event.data.reference, ok: topup.ok, duplicate: topup.duplicate, error: topup.error });
+        return NextResponse.json({ received: true });
+      }
+
       const result = await applyWebhookPayment({
         gateway: "paystack",
         eventId: `paystack-${event.data.id}`, // event.data.id is unique per transaction
         eventType: "charge.success",
         gatewayReference: event.data.reference,
-        amount: event.data.amount / 100, // kobo → NGN
+        amount: event.data.amount / 100, // kobo -> NGN
         currency: event.data.currency.toUpperCase(),
         payload: event as unknown as Record<string, unknown>,
       });

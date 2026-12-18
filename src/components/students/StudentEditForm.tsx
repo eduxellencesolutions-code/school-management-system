@@ -1,27 +1,30 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
+import { useTranslations } from 'next-intl'
 import toast from 'react-hot-toast'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 
-const schema = z.object({
-  first_name:       z.string().min(1, 'Required'),
-  last_name:        z.string().min(1, 'Required'),
-  other_names:      z.string().optional(),
-  admission_number: z.string().optional(),
-  gender:           z.enum(['M', 'F', 'Other']).optional(),
-  date_of_birth:    z.string().optional(),
-  guardian_name:    z.string().optional(),
-  guardian_phone:   z.string().optional(),
-  email:            z.string().email().optional().or(z.literal('')),
-  group_id:         z.string().min(1, 'Required'),
-  is_active:        z.boolean(),
-})
-type FormData = z.infer<typeof schema>
+function makeSchema(t: (k: string) => string) {
+  return z.object({
+    first_name:       z.string().min(1, t('req')),
+    last_name:        z.string().min(1, t('req')),
+    other_names:      z.string().optional(),
+    admission_number: z.string().optional(),
+    gender:           z.enum(['M', 'F', 'Other']).optional(),
+    date_of_birth:    z.string().optional(),
+    guardian_name:    z.string().optional(),
+    guardian_phone:   z.string().optional(),
+    email:            z.string().email(t('errEmail')).optional().or(z.literal('')),
+    group_id:         z.string().min(1, t('req')),
+    is_active:        z.boolean(),
+  })
+}
+type FormData = z.infer<ReturnType<typeof makeSchema>>
 
 interface Learner {
   id: string
@@ -44,10 +47,13 @@ interface Props {
 }
 
 export default function StudentEditForm({ learner, groups }: Props) {
+  const t = useTranslations('stuEdit')
   const supabase = createClient()
   const router = useRouter()
   const [loading, setLoading] = useState(false)
   const [editing, setEditing] = useState(false)
+
+  const schema = useMemo(() => makeSchema(t), [t])
 
   const { register, handleSubmit, reset, formState: { errors, isDirty } } = useForm<FormData>({
     resolver: zodResolver(schema),
@@ -86,9 +92,10 @@ export default function StudentEditForm({ learner, groups }: Props) {
       .eq('id', learner.id)
 
     if (error) {
-      toast.error(error.message)
+      console.error(error.message)
+      toast.error(t('saveFail'))
     } else {
-      toast.success('Student updated')
+      toast.success(t('updated'))
       setEditing(false)
       router.refresh()
     }
@@ -103,10 +110,10 @@ export default function StudentEditForm({ learner, groups }: Props) {
   return (
     <div className="card">
       <div className="card-header flex items-center justify-between">
-        <h2 className="font-semibold text-sm text-ink">Student details</h2>
+        <h2 className="font-semibold text-sm text-ink">{t('title')}</h2>
         {!editing && (
           <button onClick={() => setEditing(true)} className="btn-secondary btn-sm btn">
-            Edit
+            {t('edit')}
           </button>
         )}
       </div>
@@ -116,45 +123,45 @@ export default function StudentEditForm({ learner, groups }: Props) {
           <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-ink-muted uppercase tracking-wider mb-1">Last name *</label>
+                <label className="block text-xs font-semibold text-ink-muted uppercase tracking-wider mb-1">{t('lastName')} *</label>
                 <input className="input" {...register('last_name')} />
                 {errors.last_name && <p className="text-xs text-red-500 mt-1">{errors.last_name.message}</p>}
               </div>
               <div>
-                <label className="block text-xs font-semibold text-ink-muted uppercase tracking-wider mb-1">First name *</label>
+                <label className="block text-xs font-semibold text-ink-muted uppercase tracking-wider mb-1">{t('firstName')} *</label>
                 <input className="input" {...register('first_name')} />
                 {errors.first_name && <p className="text-xs text-red-500 mt-1">{errors.first_name.message}</p>}
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-ink-muted uppercase tracking-wider mb-1">Other names</label>
+              <label className="block text-xs font-semibold text-ink-muted uppercase tracking-wider mb-1">{t('otherNames')}</label>
               <input className="input" {...register('other_names')} />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-ink-muted uppercase tracking-wider mb-1">Admission no.</label>
+                <label className="block text-xs font-semibold text-ink-muted uppercase tracking-wider mb-1">{t('adm')}</label>
                 <input className="input font-mono" {...register('admission_number')} />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-ink-muted uppercase tracking-wider mb-1">Gender</label>
+                <label className="block text-xs font-semibold text-ink-muted uppercase tracking-wider mb-1">{t('gender')}</label>
                 <select className="input" {...register('gender')}>
-                  <option value="">Not specified</option>
-                  <option value="M">Male</option>
-                  <option value="F">Female</option>
-                  <option value="Other">Other</option>
+                  <option value="">{t('notSpec')}</option>
+                  <option value="M">{t('male')}</option>
+                  <option value="F">{t('female')}</option>
+                  <option value="Other">{t('other')}</option>
                 </select>
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-ink-muted uppercase tracking-wider mb-1">Date of birth</label>
+                <label className="block text-xs font-semibold text-ink-muted uppercase tracking-wider mb-1">{t('dob')}</label>
                 <input type="date" className="input" {...register('date_of_birth')} />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-ink-muted uppercase tracking-wider mb-1">Class</label>
+                <label className="block text-xs font-semibold text-ink-muted uppercase tracking-wider mb-1">{t('class')}</label>
                 <select className="input" {...register('group_id')}>
                   {groups.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
                 </select>
@@ -163,46 +170,49 @@ export default function StudentEditForm({ learner, groups }: Props) {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-ink-muted uppercase tracking-wider mb-1">Guardian name</label>
+                <label className="block text-xs font-semibold text-ink-muted uppercase tracking-wider mb-1">{t('gName')}</label>
                 <input className="input" {...register('guardian_name')} />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-ink-muted uppercase tracking-wider mb-1">Guardian phone</label>
+                <label className="block text-xs font-semibold text-ink-muted uppercase tracking-wider mb-1">{t('gPhone')}</label>
                 <input type="tel" className="input" {...register('guardian_phone')} />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-ink-muted uppercase tracking-wider mb-1">Email</label>
+              <label className="block text-xs font-semibold text-ink-muted uppercase tracking-wider mb-1">{t('email')}</label>
               <input type="email" className="input" {...register('email')} />
             </div>
 
             <div className="flex items-center gap-2">
               <input type="checkbox" id="is_active" {...register('is_active')} className="rounded" />
-              <label htmlFor="is_active" className="text-sm text-ink">Active student</label>
+              <label htmlFor="is_active" className="text-sm text-ink">{t('active')}</label>
             </div>
 
             <div className="flex gap-2 pt-2 border-t border-surface-200">
               <button type="submit" disabled={loading || !isDirty} className="btn-primary btn">
-                {loading ? 'Saving…' : 'Save changes'}
+                {loading ? t('saving') : t('save')}
               </button>
               <button type="button" onClick={cancelEdit} className="btn-secondary btn">
-                Cancel
+                {t('cancel')}
               </button>
             </div>
           </form>
         ) : (
           <div className="grid grid-cols-2 gap-x-8 gap-y-4">
             {[
-              { label: 'Last name',       value: learner.last_name },
-              { label: 'First name',      value: learner.first_name },
-              { label: 'Other names',     value: learner.other_names },
-              { label: 'Admission no.',   value: learner.admission_number, mono: true },
-              { label: 'Gender',          value: learner.gender === 'M' ? 'Male' : learner.gender === 'F' ? 'Female' : learner.gender },
-              { label: 'Date of birth',   value: learner.date_of_birth },
-              { label: 'Guardian name',   value: learner.guardian_name },
-              { label: 'Guardian phone',  value: learner.guardian_phone },
-              { label: 'Email',           value: learner.email },
+              { label: t('lastName'),   value: learner.last_name },
+              { label: t('firstName'),  value: learner.first_name },
+              { label: t('otherNames'), value: learner.other_names },
+              { label: t('adm'),        value: learner.admission_number, mono: true },
+              {
+                label: t('gender'),
+                value: learner.gender === 'M' ? t('male') : learner.gender === 'F' ? t('female') : learner.gender ? t('other') : null,
+              },
+              { label: t('dob'),        value: learner.date_of_birth },
+              { label: t('gName'),      value: learner.guardian_name },
+              { label: t('gPhone'),     value: learner.guardian_phone },
+              { label: t('email'),      value: learner.email },
             ].map(({ label, value, mono }) => (
               <div key={label}>
                 <p className="text-xs font-semibold text-ink-muted uppercase tracking-wider mb-0.5">{label}</p>

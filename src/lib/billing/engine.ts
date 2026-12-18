@@ -3,6 +3,7 @@
 // All business logic lives in the database. This file just calls RPCs.
 
 import { createClient, SupabaseClient } from '@supabase/supabase-js'
+import { ensureFreshFx } from './fx'
 
 // =========================================================
 // Types (mirror the SQL function return signatures)
@@ -149,6 +150,7 @@ export async function computeSubscriptionQuote(
   organizationId: string,
   billingCycle: BillingCycle = 'termly',
 ): Promise<SubscriptionQuote> {
+  await ensureFreshFx(organizationId).catch((e) => console.error('[fx] refresh failed:', e))
   const supabase = getServiceClient()
   const { data, error } = await supabase.rpc('compute_subscription_quote', {
     p_organization_id: organizationId,
@@ -169,6 +171,7 @@ export async function createBillingSnapshot(
   billingCycle: BillingCycle,
   createdByUserId: string,
 ): Promise<BillingSnapshotResult> {
+  await ensureFreshFx(organizationId).catch((e) => console.error('[fx] refresh failed:', e))
   const supabase = getServiceClient()
   const { data, error } = await supabase.rpc('create_billing_snapshot', {
     p_organization_id: organizationId,
@@ -255,4 +258,36 @@ export async function debitWalletForMessage(input: {
   const row = Array.isArray(data) ? data[0] : data
   if (!row) throw new Error('debit_wallet_for_message returned empty result')
   return row as WalletDebitResult
+}
+
+export async function hasActiveResultAccess(organizationId: string): Promise<boolean> {
+  const supabase = getServiceClient()
+  const { data } = await supabase
+    .from('subscription_invoices')
+    .select('id')
+    .eq('organization_id', organizationId)
+    .eq('billing_status', 'paid')
+    .gt('access_until', new Date().toISOString())
+    .limit(1)
+  if (data && data.length > 0) return true
+
+  // Schools that already paid the \u20a62,000 under the earlier Founding 500 activation flow.
+  const { data: promo } = await supabase
+    .from('founding500_enrollments')
+    .select('promo_expires_at')
+    .eq('organization_id', organizationId)
+    .eq('status', 'active')
+    .not('promo_expires_at', 'is', null)
+    .limit(1)
+  const expires = promo?.[0]?.promo_expires_at
+  if (!expires) return false
+  const { data: cfg } = await supabase.from('pricing_config').select('value').eq('key', 'result_grace_days').maybeSingle()
+  const graceDays = Number(cfg?.value ?? 30)
+  return new Date(expires).getTime() + graceDays * 86400000 > Date.now()
+}
+
+export async function isFoundingTokenEligible(organizationId: string): Promise<boolean> {
+  const supabase = getServiceClient()
+  const { data } = await supabase.rpc('is_founding_token_eligible', { p_organization_id: organizationId })
+  return data === true
 }

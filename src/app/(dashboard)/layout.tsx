@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation'
+import { enforceMfaForPrivilegedStaff } from '@/lib/auth/mfaPolicy'
 import { createClient } from '@/lib/supabase/server'
 import Sidebar from '@/components/layout/Sidebar'
 import { getSubscriptionState } from '@/lib/subscription/getSubscriptionState'
@@ -7,6 +8,7 @@ import { getSchoolPermissions } from '@/lib/auth/getSchoolPermissions'
 import GracePeriodBanner from '@/components/billing/GracePeriodBanner'
 import ExpiredBanner from '@/components/billing/ExpiredBanner'
 import ExpiringSoonBanner from '@/components/billing/ExpiringSoonBanner'
+import AddonExpiryBanner from '@/components/billing/AddonExpiryBanner'
 import NotificationBell from '@/components/notifications/NotificationBell'
 import RepresentativeBanner from '@/components/dashboard/RepresentativeBanner'
 import FoundingBanner from '@/components/founding-500/FoundingBanner'
@@ -20,6 +22,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const { user: authUser } = await getAuthenticatedUser(supabase)
 
   if (!authUser) redirect('/login')
+  await enforceMfaForPrivilegedStaff(supabase, authUser)
 
   const { data: user } = await supabase
     .from('users')
@@ -104,7 +107,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         <div className="max-w-7xl mx-auto px-6 py-6">
           <div className="mb-4">
             {!existingRep && <RepresentativeBanner />}
-            <FoundingBanner />
+            {org?.type !== 'school' && <FoundingBanner />}
             {subState.isGracePeriod && subState.daysRemaining !== null && (
               <GracePeriodBanner daysRemaining={subState.daysRemaining} />
             )}
@@ -112,6 +115,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
             {subState.isExpiringSoon && subState.daysUntilExpiry !== null && (
               <ExpiringSoonBanner daysUntilExpiry={subState.daysUntilExpiry} />
             )}
+            {org?.type === 'school' && <AddonExpiryBanner />}
           </div>
           {children}
         </div>

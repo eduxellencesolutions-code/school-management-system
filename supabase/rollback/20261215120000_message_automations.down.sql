@@ -1,0 +1,10 @@
+begin;
+drop trigger if exists trg_attendance_absence_event on public.attendance_records;
+drop trigger if exists trg_report_published_event on public.reports;
+drop function if exists public.trg_attendance_absence_event();
+drop function if exists public.trg_report_published_event();
+drop function if exists public.enqueue_fee_reminder_events(date);
+drop function if exists public.claim_automation_events(integer, uuid);
+drop table if exists public.message_automation_events;
+drop table if exists public.message_automation_settings;
+commit;

@@ -1,3 +1,4 @@
+import { getCurrentTerm } from '@/lib/academic/currentTerm'
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
@@ -30,6 +31,8 @@ export default async function DashboardPage() {
     .from('users').select('*, organization:organizations!users_organization_id_fkey(*)').eq('id', authUser.id).single()
 
   const orgId = user?.organization_id
+  const current = await getCurrentTerm(supabase)
+  const TERM = current.termId ?? '00000000-0000-0000-0000-000000000000'
   const orgType = user?.organization?.type ?? 'school'
   const userRole = user?.role || 'teacher'
   const currentPlanKey = user?.subscription_plan ?? 'free'
@@ -124,7 +127,7 @@ export default async function DashboardPage() {
     ] = await Promise.all([
       groupsBaseQuery(),
       learnersBaseQuery(),
-      supabase.from('scores').select('*', { count: 'exact', head: true }).eq('entered_by', authUser.id),
+      supabase.from('scores').select('*', { count: 'exact', head: true }).eq('entered_by', authUser.id).eq('term_id', TERM),
       supabase.from('reports').select('*', { count: 'exact', head: true })
         .eq('created_by', authUser.id).eq('status', 'ready'),
       supabase.from('groups').select('id, name, created_at, learner_count:learners(count)')
@@ -155,6 +158,7 @@ export default async function DashboardPage() {
       const { data: subjects } = await supabase
         .from('subjects')
         .select('id, name, code, group:groups(name), score_count:scores(count)')
+        .eq('score_count.term_id', TERM)
         .in('group_id', ids)
         .eq('is_active', true).order('name').limit(10)
       subjectStats = subjects || []
@@ -162,9 +166,9 @@ export default async function DashboardPage() {
 
     const { data: scores } = await supabase
       .from('scores')
-      .select('id, score, created_at, learner:learners(first_name, last_name, admission_number), subject:subjects(name), component:assessment_components(name)')
-      .eq('entered_by', authUser.id)
-      .order('created_at', { ascending: false })
+      .select('id, score, entered_at, learner:learners(first_name, last_name, admission_number), subject:subjects(name), component:assessment_components(name)')
+      .eq('entered_by', authUser.id).eq('term_id', TERM)
+      .order('entered_at', { ascending: false })
       .limit(10)
     recentScores = scores || []
 
@@ -176,7 +180,7 @@ export default async function DashboardPage() {
     if (firstClass) {
       const { data: learners } = await supabase
         .from('learners')
-        .select('id, first_name, last_name, admission_number, scores:scores(subject_id, score)')
+        .select('id, first_name, last_name, admission_number, scores:scores(subject_id, score, term_id)')
         .eq('group_id', firstClass.id).eq('is_active', true).order('last_name')
 
       const { data: subjects } = await supabase
@@ -201,7 +205,7 @@ export default async function DashboardPage() {
       supabase.from('learners').select('*', { count: 'exact', head: true })
         .eq('organization_id', orgId).eq('is_active', true),
       supabase.from('scores').select('*', { count: 'exact', head: true })
-        .eq('entered_by', authUser.id),
+        .eq('entered_by', authUser.id).eq('term_id', TERM),
       supabase.from('reports').select('*', { count: 'exact', head: true })
         .eq('organization_id', orgId).eq('status', 'ready'),
       supabase.from('groups').select('id, name, created_at, learner_count:learners(count)')
@@ -225,14 +229,15 @@ export default async function DashboardPage() {
     const { data: subjects } = await supabase
       .from('subjects')
       .select('id, name, code, group:groups(name), score_count:scores(count)')
+        .eq('score_count.term_id', TERM)
       .eq('organization_id', orgId).eq('is_active', true).order('name').limit(10)
     subjectStats = subjects || []
 
     const { data: scores } = await supabase
       .from('scores')
-      .select('id, score, created_at, learner:learners(first_name, last_name, admission_number), subject:subjects(name), component:assessment_components(name)')
-      .eq('entered_by', authUser.id)
-      .order('created_at', { ascending: false })
+      .select('id, score, entered_at, learner:learners(first_name, last_name, admission_number), subject:subjects(name), component:assessment_components(name)')
+      .eq('entered_by', authUser.id).eq('term_id', TERM)
+      .order('entered_at', { ascending: false })
       .limit(10)
     recentScores = scores || []
 
@@ -244,7 +249,7 @@ export default async function DashboardPage() {
     if (firstClass) {
       const { data: learners } = await supabase
         .from('learners')
-        .select('id, first_name, last_name, admission_number, scores:scores(subject_id, score)')
+        .select('id, first_name, last_name, admission_number, scores:scores(subject_id, score, term_id)')
         .eq('group_id', firstClass.id).eq('is_active', true).order('last_name')
 
       const { data: subjects } = await supabase
@@ -283,7 +288,7 @@ export default async function DashboardPage() {
     const { count: sCount } = await supabase
       .from('scores')
       .select('*', { count: 'exact', head: true })
-      .eq('entered_by', authUser.id)
+      .eq('entered_by', authUser.id).eq('term_id', TERM)
     scoreCount = sCount || 0
 
     const { count: rCount } = await supabase
@@ -309,6 +314,7 @@ export default async function DashboardPage() {
       const { data: subjects } = await supabase
         .from('subjects')
         .select('id, name, code, group:groups(name), score_count:scores(count)')
+        .eq('score_count.term_id', TERM)
         .in('id', subjectIds)
         .eq('is_active', true).order('name').limit(10)
       subjectStats = subjects || []
@@ -316,9 +322,9 @@ export default async function DashboardPage() {
 
     const { data: scores } = await supabase
       .from('scores')
-      .select('id, score, created_at, learner:learners(first_name, last_name, admission_number), subject:subjects(name), component:assessment_components(name)')
-      .eq('entered_by', authUser.id)
-      .order('created_at', { ascending: false })
+      .select('id, score, entered_at, learner:learners(first_name, last_name, admission_number), subject:subjects(name), component:assessment_components(name)')
+      .eq('entered_by', authUser.id).eq('term_id', TERM)
+      .order('entered_at', { ascending: false })
       .limit(10)
     recentScores = scores || []
 
@@ -327,7 +333,7 @@ export default async function DashboardPage() {
 
       const { data: learners } = await supabase
         .from('learners')
-        .select('id, first_name, last_name, admission_number, scores:scores(subject_id, score)')
+        .select('id, first_name, last_name, admission_number, scores:scores(subject_id, score, term_id)')
         .eq('group_id', firstClass.id).eq('is_active', true).order('last_name')
 
       const { data: subjects } = await supabase
@@ -676,7 +682,7 @@ export default async function DashboardPage() {
                       <td className="px-4 py-2 text-ink-muted">{component?.name || dash}</td>
                       <td className="px-4 py-2 text-right font-semibold font-mono">{score.score ?? dash}</td>
                       <td className="px-4 py-2 text-right text-xs text-ink-faint">
-                        {score.created_at ? new Date(score.created_at).toLocaleDateString(locale) : dash}
+                        {score.entered_at ? new Date(score.entered_at).toLocaleDateString(locale) : dash}
                       </td>
                     </tr>
                   )
@@ -708,7 +714,7 @@ export default async function DashboardPage() {
               <tbody>
                 {scoreGridData.learners.map((learner: { id: string; first_name: string; last_name: string; admission_number: string; scores: { subject_id: string; score: number }[] }) => {
                   const scoreMap = new Map()
-                  learner.scores?.forEach((s: { subject_id: string; score: number }) => scoreMap.set(s.subject_id, s.score))
+                  learner.scores?.forEach((s: { subject_id: string; score: number; term_id?: string }) => { if (!current.termId || s.term_id === current.termId) scoreMap.set(s.subject_id, s.score) })
                   return (
                     <tr key={learner.id} className="border-b border-surface-100 hover:bg-surface-50 transition-colors">
                       <td className="px-3 py-2 font-medium text-ink sticky left-0 bg-white whitespace-nowrap text-xs">

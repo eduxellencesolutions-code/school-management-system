@@ -3,7 +3,6 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
-import FoundingBadge from '@/components/dashboard/FoundingBadge';
 
 // ── Institution response shape ──
 type InstitutionStepStatus = 'completed' | 'not_started' | 'locked';
@@ -193,8 +192,6 @@ export default function SetupGuidePage() {
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [founding, setFounding] = useState<{ founding_slot_number: number; promo_expires_at: string } | null>(null);
-  const [foundingEligible, setFoundingEligible] = useState<{ eligible: boolean } | null>(null);
   const [typeStatus, setTypeStatus] = useState<{ status: string; type: string } | null>(null);
 
   const supabase = createClient();
@@ -208,28 +205,6 @@ export default function SetupGuidePage() {
     }
     load();
   }, []);
-
-  useEffect(() => {
-    async function loadFounding() {
-      if (!data || data.account_type !== 'institution') return;
-      const { data: enrollment } = await supabase
-        .from('founding500_enrollments')
-        .select('founding_slot_number, promo_expires_at')
-        .eq('status', 'active')
-        .maybeSingle();
-      setFounding(enrollment);
-
-      // Only check eligibility if not already enrolled — avoids a
-      // redundant fetch, and status route already treats "enrolled"
-      // as eligible:false anyway.
-      if (!enrollment) {
-        const res = await fetch('/api/founding-500/status');
-        const statusData = await res.json();
-        setFoundingEligible(statusData.eligible ? statusData : null);
-      }
-    }
-    loadFounding();
-  }, [data]);
 
   useEffect(() => {
     (async () => {
@@ -282,29 +257,7 @@ export default function SetupGuidePage() {
       {typeStatus && typeStatus.status !== 'verified' && (
         <div className="mb-6 rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm text-blue-800">
           <p className="font-medium">Institution type awaiting verification</p>
-          <p className="mt-0.5">We are confirming your institution type ({typeStatus.type}). You can keep setting up and enrolling students. Plans, Founding 500 activation and payment unlock once it is verified.</p>
-        </div>
-      )}
-
-      {founding && (
-        <FoundingBadge
-          slotNumber={founding.founding_slot_number}
-          promoExpiresAt={founding.promo_expires_at}
-        />
-      )}
-
-      {!founding && foundingEligible && typeStatus?.status === 'verified' && (
-        <div className="mb-6 rounded-lg border border-amber-200 bg-amber-50 p-4 flex items-center justify-between">
-          <div>
-            <p className="font-semibold text-amber-900">🏆 Founding 500 — Activation Pending</p>
-            <p className="text-sm text-amber-700 mt-0.5">Activate for ₦2,000 to unlock full Premium access this term.</p>
-          </div>
-          <Link
-            href="/founding-500/enroll"
-            className="flex-shrink-0 text-sm font-semibold text-white bg-amber-600 hover:bg-amber-700 rounded-lg px-4 py-2 whitespace-nowrap ml-4"
-          >
-            Activate Founding 500
-          </Link>
+          <p className="mt-0.5">We are confirming your institution type ({typeStatus.type}). You can keep setting up and enrolling students. Result generation unlocks once it is verified.</p>
         </div>
       )}
 

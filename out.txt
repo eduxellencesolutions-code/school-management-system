@@ -1,0 +1,1157 @@
+﻿
+// ==================== src\components\results\Views.tsx ====================
+// FILE: src/components/results/Views.tsx
+'use client'
+
+import { useMemo } from 'react'
+import type { BundleCourse, ResultsBundle } from '@/lib/results/bundleTypes'
+import { useCountUp } from './useCountUp'
+
+export const fmt = (n: number | null | undefined, d = 2): string =>
+  n === null || n === undefined ? '—' : Number(n).toFixed(d)
+
+const SERIF = { fontFamily: 'Georgia, "Times New Roman", serif' } as const
+export const CARD = 'rounded-2xl border border-[var(--r-line)] bg-[var(--r-card)] p-4 md:p-5'
+
+const OUTCOME_LABEL: Record<string, string> = {
+  pass: 'Pass', fail: 'Fail', incomplete: 'Incomplete', deferred: 'Deferred', withdrawn: 'Withdrawn', exempt: 'Exempt',
+}
+const STATE_LABEL: Record<string, string> = {
+  completed: 'Completed', results_published: 'Results published', partially_published: 'Some results pending', results_pending: 'Results pending',
+}
+
+function outcomeText(c: BundleCourse): string {
+  if (c.outcome) return OUTCOME_LABEL[c.outcome] ?? c.outcome
+  return 'Outcome not configured'
+}
+
+function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
+  return (
+    <div className={CARD}>
+      <p className="text-xs uppercase tracking-wider text-[var(--r-muted)]">{label}</p>
+      <p className="text-3xl font-semibold mt-1 text-[var(--r-ink)]" style={SERIF}>{value}</p>
+      {hint && <p className="text-xs text-[var(--r-muted)] mt-1">{hint}</p>}
+    </div>
+  )
+}
+
+function Empty({ title, body }: { title: string; body: string }) {
+  return (
+    <div className={CARD}>
+      <p className="font-medium text-[var(--r-ink)]">{title}</p>
+      <p className="text-sm text-[var(--r-muted)] mt-1">{body}</p>
+    </div>
+  )
+}
+
+function distribution(courses: BundleCourse[]): { letter: string; count: number }[] {
+  const m = new Map<string, number>()
+  courses.forEach(c => {
+    if (c.grade_letter) m.set(c.grade_letter, (m.get(c.grade_letter) ?? 0) + 1)
+  })
+  return Array.from(m.entries()).map(([letter, count]) => ({ letter, count })).sort((a, b) => a.letter.localeCompare(b.letter))
+}
+
+export function SemesterView({ bundle, termId, onTermChange }: { bundle: ResultsBundle; termId: string | null; onTermChange: (id: string) => void }) {
+  const sems = bundle.semesters
+  const sem = sems.find(s => s.term_id === termId) ?? sems[sems.length - 1] ?? null
+  const dist = useMemo(() => distribution(sem ? sem.courses : []), [sem])
+  if (!sem) return <Empty title="No semesters yet" body="Your semesters appear here once you are registered for courses." />
+
+  const prev = [...sems].filter(s => s.ordinal < sem.ordinal && s.gpa !== null).pop() ?? null
+  const delta = sem.gpa !== null && prev !== null && prev.gpa !== null ? sem.gpa - prev.gpa : null
+  const maxCount = Math.max(1, ...dist.map(d => d.count))
+  const scaleMax = sem.scale?.max_point ?? null
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <label htmlFor="edux-sem" className="text-xs uppercase tracking-wider text-[var(--r-muted)]">Semester</label>
+          <select
+            id="edux-sem"
+            className="block mt-1 rounded-lg border border-[var(--r-line)] bg-[var(--r-card)] text-[var(--r-ink)] px-3 py-2 text-sm"
+            value={sem.term_id}
+            onChange={e => onTermChange(e.target.value)}
+          >
+            {sems.map(s => <option key={s.term_id} value={s.term_id}>{s.term_name} · {s.session_name}</option>)}
+          </select>
+        </div>
+        <span className="text-xs px-2.5 py-1 rounded-full border border-[var(--r-line)] text-[var(--r-muted)]">{STATE_LABEL[sem.state] ?? sem.state}</span>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3">
+        <Stat label="Semester GPA" value={fmt(sem.gpa)} hint={scaleMax ? `out of ${scaleMax.toFixed(1)}` : undefined} />
+        <Stat label="Cumulative GPA" value={fmt(sem.cgpa_to_date)} hint="up to and including this semester" />
+      </div>
+
+      <div className="grid grid-cols-3 gap-3 text-center">
+        <div className={CARD}><p className="text-xs text-[var(--r-muted)]">Credits attempted</p><p className="text-xl font-semibold text-[var(--r-ink)]" style={SERIF}>{fmt(sem.credits_attempted, 0)}</p></div>
+        <div className={CARD}><p className="text-xs text-[var(--r-muted)]">Credits earned</p><p className="text-xl font-semibold text-[var(--r-ink)]" style={SERIF}>{fmt(sem.credits_earned, 0)}</p></div>
+        <div className={CARD}><p className="text-xs text-[var(--r-muted)]">Counted for GPA</p><p className="text-xl font-semibold text-[var(--r-ink)]" style={SERIF}>{fmt(sem.credits_counted_toward_cgpa, 0)}</p></div>
+      </div>
+
+      {sem.pending_courses > 0 && (
+        <div className={CARD}>
+          <p className="font-medium text-[var(--r-ink)]">{sem.pending_courses} course(s) still waiting for published results</p>
+          <ul className="mt-1 text-sm text-[var(--r-muted)] list-disc pl-5">
+            {sem.pending.map((p, i) => <li key={i}>{p.code ?? '—'} · {p.name}</li>)}
+          </ul>
+        </div>
+      )}
+
+      <div className={CARD}>
+        <p className="font-medium text-[var(--r-ink)] mb-2">Courses</p>
+        {sem.courses.length === 0 && <p className="text-sm text-[var(--r-muted)]">No published results in this semester yet.</p>}
+        {sem.courses.map(c => (
+          <details key={c.subject_id} className="border-t border-[var(--r-line)] py-2">
+            <summary className="flex items-center justify-between gap-3 cursor-pointer list-none">
+              <span className="min-w-0 text-sm">
+                <span className="font-medium text-[var(--r-ink)]">{c.code ?? '—'}</span>
+                <span className="text-[var(--r-muted)]"> · {c.name}</span>
+              </span>
+              <span className="shrink-0 text-sm text-[var(--r-ink)]">
+                <b>{c.grade_letter ?? '—'}</b> <span className="text-[var(--r-muted)]">({fmt(c.grade_point, 1)})</span>
+              </span>
+            </summary>
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm mt-2">
+              <dt className="text-[var(--r-muted)]">Score</dt><dd className="text-[var(--r-ink)]">{fmt(c.total_score, 1)}</dd>
+              <dt className="text-[var(--r-muted)]">Credit units</dt><dd className="text-[var(--r-ink)]">{fmt(c.credit_unit, 0)}</dd>
+              <dt className="text-[var(--r-muted)]">Quality points</dt><dd className="text-[var(--r-ink)]">{fmt(c.quality_points, 1)}</dd>
+              <dt className="text-[var(--r-muted)]">Outcome</dt><dd className="text-[var(--r-ink)]">{outcomeText(c)}</dd>
+              <dt className="text-[var(--r-muted)]">Credits earned</dt><dd className="text-[var(--r-ink)]">{fmt(c.credits_earned, 0)}</dd>
+              {c.is_repeat && (<><dt className="text-[var(--r-muted)]">Attempt</dt><dd className="text-[var(--r-ink)]">Attempt {c.attempt_number} of this course</dd></>)}
+            </dl>
+          </details>
+        ))}
+      </div>
+
+      {dist.length > 0 && (
+        <div className={CARD}>
+          <p className="font-medium text-[var(--r-ink)] mb-2">Grade distribution</p>
+          <ul className="space-y-1.5">
+            {dist.map(d => (
+              <li key={d.letter} className="flex items-center gap-3 text-sm">
+                <span className="w-6 font-semibold text-[var(--r-ink)]">{d.letter}</span>
+                <span className="flex-1 h-2 rounded bg-[var(--r-line)]">
+                  <span className="block h-2 rounded bg-[var(--r-accent)]" style={{ width: `${(d.count / maxCount) * 100}%` }} />
+                </span>
+                <span className="w-24 text-right text-[var(--r-muted)]">{d.count} course{d.count === 1 ? '' : 's'}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {delta !== null && prev !== null && (
+        <div className={CARD}>
+          <p className="font-medium text-[var(--r-ink)]">Compared with {prev.term_name}</p>
+          <p className="text-sm text-[var(--r-muted)] mt-1">
+            {Math.abs(delta) < 0.005
+              ? `Your semester GPA is unchanged at ${fmt(sem.gpa)}.`
+              : delta > 0
+                ? `Your semester GPA rose by ${delta.toFixed(2)}, from ${fmt(prev.gpa)} to ${fmt(sem.gpa)}.`
+                : `Your semester GPA is ${Math.abs(delta).toFixed(2)} lower than last time (${fmt(prev.gpa)} to ${fmt(sem.gpa)}). One semester does not define your record, and your cumulative GPA is ${fmt(sem.cgpa_to_date)}.`}
+          </p>
+        </div>
+      )}
+
+      <div className={CARD}>
+        <p className="font-medium text-[var(--r-ink)]">How this GPA is calculated</p>
+        <p className="text-sm text-[var(--r-muted)] mt-1">Semester GPA is total quality points divided by the credit units counted. Quality points are the grade point multiplied by the credit units of each course.</p>
+        <p className="font-mono text-sm text-[var(--r-ink)] mt-2">{fmt(sem.quality_points, 1)} ÷ {fmt(sem.credits_counted_toward_cgpa, 0)} = {fmt(sem.gpa)}</p>
+        <p className="text-xs text-[var(--r-muted)] mt-2">{bundle.rules.gpa_rule}</p>
+      </div>
+    </div>
+  )
+}
+
+export function YearView({ bundle, sessionId, onSessionChange }: { bundle: ResultsBundle; sessionId: string | null; onSessionChange: (id: string) => void }) {
+  const years = bundle.years.filter(y => y.published_courses > 0)
+  const year = years.find(y => y.session_id === sessionId) ?? years[years.length - 1] ?? null
+  if (!year) return <Empty title="No academic year results yet" body="Your year summary appears once results are published." />
+
+  const t = bundle.totals
+  const chartMax = t.cgpa_scale_max ?? Math.max(1, ...year.semesters.map(s => s.gpa ?? 0))
+  const pct = t.credits_required ? Math.min(100, Math.round((t.credits_earned / t.credits_required) * 100)) : null
+  const barW = 56
+  const gap = 24
+  const width = Math.max(240, year.semesters.length * (barW + gap) + gap)
+
+  return (
+    <div className="space-y-4">
+      <div>
+        <label htmlFor="edux-year" className="text-xs uppercase tracking-wider text-[var(--r-muted)]">Academic year</label>
+        <select
+          id="edux-year"
+          className="block mt-1 rounded-lg border border-[var(--r-line)] bg-[var(--r-card)] text-[var(--r-ink)] px-3 py-2 text-sm"
+          value={year.session_id}
+          onChange={e => onSessionChange(e.target.value)}
+        >
+          {years.map(y => <option key={y.session_id} value={y.session_id}>{y.session_name}</option>)}
+        </select>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3">
+        <Stat label="Year GPA" value={fmt(year.gpa)} hint="from course credits, not an average of semester GPAs" />
+        <Stat label="Cumulative GPA" value={fmt(year.cgpa_at_end)} hint="at the end of this year" />
+      </div>
+
+      <div className="grid grid-cols-3 gap-3 text-center">
+        <div className={CARD}><p className="text-xs text-[var(--r-muted)]">Credits attempted</p><p className="text-xl font-semibold text-[var(--r-ink)]" style={SERIF}>{fmt(year.credits_attempted, 0)}</p></div>
+        <div className={CARD}><p className="text-xs text-[var(--r-muted)]">Credits earned</p><p className="text-xl font-semibold text-[var(--r-ink)]" style={SERIF}>{fmt(year.credits_earned, 0)}</p></div>
+        <div className={CARD}><p className="text-xs text-[var(--r-muted)]">Courses</p><p className="text-xl font-semibold text-[var(--r-ink)]" style={SERIF}>{year.published_courses}</p></div>
+      </div>
+
+      <div className={CARD}>
+        <p className="font-medium text-[var(--r-ink)] mb-2">Semester GPA this year</p>
+        <svg viewBox={`0 0 ${width} 140`} className="w-full max-w-md" role="img" aria-label="Bar chart of semester GPA for the selected year">
+          {year.semesters.map((s, i) => {
+            const h = s.gpa !== null ? (s.gpa / chartMax) * 90 : 0
+            const x = gap + i * (barW + gap)
+            return (
+              <g key={s.term_id}>
+                <rect x={x} y={100 - h} width={barW} height={h} rx={6} fill="var(--r-accent)" />
+                <text x={x + barW / 2} y={94 - h} textAnchor="middle" fontSize="12" fontWeight="600" fill="var(--r-ink)">{s.gpa !== null ? s.gpa.toFixed(2) : '—'}</text>
+                <text x={x + barW / 2} y={120} textAnchor="middle" fontSize="10" fill="var(--r-muted)">{s.term_name.length > 11 ? s.term_name.slice(0, 10) + '…' : s.term_name}</text>
+              </g>
+            )
+          })}
+        </svg>
+        <table className="w-full text-sm mt-2">
+          <thead><tr className="text-left text-xs text-[var(--r-muted)]"><th className="py-1">Semester</th><th>GPA</th><th>Credits</th></tr></thead>
+          <tbody>
+            {year.semesters.map(s => (
+              <tr key={s.term_id} className="border-t border-[var(--r-line)] text-[var(--r-ink)]">
+                <td className="py-1">{s.term_name}</td><td>{fmt(s.gpa)}</td><td>{fmt(s.credits_attempted, 0)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div className={CARD}>
+        <p className="font-medium text-[var(--r-ink)]">Progress against your programme</p>
+        {t.credits_required ? (
+          <>
+            <div className="h-2 rounded bg-[var(--r-line)] mt-2" role="progressbar" aria-valuemin={0} aria-valuemax={t.credits_required} aria-valuenow={t.credits_earned} aria-label="Credits earned toward the programme requirement">
+              <div className="h-2 rounded bg-[var(--r-accent)]" style={{ width: `${pct}%` }} />
+            </div>
+            <p className="text-sm text-[var(--r-muted)] mt-2">{fmt(t.credits_earned, 0)} of {t.credits_required} credits earned so far. {fmt(t.credits_remaining, 0)} remaining. Repeated courses are counted once.</p>
+          </>
+        ) : (
+          <p className="text-sm text-[var(--r-muted)] mt-1">Your programme credit requirement has not been configured by your institution yet.</p>
+        )}
+      </div>
+    </div>
+  )
+}
+
+export function FinalView({ bundle }: { bundle: ResultsBundle }) {
+  const approved = bundle.final_state === 'graduation_approved' && bundle.graduation !== null
+  const t = bundle.totals
+  const revealTarget = approved ? (bundle.graduation?.final_cgpa ?? t.cgpa) : null
+  const revealCgpa = useCountUp(revealTarget)
+  const lastSem = [...bundle.semesters].reverse().find(s => s.gpa !== null) ?? null
+  const p = bundle.profile
+
+  if (!approved) {
+    const pct = t.credits_required ? Math.min(100, Math.round((t.credits_earned / t.credits_required) * 100)) : null
+    return (
+      <div className="space-y-4">
+        <div className={CARD}>
+          <p className="font-medium text-[var(--r-ink)]">Your journey so far</p>
+          <p className="text-sm text-[var(--r-muted)] mt-1">
+            Your final results appear here once your institution has recorded the approval of your programme completion. Until then this page shows your progress.
+          </p>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <Stat label="Cumulative GPA" value={fmt(t.cgpa)} hint={t.cgpa_scale_max ? `out of ${t.cgpa_scale_max.toFixed(1)}` : undefined} />
+          <Stat label="Credits earned" value={fmt(t.credits_earned, 0)} hint={t.credits_required ? `of ${t.credits_required} required` : 'requirement not configured'} />
+          <Stat label="Semesters completed" value={String(t.semesters_completed)} hint={`${t.semesters_with_results} with published results`} />
+          <Stat label="Last semester GPA" value={fmt(lastSem?.gpa)} hint={lastSem ? lastSem.term_name : undefined} />
+        </div>
+        {pct !== null && (
+          <div className={CARD}>
+            <div className="h-2 rounded bg-[var(--r-line)]" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Programme credit progress">
+              <div className="h-2 rounded bg-[var(--r-accent)]" style={{ width: `${pct}%` }} />
+            </div>
+            <p className="text-sm text-[var(--r-muted)] mt-2">{pct}% of the credit requirement earned.</p>
+          </div>
+        )}
+      </div>
+    )
+  }
+
+  const g = bundle.graduation
+  return (
+    <div className="space-y-4">
+      <div className="rounded-2xl p-6 md:p-8 text-center border-2" style={{ borderColor: 'var(--r-gold)', background: 'var(--r-card)' }}>
+        <p className="text-xs uppercase tracking-[0.2em] text-[var(--r-muted)]">Programme completion approved</p>
+        <p className="mt-3 text-sm text-[var(--r-muted)]">Final cumulative GPA</p>
+        <p className="text-6xl font-semibold text-[var(--r-ink)]" style={SERIF}>{revealCgpa}</p>
+        {g?.classification && <p className="mt-3 text-lg text-[var(--r-ink)]" style={SERIF}>{g.classification}</p>}
+        <p className="mt-2 text-xs text-[var(--r-muted)]">
+          As recorded by {bundle.institution.name}{g?.graduation_session ? ` for ${g.graduation_session}` : ''}.
+        </p>
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        <Stat label="Credits earned" value={fmt(t.credits_earned, 0)} />
+        <Stat label="Semesters completed" value={String(t.semesters_completed)} />
+        <Stat label="Last semester GPA" value={fmt(lastSem?.gpa)} hint="shown separately from the final CGPA" />
+        <Stat label="Courses" value={String(t.courses_published)} />
+      </div>
+      <div className={CARD}>
+        <p className="text-sm text-[var(--r-ink)]">{p.programme_name}{p.degree_type ? ` (${p.degree_type})` : ''}</p>
+        <p className="text-sm text-[var(--r-muted)]">{p.department_name} · {p.faculty_name}</p>
+      </div>
+    </div>
+  )
+}
+
+// ==================== src\components\results\JourneyLine.tsx ====================
+// FILE: src/components/results/JourneyLine.tsx
+'use client'
+
+import { useMemo } from 'react'
+import type { BundleSemester } from '@/lib/results/bundleTypes'
+
+interface Props {
+  semesters: BundleSemester[]
+  selectedTermId: string | null
+  onSelect: (termId: string) => void
+  scaleMax: number | null
+}
+
+const STEP = 100
+const PAD_X = 56
+const HEIGHT = 200
+const TOP = 36
+const BOTTOM = 56
+
+function band(gpa: number | null, scaleMax: number | null): string {
+  if (gpa === null || !scaleMax) return '#8A9BAC'
+  const ratio = gpa / scaleMax
+  if (ratio >= 0.8) return '#15803d'
+  if (ratio >= 0.6) return '#1558d4'
+  if (ratio >= 0.4) return '#b45309'
+  return '#b91c1c'
+}
+
+function shortName(name: string): string {
+  return name.length > 13 ? name.slice(0, 12) + '…' : name
+}
+
+export default function JourneyLine({ semesters, selectedTermId, onSelect, scaleMax }: Props) {
+  const geo = useMemo(() => {
+    const n = semesters.length
+    const width = Math.max(320, PAD_X * 2 + Math.max(0, n - 1) * STEP)
+    const values = semesters.map(s => s.cgpa_to_date).filter((v): v is number => v !== null)
+    const hi = scaleMax ?? (values.length ? Math.max(...values) : 1)
+    const lo = scaleMax ? 0 : values.length ? Math.min(...values) : 0
+    const span = hi - lo || 1
+    const plotH = HEIGHT - TOP - BOTTOM
+    const yFor = (v: number) => TOP + (1 - (v - lo) / span) * plotH
+    const nodes = semesters.map((s, i) => {
+      const hasResults = s.published_courses > 0 && s.cgpa_to_date !== null
+      return {
+        s,
+        x: n === 1 ? width / 2 : PAD_X + i * STEP,
+        y: hasResults ? yFor(s.cgpa_to_date as number) : HEIGHT - BOTTOM + 6,
+        r: s.published_courses > 0 ? Math.min(22, Math.max(9, 8 + s.credits_attempted * 0.8)) : 9,
+        hasResults,
+      }
+    })
+    const solid = nodes.filter(nd => nd.hasResults)
+    const path = solid.map((nd, i) => `${i === 0 ? 'M' : 'L'} ${nd.x.toFixed(1)} ${nd.y.toFixed(1)}`).join(' ')
+    const seps: number[] = []
+    const labels: { x: number; text: string }[] = []
+    nodes.forEach((nd, i) => {
+      if (i === 0 || nd.s.session_id !== nodes[i - 1].s.session_id) {
+        labels.push({ x: nd.x - 40, text: nd.s.session_name })
+        if (i > 0) seps.push(nd.x - STEP / 2)
+      }
+    })
+    return { width, nodes, path, seps, labels, drawLine: solid.length > 1 }
+  }, [semesters, scaleMax])
+
+  const legend: [string, string][] = [
+    ['#15803d', '80% or more of the scale maximum'],
+    ['#1558d4', '60 to 79%'],
+    ['#b45309', '40 to 59%'],
+    ['#b91c1c', 'below 40%'],
+  ]
+
+  return (
+    <div>
+      <div className="overflow-x-auto pb-2" role="group" aria-label="Academic journey. One node per semester. Select a node to open that semester.">
+        <svg width={geo.width} height={HEIGHT} viewBox={`0 0 ${geo.width} ${HEIGHT}`} className="block">
+          <style>{`.edux-node{outline:none;cursor:pointer}.edux-node:focus-visible>circle:first-of-type{stroke:var(--r-accent);stroke-width:3}@media (prefers-reduced-motion: no-preference){.edux-path{stroke-dasharray:1;stroke-dashoffset:1;animation:edux-draw 1.4s ease-out .2s forwards}@keyframes edux-draw{to{stroke-dashoffset:0}}}`}</style>
+          {geo.seps.map(x => (
+            <line key={x} x1={x} x2={x} y1={20} y2={HEIGHT - 12} stroke="var(--r-line)" strokeDasharray="4 4" />
+          ))}
+          {geo.labels.map(l => (
+            <text key={l.text + l.x} x={Math.max(4, l.x)} y={14} fontSize="11" fill="var(--r-muted)">{l.text}</text>
+          ))}
+          {geo.drawLine && (
+            <path className="edux-path" d={geo.path} pathLength={1} fill="none" stroke="var(--r-accent)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+          )}
+          {geo.nodes.map(({ s, x, y, r, hasResults }) => {
+            const selected = s.term_id === selectedTermId
+            const label = hasResults
+              ? `${s.term_name}, ${s.session_name}: semester GPA ${s.gpa !== null ? s.gpa.toFixed(2) : 'not available'}, ${s.credits_attempted} credits`
+              : `${s.term_name}, ${s.session_name}: results pending`
+            return (
+              <g
+                key={s.term_id}
+                className="edux-node"
+                role="button"
+                tabIndex={0}
+                aria-label={label}
+                aria-pressed={selected}
+                onClick={() => onSelect(s.term_id)}
+                onKeyDown={e => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    onSelect(s.term_id)
+                  }
+                }}
+              >
+                <circle cx={x} cy={y} r={r + 5} fill="transparent" stroke={selected ? 'var(--r-accent)' : 'transparent'} strokeWidth="2" />
+                <circle
+                  cx={x} cy={y} r={r}
+                  fill={hasResults ? band(s.gpa, scaleMax) : 'var(--r-card)'}
+                  stroke={hasResults ? 'var(--r-card)' : 'var(--r-muted)'}
+                  strokeWidth="2"
+                  strokeDasharray={hasResults ? undefined : '3 3'}
+                />
+                <text x={x} y={HEIGHT - 26} textAnchor="middle" fontSize="12" fontWeight="600" fill="var(--r-ink)">
+                  {hasResults ? (s.gpa !== null ? s.gpa.toFixed(2) : '—') : 'Pending'}
+                </text>
+                <text x={x} y={HEIGHT - 10} textAnchor="middle" fontSize="10" fill="var(--r-muted)">{shortName(s.term_name)}</text>
+              </g>
+            )
+          })}
+        </svg>
+      </div>
+
+      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--r-muted)] mt-1">
+        {scaleMax ? legend.map(([c, t]) => (
+          <li key={t} className="flex items-center gap-1">
+            <span aria-hidden="true" className="inline-block w-2.5 h-2.5 rounded-full" style={{ background: c }} />
+            {t}
+          </li>
+        )) : <li>Fill is neutral because the grading scales of these semesters differ.</li>}
+        <li>Node size shows credits. A dashed node means results are pending. The line shows your cumulative GPA.</li>
+      </ul>
+
+      <table className="sr-only">
+        <caption>Semester results summary</caption>
+        <thead><tr><th>Semester</th><th>Session</th><th>Semester GPA</th><th>Cumulative GPA</th><th>Credits</th></tr></thead>
+        <tbody>
+          {semesters.map(s => (
+            <tr key={s.term_id}>
+              <td>{s.term_name}</td><td>{s.session_name}</td>
+              <td>{s.gpa !== null ? s.gpa.toFixed(2) : 'Pending'}</td>
+              <td>{s.cgpa_to_date !== null ? s.cgpa_to_date.toFixed(2) : 'Pending'}</td>
+              <td>{s.credits_attempted}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+// ==================== src\components\results\ShareCardDialog.tsx ====================
+// FILE: src/components/results/ShareCardDialog.tsx
+'use client'
+
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { saveAs } from 'file-saver'
+import { X } from 'lucide-react'
+import toast from 'react-hot-toast'
+import { createClient } from '@/lib/supabase/client'
+import { recordExport } from '@/lib/results/statementExports'
+import type { ResultsBundle } from '@/lib/results/bundleTypes'
+
+type HeadlineKey = 'journey' | 'semesters' | 'credits' | 'approved'
+
+interface CardOptions {
+  showName: boolean
+  showProgramme: boolean
+  showLevel: boolean
+  showCgpa: boolean
+  showCredits: boolean
+  showClassification: boolean
+  showMatric: boolean
+  headline: HeadlineKey
+}
+
+const SERIF = 'Georgia, "Times New Roman", serif'
+const SANS = 'system-ui, -apple-system, "Segoe UI", sans-serif'
+
+function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
+  const words = text.split(/\s+/).filter(Boolean)
+  const lines: string[] = []
+  let cur = ''
+  for (const w of words) {
+    const test = cur ? `${cur} ${w}` : w
+    if (ctx.measureText(test).width > maxWidth && cur) {
+      lines.push(cur)
+      cur = w
+    } else {
+      cur = test
+    }
+  }
+  if (cur) lines.push(cur)
+  return lines
+}
+
+function headlineText(b: ResultsBundle, key: HeadlineKey): string {
+  const t = b.totals
+  if (key === 'approved') return 'Programme completion approved'
+  if (key === 'semesters') return `${t.semesters_completed} semester${t.semesters_completed === 1 ? '' : 's'} completed`
+  if (key === 'credits') return `${Math.round(t.credits_earned)} credits earned`
+  return 'My academic journey'
+}
+
+function cardCgpa(b: ResultsBundle): number | null {
+  if (b.final_state === 'graduation_approved' && b.graduation?.final_cgpa != null) return b.graduation.final_cgpa
+  return b.totals.cgpa
+}
+
+function drawCard(canvas: HTMLCanvasElement, b: ResultsBundle, o: CardOptions) {
+  const W = 1080
+  const H = 1350
+  canvas.width = W
+  canvas.height = H
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return
+  const g = ctx.createLinearGradient(0, 0, W, H)
+  g.addColorStop(0, '#153a88')
+  g.addColorStop(1, '#1C6EF2')
+  ctx.fillStyle = g
+  ctx.fillRect(0, 0, W, H)
+  ctx.globalAlpha = 0.08
+  ctx.fillStyle = '#FFFFFF'
+  ctx.beginPath()
+  ctx.arc(W - 120, 160, 260, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.globalAlpha = 1
+
+  const left = 90
+  const maxW = W - left * 2
+  let y = 120
+  ctx.textBaseline = 'alphabetic'
+  ctx.fillStyle = 'rgba(255,255,255,0.85)'
+  ctx.font = `600 28px ${SANS}`
+  ctx.fillText('EDUXELLENCE RESULTS', left, y)
+  y += 40
+  ctx.fillStyle = '#E3B341'
+  ctx.fillRect(left, y, 120, 6)
+  y += 90
+
+  ctx.fillStyle = '#FFFFFF'
+  ctx.font = `700 54px ${SERIF}`
+  for (const ln of wrapLines(ctx, b.institution.name, maxW).slice(0, 2)) {
+    ctx.fillText(ln, left, y)
+    y += 64
+  }
+  y += 30
+
+  ctx.font = `700 76px ${SERIF}`
+  for (const ln of wrapLines(ctx, headlineText(b, o.headline), maxW).slice(0, 3)) {
+    ctx.fillText(ln, left, y)
+    y += 88
+  }
+  y += 20
+
+  ctx.fillStyle = 'rgba(255,255,255,0.92)'
+  if (o.showName) {
+    ctx.font = `600 48px ${SERIF}`
+    ctx.fillText(`${b.profile.first_name} ${b.profile.last_name}`.slice(0, 40), left, y)
+    y += 56
+  }
+  ctx.font = `400 36px ${SANS}`
+  if (o.showProgramme) {
+    for (const ln of wrapLines(ctx, b.profile.programme_name, maxW).slice(0, 2)) {
+      ctx.fillText(ln, left, y)
+      y += 44
+    }
+  }
+  if (o.showLevel && b.profile.current_level) {
+    ctx.fillText(`Level ${b.profile.current_level}`, left, y)
+    y += 44
+  }
+  if (o.showClassification && b.graduation?.classification) {
+    ctx.font = `italic 600 44px ${SERIF}`
+    ctx.fillText(b.graduation.classification.slice(0, 60), left, y)
+    y += 54
+  }
+  const cgpa = cardCgpa(b)
+  if (o.showCgpa && cgpa !== null) {
+    y += 20
+    ctx.fillStyle = '#FFFFFF'
+    ctx.font = `700 150px ${SERIF}`
+    ctx.fillText(cgpa.toFixed(2), left, y + 110)
+    ctx.font = `400 34px ${SANS}`
+    ctx.fillStyle = 'rgba(255,255,255,0.85)'
+    const scale = b.totals.cgpa_scale_max ? ` out of ${b.totals.cgpa_scale_max.toFixed(1)}` : ''
+    ctx.fillText(`Cumulative GPA${scale}`, left, y + 160)
+    y += 190
+  }
+  ctx.font = `400 36px ${SANS}`
+  ctx.fillStyle = 'rgba(255,255,255,0.92)'
+  if (o.showCredits) {
+    ctx.fillText(`${Math.round(b.totals.credits_earned)} credits earned`, left, y)
+    y += 44
+  }
+  if (o.showMatric) {
+    ctx.font = `400 30px ${SANS}`
+    ctx.fillText(`Matric: ${b.profile.admission_number}`, left, y)
+  }
+
+  ctx.fillStyle = 'rgba(255,255,255,0.75)'
+  ctx.font = `400 26px ${SANS}`
+  ctx.fillText('A personal summary of published results.', left, H - 90)
+  ctx.fillText('Not an official record.', left, H - 56)
+}
+
+function describe(b: ResultsBundle, o: CardOptions): string {
+  const parts = [`Share card from ${b.institution.name}`, headlineText(b, o.headline)]
+  if (o.showName) parts.push('with your name')
+  if (o.showProgramme) parts.push('with your programme')
+  if (o.showLevel) parts.push('with your level')
+  if (o.showCgpa) parts.push('with your cumulative GPA')
+  if (o.showCredits) parts.push('with credits earned')
+  if (o.showClassification) parts.push('with the recorded classification')
+  if (o.showMatric) parts.push('with your matriculation number')
+  return parts.join(', ')
+}
+
+export default function ShareCardDialog({ bundle, onClose }: { bundle: ResultsBundle; onClose: () => void }) {
+  const supabase = useMemo(() => createClient(), [])
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const closeRef = useRef<HTMLButtonElement>(null)
+  const approved = bundle.final_state === 'graduation_approved'
+  const [busy, setBusy] = useState(false)
+  const [o, setO] = useState<CardOptions>({
+    showName: false, showProgramme: false, showLevel: false, showCgpa: false, showCredits: false, showClassification: false, showMatric: false,
+    headline: approved ? 'approved' : bundle.totals.semesters_completed > 0 ? 'semesters' : 'journey',
+  })
+
+  const headlines = useMemo(() => {
+    const list: { key: HeadlineKey; label: string }[] = [{ key: 'journey', label: 'My academic journey' }]
+    if (bundle.totals.semesters_completed > 0) list.push({ key: 'semesters', label: headlineText(bundle, 'semesters') })
+    if (bundle.totals.credits_earned > 0) list.push({ key: 'credits', label: headlineText(bundle, 'credits') })
+    if (approved) list.push({ key: 'approved', label: 'Programme completion approved' })
+    return list
+  }, [bundle, approved])
+
+  useEffect(() => {
+    if (canvasRef.current) drawCard(canvasRef.current, bundle, o)
+  }, [bundle, o])
+
+  useEffect(() => {
+    closeRef.current?.focus()
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
+
+  function setFlag(k: keyof Omit<CardOptions, 'headline'>, v: boolean) {
+    setO(prev => ({ ...prev, [k]: v }))
+  }
+
+  function chosenFields(): string[] {
+    return (['showName', 'showProgramme', 'showLevel', 'showCgpa', 'showCredits', 'showClassification', 'showMatric'] as const).filter(k => o[k])
+  }
+
+  async function makeBlob(): Promise<Blob> {
+    const canvas = canvasRef.current
+    if (!canvas) throw new Error('The preview is not ready')
+    await recordExport(supabase, bundle.profile.learner_id, 'share_card', { fields: chosenFields(), headline: o.headline })
+    return new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob(blob => (blob ? resolve(blob) : reject(new Error('The image could not be created'))), 'image/png')
+    })
+  }
+
+  async function save() {
+    setBusy(true)
+    try {
+      saveAs(await makeBlob(), 'my-academic-summary.png')
+      toast.success('Image saved')
+    } catch (e) {
+      toast.error((e as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function share() {
+    setBusy(true)
+    try {
+      const file = new File([await makeBlob()], 'my-academic-summary.png', { type: 'image/png' })
+      if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file] })
+      else saveAs(file, 'my-academic-summary.png')
+    } catch (e) {
+      if ((e as Error).name !== 'AbortError') toast.error((e as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const canShare = typeof navigator !== 'undefined' && typeof navigator.canShare === 'function'
+  const row = 'flex items-start gap-2 text-sm text-ink'
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3" role="dialog" aria-modal="true" aria-labelledby="edux-share-title">
+      <div className="bg-white dark:bg-neutral-900 rounded-2xl max-w-3xl w-full max-h-[92vh] overflow-y-auto p-4 md:p-6 grid md:grid-cols-2 gap-5">
+        <div className="md:col-span-2 flex items-start justify-between gap-3">
+          <div>
+            <h2 id="edux-share-title" className="text-lg font-semibold text-ink">Create a share card</h2>
+            <p className="text-sm text-ink-muted">Choose what goes on the image. Nothing is shared until you save it and post it yourself.</p>
+          </div>
+          <button ref={closeRef} type="button" onClick={onClose} className="p-1.5 rounded hover:bg-surface-100" aria-label="Close">
+            <X size={18} />
+          </button>
+        </div>
+
+        <fieldset className="space-y-2">
+          <legend className="text-xs uppercase tracking-wider text-ink-muted mb-1">Headline</legend>
+          {headlines.map(h => (
+            <label key={h.key} className={row}>
+              <input type="radio" name="edux-headline" checked={o.headline === h.key} onChange={() => setO(prev => ({ ...prev, headline: h.key }))} />
+              {h.label}
+            </label>
+          ))}
+          <legend className="text-xs uppercase tracking-wider text-ink-muted mt-4 mb-1">Also show (all off by default)</legend>
+          <label className={row}><input type="checkbox" checked={o.showName} onChange={e => setFlag('showName', e.target.checked)} /> My name</label>
+          <label className={row}><input type="checkbox" checked={o.showProgramme} onChange={e => setFlag('showProgramme', e.target.checked)} /> My programme</label>
+          <label className={row}><input type="checkbox" checked={o.showLevel} onChange={e => setFlag('showLevel', e.target.checked)} /> My level</label>
+          <label className={row}><input type="checkbox" checked={o.showCgpa} onChange={e => setFlag('showCgpa', e.target.checked)} /> My cumulative GPA</label>
+          <label className={row}><input type="checkbox" checked={o.showCredits} onChange={e => setFlag('showCredits', e.target.checked)} /> Credits earned</label>
+          {approved && bundle.graduation?.classification && (
+            <label className={row}><input type="checkbox" checked={o.showClassification} onChange={e => setFlag('showClassification', e.target.checked)} /> The classification recorded by my institution</label>
+          )}
+          <label className={row}>
+            <input type="checkbox" checked={o.showMatric} onChange={e => setFlag('showMatric', e.target.checked)} />
+            <span>My matriculation number <span className="text-amber-700">(not recommended: it identifies you to anyone who sees the image)</span></span>
+          </label>
+          <p className="text-xs text-ink-muted pt-2">Course results, your photo, your date of birth and any private details can never be added.</p>
+        </fieldset>
+
+        <div>
+          <canvas ref={canvasRef} role="img" aria-label={describe(bundle, o)} className="w-full max-w-[360px] mx-auto rounded-xl border border-surface-200 block" style={{ height: 'auto' }} />
+          <div className="flex flex-wrap gap-2 justify-center mt-3">
+            <button type="button" className="btn-primary btn btn-sm" disabled={busy} onClick={() => void save()}>Save image</button>
+            {canShare && <button type="button" className="btn-secondary btn btn-sm" disabled={busy} onClick={() => void share()}>Share…</button>}
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// ==================== src\components\results\AttemptHistory.tsx ====================
+// FILE: src/components/results/AttemptHistory.tsx
+'use client'
+
+import { useEffect, useMemo, useState } from 'react'
+import { createClient } from '@/lib/supabase/client'
+
+interface Attempt {
+  registration_id: string
+  attempt_number: number
+  attempt_kind: string
+  term_name: string
+  session_name: string
+  published: boolean
+  grade_letter: string | null
+  total_score: number | null
+  outcome: string | null
+}
+interface CourseHistory { course_id: string | null; code: string | null; name: string | null; attempts: Attempt[] }
+
+const KIND: Record<string, string> = { first: 'First attempt', resit: 'Resit', reassessment: 'Reassessment', repeat: 'Repeat' }
+const OUTCOME: Record<string, string> = { pass: 'Pass', fail: 'Fail', incomplete: 'Incomplete', deferred: 'Deferred', withdrawn: 'Withdrawn', exempt: 'Exempt' }
+
+export default function AttemptHistory({ learnerId, showAll = false }: { learnerId: string; showAll?: boolean }) {
+  const supabase = useMemo(() => createClient(), [])
+  const [rows, setRows] = useState<CourseHistory[] | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    void (async () => {
+      const { data, error } = await supabase.rpc('get_tertiary_attempt_history', { p_learner_id: learnerId })
+      if (!cancelled) setRows(error ? [] : ((data ?? []) as CourseHistory[]))
+    })()
+    return () => { cancelled = true }
+  }, [supabase, learnerId])
+
+  const shown = (rows ?? []).filter(c => showAll || c.attempts.length > 1)
+  if (rows === null || shown.length === 0) return null
+
+  return (
+    <section className="rounded-2xl border border-[var(--r-line,#E2DED5)] bg-[var(--r-card,#FFFFFF)] p-4 md:p-5" aria-label="Attempts at repeated courses">
+      <p className="font-medium text-[var(--r-ink,#0D1117)] mb-1">Repeated courses and attempts</p>
+      <p className="text-xs text-[var(--r-muted,#5A6472)] mb-3">Every attempt is kept. A result appears once it is published.</p>
+      <ul className="space-y-3">
+        {shown.map(c => (
+          <li key={c.course_id ?? c.code ?? c.name ?? 'course'}>
+            <p className="text-sm font-medium text-[var(--r-ink,#0D1117)]">{c.code ?? '—'} · {c.name ?? ''}</p>
+            <ol className="mt-1 space-y-1">
+              {c.attempts.map(a => (
+                <li key={a.registration_id} className="text-sm text-[var(--r-muted,#5A6472)]">
+                  Attempt {a.attempt_number} · {KIND[a.attempt_kind] ?? a.attempt_kind} · {a.term_name} ({a.session_name}):{' '}
+                  {a.published
+                    ? `grade ${a.grade_letter ?? '—'}${a.total_score !== null ? ` (${Number(a.total_score).toFixed(1)})` : ''}${a.outcome ? ` · ${OUTCOME[a.outcome] ?? a.outcome}` : ''}`
+                    : 'result not published yet'}
+                </li>
+              ))}
+            </ol>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+// ==================== src\components\results\useCountUp.ts ====================
+// FILE: src/components/results/useCountUp.ts
+'use client'
+
+import { useEffect, useState } from 'react'
+
+export function usePrefersReducedMotion(): boolean {
+  const [reduced, setReduced] = useState(false)
+  useEffect(() => {
+    const m = window.matchMedia('(prefers-reduced-motion: reduce)')
+    setReduced(m.matches)
+    const onChange = () => setReduced(m.matches)
+    m.addEventListener('change', onChange)
+    return () => m.removeEventListener('change', onChange)
+  }, [])
+  return reduced
+}
+
+export function useCountUp(target: number | null, decimals = 2, durationMs = 900): string {
+  const reduced = usePrefersReducedMotion()
+  const [value, setValue] = useState(0)
+  useEffect(() => {
+    if (target === null) return undefined
+    if (reduced) {
+      setValue(target)
+      return undefined
+    }
+    let frame = 0
+    const start = performance.now()
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - start) / durationMs)
+      setValue(target * (1 - Math.pow(1 - p, 3)))
+      if (p < 1) frame = requestAnimationFrame(tick)
+    }
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [target, reduced, durationMs])
+  return target === null ? '—' : value.toFixed(decimals)
+}
+
+// ==================== src\app\api\parents\announcements\route.ts ====================
+import { createClient } from '@/lib/supabase/server';
+import { NextResponse } from 'next/server';
+import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
+
+export async function GET() {
+  const supabase = await createClient();
+
+  const { user } = await getAuthenticatedUser(supabase);
+  if (!user) {
+    return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });
+  }
+
+  const { data: parentAccount } = await supabase
+    .from('parent_accounts')
+    .select('id')
+    .eq('auth_user_id', user.id)
+    .single();
+
+  if (!parentAccount) {
+    return NextResponse.json({ error: 'No parent account found' }, { status: 404 });
+  }
+
+  // RLS already scopes this correctly: platform-wide rows, plus rows
+  // belonging to the organizations of this parent's linked children.
+  const { data: rows, error } = await supabase
+    .from('announcements')
+    .select('id, title, body, created_at, expires_at, audience, organization_id')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+
+  const now = Date.now();
+  const announcements = (rows ?? []).filter(a => !a.expires_at || new Date(a.expires_at).getTime() > now);
+
+  return NextResponse.json({ announcements });
+}
+
+// ==================== src\app\api\admin\announcements\route.ts ====================
+import { createClient } from '@/lib/supabase/server';
+import { NextResponse } from 'next/server';
+import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
+
+export async function GET() {
+  const supabase = await createClient();
+
+  const { user } = await getAuthenticatedUser(supabase);
+  if (!user) {
+    return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });
+  }
+
+  const { data: userRow } = await supabase
+    .from('users')
+    .select('organization_id, role')
+    .eq('id', user.id)
+    .single();
+
+  if (!userRow?.organization_id || userRow.role !== 'admin') {
+    return NextResponse.json({ error: 'Only admins can view this' }, { status: 403 });
+  }
+
+  const { data: announcements, error } = await supabase
+    .from('announcements')
+    .select('id, title, body, title_fr, body_fr, title_es, body_es, audience, created_at, expires_at, organization_id')
+    .or(`organization_id.eq.${userRow.organization_id},organization_id.is.null`)
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+
+  return NextResponse.json({ announcements: announcements ?? [] });
+}
+
+export async function POST(request: Request) {
+  const supabase = await createClient();
+
+  const { user } = await getAuthenticatedUser(supabase);
+  if (!user) {
+    return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });
+  }
+
+  const { data: userRow } = await supabase
+    .from('users')
+    .select('organization_id, role')
+    .eq('id', user.id)
+    .single();
+
+  if (!userRow?.organization_id || userRow.role !== 'admin') {
+    return NextResponse.json({ error: 'Only admins can create announcements' }, { status: 403 });
+  }
+
+  const body = await request.json();
+  const { title, body: content, audience, expiresAt, isPlatformWide, titleFr, bodyFr, titleEs, bodyEs } = body;
+
+  if (!title || !content) {
+    return NextResponse.json({ error: 'Title and body are required' }, { status: 400 });
+  }
+
+  const { data: isSuperAdmin } = await supabase.rpc('is_super_admin');
+
+  let organizationId: string | null = userRow.organization_id;
+  if (isSuperAdmin && isPlatformWide === true) {
+    organizationId = null;
+  }
+
+  const { error } = await supabase
+    .from('announcements')
+    .insert({
+      organization_id: organizationId,
+      title,
+      body: content,
+      title_fr: titleFr || null,
+      body_fr: bodyFr || null,
+      title_es: titleEs || null,
+      body_es: bodyEs || null,
+      audience: audience ?? 'all',
+      created_by: user.id,
+      expires_at: expiresAt ? `${expiresAt}T23:59:59` : null,
+    });
+
+  if (error) {
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+
+  // ── Fan out an in-app notification to every relevant user ──
+  const { createClient: createServiceClient } = await import('@supabase/supabase-js');
+  const admin = createServiceClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_SERVICE_ROLE_KEY!,
+    { auth: { autoRefreshToken: false, persistSession: false } }
+  );
+
+  let targetUserIds: string[] = [];
+  const scopedAudience = audience ?? 'all';
+
+  if (organizationId === null) {
+    // Platform-wide from within the school admin form (rare path) — same logic as the dedicated platform route
+    if (scopedAudience === 'all') {
+      const { data: allUsers } = await admin.from('users').select('id');
+      targetUserIds = (allUsers ?? []).map(u => u.id);
+    } else if (scopedAudience === 'parents') {
+      const { data: parentUsers } = await admin.from('parent_accounts').select('auth_user_id');
+      targetUserIds = (parentUsers ?? []).map(p => p.auth_user_id);
+    }
+  } else {
+    // Org-scoped: only users within this organization
+    const orgUsersQuery = admin.from('users').select('id').eq('organization_id', organizationId);
+    const { data: orgUsers } = await orgUsersQuery;
+    targetUserIds = (orgUsers ?? []).map(u => u.id);
+
+    if (scopedAudience === 'parents') {
+      // Parents don't have organization_id directly — find via linked learners in this org
+      const { data: orgLearners } = await admin.from('learners').select('id').eq('organization_id', organizationId);
+      const learnerIds = (orgLearners ?? []).map(l => l.id);
+      if (learnerIds.length > 0) {
+        // ✅ FIX: Use 'parent_id' not 'parent_account_id'
+        const { data: links } = await admin
+          .from('parent_learner_links')
+          .select('parent_id')  // ← FIXED: was 'parent_account_id'
+          .in('learner_id', learnerIds);
+        const parentAccountIds = [...new Set((links ?? []).map(l => l.parent_id))];  // ← FIXED: was 'parent_account_id'
+        if (parentAccountIds.length > 0) {
+          const { data: parentUsers } = await admin
+            .from('parent_accounts')
+            .select('auth_user_id')
+            .in('id', parentAccountIds);
+          targetUserIds = (parentUsers ?? []).map(p => p.auth_user_id);
+        } else {
+          targetUserIds = [];
+        }
+      } else {
+        targetUserIds = [];
+      }
+    }
+  }
+
+  if (targetUserIds.length > 0) {
+    const notificationRows = targetUserIds.map(uid => ({
+      user_id: uid,
+      organization_id: organizationId,
+      title,
+      body: content,
+      is_read: false,
+      metadata: { type: 'announcement' },
+    }));
+    await admin.from('notifications').insert(notificationRows);
+  }
+
+  return NextResponse.json({ success: true });
+}
+
+// [NOT FOUND] src\app\(dashboard)\reports\[id]\ai-remarks-actions.ts
+
+// ==================== src\app\api\ai\remarks\principal\route.ts ====================
+import { NextRequest, NextResponse } from 'next/server'
+import { createClient } from '@/lib/supabase/server'
+import { hasFeature } from '@/lib/plans/gating'
+import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
+
+export async function POST(req: NextRequest) {
+  const supabase = await createClient()
+
+  const { user } = await getAuthenticatedUser(supabase)
+  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+
+  const { data: profile } = await supabase
+    .from('users').select('organization_id, subscription_plan, role').eq('id', user.id).single()
+
+  if (!profile?.organization_id) {
+    return NextResponse.json({ error: 'Principal remarks are only available for institutions' }, { status: 403 })
+  }
+
+  const { data: org } = await supabase
+    .from('organizations').select('subscription_plan').eq('id', profile.organization_id).single()
+  const plan = org?.subscription_plan ?? 'free'
+
+  if (!hasFeature(plan, 'aiGeneratedRemarks')) {
+    return NextResponse.json(
+      { error: 'AI remarks are not available on your current plan. Please upgrade.', upgrade: true },
+      { status: 403 }
+    )
+  }
+
+  const body = await req.json()
+  const { learner_name, overall_percentage, grade, strongest_subject, weakest_subject, signatory_title } = body
+
+  if (overall_percentage === undefined || !grade) {
+    return NextResponse.json({ error: 'Missing required fields' }, { status: 400 })
+  }
+
+  const title = signatory_title || 'Principal'
+
+  const HF_API_KEY = process.env.HUGGINGFACE_API_KEY
+  const HF_MODEL = process.env.HUGGINGFACE_MODEL ?? 'mistralai/Mistral-7B-Instruct-v0.2'
+
+  if (!HF_API_KEY) {
+    return NextResponse.json({ remark: generateTemplatePrincipalRemark(overall_percentage, grade), cached: false, source: 'template' })
+  }
+
+  const prompt = buildPrincipalPrompt({ overall_percentage, grade, strongest_subject, weakest_subject, title })
+
+  try {
+    const hfRes = await fetch(
+      `https://api-inference.huggingface.co/models/${HF_MODEL}`,
+      {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${HF_API_KEY}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          inputs: prompt,
+          parameters: { max_new_tokens: 90, temperature: 0.7, return_full_text: false },
+        }),
+        signal: AbortSignal.timeout(8000),
+      }
+    )
+
+    if (!hfRes.ok) {
+      return NextResponse.json({ remark: generateTemplatePrincipalRemark(overall_percentage, grade), cached: false, source: 'template_fallback' })
+    }
+
+    const hfData = await hfRes.json()
+    const raw: string = hfData?.[0]?.generated_text ?? ''
+    const remark = cleanRemark(raw) || generateTemplatePrincipalRemark(overall_percentage, grade)
+
+    return NextResponse.json({ remark, cached: false, source: 'ai' })
+  } catch {
+    return NextResponse.json({ remark: generateTemplatePrincipalRemark(overall_percentage, grade), cached: false, source: 'template_error' })
+  }
+}
+
+function buildPrincipalPrompt({
+  overall_percentage, grade, strongest_subject, weakest_subject, title,
+}: {
+  overall_percentage: number
+  grade: string
+  strongest_subject?: string
+  weakest_subject?: string
+  title: string
+}) {
+  return `<s>[INST] Write a short, formal ${title.toLowerCase()}'s remark (2 sentences max) for a student's overall term performance on a school report card. Overall score: ${overall_percentage.toFixed(0)}% (Grade ${grade}).${strongest_subject ? ` Strongest subject: ${strongest_subject}.` : ''}${weakest_subject ? ` Weakest subject: ${weakest_subject}.` : ''} Be encouraging but authoritative, appropriate for a Nigerian school report card, addressed generally without using the student's name. Just write the comment directly. [/INST]`
+}
+
+function cleanRemark(raw: string): string {
+  return raw.replace(/\[INST\].*?\[\/INST\]/gs, '').replace(/^["'\s]+|["'\s]+$/g, '').replace(/\n+/g, ' ').slice(0, 300).trim()
+}
+
+function generateTemplatePrincipalRemark(percentage: number, grade: string): string {
+  if (percentage >= 85) return `An excellent overall result this term. This standard of academic performance is highly commendable.`
+  if (percentage >= 70) return `A very good overall performance this term. Continued diligence will lead to even greater success.`
+  if (percentage >= 60) return `A satisfactory overall performance this term. Consistent effort across all subjects is encouraged.`
+  if (percentage >= 50) return `An average overall performance this term. Greater commitment to studies is advised for improved results.`
+  return `This term's overall performance requires significant improvement. Closer attention and additional support are strongly recommended.`
+}

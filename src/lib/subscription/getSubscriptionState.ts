@@ -24,9 +24,12 @@ export async function getSubscriptionState(
   if (profile?.organization_id) {
     const { data: org } = await supabase
       .from('organizations')
-      .select('subscription_status, subscription_plan, grace_period_ends_at, subscription_expires_at')
+      .select('type, subscription_status, subscription_plan, grace_period_ends_at, subscription_expires_at')
       .eq('id', profile.organization_id)
       .single()
+    if (org?.type === 'school') {
+      return computeState('active', org.subscription_plan, null, null)
+    }
     return computeState(org?.subscription_status, org?.subscription_plan, org?.grace_period_ends_at, org?.subscription_expires_at)
   }
 

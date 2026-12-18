@@ -17,7 +17,9 @@ interface PolarOrderPaidPayload {
   type: string;
   data: {
     id: string;
-    amount: number;
+    amount?: number;
+    net_amount?: number;
+    subtotal_amount?: number;
     currency: string;
     checkout_id?: string;
     product_id?: string;
@@ -52,10 +54,8 @@ function verifyPolarSignature(
   }
 
   const signedContent = `${headers.id}.${headers.timestamp}.${rawBody}`;
-  const secretBytes = Buffer.from(secret.replace(/^whsec_/, ""), "base64");
-  const expectedSignature = createHmac("sha256", secretBytes)
-    .update(signedContent)
-    .digest("base64");
+  const keyCandidates: Buffer[] = [Buffer.from(secret, "utf8")];
+  if (secret.startsWith("whsec_")) keyCandidates.push(Buffer.from(secret.slice(6), "base64"));
 
   // Polar sends space-separated signatures, each prefixed with "v1,"
   const candidates = headers.signature
@@ -63,14 +63,16 @@ function verifyPolarSignature(
     .map((s) => s.replace(/^v1,/, ""))
     .filter(Boolean);
 
-  const expectedBuf = Buffer.from(expectedSignature);
-  for (const candidate of candidates) {
-    const candidateBuf = Buffer.from(candidate);
-    if (
-      candidateBuf.length === expectedBuf.length &&
-      timingSafeEqual(candidateBuf, expectedBuf)
-    ) {
-      return { ok: true };
+  for (const key of keyCandidates) {
+    const expectedBuf = Buffer.from(createHmac("sha256", key).update(signedContent).digest("base64"));
+    for (const candidate of candidates) {
+      const candidateBuf = Buffer.from(candidate);
+      if (
+        candidateBuf.length === expectedBuf.length &&
+        timingSafeEqual(candidateBuf, expectedBuf)
+      ) {
+        return { ok: true };
+      }
     }
   }
 
@@ -111,13 +113,17 @@ export async function POST(request: NextRequest) {
     if (event.type === "order.paid") {
       const order = event.data;
       const webhookId = request.headers.get("webhook-id") ?? order.id;
+      const cents = Number(order.net_amount ?? order.subtotal_amount ?? order.amount);
+      if (!Number.isFinite(cents)) {
+        throw new Error("Polar order has no usable amount");
+      }
 
       const result = await applyWebhookPayment({
         gateway: "polar",
         eventId: webhookId,
         eventType: "order.paid",
         gatewayReference: order.id,
-        amount: order.amount / 100,
+        amount: cents / 100,
         currency: order.currency.toUpperCase(),
         payload: {
           ...event.data,

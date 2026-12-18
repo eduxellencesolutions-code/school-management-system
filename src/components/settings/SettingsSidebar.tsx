@@ -5,8 +5,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import {
   User, Building, Users, BookOpen, FileText,
-  CreditCard, LogOut, Bell, Shield, MessageSquare, Calendar, Globe, Palette
-} from 'lucide-react'
+  CreditCard, Wallet, LogOut, Bell, Shield, MessageSquare, Calendar, Globe, Palette, Newspaper, UserPlus } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 
 interface Props {
@@ -33,7 +32,9 @@ export default function SettingsSidebar({ isInstitution, isAdmin }: Props) {
       { key: 'institution', href: '/settings/institution', icon: Building },
       { key: 'domains', href: '/settings/domains', icon: Globe },
       { key: 'branding', href: '/settings/branding', icon: Palette },
+      { key: 'website', href: '/settings/website', icon: Newspaper },
       { key: 'teachers', href: '/settings/teachers', icon: Users },
+      { key: 'staffInvitations', href: '/settings/staff-invitations', icon: UserPlus },
       { key: 'remarks', href: '/settings/remarks', icon: MessageSquare },
     )
   }
@@ -44,6 +45,7 @@ export default function SettingsSidebar({ isInstitution, isAdmin }: Props) {
     { key: 'academic', href: '/settings/academic', icon: Calendar },
     { key: 'tertiaryGrading', href: '/settings/tertiary-grading', icon: Calendar },
     { key: 'billing', href: '/settings#billing', icon: CreditCard },
+    { key: 'wallet', href: '/settings/wallet', icon: Wallet },
   )
 
   const handleLogout = async () => {

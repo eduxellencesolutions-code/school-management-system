@@ -2,6 +2,7 @@ import { createServerClient } from '@supabase/ssr'
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { NAV_ITEMS } from '@/lib/auth/navConfig'
+import { getCustomDomainFallback, isCustomDomainHost } from '@/lib/domains/fallback'
 
 export async function middleware(request: NextRequest) {
   const hostname = request.headers.get('host') || ''
@@ -21,8 +22,29 @@ export async function middleware(request: NextRequest) {
     request.headers.get('purpose') === 'prefetch' ||
     request.headers.get('sec-purpose')?.includes('prefetch')
 
+  // School website: on a school hostname (not a platform host), "/" serves that school's public site.
+  const isPlatformHostName =
+    host === 'localhost' || host === 'eduxellence.org' || host === 'www.eduxellence.org' ||
+    host === 'results.eduxellence.org' || host === 'admin.eduxellence.org' ||
+    host.endsWith('.vercel.app') || host.endsWith('.localhost')
+  if (pathname === '/' && !isPlatformHostName) {
+    const siteUrl = request.nextUrl.clone()
+    siteUrl.pathname = '/site'
+    return NextResponse.rewrite(siteUrl)
+  }
   if (isPrefetch) {
     return response
+  }
+
+  if (!isAdminHost && !pathname.startsWith('/_next') && !pathname.startsWith('/api') && isCustomDomainHost(host)) {
+    const fallbackHost = await getCustomDomainFallback(host)
+    if (fallbackHost) {
+      const url = request.nextUrl.clone()
+      url.protocol = 'https:'
+      url.host = fallbackHost
+      url.port = ''
+      return NextResponse.redirect(url, 307)
+    }
   }
 
   if (
@@ -38,6 +60,9 @@ export async function middleware(request: NextRequest) {
     pathname.startsWith('/founding-institutions') ||
     pathname.startsWith('/pricing') ||
     pathname.startsWith('/verify') ||
+    pathname.startsWith('/o/') ||
+    pathname.startsWith('/staff/activate') ||
+    pathname.startsWith('/site/') ||
     pathname === '/' ||
     pathname.includes('.')
   ) {
@@ -68,6 +93,10 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL('/login', request.url))
   }
   const userId = claimsData.claims.sub
+
+  if (pathname === '/settings/billing/upgrade' || pathname.startsWith('/settings/billing/upgrade/')) {
+    return response
+  }
 
   if (isAdminHost) {
     const { data: isSuperAdmin } = await supabase.rpc('is_super_admin')
@@ -127,6 +156,6 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$|parent|access|api/parent|api/parents|login|signup|auth/set-password|api/auth|founding-institutions|pricing|verify).*)',
+    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$|parent|access|api/parent|api/parents|login|signup|auth/set-password|api/auth|founding-institutions|pricing|verify|o/).*)',
   ],
 }

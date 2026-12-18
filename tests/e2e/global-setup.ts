@@ -49,6 +49,7 @@ async function globalSetup() {
       email: p.email,
       password,
       email_confirm: true,
+      app_metadata: { edux_org_id: p.orgId },
       user_metadata: { role: 'teacher', organization_id: p.orgId },
     })
     if (error) throw new Error(`Failed to create ${p.key}: ${error.message}`)
@@ -70,9 +71,18 @@ async function globalSetup() {
 
   // Staff are org admins. Students and parents have NO row in public.users
   // in the real system, so remove the row the signup trigger created.
-  const { error: roleErr } = await admin
-    .from('users').update({ role: 'admin' }).in('id', [ids.staffA, ids.staffB])
-  if (roleErr) throw new Error(`Failed to promote staff: ${roleErr.message}`)
+  const { error: roleErrA } = await admin
+    .from('users').upsert({ id: ids.staffA, email: 'e2e-staff-a@eduxellence.invalid', name: 'E2E Staff A', role: 'admin', organization_id: orgs.orgA }, { onConflict: 'id' })
+  const { error: roleErrB } = await admin
+    .from('users').upsert({ id: ids.staffB, email: 'e2e-staff-b@eduxellence.invalid', name: 'E2E Staff B', role: 'admin', organization_id: orgs.orgB }, { onConflict: 'id' })
+  if (roleErrA || roleErrB) throw new Error(`Failed to promote staff: ${(roleErrA ?? roleErrB)!.message}`)
+
+  const { data: staffRows } = await admin.from('users').select('id, organization_id, role').in('id', [ids.staffA, ids.staffB])
+if ((staffRows ?? []).length !== 2 || (staffRows ?? []).some((r: any) => !r.organization_id || r.role !== 'admin')) {
+  throw new Error('Staff rows missing or without a school after setup: ' + JSON.stringify(staffRows))
+}
+  const { data: liveAfter } = await admin.rpc('e2e_count_live_signup_notifications', { p_ids: idList })
+  if ((liveAfter ?? 0) > 0) throw new Error('Live signup notification(s) queued after promoting staff. Stopping.')
 
   const { error: delErr } = await admin
     .from('users').delete().in('id', [ids.student, ids.parent])

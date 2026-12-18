@@ -1,8 +1,9 @@
-// FILE: src/app/(dashboard)/training/programmes/page.tsx
 import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
+import { getTranslations } from 'next-intl/server'
 
 export default async function TrainingProgrammesPage() {
+  const t = await getTranslations('tl')
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   const { data: profile } = await supabase.from('users').select('organization_id').eq('id', user!.id).single()
@@ -17,16 +18,16 @@ export default async function TrainingProgrammesPage() {
     <div>
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="page-title mb-1">Training Programmes</h1>
-          <p className="page-subtitle">The courses your centre offers — e.g. Data Analysis, Digital Marketing, Computer Training.</p>
+          <h1 className="page-title mb-1">{t('progTitle')}</h1>
+          <p className="page-subtitle">{t('progSub')}</p>
         </div>
-        <Link href="/training/programmes/new" className="btn-primary btn">Add Programme</Link>
+        <Link href="/training/programmes/new" className="btn-primary btn">{t('progAdd')}</Link>
       </div>
 
       {!programmes || programmes.length === 0 ? (
         <div className="card p-10 text-center">
-          <p className="text-sm text-ink-muted mb-1">No training programmes yet.</p>
-          <p className="text-xs text-ink-faint">Add your first programme to start building out modules and batches.</p>
+          <p className="text-sm text-ink-muted mb-1">{t('progNone')}</p>
+          <p className="text-xs text-ink-faint">{t('progNoneSub')}</p>
         </div>
       ) : (
         <div className="card divide-y divide-surface-200">
@@ -36,14 +37,14 @@ export default async function TrainingProgrammesPage() {
                 <div className="flex items-center gap-2">
                   <p className="font-medium text-ink">{p.name}</p>
                   {p.code && <span className="badge badge-gray font-mono text-[10px]">{p.code}</span>}
-                  {!p.is_active && <span className="badge badge-gray text-[10px]">Inactive</span>}
+                  {!p.is_active && <span className="badge badge-gray text-[10px]">{t('inactive')}</span>}
                 </div>
                 {p.description && <p className="text-xs text-ink-muted mt-0.5">{p.description}</p>}
                 {p.duration && <p className="text-xs text-ink-faint mt-0.5">{p.duration}</p>}
               </div>
               <div className="flex gap-3">
-                <Link href={`/training/modules?programme_id=${p.id}`} className="text-xs text-brand-500 hover:underline">View modules</Link>
-                <Link href={`/training/batches?programme_id=${p.id}`} className="text-xs text-brand-500 hover:underline">View batches</Link>
+                <Link href={`/training/modules?programme_id=${p.id}`} className="text-xs text-brand-500 hover:underline">{t('viewModules')}</Link>
+                <Link href={`/training/batches?programme_id=${p.id}`} className="text-xs text-brand-500 hover:underline">{t('viewBatches')}</Link>
               </div>
             </div>
           ))}

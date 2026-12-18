@@ -3,6 +3,7 @@
 
 import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { useTranslations } from 'next-intl'
 
 interface QueueItem {
   submission_id: string; subject_id: string; subject_name: string; subject_code: string | null
@@ -11,15 +12,15 @@ interface QueueItem {
   submitted_at: string; lecturer_name: string | null; action: 'review' | 'publish'
 }
 
-const statusLabel: Record<string, string> = {
-  lecturer_submitted: 'Awaiting department review',
-  pending_faculty: 'Awaiting faculty review',
-  pending_registry: 'Awaiting registry review',
-  pending_senate: 'Awaiting Senate approval',
-  senate_approved: 'Senate approved — ready to publish',
-}
-
 export default function ReviewQueuePage() {
+  const tw = useTranslations('workflow')
+  const statusLabel: Record<string, string> = {
+    lecturer_submitted: tw('lecturer_submitted'),
+    pending_faculty: tw('pending_faculty'),
+    pending_registry: tw('pending_registry'),
+    pending_senate: tw('pending_senate'),
+    senate_approved: tw('senate_approved'),
+  }
   const supabase = createClient()
   const [queue, setQueue] = useState<QueueItem[]>([])
   const [expanded, setExpanded] = useState<string | null>(null)

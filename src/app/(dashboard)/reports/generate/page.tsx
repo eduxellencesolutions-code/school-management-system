@@ -124,11 +124,13 @@ export default function GenerateReportPage() {
         const subjectIds = subjectsData.map(s => s.id)
         const learnerIds = learnersData?.map(l => l.id) || []
 
+        const termForStats = isInstitution ? currentTermId : selectedTermId
         let scoresData: { learner_id: string; subject_id: string; score: number }[] = []
-        if (learnerIds.length > 0 && subjectIds.length > 0) {
+        if (learnerIds.length > 0 && subjectIds.length > 0 && termForStats) {
           const { data } = await supabase.from('scores')
             .select('learner_id, subject_id, score')
             .in('learner_id', learnerIds).in('subject_id', subjectIds)
+            .eq('term_id', termForStats)
           scoresData = data || []
         }
 
@@ -153,7 +155,7 @@ export default function GenerateReportPage() {
     }
     fetchClassData()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedClass])
+  }, [selectedClass, selectedTermId, currentTermId])
 
   const missingTemplates = subjects.filter(s => !s.template_id)
 

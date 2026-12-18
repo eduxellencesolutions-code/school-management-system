@@ -1,15 +1,18 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
+import { getTranslations } from 'next-intl/server'
 import ParentDashboard from '@/components/parents/ParentDashboard'
 import ParentAnnouncements from '@/components/parents/ParentAnnouncements'
 import LogoutButton from '@/components/super-admin/LogoutButton'
 import NotificationBell from '@/components/notifications/NotificationBell'
+import LocaleSwitcher from '@/components/i18n/LocaleSwitcher'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 import { getPortalContext } from '@/lib/domains/portalContext'
 import { comparePortalToParentSession } from '@/lib/domains/parentPortalContext'
 import WrongPortalNotice from '@/components/domains/WrongPortalNotice'
 
 export default async function ParentDashboardPage() {
+  const t = await getTranslations('parentDash')
   const supabase = await createClient()
   const { user: authUser } = await getAuthenticatedUser(supabase)
   if (!authUser) redirect('/login')
@@ -40,10 +43,11 @@ export default async function ParentDashboardPage() {
       <div className="max-w-4xl mx-auto px-6 py-8">
         <div className="flex items-start justify-between mb-6">
           <div>
-            <h1 className="page-title">Welcome, {parentAccount.full_name}</h1>
-            <p className="page-subtitle">Here's how your children are doing this term.</p>
+            <h1 className="page-title">{t('welcome', { name: parentAccount.full_name })}</h1>
+            <p className="page-subtitle">{t('sub')}</p>
           </div>
           <div className="flex items-center gap-2">
+            <LocaleSwitcher />
             <NotificationBell />
             <LogoutButton redirectTo="/access" />
           </div>

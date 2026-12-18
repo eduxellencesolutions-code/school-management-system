@@ -1,9 +1,9 @@
-// FILE: src/app/(dashboard)/tertiary/students/[learnerId]/attempts/page.tsx
 'use client'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
+import { useTranslations } from 'next-intl'
 import toast from 'react-hot-toast'
 import { Loader2 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
@@ -20,6 +20,7 @@ function one<T>(v: T | T[] | null | undefined): T | null {
 }
 
 export default function StudentAttemptsPage() {
+  const t = useTranslations('att')
   const params = useParams<{ learnerId: string }>()
   const learnerId = params.learnerId
   const supabase = useMemo(() => createClient(), [])
@@ -32,6 +33,8 @@ export default function StudentAttemptsPage() {
   const [target, setTarget] = useState('')
   const [busy, setBusy] = useState(false)
   const [refresh, setRefresh] = useState(0)
+
+  const kindShort = (k: string) => (t.has(`kindShort.${k}`) ? t(`kindShort.${k}`) : k)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -46,13 +49,13 @@ export default function StudentAttemptsPage() {
         .filter(x => one(x.group)?.type === 'cohort')
         .map(x => {
           const g = one(x.group)
-          return { id: x.id, offering_kind: x.offering_kind, label: `${x.code ?? '—'} · ${x.name} — ${g?.name ?? ''}${one(g?.term)?.name ? ' · ' + one(g?.term)?.name : ''} [${x.offering_kind}]` }
+          return { id: x.id, offering_kind: x.offering_kind, label: `${x.code ?? '—'} · ${x.name} — ${g?.name ?? ''}${one(g?.term)?.name ? ' · ' + one(g?.term)?.name : ''} [${kindShort(x.offering_kind)}]` }
         }),
     )
     const lr = l.data as { first_name: string; last_name: string; admission_number: string } | null
     setName(lr ? `${lr.last_name} ${lr.first_name} (${lr.admission_number})` : '')
     setLoading(false)
-  }, [supabase, learnerId])
+  }, [supabase, learnerId, t])
 
   useEffect(() => { void load() }, [load])
 
@@ -63,43 +66,43 @@ export default function StudentAttemptsPage() {
     const { error } = await supabase.rpc('register_attempt', { p_learner_id: learnerId, p_subject_id: target, p_prior_registration_id: prior, p_kind: kind })
     setBusy(false)
     if (error) { toast.error(error.message); return }
-    toast.success('Attempt registered')
+    toast.success(t('registered'))
     setTarget('')
     setRefresh(n => n + 1)
     await load()
   }
 
-  if (loading) return <div className="p-6 text-sm text-ink-muted flex items-center gap-2"><Loader2 size={14} className="animate-spin" /> Loading…</div>
+  if (loading) return <div className="p-6 text-sm text-ink-muted flex items-center gap-2"><Loader2 size={14} className="animate-spin" /> {t('loading')}</div>
 
   return (
     <div className="max-w-3xl space-y-6">
       <div>
-        <Link href={`/tertiary/students/${learnerId}/results`} className="text-sm text-brand-600 hover:underline">← Results</Link>
-        <h1 className="page-title mt-2 mb-1">Attempts</h1>
+        <Link href={`/tertiary/students/${learnerId}/results`} className="text-sm text-brand-600 hover:underline">{t('back')}</Link>
+        <h1 className="page-title mt-2 mb-1">{t('title')}</h1>
         <p className="page-subtitle">{name}</p>
       </div>
 
       <div className="card">
-        <div className="card-header"><h2 className="font-semibold text-sm text-ink">Register a further attempt</h2></div>
+        <div className="card-header"><h2 className="font-semibold text-sm text-ink">{t('regTitle')}</h2></div>
         <div className="card-body space-y-3">
-          <p className="text-xs text-ink-muted">The earlier attempt needs a published result. A resit or reassessment is registered in an offering of that type; a repeat is registered in a later term. The system never registers a student on its own.</p>
-          <label className="block text-sm"><span className="text-ink-muted">Earlier attempt</span>
+          <p className="text-xs text-ink-muted">{t('help')}</p>
+          <label className="block text-sm"><span className="text-ink-muted">{t('earlier')}</span>
             <select className="input mt-1" value={prior} onChange={e => setPrior(e.target.value)}>
-              <option value="">Choose…</option>{regs.map(r => <option key={r.id} value={r.id}>{r.label}</option>)}
+              <option value="">{t('choose')}</option>{regs.map(r => <option key={r.id} value={r.id}>{r.label}</option>)}
             </select>
           </label>
-          <label className="block text-sm"><span className="text-ink-muted">Type of attempt</span>
+          <label className="block text-sm"><span className="text-ink-muted">{t('typeLbl')}</span>
             <select className="input mt-1" value={kind} onChange={e => { setKind(e.target.value as Kind); setTarget('') }}>
-              <option value="resit">Resit (same term)</option><option value="reassessment">Reassessment</option><option value="repeat">Repeat (later term)</option>
+              <option value="resit">{t('kind.resit')}</option><option value="reassessment">{t('kind.reassessment')}</option><option value="repeat">{t('kind.repeat')}</option>
             </select>
           </label>
-          <label className="block text-sm"><span className="text-ink-muted">Course offering</span>
+          <label className="block text-sm"><span className="text-ink-muted">{t('offering')}</span>
             <select className="input mt-1" value={target} onChange={e => setTarget(e.target.value)}>
-              <option value="">Choose…</option>{allowed.map(o => <option key={o.id} value={o.id}>{o.label}</option>)}
+              <option value="">{t('choose')}</option>{allowed.map(o => <option key={o.id} value={o.id}>{o.label}</option>)}
             </select>
           </label>
-          {allowed.length === 0 && <p className="text-xs text-amber-700">No linked {kind} offerings exist yet. Link one in the course catalogue first.</p>}
-          <button className="btn-primary btn btn-sm" disabled={busy || !prior || !target} onClick={() => void submit()}>{busy ? 'Saving…' : 'Register attempt'}</button>
+          {allowed.length === 0 && <p className="text-xs text-amber-700">{t('noOfferings', { kind: kindShort(kind) })}</p>}
+          <button className="btn-primary btn btn-sm" disabled={busy || !prior || !target} onClick={() => void submit()}>{busy ? t('saving') : t('register')}</button>
         </div>
       </div>
 

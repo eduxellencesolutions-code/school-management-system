@@ -1,6 +1,7 @@
 'use client'
 
 import { Document, Page, Text, View, StyleSheet, Image } from '@react-pdf/renderer'
+import { getReportLabels, type ReportLabels } from '@/lib/pdf/reportLabels'
 
 const gold = '#C8960C'
 const goldLight = '#F5E6B8'
@@ -154,6 +155,7 @@ interface Props {
   showSignatoryRemark?: boolean
   showSignatorySignature?: boolean
   isSolo?: boolean
+  labels?: ReportLabels
 }
 
 function gradeColor(grade: string): string {
@@ -167,11 +169,11 @@ function gradeColor(grade: string): string {
   }
 }
 
-function SafeSignature({ url, fallbackLabel }: { url?: string; fallbackLabel: string }) {
+function SafeSignature({ url, notSigned }: { url?: string; notSigned: string }) {
   if (!url) {
     return (
       <View style={styles.sigFallbackBox}>
-        <Text style={styles.sigFallback}>Not yet signed</Text>
+        <Text style={styles.sigFallback}>{notSigned}</Text>
       </View>
     )
   }
@@ -183,30 +185,14 @@ function SafeSignature({ url, fallbackLabel }: { url?: string; fallbackLabel: st
 }
 
 export function StudentReportCard({
-  student,
-  school,
-  results,
-  className,
-  termName,
-  sessionName,
-  attendance,
-  studentRemarks,
-  teacherName,
-  teacherSignature,
-  principalName,
-  principalTitle,
-  principalSignature,
-  showAttendance = false,
-  showComponents = true,
-  showClassStats = true,
-  reportId,
-  generatedDate,
-  showSchoolSeal = true,
-  showTeacherRemark = true,
-  showSignatoryRemark = true,
-  showSignatorySignature = true,
-  isSolo = false,
+  student, school, results, className, termName, sessionName, attendance, studentRemarks,
+  teacherName, teacherSignature, principalName, principalTitle, principalSignature,
+  showAttendance = false, showComponents = true, showClassStats = true,
+  reportId, generatedDate, showSchoolSeal = true, showTeacherRemark = true,
+  showSignatoryRemark = true, showSignatorySignature = true, isSolo = false,
+  labels,
 }: Props) {
+  const L = labels ?? getReportLabels('en')
   const compNames: string[] = []
   if (showComponents) {
     results.subjects.forEach(s => {
@@ -217,8 +203,10 @@ export function StudentReportCard({
   }
   const hasComponents = showComponents && compNames.length > 0
   const compCount = compNames.length
-
   const showPrincipalBlock = showSignatorySignature && !isSolo
+  const signatoryTitle = principalTitle || L.headTeacher
+  const remarkTitle = principalTitle || L.principalDefault
+  const dateStr = (generatedDate ? new Date(generatedDate) : new Date()).toLocaleDateString(L.dateLocale)
 
   return (
     <Document>
@@ -226,7 +214,6 @@ export function StudentReportCard({
         {showSchoolSeal && school.logo_url && (
           <Image src={school.logo_url} style={styles.sealBackground} />
         )}
-
         {student.passport_url && (
           <Image src={student.passport_url} style={styles.passport} />
         )}
@@ -238,59 +225,59 @@ export function StudentReportCard({
           {school.address && <Text style={styles.schoolAddress}>{school.address}</Text>}
         </View>
 
-        <Text style={styles.reportTitle}>ACADEMIC REPORT SHEET</Text>
+        <Text style={styles.reportTitle}>{L.reportTitle}</Text>
 
         <View style={styles.infoBox}>
           <View style={styles.infoItem}>
-            <Text style={styles.infoLabel}>Name</Text>
+            <Text style={styles.infoLabel}>{L.name}</Text>
             <Text style={styles.infoValueBold}>{student.last_name} {student.first_name}</Text>
           </View>
           {student.admission_number && (
             <View style={styles.infoItem}>
-              <Text style={styles.infoLabel}>Admission No.</Text>
+              <Text style={styles.infoLabel}>{L.admissionNo}</Text>
               <Text style={styles.infoValue}>{student.admission_number}</Text>
             </View>
           )}
           {student.gender && (
             <View style={styles.infoItem}>
-              <Text style={styles.infoLabel}>Gender</Text>
-              <Text style={styles.infoValue}>{student.gender === 'M' ? 'Male' : student.gender === 'F' ? 'Female' : 'Other'}</Text>
+              <Text style={styles.infoLabel}>{L.gender}</Text>
+              <Text style={styles.infoValue}>{student.gender === 'M' ? L.male : student.gender === 'F' ? L.female : L.other}</Text>
             </View>
           )}
           <View style={styles.infoItem}>
-            <Text style={styles.infoLabel}>Class</Text>
+            <Text style={styles.infoLabel}>{L.className}</Text>
             <Text style={styles.infoValue}>{className}</Text>
           </View>
           <View style={styles.infoItem}>
-            <Text style={styles.infoLabel}>Term / Session</Text>
+            <Text style={styles.infoLabel}>{L.termSession}</Text>
             <Text style={styles.infoValue}>{termName} · {sessionName}</Text>
           </View>
           <View style={styles.infoItem}>
-            <Text style={styles.infoLabel}>Position</Text>
+            <Text style={styles.infoLabel}>{L.position}</Text>
             <Text style={[styles.infoValue, { color: gold, fontFamily: 'Helvetica-Bold' }]}>
-              {results.position}{results.class_size ? ` of ${results.class_size}` : ''}
+              {results.class_size ? L.positionOf(results.position, results.class_size) : results.position}
             </Text>
           </View>
         </View>
 
         <View style={styles.table}>
           <View style={styles.tableHeader}>
-            <Text style={[styles.tableHeaderCellLeft, { width: hasComponents ? '22%' : '32%' }]}>Subject</Text>
+            <Text style={[styles.tableHeaderCellLeft, { width: hasComponents ? '22%' : '32%' }]}>{L.subject}</Text>
             {hasComponents ? (
               <>
-                {compNames.map(name => (
-                  <Text key={name} style={[styles.tableHeaderCell, { width: `${Math.floor(61 / compCount)}%` }]}>{name}</Text>
+                {compNames.map(n => (
+                  <Text key={n} style={[styles.tableHeaderCell, { width: `${Math.floor(61 / compCount)}%` }]}>{n}</Text>
                 ))}
-                <Text style={[styles.tableHeaderCell, { width: '11%' }]}>Total</Text>
+                <Text style={[styles.tableHeaderCell, { width: '11%' }]}>{L.total}</Text>
                 <Text style={[styles.tableHeaderCell, { width: '9%' }]}>%</Text>
-                <Text style={[styles.tableHeaderCell, { width: '7%' }]}>Grd</Text>
+                <Text style={[styles.tableHeaderCell, { width: '7%' }]}>{L.grd}</Text>
               </>
             ) : (
               <>
-                <Text style={[styles.tableHeaderCell, { width: '20%' }]}>Score</Text>
-                <Text style={[styles.tableHeaderCell, { width: '20%' }]}>Max</Text>
+                <Text style={[styles.tableHeaderCell, { width: '20%' }]}>{L.score}</Text>
+                <Text style={[styles.tableHeaderCell, { width: '20%' }]}>{L.max}</Text>
                 <Text style={[styles.tableHeaderCell, { width: '15%' }]}>%</Text>
-                <Text style={[styles.tableHeaderCell, { width: '11%' }]}>Grd</Text>
+                <Text style={[styles.tableHeaderCell, { width: '11%' }]}>{L.grd}</Text>
               </>
             )}
           </View>
@@ -300,10 +287,10 @@ export function StudentReportCard({
               <Text style={[styles.cellSubject, { width: hasComponents ? '22%' : '32%' }]}>{subject.subject_name}</Text>
               {hasComponents ? (
                 <>
-                  {compNames.map(name => {
-                    const comp = subject.components.find(c => c.name === name)
+                  {compNames.map(n => {
+                    const comp = subject.components.find(c => c.name === n)
                     return (
-                      <Text key={name} style={[styles.cell, { width: `${Math.floor(61 / compCount)}%` }]}>
+                      <Text key={n} style={[styles.cell, { width: `${Math.floor(61 / compCount)}%` }]}>
                         {comp && comp.score !== null && comp.score !== undefined ? comp.score : '—'}
                       </Text>
                     )
@@ -327,19 +314,19 @@ export function StudentReportCard({
         <View style={styles.summary}>
           <View style={styles.summaryItem}>
             <Text style={styles.summaryValue}>{results.grand_total}</Text>
-            <Text style={styles.summaryLabel}>Grand Total</Text>
+            <Text style={styles.summaryLabel}>{L.grandTotal}</Text>
           </View>
           <View style={styles.summaryItem}>
             <Text style={styles.summaryValue}>{results.average.toFixed(1)}</Text>
-            <Text style={styles.summaryLabel}>Average</Text>
+            <Text style={styles.summaryLabel}>{L.average}</Text>
           </View>
           <View style={styles.summaryItem}>
             <Text style={[styles.summaryValue, { color: gradeColor(results.grade) }]}>{results.grade}</Text>
-            <Text style={styles.summaryLabel}>Grade</Text>
+            <Text style={styles.summaryLabel}>{L.grade}</Text>
           </View>
           <View style={styles.summaryItem}>
             <Text style={styles.summaryValue}>{results.position}</Text>
-            <Text style={styles.summaryLabel}>Position</Text>
+            <Text style={styles.summaryLabel}>{L.position}</Text>
           </View>
         </View>
 
@@ -347,11 +334,11 @@ export function StudentReportCard({
           <View style={styles.classStats}>
             <View style={styles.classStatsItem}>
               <Text style={styles.classStatsValue}>{results.class_size ?? '—'}</Text>
-              <Text style={styles.classStatsLabel}>Class Size</Text>
+              <Text style={styles.classStatsLabel}>{L.classSize}</Text>
             </View>
             <View style={styles.classStatsItem}>
               <Text style={styles.classStatsValue}>{results.class_average.toFixed(1)}</Text>
-              <Text style={styles.classStatsLabel}>Class Avg. Total</Text>
+              <Text style={styles.classStatsLabel}>{L.classAvgTotal}</Text>
             </View>
           </View>
         )}
@@ -360,80 +347,72 @@ export function StudentReportCard({
           <View style={styles.attendance}>
             <View style={styles.attendanceItem}>
               <Text style={[styles.attendanceValue, { color: '#166534' }]}>{attendance.present}</Text>
-              <Text style={styles.attendanceLabel}>Present</Text>
+              <Text style={styles.attendanceLabel}>{L.present}</Text>
             </View>
             <View style={styles.attendanceItem}>
               <Text style={[styles.attendanceValue, { color: '#991B1B' }]}>{attendance.absent}</Text>
-              <Text style={styles.attendanceLabel}>Absent</Text>
+              <Text style={styles.attendanceLabel}>{L.absent}</Text>
             </View>
             <View style={styles.attendanceItem}>
               <Text style={styles.attendanceValue}>{attendance.total}</Text>
-              <Text style={styles.attendanceLabel}>Total Days</Text>
+              <Text style={styles.attendanceLabel}>{L.totalDays}</Text>
             </View>
             <View style={styles.attendanceItem}>
               <Text style={[styles.attendanceValue, { color: gold }]}>
                 {attendance.total > 0 ? ((attendance.present / attendance.total) * 100).toFixed(0) : '0'}%
               </Text>
-              <Text style={styles.attendanceLabel}>Attendance %</Text>
+              <Text style={styles.attendanceLabel}>{L.attendancePct}</Text>
             </View>
           </View>
         )}
 
         {showTeacherRemark && studentRemarks?.teacher_remark && (
           <View style={styles.remarks}>
-            <Text style={styles.remarksLabel}>CLASS TEACHER'S REMARK</Text>
+            <Text style={styles.remarksLabel}>{L.teacherRemark}</Text>
             <Text style={styles.remarksText}>{studentRemarks.teacher_remark}</Text>
           </View>
         )}
 
         {showSignatoryRemark && studentRemarks?.principal_remark && (
           <View style={[styles.remarks, { marginTop: showTeacherRemark && studentRemarks?.teacher_remark ? 6 : 0 }]}>
-            <Text style={styles.remarksLabel}>
-              {(principalTitle || 'PRINCIPAL').toUpperCase()}'S REMARK
-            </Text>
+            <Text style={styles.remarksLabel}>{L.signatoryRemark(remarkTitle)}</Text>
             <Text style={styles.remarksText}>{studentRemarks.principal_remark}</Text>
           </View>
         )}
 
-        {/* ✅ Footer: Solo = Class Teacher centered | Institution = Class Teacher (Left) + Head Teacher (Right) - NO DATE */}
         {isSolo ? (
           <View style={styles.footer}>
             <View style={styles.sigBlockCentered}>
-              <Text style={styles.sigLabel}>Class Teacher's Signature</Text>
-              <SafeSignature url={teacherSignature} fallbackLabel="Signature" />
+              <Text style={styles.sigLabel}>{L.classTeacherSig}</Text>
+              <SafeSignature url={teacherSignature} notSigned={L.notSigned} />
               <View style={styles.sigLine} />
-              <Text style={styles.sigName}>{teacherName || '—'}</Text>
-              <Text style={styles.sigTitle}>Class Teacher</Text>
+              <Text style={styles.sigTitle}>{L.classTeacher}</Text>
             </View>
           </View>
         ) : (
           <View style={styles.footerInstitution}>
-            {/* Class Teacher - Left */}
             <View style={styles.sigBlock}>
-              <Text style={styles.sigLabel}>Class Teacher's Signature</Text>
-              <SafeSignature url={teacherSignature} fallbackLabel="Signature" />
+              <Text style={styles.sigLabel}>{L.classTeacherSig}</Text>
+              <SafeSignature url={teacherSignature} notSigned={L.notSigned} />
               <View style={styles.sigLine} />
               <Text style={styles.sigName}>{teacherName || '—'}</Text>
-              <Text style={styles.sigTitle}>Class Teacher</Text>
+              <Text style={styles.sigTitle}>{L.classTeacher}</Text>
             </View>
 
-            {/* Head Teacher / Principal - Right (Far Right) */}
             {showPrincipalBlock && (
               <View style={styles.sigBlock}>
-                <Text style={styles.sigLabel}>{principalTitle || 'Head Teacher'}'s Signature</Text>
-                <SafeSignature url={principalSignature} fallbackLabel="Signature" />
+                <Text style={styles.sigLabel}>{L.signatorySig(signatoryTitle)}</Text>
+                <SafeSignature url={principalSignature} notSigned={L.notSigned} />
                 <View style={styles.sigLine} />
                 <Text style={styles.sigName}>{principalName || principalTitle || '—'}</Text>
-                <Text style={styles.sigTitle}>{principalTitle || 'Head Teacher'}</Text>
+                <Text style={styles.sigTitle}>{signatoryTitle}</Text>
               </View>
             )}
           </View>
         )}
 
         <View style={styles.metaFooter}>
-          <Text style={styles.metaFooterText}>
-            {reportId ? `Report ID: ${reportId} · ` : ''}Generated {(generatedDate ? new Date(generatedDate) : new Date()).toLocaleDateString('en-NG')}
-          </Text>
+          <Text style={styles.metaFooterText}>{L.generatedLine(reportId, dateStr)}</Text>
         </View>
       </Page>
     </Document>

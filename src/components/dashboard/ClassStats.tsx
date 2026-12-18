@@ -1,4 +1,5 @@
 'use client'
+import { getCurrentTermIdClient } from '@/lib/academic/currentTermClient'
 
 import { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
@@ -31,9 +32,13 @@ export default function ClassStats({ groupId, totalStudents }: Props) {
 
       if (!learners?.length) { setLoading(false); return }
 
+      const termId = await getCurrentTermIdClient(supabase)
+      if (!termId) { setLoading(false); return }
+
       const { data: scores } = await supabase
         .from('scores')
         .select('score, learner_id, subject:subjects(name, group_id)')
+        .eq('term_id', termId)
         .in('learner_id', learners.map(l => l.id))
 
       if (!scores?.length) { setLoading(false); return }

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { updateMySignature } from '@/app/(dashboard)/settings/profile/actions'
 import toast from 'react-hot-toast'
@@ -12,6 +13,7 @@ interface Props {
 }
 
 export default function MySignatureUpload({ currentSignatureUrl }: Props) {
+  const t = useTranslations('sig')
   const supabase = createClient()
   const [uploading, setUploading] = useState(false)
   const [preview, setPreview] = useState<string | null>(currentSignatureUrl ?? null)
@@ -20,13 +22,13 @@ export default function MySignatureUpload({ currentSignatureUrl }: Props) {
     // Validate file type
     const validTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/gif', 'image/svg+xml', 'image/webp']
     if (!validTypes.includes(file.type)) {
-      toast.error('Please upload a valid image file (PNG, JPG, JPEG, GIF, SVG, or WEBP)')
+      toast.error(t('invalidType'))
       return
     }
 
     // Validate file size (max 2MB)
     if (file.size > 2 * 1024 * 1024) {
-      toast.error('Signature image must be less than 2MB')
+      toast.error(t('tooBig'))
       return
     }
 
@@ -62,10 +64,10 @@ export default function MySignatureUpload({ currentSignatureUrl }: Props) {
         .createSignedUrl(path, 3600)
       setPreview(signed?.signedUrl ?? null)
       
-      toast.success('Signature updated — it will now appear on report cards for your classes')
+      toast.success(t('updated'))
     } catch (error) {
-      console.error('Upload error:', error)
-      toast.error(error instanceof Error ? error.message : 'Failed to upload signature')
+      console.error(error)
+      toast.error(t('uploadFail'))
     } finally {
       setUploading(false)
     }
@@ -80,10 +82,10 @@ export default function MySignatureUpload({ currentSignatureUrl }: Props) {
       await updateMySignature('')
       
       setPreview(null)
-      toast.success('Signature removed')
+      toast.success(t('removed'))
     } catch (error) {
       console.error('Remove error:', error)
-      toast.error('Failed to remove signature')
+      toast.error(t('removeFail'))
     } finally {
       setUploading(false)
     }
@@ -106,11 +108,11 @@ export default function MySignatureUpload({ currentSignatureUrl }: Props) {
           {preview ? (
             <img 
               src={preview} 
-              alt="Your signature" 
+              alt={t('alt')} 
               className="w-full h-full object-contain p-1" 
             />
           ) : (
-            <span className="text-xs text-ink-faint">No signature uploaded</span>
+            <span className="text-xs text-ink-faint">{t('none')}</span>
           )}
         </div>
 
@@ -121,7 +123,7 @@ export default function MySignatureUpload({ currentSignatureUrl }: Props) {
           ) : (
             <Upload size={14} />
           )}
-          {uploading ? 'Uploading…' : 'Upload signature'}
+          {uploading ? t('uploading') : t('upload')}
           <input
             type="file"
             accept="image/png,image/jpeg,image/jpg,image/gif,image/svg+xml,image/webp"
@@ -139,15 +141,14 @@ export default function MySignatureUpload({ currentSignatureUrl }: Props) {
             className="btn-secondary btn-sm btn text-red-600 hover:bg-red-50 border-red-200 disabled:opacity-50"
           >
             <X size={14} />
-            Remove
+            {t('remove')}
           </button>
         )}
       </div>
 
       {/* Help Text */}
       <p className="text-xs text-ink-muted">
-        Upload a clear image of your signature (PNG, JPG, JPEG, GIF, SVG, or WEBP, max 2MB). 
-        The signature will appear on report cards for classes you teach.
+        {t('help')}
       </p>
     </div>
   )

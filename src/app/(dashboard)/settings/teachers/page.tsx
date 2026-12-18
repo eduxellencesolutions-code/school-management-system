@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
+import { getTranslations } from 'next-intl/server'
 import { UserPlus } from 'lucide-react'
 import TeacherManager from '@/components/settings/TeacherManager'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
@@ -58,7 +59,7 @@ export default async function TeachersPage() {
   }
 
   console.log('👨‍🏫 Teachers found:', teachers?.length || 0)
-  console.log('👨‍🏫 Teacher names:', teachers?.map(t => t.name) || [])
+  console.log('👨‍🏫 Teacher names:', teachers?.map(tc => tc.name) || [])
 
   // ✅ If no teachers, try to fetch all users to debug
   if (!teachers || teachers.length === 0) {
@@ -154,17 +155,19 @@ export default async function TeachersPage() {
   console.log('  - Classes count:', classes?.length || 0)
   console.log('  - Subjects count:', transformedSubjects.length)
 
+  const t = await getTranslations('teach')
+
   return (
     <div className="flex flex-col gap-6 max-w-6xl">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="page-title">Teacher Management</h1>
+          <h1 className="page-title">{t('title')}</h1>
           <p className="page-subtitle">
-            Manage teachers, assign them to classes and subjects. Teachers will only see what they're assigned to.
+            {t('sub')}
           </p>
         </div>
         <Link href="/settings/teachers/new" className="btn-primary btn shrink-0">
-          <UserPlus size={14} /> Add Teacher
+          <UserPlus size={14} /> {t('add')}
         </Link>
       </div>
 

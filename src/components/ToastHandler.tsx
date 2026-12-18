@@ -2,31 +2,20 @@
 
 import { useSearchParams } from 'next/navigation'
 import { useEffect } from 'react'
+import { useTranslations } from 'next-intl'
 import toast from 'react-hot-toast'
 
 export default function ToastHandler() {
+  const t = useTranslations('toastH')
   const searchParams = useSearchParams()
 
   useEffect(() => {
     const success = searchParams.get('success')
     const error = searchParams.get('error')
-    
-    if (success === 'restored') {
-      toast.success('✅ Report restored successfully')
-    } else if (success === 'emptied') {
-      toast.success('🗑️ Trash emptied successfully')
-    }
-    
-    if (error === 'unauthorized') {
-      toast.error('🔒 You do not have permission to perform this action')
-    } else if (error === 'not_found') {
-      toast.error('📄 Report not found')
-    } else if (error === 'failed') {
-      toast.error('❌ Operation failed. Please try again.')
-    } else if (error === 'missing_id') {
-      toast.error('⚠️ Report ID is required')
-    }
-  }, [searchParams])
+
+    if (success === 'restored' || success === 'emptied') toast.success(t(success))
+    if (error && ['unauthorized', 'not_found', 'failed', 'missing_id'].includes(error)) toast.error(t(error))
+  }, [searchParams, t])
 
   return null
 }

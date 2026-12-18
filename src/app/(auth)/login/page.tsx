@@ -137,6 +137,12 @@ export default function LoginPage() {
   return (
     <div className="card p-8 max-w-md mx-auto">
       <h2 className="text-lg font-semibold text-ink mb-1">{t('title')}</h2>
+      <p className="text-sm text-ink-muted mb-2">
+        {t('haveInviteCode')}{' '}
+        <Link href="/staff/activate" className="text-brand-500 hover:underline font-medium">
+          {t('activateStaff')}
+        </Link>
+      </p>
       <p className="text-sm text-ink-muted mb-6">
         {t('noAccount')}{' '}
         <Link href="/signup" className="text-brand-500 hover:underline font-medium">

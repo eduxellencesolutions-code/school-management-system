@@ -4,18 +4,12 @@ import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { isRedirectError } from 'next/dist/client/components/redirect-error'
-import { requireActiveSubscription } from '@/lib/subscription/checkAccess'
-import { checkPlanLimit } from '@/lib/subscription/checkPlanLimit'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 
 export async function deleteStudent(formData: FormData) {
   const supabase = await createClient()
   const { user } = await getAuthenticatedUser(supabase)
   if (!user) redirect('/login')
-
-  // ✅ Subscription gate — expired accounts cannot delete students
-  const { allowed, message } = await requireActiveSubscription(supabase, user.id)
-  if (!allowed) redirect(`/settings?tab=billing&error=${encodeURIComponent(message!)}`)
 
   const id = formData.get('id') as string
   if (!id) {
@@ -130,16 +124,6 @@ export async function createStudent(formData: FormData) {
   const { user } = await getAuthenticatedUser(supabase)
   if (!user) redirect('/login')
 
-  // ✅ Subscription gate — expired accounts cannot create students
-  const { allowed, message } = await requireActiveSubscription(supabase, user.id)
-  if (!allowed) redirect(`/settings?tab=billing&error=${encodeURIComponent(message!)}`)
-
-  // ✅ PLAN LIMIT GATE: Check maxStudents limit
-  const limitCheck = await checkPlanLimit(supabase, user.id, 'maxStudents')
-  if (!limitCheck.allowed) {
-    redirect(`/students/new?error=${encodeURIComponent(limitCheck.message!)}`)
-  }
-
   const { data: profile } = await supabase
     .from('users').select('organization_id').eq('id', user.id).single()
 
@@ -175,99 +159,4 @@ export async function createStudent(formData: FormData) {
 
   revalidatePath('/students')
   redirect(`/students?class=${groupId}&success=added`)
-}
-
-// ✅ UPDATED: Import multiple students with subscription guard
-export async function importStudents(formData: FormData) {
-  const supabase = await createClient()
-  const { user } = await getAuthenticatedUser(supabase)
-  if (!user) return { success: false, message: 'Not authenticated', imported: 0, failed: 0 }
-
-  // ✅ SUBSCRIPTION GATE: Check active subscription before importing students
-  const { allowed, message } = await requireActiveSubscription(supabase, user.id)
-  if (!allowed) return { success: false, message: message!, imported: 0, failed: 0 }
-
-  // ✅ PLAN LIMIT GATE: Check maxStudents limit before importing
-  const limitCheck = await checkPlanLimit(supabase, user.id, 'maxStudents')
-  if (!limitCheck.allowed) {
-    return { success: false, message: limitCheck.message!, imported: 0, failed: 0 }
-  }
-
-  const groupId = formData.get('group_id') as string
-  const rowsJson = formData.get('rows') as string
-  if (!groupId || !rowsJson) return { success: false, message: 'Missing data', imported: 0, failed: 0 }
-
-  let rows: any[]
-  try {
-    rows = JSON.parse(rowsJson)
-  } catch {
-    return { success: false, message: 'Invalid data format', imported: 0, failed: 0 }
-  }
-
-  if (rows.length === 0) return { success: false, message: 'No valid rows to import', imported: 0, failed: 0 }
-  if (rows.length > 500) return { success: false, message: 'Maximum 500 students per import', imported: 0, failed: 0 }
-
-  const { data: profile } = await supabase
-    .from('users').select('organization_id').eq('id', user.id).single()
-
-  // Confirm this class actually belongs to the requester
-  const { data: group } = await supabase
-    .from('groups').select('id, instructor_id, organization_id').eq('id', groupId).single()
-
-  if (!group) return { success: false, message: 'Class not found', imported: 0, failed: 0 }
-
-  if (profile?.organization_id) {
-    if (group.organization_id !== profile.organization_id) {
-      return { success: false, message: 'Class does not belong to your organization', imported: 0, failed: 0 }
-    }
-  } else if (group.instructor_id !== user.id) {
-    return { success: false, message: 'Class does not belong to you', imported: 0, failed: 0 }
-  }
-
-  // Get current student count to check if we can import all rows
-  const { count: currentStudentCount } = await supabase
-    .from('learners')
-    .select('*', { count: 'exact', head: true })
-    .eq('organization_id', profile?.organization_id ?? null)
-
-  // Re-check limit with current count + rows.length
-  const planConfig = await checkPlanLimit(supabase, user.id, 'maxStudents')
-  if (!planConfig.allowed) {
-    return { success: false, message: planConfig.message!, imported: 0, failed: 0 }
-  }
-
-  let success = 0
-  let failed = 0
-
-  const batches = []
-  for (let i = 0; i < rows.length; i += 50) batches.push(rows.slice(i, i + 50))
-
-  for (const batch of batches) {
-    const inserts = batch.map((r: any) => ({
-      organization_id: profile?.organization_id ?? null,
-      group_id: groupId,
-      first_name: r.first_name?.trim(),
-      last_name: r.last_name?.trim(),
-      other_names: r.other_names?.trim() || null,
-      admission_number: r.admission_number?.trim() || null,
-      gender: r.gender || null,
-      date_of_birth: r.date_of_birth || null,
-      guardian_name: r.guardian_name?.trim() || null,
-      guardian_phone: r.guardian_phone?.trim() || null,
-      email: r.email?.trim() || null,
-      enrollment_date: new Date().toISOString().split('T')[0],
-      is_active: true,
-    }))
-
-    const { data, error } = await supabase.from('learners').insert(inserts).select()
-    if (error) {
-      console.error('Batch import error:', error)
-      failed += batch.length
-    } else {
-      success += data?.length ?? batch.length
-    }
-  }
-
-  revalidatePath('/students')
-  return { success: true, imported: success, failed }
 }

@@ -1,3 +1,4 @@
+import { getTranslations } from 'next-intl/server'
 import { CheckCircle2, XCircle, ShieldCheck } from 'lucide-react'
 
 async function getVerification(code: string) {
@@ -8,19 +9,19 @@ async function getVerification(code: string) {
 }
 
 export default async function VerifyPage({ params }: { params: Promise<{ code: string }> }) {
+  const t = await getTranslations('verifyPage')
   const { code } = await params
   const data = await getVerification(code)
 
   return (
     <div className="min-h-screen bg-surface-50 flex items-center justify-center p-4">
       <div className="card p-6 max-w-sm w-full text-center">
-        <ShieldCheck size={32} className="text-brand-500 mx-auto mb-2" />
-        <h1 className="text-lg font-bold text-ink mb-4">Eduxellence Representative Verification</h1>
+        <h1 className="text-lg font-bold text-ink mb-4">{t('title')}</h1>
 
         {!data?.found ? (
           <div className="flex flex-col items-center gap-2 py-4">
             <XCircle size={40} className="text-red-500" />
-            <p className="text-sm text-ink-muted">No representative found with ID <span className="font-mono">{code}</span>.</p>
+            <p className="text-sm text-ink-muted">{t('notFound', { code })}</p>
           </div>
         ) : (
           <div className="text-left space-y-3">
@@ -31,20 +32,20 @@ export default async function VerifyPage({ params }: { params: Promise<{ code: s
                 <XCircle size={24} className="text-amber-500" />
               )}
               <span className="text-sm font-semibold">
-                {data.status === 'active' && data.photoApproved ? 'Verified Representative' : 'Unverified / Inactive'}
+                {data.status === 'active' && data.photoApproved ? t('verified') : t('unverified')}
               </span>
             </div>
             <dl className="grid grid-cols-2 gap-y-2 text-sm">
-              <dt className="text-ink-faint">Name</dt><dd className="text-ink font-medium">{data.fullName}</dd>
-              <dt className="text-ink-faint">Representative ID</dt><dd className="text-ink font-mono">{data.referralCode}</dd>
-              <dt className="text-ink-faint">Designation</dt><dd className="text-ink">{data.designation}</dd>
-              <dt className="text-ink-faint">Status</dt><dd className="text-ink capitalize">{data.status}</dd>
-              <dt className="text-ink-faint">Organization</dt><dd className="text-ink">{data.organization}</dd>
+              <dt className="text-ink-faint">{t('name')}</dt><dd className="text-ink font-medium">{data.fullName}</dd>
+              <dt className="text-ink-faint">{t('repId')}</dt><dd className="text-ink font-mono">{data.referralCode}</dd>
+              <dt className="text-ink-faint">{t('designation')}</dt><dd className="text-ink">{data.designation}</dd>
+              <dt className="text-ink-faint">{t('status')}</dt><dd className="text-ink capitalize">{data.status}</dd>
+              <dt className="text-ink-faint">{t('organization')}</dt><dd className="text-ink">{data.organization}</dd>
             </dl>
           </div>
         )}
 
-        <p className="text-xs text-ink-faint mt-4">This page confirms representative identity only. It does not disclose contact or financial information.</p>
+        <p className="text-xs text-ink-faint mt-4">{t('disclaimer')}</p>
       </div>
     </div>
   )

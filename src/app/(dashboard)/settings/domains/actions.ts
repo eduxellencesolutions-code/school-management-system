@@ -17,7 +17,7 @@ export async function addDomain(formData: FormData) {
   const domainType = String(formData.get('domain_type') ?? '')
 
   if (!hostname || (domainType !== 'eduxellence_subdomain' && domainType !== 'custom_domain')) {
-    redirect(encodeParam('error', 'Please provide a valid hostname and domain type.'))
+    redirect(encodeParam('error', 'invalid_input'))
   }
 
   const { error } = await supabase.rpc('add_organization_domain', {
@@ -29,7 +29,7 @@ export async function addDomain(formData: FormData) {
     redirect(encodeParam('error', error.message))
   }
 
-  redirect(encodeParam('success', `${hostname} added. Follow the verification instructions below.`))
+  redirect(encodeParam('success', 'domain_added'))
 }
 
 export async function activateDomain(formData: FormData) {
@@ -41,7 +41,7 @@ export async function activateDomain(formData: FormData) {
   })
 
   if (error) redirect(encodeParam('error', error.message))
-  redirect(encodeParam('success', 'Domain activated.'))
+  redirect(encodeParam('success', 'activated'))
 }
 
 export async function deactivateDomain(formData: FormData) {
@@ -53,7 +53,7 @@ export async function deactivateDomain(formData: FormData) {
   })
 
   if (error) redirect(encodeParam('error', error.message))
-  redirect(encodeParam('success', 'Domain deactivated.'))
+  redirect(encodeParam('success', 'deactivated'))
 }
 
 export async function setPrimaryDomain(formData: FormData) {
@@ -65,7 +65,7 @@ export async function setPrimaryDomain(formData: FormData) {
   })
 
   if (error) redirect(encodeParam('error', error.message))
-  redirect(encodeParam('success', 'Primary domain updated.'))
+  redirect(encodeParam('success', 'primary_set'))
 }
 
 export async function deleteDomain(formData: FormData) {
@@ -80,5 +80,5 @@ export async function deleteDomain(formData: FormData) {
     redirect(encodeParam('error', error.message))
   }
 
-  redirect(encodeParam('success', 'Domain removed.'))
+  redirect(encodeParam('success', 'removed'))
 }

@@ -45,7 +45,7 @@ export default function UniversityImportPage() {
     const collected: { file_row: number; message: string }[] = []
     for (let i = 0; i < rows.length; i += CHUNK) {
       const { data, error: e } = await supabase.rpc('stage_admission_import_rows', { p_batch_id: id, p_rows: rows.slice(i, i + CHUNK) })
-      if (e) { toast.error(`Rows ${i + 1}-${Math.min(i + CHUNK, rows.length)}: ${e.message}`); setPhase('parsed'); return }
+      if (e) { toast.error(t('rowsRange', { from: i + 1, to: Math.min(i + CHUNK, rows.length), message: e.message })); setPhase('parsed'); return }
       if (collected.length < 20) collected.push(...((data as any).sample_errors ?? []))
       setProgress(Math.min(100, Math.round(((i + CHUNK) / rows.length) * 100)))
     }
@@ -75,7 +75,7 @@ export default function UniversityImportPage() {
       const r = data as { imported: number; failed: number; remaining_ready: number }
       await refresh(batchId)
       if (r.remaining_ready === 0) break
-      if (r.imported + r.failed === 0) { toast.error('Import stalled; check the error log'); break }
+      if (r.imported + r.failed === 0) { toast.error(t('stalled')); break }
     }
     setPhase('done')
   }
@@ -87,7 +87,7 @@ export default function UniversityImportPage() {
   return (
     <div className="max-w-4xl flex flex-col gap-6">
       <div className="flex items-center gap-2 text-sm">
-        <Link href="/students" className="text-ink-muted hover:text-ink">Students</Link>
+        <Link href="/students" className="text-ink-muted hover:text-ink">{t('crumb')}</Link>
         <span className="text-ink-faint">/</span>
         <span className="text-ink font-medium">{t('title')}</span>
       </div>
@@ -97,7 +97,7 @@ export default function UniversityImportPage() {
       </div>
 
       <div className="card p-5 flex items-center justify-between gap-4">
-        <p className="text-sm text-ink-muted">French or English column headers are accepted (matricule, nom, prénom, filière, campus...).</p>
+        <p className="text-sm text-ink-muted">{t('headersNote')}</p>
         <button className="btn btn-secondary btn-sm" onClick={() => downloadText('university_import_template.csv', buildTemplateCsv())}>
           <Download size={13} /> {t('template')}
         </button>
@@ -129,12 +129,12 @@ export default function UniversityImportPage() {
           </div>
           {Object.keys(summary.error_codes ?? {}).length > 0 && (
             <p className="text-xs text-ink-muted">
-              {Object.entries(summary.error_codes).map(([c, n]) => `${t('errorCodes.' + c)}: ${n}`).join(' | ')}
+              {Object.entries(summary.error_codes).map(([c, n]) => `${t.has('errorCodes.' + c) ? t('errorCodes.' + c) : c}: ${n}`).join(' | ')}
             </p>
           )}
           {sample.length > 0 && (
             <ul className="text-xs text-red-600 list-disc ml-5">
-              {sample.map(s => <li key={s.file_row}>Row {s.file_row}: {s.message}</li>)}
+              {sample.map(s => <li key={s.file_row}>{t('rowN', { n: s.file_row, message: s.message })}</li>)}
             </ul>
           )}
           <div className="flex gap-2">

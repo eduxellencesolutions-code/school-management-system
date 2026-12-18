@@ -1,12 +1,10 @@
 'use client'
 
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import toast from 'react-hot-toast'
-import { User, Mail, Phone, Upload, Save, ArrowLeft, Eye, EyeOff } from 'lucide-react'
+import { User, Upload, Send, ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
-import { createTeacher } from '@/app/(dashboard)/settings/teachers/actions'
 
 interface Props {
   classes: { id: string; name: string }[]
@@ -15,30 +13,31 @@ interface Props {
   roleOptions?: { value: string; label: string }[]
 }
 
+type Created = { id: string; name: string; staffNumber: string; role: string; code: string; expiresAt: string }
+type Delivery = { name: string; channel: string; ok: boolean; note: string }
+
 export default function TeacherForm({ classes, subjects, orgId, roleOptions }: Props) {
-  const router = useRouter()
   const supabase = createClient()
   const [loading, setLoading] = useState(false)
   const [uploadingSig, setUploadingSig] = useState(false)
   const [sigPreview, setSigPreview] = useState<string | null>(null)
   const [sigPath, setSigPath] = useState<string | null>(null)
-  const [showPassword, setShowPassword] = useState(false)
+  const [sendEmail, setSendEmail] = useState(true)
+  const [sendSms, setSendSms] = useState(false)
+  const [result, setResult] = useState<{ created: Created; delivery: Delivery[] } | null>(null)
 
-  // Default role options including principal
   const defaultRoleOptions = [
     { value: 'teacher', label: 'Teacher' },
     { value: 'class_teacher', label: 'Class Teacher' },
     { value: 'principal', label: 'Principal / Head Teacher' },
   ]
-
   const roles = roleOptions || defaultRoleOptions
 
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     phone: '',
-    role: 'teacher' as 'teacher' | 'lecturer' | 'assistant' | 'principal',
-    password: '',
+    role: 'teacher' as string,
     selectedClasses: [] as string[],
     selectedSubjects: [] as string[],
     isClassTeacher: false,
@@ -71,8 +70,7 @@ export default function TeacherForm({ classes, subjects, orgId, roleOptions }: P
     }))
   }
 
-  // ✅ FIX: Store path, not public URL. Preview uses a signed URL so it
-  // keeps working after the `signatures` bucket is made private.
+  // Store the storage path, not a public URL. The preview uses a short-lived signed URL.
   const handleSignatureUpload = async (file: File) => {
     setUploadingSig(true)
     try {
@@ -80,9 +78,7 @@ export default function TeacherForm({ classes, subjects, orgId, roleOptions }: P
       const path = `signatures/${orgId}/${Date.now()}.${ext}`
       const { error } = await supabase.storage.from('signatures').upload(path, file, { upsert: true })
       if (error) throw error
-      // Store the path, not the public URL
       setSigPath(path)
-      // Signed URL only for the immediate local preview
       const { data: signed } = await supabase.storage.from('signatures').createSignedUrl(path, 3600)
       setSigPreview(signed?.signedUrl ?? null)
       toast.success('Signature uploaded')
@@ -93,86 +89,67 @@ export default function TeacherForm({ classes, subjects, orgId, roleOptions }: P
     }
   }
 
-  // ✅ Helper function for type-safe class teacher check
-  const getIsClassTeacher = (role: string, isChecked: boolean) => {
-    return isChecked || (role === 'class_teacher' as const)
-  }
-
-  // ✅ UPDATED: handleSubmit now uses the server action
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    
-    // ✅ Name is required
-    if (!formData.name.trim()) {
-      toast.error('Teacher name is required')
-      return
-    }
-    
-    // ✅ Email is required
-    if (!formData.email.trim()) {
-      toast.error('Email address is required')
-      return
-    }
-    
-    // ✅ Password is required (admin sets it)
-    if (!formData.password.trim()) {
-      toast.error('Please set a temporary password')
-      return
-    }
-    if (formData.password.length < 8) {
-      toast.error('Password must be at least 8 characters')
+    if (!formData.name.trim()) { toast.error('Name is required'); return }
+    if (!formData.email.trim() && !formData.phone.trim()) {
+      toast.error('Add an email address or a phone number so the invitation can be delivered')
       return
     }
 
     setLoading(true)
     try {
+      const role = formData.role === 'class_teacher' ? 'teacher' : formData.role
+      const isPrincipal = role === 'principal'
+      const classTeacher = !isPrincipal && (formData.isClassTeacher || formData.role === 'class_teacher')
       const subjectGroupMap: Record<string, string> = {}
       subjects.forEach(s => { subjectGroupMap[s.id] = s.group_id })
 
-      // ✅ FIX: Use helper function for type-safe comparison
-      const isClassTeacher = getIsClassTeacher(formData.role, formData.isClassTeacher)
-
-      // ✅ Pass the path, not the public URL
-      const result = await createTeacher({
-        name: formData.name,
-        email: formData.email,
-        phone: formData.phone,
-        role: formData.role,
-        password: formData.password,
-        signatureUrl: sigPath, // Now passing the path
-        selectedClasses: formData.selectedClasses,
-        selectedSubjects: formData.selectedSubjects,
-        isClassTeacher: isClassTeacher,
-        classTeacherOf: formData.classTeacherOf,
-        subjectGroupMap,
+      const res = await fetch('/api/admin/staff-invitations', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          records: [{
+            name: formData.name.trim(),
+            email: formData.email.trim(),
+            phone: formData.phone.trim(),
+            role,
+            autoStaffNumber: true,
+            signatureUrl: sigPath ?? undefined,
+            assignments: isPrincipal ? undefined : {
+              classTeacherOf: classTeacher ? formData.classTeacherOf || undefined : undefined,
+              subjectIds: formData.selectedSubjects,
+              subjectGroupMap,
+            },
+          }],
+          expiresInDays: 7,
+          send: { email: sendEmail && !!formData.email.trim(), sms: sendSms && !!formData.phone.trim() },
+        }),
       })
-
-      if (result.error) {
-        toast.error(result.error)
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) { toast.error(data.error ?? 'Could not create the invitation'); return }
+      if (!data.created?.length) {
+        const problem = data.rejected?.[0] ?? data.duplicates?.[0]
+        toast.error(problem?.reason ?? 'Could not create the invitation')
         return
       }
-
-      toast.success(`Teacher ${result.teacherName} added successfully!`)
-      router.push('/settings/teachers')
-      router.refresh()
+      setResult({ created: data.created[0], delivery: data.delivery ?? [] })
     } catch (err) {
-      console.error('Error adding teacher:', err)
-      toast.error('Failed to add teacher')
+      console.error('Error inviting staff:', err)
+      toast.error('Failed to create the invitation')
     } finally {
       setLoading(false)
     }
   }
 
-  // Filter subjects by selected classes
   const availableSubjects = formData.selectedClasses.length > 0
     ? subjects.filter(s => formData.selectedClasses.includes(s.group_id))
     : subjects
 
-  // Get role help text
   const getRoleHelpText = (role: string) => {
     switch (role) {
       case 'principal':
-        return 'Principal will receive report approval notifications and can approve reports'
+        return 'Principal will receive report approval notifications and can approve reports. Principals must set up an authenticator app at first sign-in.'
       case 'class_teacher':
         return 'Class Teacher can generate and submit reports for assigned classes'
       default:
@@ -180,13 +157,41 @@ export default function TeacherForm({ classes, subjects, orgId, roleOptions }: P
     }
   }
 
+  if (result) {
+    const exp = new Date(result.created.expiresAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
+    return (
+      <div className="card p-6 flex flex-col gap-4 max-w-2xl" data-testid="teacher-invite-result">
+        <h2 className="font-semibold text-ink">Invitation created for {result.created.name}</h2>
+        <p className="text-sm text-ink-muted">
+          They activate at /staff/activate with the Staff ID and code below, then choose their own password.
+          Their classes and subjects are applied automatically when they activate.
+        </p>
+        <div className="rounded border border-surface-200 p-4 text-sm">
+          <p>Staff ID: <b data-testid="invite-staff-id">{result.created.staffNumber}</b></p>
+          <p className="mt-1">Code: <b className="font-mono text-lg tracking-widest" data-testid="invite-code">{result.created.code}</b></p>
+          <p className="mt-1 text-ink-faint">Valid until {exp}. This code is shown only once.</p>
+        </div>
+        {result.delivery.length > 0 && (
+          <ul className="list-disc pl-5 text-sm" data-testid="invite-delivery">
+            {result.delivery.map((d, i) => (
+              <li key={i}>{d.channel === 'sms' ? 'SMS' : 'Email'}: {d.ok ? d.note : `Not sent. ${d.note}`}</li>
+            ))}
+          </ul>
+        )}
+        <div className="flex gap-3">
+          <Link href="/settings/teachers" className="btn-primary btn">Done</Link>
+          <Link href="/settings/staff-invitations" className="btn-secondary btn">Track invitations</Link>
+          <button type="button" className="btn-secondary btn" onClick={() => window.location.reload()}>Add another</button>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-6 max-w-2xl">
-
-      {/* Basic Info */}
       <div className="card p-6 flex flex-col gap-4">
         <h2 className="font-semibold text-sm text-ink flex items-center gap-2">
-          <User size={15} className="text-brand-500" /> Teacher Information
+          <User size={15} className="text-brand-500" /> Staff Information
         </h2>
 
         <div className="grid grid-cols-2 gap-4">
@@ -197,60 +202,46 @@ export default function TeacherForm({ classes, subjects, orgId, roleOptions }: P
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-ink mb-1">Email address *</label>
+            <label className="block text-xs font-medium text-ink mb-1">Email address</label>
             <input name="email" type="email" value={formData.email} onChange={handleChange}
-              className="input" placeholder="teacher@school.com" required />
-            <p className="text-xs text-ink-faint mt-1">Teacher will use this email to log in</p>
+              className="input" placeholder="teacher@school.com" />
+            <p className="text-xs text-ink-faint mt-1">The invitation is sent here, and they sign in with it</p>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-ink mb-1">Phone <span className="text-ink-faint">(optional)</span></label>
+            <label className="block text-xs font-medium text-ink mb-1">Phone</label>
             <input name="phone" type="tel" value={formData.phone} onChange={handleChange}
-              className="input" placeholder="08012345678" />
+              className="input" placeholder="+2348012345678" />
           </div>
 
           <div className="col-span-2">
             <label className="block text-xs font-medium text-ink mb-1">Role *</label>
             <select name="role" value={formData.role} onChange={handleChange} className="input">
               {roles.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
+                <option key={option.value} value={option.value}>{option.label}</option>
               ))}
             </select>
             <p className="text-xs text-ink-muted mt-1">{getRoleHelpText(formData.role)}</p>
           </div>
 
-          <div className="col-span-2">
-            <label className="block text-xs font-medium text-ink mb-1">Temporary password *</label>
-            <div className="relative">
-              <input 
-                name="password" 
-                type={showPassword ? 'text' : 'password'} 
-                value={formData.password} 
-                onChange={handleChange}
-                className="input pr-10" 
-                placeholder="Min. 8 characters" 
-                required 
-                minLength={8} 
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-faint hover:text-ink transition-colors"
-              >
-                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-              </button>
-            </div>
-            <p className="text-xs text-ink-faint mt-1">Teacher must change this after first login</p>
+          <div className="col-span-2 flex flex-col gap-2">
+            <p className="text-xs font-medium text-ink">How should we deliver the invitation?</p>
+            <label className="flex items-center gap-2 text-sm">
+              <input data-testid="email-toggle" type="checkbox" checked={sendEmail} onChange={e => setSendEmail(e.target.checked)} />
+              Email the Staff ID and code
+            </label>
+            <label className="flex items-center gap-2 text-sm">
+              <input data-testid="sms-toggle" type="checkbox" checked={sendSms} onChange={e => setSendSms(e.target.checked)} />
+              Also text it by SMS (charged to your communication wallet)
+            </label>
+            <p className="text-xs text-ink-faint">No password is set by you. The staff member chooses their own when they activate.</p>
           </div>
         </div>
       </div>
 
-      {/* Signature */}
       <div className="card p-6 flex flex-col gap-3">
         <h2 className="font-semibold text-sm text-ink flex items-center gap-2">
-          <Upload size={15} className="text-brand-500" /> Teacher Signature <span className="text-ink-faint font-normal text-xs">(optional)</span>
+          <Upload size={15} className="text-brand-500" /> Signature <span className="text-ink-faint font-normal text-xs">(optional)</span>
         </h2>
         <div className="flex items-center gap-4">
           <div className="w-32 h-20 rounded border border-surface-200 flex items-center justify-center overflow-hidden bg-surface-50">
@@ -260,7 +251,7 @@ export default function TeacherForm({ classes, subjects, orgId, roleOptions }: P
           </div>
           <div>
             <label className="btn-secondary btn-sm btn cursor-pointer">
-              {uploadingSig ? 'Uploading…' : 'Upload signature'}
+              {uploadingSig ? 'Uploading...' : 'Upload signature'}
               <input type="file" accept="image/*" className="hidden"
                 onChange={e => { const f = e.target.files?.[0]; if (f) handleSignatureUpload(f) }}
                 disabled={uploadingSig} />
@@ -270,7 +261,6 @@ export default function TeacherForm({ classes, subjects, orgId, roleOptions }: P
         </div>
       </div>
 
-      {/* Class Assignment */}
       <div className="card p-6 flex flex-col gap-3">
         <h2 className="font-semibold text-sm text-ink">Class Assignment</h2>
 
@@ -282,11 +272,11 @@ export default function TeacherForm({ classes, subjects, orgId, roleOptions }: P
               <span className="text-sm text-ink">Assign as Class Teacher</span>
             </label>
 
-            {formData.isClassTeacher && (
+            {(formData.isClassTeacher || formData.role === 'class_teacher') && (
               <div>
                 <label className="block text-xs font-medium text-ink mb-1">Class teacher of</label>
                 <select name="classTeacherOf" value={formData.classTeacherOf} onChange={handleChange} className="input max-w-xs">
-                  <option value="">Select class…</option>
+                  <option value="">Select class...</option>
                   {classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
                 </select>
               </div>
@@ -299,9 +289,7 @@ export default function TeacherForm({ classes, subjects, orgId, roleOptions }: P
         )}
 
         <div>
-          <label className="block text-xs font-medium text-ink mb-2">
-            Classes this teacher has access to
-          </label>
+          <label className="block text-xs font-medium text-ink mb-2">Classes this teacher has access to</label>
           <div className="flex flex-wrap gap-2">
             {classes.map(c => (
               <label key={c.id} className={`flex items-center gap-1.5 px-3 py-1.5 rounded border text-xs cursor-pointer transition-colors
@@ -314,12 +302,11 @@ export default function TeacherForm({ classes, subjects, orgId, roleOptions }: P
                 {c.name}
               </label>
             ))}
-            {classes.length === 0 && <p className="text-xs text-ink-faint">No classes yet — create a class first</p>}
+            {classes.length === 0 && <p className="text-xs text-ink-faint">No classes yet. Create a class first</p>}
           </div>
         </div>
       </div>
 
-      {/* Subject Assignment */}
       <div className="card p-6 flex flex-col gap-3">
         <h2 className="font-semibold text-sm text-ink">Subject Assignment</h2>
         {formData.role !== 'principal' ? (
@@ -342,9 +329,7 @@ export default function TeacherForm({ classes, subjects, orgId, roleOptions }: P
                   {s.group?.name && <span className="text-ink-faint ml-1">({s.group.name})</span>}
                 </label>
               ))}
-              {availableSubjects.length === 0 && (
-                <p className="text-xs text-ink-faint">No subjects available</p>
-              )}
+              {availableSubjects.length === 0 && <p className="text-xs text-ink-faint">No subjects available</p>}
             </div>
           </>
         ) : (
@@ -356,8 +341,8 @@ export default function TeacherForm({ classes, subjects, orgId, roleOptions }: P
         <Link href="/settings/teachers" className="btn-secondary btn">
           <ArrowLeft size={14} /> Cancel
         </Link>
-        <button type="submit" disabled={loading} className="btn-primary btn">
-          <Save size={14} /> {loading ? 'Adding teacher…' : 'Add teacher'}
+        <button type="submit" disabled={loading} className="btn-primary btn" data-testid="send-invitation">
+          <Send size={14} /> {loading ? 'Creating invitation...' : 'Send invitation'}
         </button>
       </div>
     </form>

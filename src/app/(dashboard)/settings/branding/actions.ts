@@ -35,7 +35,7 @@ export async function updateBranding(formData: FormData) {
     .single()
 
   if (!profile?.organization_id) {
-    redirect(encodeParam('error', 'No organization context found.'))
+    redirect(encodeParam('error', 'no_org'))
   }
 
   // Matches org_update's real RLS check: admin OR institution.manage_branding.
@@ -49,14 +49,14 @@ export async function updateBranding(formData: FormData) {
     canManageBranding = !!data
   }
   if (!canManageBranding) {
-    redirect(encodeParam('error', 'You do not have permission to update branding.'))
+    redirect(encodeParam('error', 'no_perm'))
   }
 
   const primary = String(formData.get('primary_color') ?? '').trim()
   const secondary = String(formData.get('secondary_color') ?? '').trim()
 
   if (!isValidHexColor(primary) || !isValidHexColor(secondary)) {
-    redirect(encodeParam('error', 'Colors must be valid hex values like #1a56db.'))
+    redirect(encodeParam('error', 'bad_color'))
   }
 
   const logoFile = formData.get('logo_file') as File | null
@@ -65,10 +65,10 @@ export async function updateBranding(formData: FormData) {
   if (logoFile && logoFile.size > 0) {
     // ---- Validation ---------------------------------------------------
     if (!ALLOWED_MIME_TYPES.includes(logoFile.type)) {
-      redirect(encodeParam('error', 'Logo must be a PNG, JPEG, or WebP image.'))
+      redirect(encodeParam('error', 'bad_logo_type'))
     }
     if (logoFile.size > MAX_LOGO_BYTES) {
-      redirect(encodeParam('error', 'Logo file must be under 2MB.'))
+      redirect(encodeParam('error', 'bad_logo_size'))
     }
 
     const buffer = Buffer.from(await logoFile.arrayBuffer())
@@ -96,7 +96,8 @@ export async function updateBranding(formData: FormData) {
       .upload(path, buffer, { contentType: logoFile.type, upsert: false })
 
     if (uploadError) {
-      redirect(encodeParam('error', `Upload failed: ${uploadError.message}`))
+      console.error('Logo upload failed:', uploadError.message)
+      redirect(encodeParam('error', 'upload_failed'))
     }
 
     const { data: publicUrlData } = supabase.storage.from(BUCKET).getPublicUrl(path)
@@ -140,5 +141,5 @@ export async function updateBranding(formData: FormData) {
     redirect(encodeParam('error', error.message))
   }
 
-  redirect(encodeParam('success', 'Branding updated.'))
+  redirect(encodeParam('success', 'branding_updated'))
 }

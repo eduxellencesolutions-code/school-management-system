@@ -24,7 +24,7 @@ export async function GET() {
   // belonging to the organizations of this parent's linked children.
   const { data: rows, error } = await supabase
     .from('announcements')
-    .select('id, title, body, created_at, expires_at, audience, organization_id')
+    .select('id, title, body, title_fr, body_fr, title_es, body_es, created_at, expires_at, audience, organization_id')
     .order('created_at', { ascending: false });
 
   if (error) {

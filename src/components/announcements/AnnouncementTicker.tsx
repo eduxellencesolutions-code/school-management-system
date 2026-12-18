@@ -9,6 +9,10 @@ interface Announcement {
   title: string
   body: string
   organization_id: string | null
+  title_fr?: string | null
+  body_fr?: string | null
+  title_es?: string | null
+  body_es?: string | null
   sys?: { key: string; dateIso?: string }
 }
 
@@ -29,8 +33,6 @@ export default function AnnouncementTicker() {
       return
     }
 
-    // Delay slightly so this fetch doesn't race the main page navigation's
-    // own auth/token-refresh check (avoids "refresh_token_already_used").
     const timer = setTimeout(() => {
       fetch('/api/announcements/active')
         .then(r => (r.ok ? r.json() : { announcements: [] }))
@@ -45,14 +47,21 @@ export default function AnnouncementTicker() {
   if (isPublicPath || loading || dismissedSession || announcements.length === 0) return null
 
   // System messages are translated here; announcements typed by staff stay as written.
-  function line(a: Announcement) {
-    if (a.sys && t.has(`${a.sys.key}.title`)) {
+  function line(a: Announcement): string {
+    if (a.sys && t.has(`${a.sys.key}.title` as any)) {
       const date = a.sys.dateIso
-        ? new Intl.DateTimeFormat(locale, { dateStyle: 'full', timeStyle: 'short' }).format(new Date(a.sys.dateIso))
+        ? new Date(a.sys.dateIso).toLocaleDateString(locale, {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+          })
         : ''
-      return `${t(`${a.sys.key}.title`)} \u2014 ${t(`${a.sys.key}.body`, { date })}`
+      return `${t(`${a.sys.key}.title` as any)} — ${t(`${a.sys.key}.body` as any, { date })}`
     }
-    return `${a.title} \u2014 ${a.body}`
+    const title = (locale === 'fr' && a.title_fr) || (locale === 'es' && a.title_es) || a.title
+    const body = (locale === 'fr' && a.body_fr) || (locale === 'es' && a.body_es) || a.body
+    return `${title} — ${body}`
   }
 
   const combined = announcements.map(line).join('     \u2022     ')
@@ -72,7 +81,7 @@ export default function AnnouncementTicker() {
       <button
         onClick={() => setDismissedSession(true)}
         className="shrink-0 px-3 h-full flex items-center hover:bg-brand-700 transition-colors"
-        aria-label={t('dismiss')}
+        aria-label={t('dismiss' as any)}
       >
         <X size={14} />
       </button>

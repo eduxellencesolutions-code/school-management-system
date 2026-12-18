@@ -61,7 +61,7 @@ export async function GET() {
 
   const { data: rows, error } = await supabase
     .from('announcements')
-    .select('id, title, body, audience, created_at, expires_at, organization_id')
+    .select('id, title, body, audience, created_at, expires_at, organization_id, title_fr, body_fr, title_es, body_es')
     .or(orgId ? `organization_id.eq.${orgId},organization_id.is.null` : 'organization_id.is.null')
     .in('audience', [...audiences])
     .order('created_at', { ascending: false })

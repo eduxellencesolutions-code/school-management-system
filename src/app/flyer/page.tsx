@@ -9,10 +9,6 @@ import { CheckCircle2, Printer } from 'lucide-react'
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://eduxellence.org'
 
-// Same pricing PLAN_PRICES was duplicating elsewhere — reused here too,
-// not a third copy of the numbers.
-import { PRICING } from '@/lib/payments/pricing'
-
 interface CampaignStatus {
   slots_max: number
   slots_claimed: number
@@ -70,7 +66,7 @@ function FlyerContent() {
           <p className="text-sm font-semibold text-brand-600 uppercase tracking-wide">Eduxellence Results</p>
           <h1 className="text-3xl font-bold text-ink mt-2">Founding 500 Campaign</h1>
           <p className="text-ink-muted mt-3">
-            A complete academic operating system for African schools — results, attendance,
+            A complete academic operating system for African schools \u2014 results, attendance,
             homework, fees, parent access, and staff permissions, all in one platform.
           </p>
         </div>
@@ -78,17 +74,17 @@ function FlyerContent() {
         <div className="bg-brand-50 border border-brand-200 rounded-xl p-6 mb-8 text-center print:break-inside-avoid">
           <p className="text-xs font-bold uppercase tracking-wide text-brand-700">The Founding 500 Offer</p>
           <p className="text-2xl font-bold text-ink mt-2">
-            {loading || !campaign ? '₦2,000' : `₦${campaign.qualifying_price.toLocaleString()}`}
+            {loading || !campaign ? '\u20a62,000' : `\u20a6${campaign.qualifying_price.toLocaleString()}`}
           </p>
-          <p className="text-sm text-ink-muted mt-1">One-time commitment for your first term</p>
+          <p className="text-sm text-ink-muted mt-1">Pay only when you generate your first term&apos;s results.</p>
           <div className="flex flex-col gap-2 mt-4 text-sm text-left max-w-sm mx-auto">
             <div className="flex items-start gap-2">
               <CheckCircle2 size={16} className="text-green-600 mt-0.5 flex-shrink-0" />
-              <span>Full Premium features for your school's current academic term</span>
+              <span>Full Premium features for your school&apos;s current academic term</span>
             </div>
             <div className="flex items-start gap-2">
               <CheckCircle2 size={16} className="text-green-600 mt-0.5 flex-shrink-0" />
-              <span>Recognized as a Founding School — one of the first 500 on the platform</span>
+              <span>Recognized as a Founding School \u2014 one of the first 500 on the platform</span>
             </div>
             <div className="flex items-start gap-2">
               <CheckCircle2 size={16} className="text-green-600 mt-0.5 flex-shrink-0" />
@@ -119,8 +115,8 @@ function FlyerContent() {
         <div className="border-t border-surface-200 pt-6 mb-8 print:break-inside-avoid">
           <p className="text-sm font-semibold text-ink mb-2">After Your Founding Term</p>
           <p className="text-sm text-ink-muted">
-            Continue with the plan that fits your school — from Free to Premium School,
-            with pricing starting at ₦{PRICING.small_school.NGN.termly.toLocaleString()} per term.
+            After your founding term, continue with our pay-as-you-grow pricing \u2014
+            you only pay for active students.
           </p>
         </div>
 

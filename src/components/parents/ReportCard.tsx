@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
+import { useTranslations, useLocale } from 'next-intl'
 import { Loader2, ArrowLeft } from 'lucide-react'
 
 interface ComponentScore {
@@ -52,6 +53,8 @@ function gradeColor(grade: string): string {
 }
 
 export default function ReportCard({ learnerId }: { learnerId: string }) {
+  const t = useTranslations('parentReport')
+  const locale = useLocale()
   const [data, setData] = useState<any>(null)
   const [message, setMessage] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
@@ -68,14 +71,14 @@ export default function ReportCard({ learnerId }: { learnerId: string }) {
           setMessage(d.message ?? null)
         }
       })
-      .catch(() => setError('Could not load this report.'))
+      .catch(() => setError(t('loadFail')))
       .finally(() => setLoading(false))
-  }, [learnerId])
+  }, [learnerId, t])
 
   if (loading) {
     return (
       <div className="p-8 text-center text-sm text-ink-muted flex items-center justify-center gap-2">
-        <Loader2 size={16} className="animate-spin" /> Loading report...
+        <Loader2 size={16} className="animate-spin" /> {t('loading')}
       </div>
     )
   }
@@ -99,12 +102,12 @@ export default function ReportCard({ learnerId }: { learnerId: string }) {
   return (
     <div className="flex flex-col gap-4">
       <Link href="/parent/dashboard" className="text-sm text-brand-500 hover:underline flex items-center gap-1 w-fit">
-        <ArrowLeft size={14} /> Back to dashboard
+        <ArrowLeft size={14} /> {t('back')}
       </Link>
 
       {!report && (
         <div className="card p-8 text-center text-sm text-ink-muted">
-          {message ?? 'No result available yet.'}
+          {message ?? t('none')}
         </div>
       )}
 
@@ -143,7 +146,7 @@ export default function ReportCard({ learnerId }: { learnerId: string }) {
               className="text-center text-sm font-bold py-1.5 rounded mb-4"
               style={{ backgroundColor: GOLD_LIGHT, color: DARK }}
             >
-              ACADEMIC REPORT SHEET
+              {t('title')}
             </div>
 
             {/* Info box */}
@@ -152,27 +155,27 @@ export default function ReportCard({ learnerId }: { learnerId: string }) {
               style={{ backgroundColor: CREAM, border: `1px solid ${BORDER}` }}
             >
               <div>
-                <p className="text-[10px] font-semibold" style={{ color: MUTED }}>Name</p>
+                <p className="text-[10px] font-semibold" style={{ color: MUTED }}>{t('name')}</p>
                 <p className="text-sm font-bold" style={{ color: DARK }}>{learner?.name}</p>
               </div>
               {learner?.admissionNumber && (
                 <div>
-                  <p className="text-[10px] font-semibold" style={{ color: MUTED }}>Admission No.</p>
+                  <p className="text-[10px] font-semibold" style={{ color: MUTED }}>{t('adm')}</p>
                   <p className="text-sm" style={{ color: DARK }}>{learner.admissionNumber}</p>
                 </div>
               )}
               <div>
-                <p className="text-[10px] font-semibold" style={{ color: MUTED }}>Class</p>
+                <p className="text-[10px] font-semibold" style={{ color: MUTED }}>{t('class')}</p>
                 <p className="text-sm" style={{ color: DARK }}>{learner?.className}</p>
               </div>
               <div>
-                <p className="text-[10px] font-semibold" style={{ color: MUTED }}>Term / Session</p>
+                <p className="text-[10px] font-semibold" style={{ color: MUTED }}>{t('termSession')}</p>
                 <p className="text-sm" style={{ color: DARK }}>{term?.name} · {term?.sessionName}</p>
               </div>
               <div>
-                <p className="text-[10px] font-semibold" style={{ color: MUTED }}>Position</p>
+                <p className="text-[10px] font-semibold" style={{ color: MUTED }}>{t('position')}</p>
                 <p className="text-sm font-bold" style={{ color: GOLD }}>
-                  {report.position}{report.classSize ? ` of ${report.classSize}` : ''}
+                  {report.classSize ? t('positionOf', { pos: report.position, size: report.classSize }) : report.position}
                 </p>
               </div>
             </div>
@@ -182,13 +185,13 @@ export default function ReportCard({ learnerId }: { learnerId: string }) {
               <table className="w-full text-xs">
                 <thead>
                   <tr style={{ backgroundColor: GOLD }}>
-                    <th className="text-left px-2 py-1.5 text-white font-bold">Subject</th>
+                    <th className="text-left px-2 py-1.5 text-white font-bold">{t('subject')}</th>
                     {compNames.map((name) => (
                       <th key={name} className="text-center px-2 py-1.5 text-white font-bold">{name}</th>
                     ))}
-                    <th className="text-center px-2 py-1.5 text-white font-bold">Total</th>
+                    <th className="text-center px-2 py-1.5 text-white font-bold">{t('total')}</th>
                     <th className="text-center px-2 py-1.5 text-white font-bold">%</th>
-                    <th className="text-center px-2 py-1.5 text-white font-bold">Grd</th>
+                    <th className="text-center px-2 py-1.5 text-white font-bold">{t('grd')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -222,19 +225,19 @@ export default function ReportCard({ learnerId }: { learnerId: string }) {
             >
               <div>
                 <p className="text-xl font-bold" style={{ color: DARK }}>{report.grandTotal}</p>
-                <p className="text-[10px]" style={{ color: MUTED }}>Grand Total</p>
+                <p className="text-[10px]" style={{ color: MUTED }}>{t('grandTotal')}</p>
               </div>
               <div>
                 <p className="text-xl font-bold" style={{ color: DARK }}>{report.average.toFixed(1)}</p>
-                <p className="text-[10px]" style={{ color: MUTED }}>Average</p>
+                <p className="text-[10px]" style={{ color: MUTED }}>{t('average')}</p>
               </div>
               <div>
                 <p className="text-xl font-bold" style={{ color: gradeColor(report.grade) }}>{report.grade}</p>
-                <p className="text-[10px]" style={{ color: MUTED }}>Grade</p>
+                <p className="text-[10px]" style={{ color: MUTED }}>{t('grade')}</p>
               </div>
               <div>
                 <p className="text-xl font-bold" style={{ color: DARK }}>{report.position}</p>
-                <p className="text-[10px]" style={{ color: MUTED }}>Position</p>
+                <p className="text-[10px]" style={{ color: MUTED }}>{t('position')}</p>
               </div>
             </div>
 
@@ -246,11 +249,11 @@ export default function ReportCard({ learnerId }: { learnerId: string }) {
               >
                 <div>
                   <p className="text-base font-bold" style={{ color: DARK }}>{report.classSize}</p>
-                  <p className="text-[10px]" style={{ color: MUTED }}>Class Size</p>
+                  <p className="text-[10px]" style={{ color: MUTED }}>{t('classSize')}</p>
                 </div>
                 <div>
                   <p className="text-base font-bold" style={{ color: DARK }}>{report.classAverageTotal.toFixed(1)}</p>
-                  <p className="text-[10px]" style={{ color: MUTED }}>Class Avg. Total</p>
+                  <p className="text-[10px]" style={{ color: MUTED }}>{t('classAvg')}</p>
                 </div>
               </div>
             )}
@@ -258,7 +261,7 @@ export default function ReportCard({ learnerId }: { learnerId: string }) {
             {/* Remarks */}
             {remarks?.teacher && (
               <div className="rounded p-3 mb-3" style={{ border: `1px solid ${GOLD}` }}>
-                <p className="text-[10px] font-bold mb-1" style={{ color: MUTED }}>CLASS TEACHER&apos;S REMARK</p>
+                <p className="text-[10px] font-bold mb-1" style={{ color: MUTED }}>{t('teacherRemark')}</p>
                 <p className="text-sm leading-relaxed" style={{ color: DARK }}>{remarks.teacher}</p>
               </div>
             )}
@@ -266,7 +269,7 @@ export default function ReportCard({ learnerId }: { learnerId: string }) {
             {remarks?.principal && (
               <div className="rounded p-3 mb-4" style={{ border: `1px solid ${GOLD}` }}>
                 <p className="text-[10px] font-bold mb-1" style={{ color: MUTED }}>
-                  {(signatories?.principalTitle ?? 'PRINCIPAL').toUpperCase()}&apos;S REMARK
+                  {t('principalRemark', { title: (signatories?.principalTitle ?? 'PRINCIPAL').toUpperCase() })}
                 </p>
                 <p className="text-sm leading-relaxed" style={{ color: DARK }}>{remarks.principal}</p>
               </div>
@@ -275,28 +278,28 @@ export default function ReportCard({ learnerId }: { learnerId: string }) {
             {/* Signatures */}
             <div className="flex justify-between pt-4" style={{ borderTop: `1px solid ${BORDER}` }}>
               <div className="flex flex-col items-center w-[45%]">
-                <p className="text-[10px] mb-1" style={{ color: MUTED }}>Class Teacher&apos;s Signature</p>
+                <p className="text-[10px] mb-1" style={{ color: MUTED }}>{t('classTeacherSig')}</p>
                 {signatories?.teacherSignatureUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={signatories.teacherSignatureUrl} alt="Signature" className="h-8 object-contain mb-1" />
                 ) : (
                   <div className="h-8 w-24 border border-dashed flex items-center justify-center mb-1" style={{ borderColor: BORDER }}>
-                    <span className="text-[9px] italic" style={{ color: MUTED }}>Not yet signed</span>
+                    <span className="text-[9px] italic" style={{ color: MUTED }}>{t('notSigned')}</span>
                   </div>
                 )}
                 <div className="w-24 border-b" style={{ borderColor: DARK }} />
                 <p className="text-[11px] mt-1" style={{ color: DARK }}>{signatories?.teacherName ?? '—'}</p>
-                <p className="text-[9px] italic" style={{ color: MUTED }}>Class Teacher</p>
+                <p className="text-[9px] italic" style={{ color: MUTED }}>{t('classTeacher')}</p>
               </div>
 
               <div className="flex flex-col items-center w-[45%]">
-                <p className="text-[10px] mb-1" style={{ color: MUTED }}>{signatories?.principalTitle ?? 'Head Teacher'}&apos;s Signature</p>
+                <p className="text-[10px] mb-1" style={{ color: MUTED }}>{t('titleSig', { title: signatories?.principalTitle ?? t('headTeacher') })}</p>
                 {signatories?.principalSignatureUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={signatories.principalSignatureUrl} alt="Signature" className="h-8 object-contain mb-1" />
                 ) : (
                   <div className="h-8 w-24 border border-dashed flex items-center justify-center mb-1" style={{ borderColor: BORDER }}>
-                    <span className="text-[9px] italic" style={{ color: MUTED }}>Not yet signed</span>
+                    <span className="text-[9px] italic" style={{ color: MUTED }}>{t('notSigned')}</span>
                   </div>
                 )}
                 <div className="w-24 border-b" style={{ borderColor: DARK }} />
@@ -306,8 +309,7 @@ export default function ReportCard({ learnerId }: { learnerId: string }) {
             </div>
 
             <p className="text-[9px] text-center mt-4" style={{ color: MUTED }}>
-              Report ID: {data.reportId} · Generated{' '}
-              {new Date(report.publishedAt).toLocaleDateString('en-NG')}
+              {t('footer', { id: data.reportId, date: new Date(report.publishedAt).toLocaleDateString(locale === 'en' ? 'en-NG' : locale) })}
             </p>
           </div>
         </div>
