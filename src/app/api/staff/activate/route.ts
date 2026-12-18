@@ -96,6 +96,7 @@ export async function POST(req: Request) {
   const { error: updateErr } = await admin.from('users').update({
     name: match.full_name,
     phone: match.phone || null,
+    signature_url: match.signature_url || null,
     organization_id: match.organization_id,
     role: match.intended_role,
     invited_by: match.created_by,
@@ -108,6 +109,18 @@ export async function POST(req: Request) {
     return fail('We could not finish setting up your account. Please try again.', 500)
   }
 
+  const assignPlan = (match.assignments ?? {}) as { classTeacherOf?: string; subjects?: { subjectId: string; classId: string }[] }
+  const assignRows: Record<string, unknown>[] = []
+  if (assignPlan.classTeacherOf) {
+    assignRows.push({ teacher_id: userId, class_id: assignPlan.classTeacherOf, role: 'class_teacher', organization_id: match.organization_id })
+  }
+  for (const s of assignPlan.subjects ?? []) {
+    assignRows.push({ teacher_id: userId, class_id: s.classId, subject_id: s.subjectId, role: 'subject_teacher', organization_id: match.organization_id })
+  }
+  if (assignRows.length) {
+    const { error: assignErr } = await admin.from('teacher_assignments').insert(assignRows)
+    if (assignErr) console.error('staff activation assignments failed:', assignErr.message)
+  }
   await admin.from('staff_invitations').update({ redeemed_user_id: userId }).eq('id', match.id)
   await admin.from('audit_logs').insert({
     user_id: userId,

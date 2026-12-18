@@ -42,6 +42,10 @@ interface CreateTeacherInput {
 }
 
 export async function createTeacher(input: CreateTeacherInput) {
+  const LEGACY_PASSWORD_PATH_DISABLED = true as boolean
+  if (LEGACY_PASSWORD_PATH_DISABLED) {
+    return { error: 'Staff are now added by invitation. Use Settings > Teachers > Add teacher.' } as { error: string; success?: undefined; teacherName?: undefined }
+  }
   const supabase = await createClient()
   
   // ✅ Get authenticated user

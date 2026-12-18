@@ -69,6 +69,9 @@ export default function StaffInvitationsPage() {
   const [message, setMessage] = useState<string | null>(null)
   const [defaultRole, setDefaultRole] = useState('teacher')
   const [days, setDays] = useState(7)
+  const [emailIt, setEmailIt] = useState(true)
+  const [smsIt, setSmsIt] = useState(false)
+  const [delivery, setDelivery] = useState<{ name: string; ok: boolean; note: string }[]>([])
   const [parsed, setParsed] = useState<Rec[]>([])
   const [fileName, setFileName] = useState('')
   const [summary, setSummary] = useState<Summary | null>(null)
@@ -104,11 +107,11 @@ export default function StaffInvitationsPage() {
     try {
       const res = await fetch('/api/admin/staff-invitations', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ records, expiresInDays: days }),
+        body: JSON.stringify({ records, expiresInDays: days, send: { email: emailIt, sms: smsIt } }),
       })
       const data = await res.json()
       if (!res.ok) { setMessage(data.error ?? 'Something went wrong.'); return }
-      setSummary(data.summary); setDuplicates(data.duplicates ?? []); setRejected(data.rejected ?? [])
+      setSummary(data.summary); setDelivery(data.delivery ?? []); setDuplicates(data.duplicates ?? []); setRejected(data.rejected ?? [])
       setGenerated(prev => [...(data.created ?? []), ...prev])
       setParsed([]); setFileName('')
       await load()
@@ -129,11 +132,12 @@ export default function StaffInvitationsPage() {
     try {
       const res = await fetch(`/api/admin/staff-invitations/${id}`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action, expiresInDays: days }),
+        body: JSON.stringify({ action, expiresInDays: days, send: { email: emailIt, sms: smsIt } }),
       })
       const data = await res.json()
       if (!res.ok) { setMessage(data.error ?? 'Something went wrong.'); return }
       if (data.created) setGenerated(prev => [data.created, ...prev])
+      setDelivery(data.delivery ?? [])
       await load()
     } finally { setBusy(false) }
   }
@@ -184,6 +188,14 @@ export default function StaffInvitationsPage() {
           <label className="flex flex-col gap-1">Valid for (days)
             <input type="number" min={1} max={30} value={days} onChange={e => setDays(Number(e.target.value) || 7)} className="w-24 rounded border px-2 py-2" />
           </label>
+          <label className="flex items-center gap-2">
+            <input data-testid="email-toggle" type="checkbox" checked={emailIt} onChange={e => setEmailIt(e.target.checked)} />
+            Email the code to staff who have an email address
+          </label>
+          <label className="flex items-center gap-2">
+            <input data-testid="sms-toggle" type="checkbox" checked={smsIt} onChange={e => setSmsIt(e.target.checked)} />
+            Also text it to staff who have a phone number (charged to your wallet)
+          </label>
           <label className="flex flex-col gap-1">Staff file (CSV)
             <input data-testid="staff-file" type="file" accept=".csv,text/csv" onChange={e => onFile(e.target.files?.[0])} />
           </label>
@@ -227,6 +239,16 @@ export default function StaffInvitationsPage() {
               </tbody>
             </table>
           )}
+        </section>
+      )}
+
+      {delivery.length > 0 && (
+        <section className="space-y-2 rounded border p-4 text-sm" data-testid="invite-delivery">
+          <h2 className="font-medium">Delivery</h2>
+          <p>{delivery.filter(d => d.ok).length} sent, {delivery.filter(d => !d.ok).length} not sent.</p>
+          <ul className="list-disc pl-5">
+            {delivery.filter(d => !d.ok).map((d, i) => <li key={i}>{d.name}: {d.note}</li>)}
+          </ul>
         </section>
       )}
 

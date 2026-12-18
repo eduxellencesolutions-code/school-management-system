@@ -1,6 +1,9 @@
 import { NextResponse } from 'next/server'
 import { requireOrgAdmin, writeAudit } from '@/lib/staff/adminGuard'
+import { emailInvitations, smsInvitations, type DeliveryResult } from '@/lib/staff/notify'
 import { generateCode, hashCode, expiryFromDays } from '@/lib/staff/invitations'
+
+export const maxDuration = 60
 
 const NO_STORE = { 'Cache-Control': 'no-store' }
 type Ctx = { params: Promise<{ id: string }> }
@@ -10,7 +13,7 @@ export async function POST(req: Request, ctx2: Ctx) {
   if (ctx instanceof NextResponse) return ctx
   const { id } = await ctx2.params
 
-  let body: { action?: string; expiresInDays?: number }
+  let body: { action?: string; expiresInDays?: number; send?: { email?: boolean; sms?: boolean } }
   try { body = await req.json() } catch { return NextResponse.json({ error: 'Invalid request' }, { status: 400 }) }
   const action = body.action
   if (action !== 'revoke' && action !== 'reissue') {
@@ -63,7 +66,18 @@ export async function POST(req: Request, ctx2: Ctx) {
     return NextResponse.json({ error: 'The old code was cancelled but a new one could not be created. Please try again.' }, { status: 500 })
   }
   await writeAudit(ctx, req, 'staff_invitation_reissued', fresh.id as string, { replaced: id, staff_number: inv.staff_number })
+  const delivery: DeliveryResult[] = []
+  if (body.send?.email || body.send?.sms) {
+    const item = {
+      id: fresh.id as string, name: inv.full_name, staffNumber: inv.staff_number, email: inv.email,
+      phone: inv.phone ?? null, code, expiresAt: expiresAt.toISOString(),
+    }
+    const origin = new URL(req.url).origin
+    if (body.send?.email) delivery.push(...await emailInvitations(ctx, req, [item], origin))
+    if (body.send?.sms) delivery.push(...await smsInvitations(ctx, req, [item], origin))
+  }
   return NextResponse.json({
+    delivery,
     created: { id: fresh.id, name: inv.full_name, staffNumber: inv.staff_number, role: inv.intended_role, code, expiresAt: expiresAt.toISOString() },
   }, { headers: NO_STORE })
 }

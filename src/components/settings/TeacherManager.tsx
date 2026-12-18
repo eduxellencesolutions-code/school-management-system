@@ -224,6 +224,7 @@ export default function TeacherManager({ teachers, classes, subjects }: Props) {
           >
             <Upload size={13} /> Upload CSV
           </button>
+          <Link href="/settings/staff-invitations" className="btn-secondary btn-sm btn">Staff invitations</Link>
           <Link href="/settings/teachers/new" className="btn-primary btn-sm btn">
             <Plus size={13} /> Add Teacher
           </Link>

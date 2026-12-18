@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation'
+import { enforceMfaForPrivilegedStaff } from '@/lib/auth/mfaPolicy'
 import { createClient } from '@/lib/supabase/server'
 import Sidebar from '@/components/layout/Sidebar'
 import { getSubscriptionState } from '@/lib/subscription/getSubscriptionState'
@@ -21,6 +22,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const { user: authUser } = await getAuthenticatedUser(supabase)
 
   if (!authUser) redirect('/login')
+  await enforceMfaForPrivilegedStaff(supabase, authUser)
 
   const { data: user } = await supabase
     .from('users')
