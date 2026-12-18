@@ -3,7 +3,7 @@ import { requireOrgAdmin, writeAudit } from '@/lib/staff/adminGuard'
 import { generateCode, hashCode, expiryFromDays } from '@/lib/staff/invitations'
 
 const NO_STORE = { 'Cache-Control': 'no-store' }
-type Ctx = { params: Promise<{ id: string }> | { id: string } }
+type Ctx = { params: Promise<{ id: string }> }
 
 export async function POST(req: Request, ctx2: Ctx) {
   const ctx = await requireOrgAdmin({ subscription: true })
