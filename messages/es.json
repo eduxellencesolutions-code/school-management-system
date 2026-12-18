@@ -615,7 +615,9 @@
       "passwordMin": "La contraseña debe tener al menos 6 caracteres",
       "welcomeBack": "¡Bienvenido de nuevo!",
       "confirmEmail": "Confirme su correo electrónico antes de iniciar sesión.",
-      "somethingWrong": "Algo salió mal. Inténtelo de nuevo."
+      "somethingWrong": "Algo salió mal. Inténtelo de nuevo.",
+      "haveInviteCode": "¿Tiene un código de invitación de personal?",
+      "activateStaff": "Active su cuenta de personal"
     },
     "reset": {
       "title": "Restablezca su contraseña",
@@ -724,7 +726,8 @@
     "billing": "Facturación",
     "logout": "Cerrar sesión",
     "wallet": "Billetera de comunicación",
-    "website": "Sitio web"
+    "website": "Sitio web",
+    "staffInvitations": "Invitaciones de personal"
   },
   "credit": {
     "designedBy": "Diseñado y desarrollado por {name}",

@@ -615,7 +615,9 @@
       "passwordMin": "Le mot de passe doit contenir au moins 6 caractères",
       "welcomeBack": "Bon retour !",
       "confirmEmail": "Veuillez confirmer votre adresse e-mail avant de vous connecter.",
-      "somethingWrong": "Une erreur s'est produite. Veuillez réessayer."
+      "somethingWrong": "Une erreur s'est produite. Veuillez réessayer.",
+      "haveInviteCode": "Vous avez un code d'invitation du personnel ?",
+      "activateStaff": "Activez votre compte du personnel"
     },
     "reset": {
       "title": "Réinitialisez votre mot de passe",
@@ -724,7 +726,8 @@
     "billing": "Facturation",
     "logout": "Déconnexion",
     "wallet": "Portefeuille de communication",
-    "website": "Site web"
+    "website": "Site web",
+    "staffInvitations": "Invitations du personnel"
   },
   "credit": {
     "designedBy": "Conçu et développé par {name}",

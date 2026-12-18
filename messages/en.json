@@ -615,7 +615,9 @@
       "passwordMin": "Password must be at least 6 characters",
       "welcomeBack": "Welcome back!",
       "confirmEmail": "Please confirm your email address before logging in.",
-      "somethingWrong": "Something went wrong. Please try again."
+      "somethingWrong": "Something went wrong. Please try again.",
+      "haveInviteCode": "Have a staff invitation code?",
+      "activateStaff": "Activate your staff account"
     },
     "reset": {
       "title": "Reset your password",
@@ -724,7 +726,8 @@
     "billing": "Billing",
     "logout": "Logout",
     "wallet": "Communication Wallet",
-    "website": "Website"
+    "website": "Website",
+    "staffInvitations": "Staff Invitations"
   },
   "credit": {
     "designedBy": "Designed and Developed by {name}",

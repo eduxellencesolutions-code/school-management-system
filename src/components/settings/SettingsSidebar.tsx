@@ -5,8 +5,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import {
   User, Building, Users, BookOpen, FileText,
-  CreditCard, Wallet, LogOut, Bell, Shield, MessageSquare, Calendar, Globe, Palette, Newspaper
-} from 'lucide-react'
+  CreditCard, Wallet, LogOut, Bell, Shield, MessageSquare, Calendar, Globe, Palette, Newspaper, UserPlus } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 
 interface Props {
@@ -35,6 +34,7 @@ export default function SettingsSidebar({ isInstitution, isAdmin }: Props) {
       { key: 'branding', href: '/settings/branding', icon: Palette },
       { key: 'website', href: '/settings/website', icon: Newspaper },
       { key: 'teachers', href: '/settings/teachers', icon: Users },
+      { key: 'staffInvitations', href: '/settings/staff-invitations', icon: UserPlus },
       { key: 'remarks', href: '/settings/remarks', icon: MessageSquare },
     )
   }
