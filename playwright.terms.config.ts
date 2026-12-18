@@ -3,7 +3,7 @@ import { defineConfig } from '@playwright/test'
 // Separate from your main config so the broken global setup does not block these tests.
 export default defineConfig({
   testDir: './tests/e2e',
-  testMatch: /(term-scores|messaging-flows|optout-flow|addons-domains-smoke|domains-flow)\.spec\.ts/,
+  testMatch: /(term-scores|messaging-flows|optout-flow|addons-domains-smoke|domains-flow|website-builder)\.spec\.ts/,
   timeout: 120_000,
   workers: 1,
   fullyParallel: false,

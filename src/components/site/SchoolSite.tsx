@@ -10,7 +10,7 @@ function paragraphs(text?: string): string[] {
   return (text ?? '').split(/\n{2,}/).map(p => p.trim()).filter(Boolean)
 }
 
-export default function SchoolSite({ site }: { site: PublicSite }) {
+export default function SchoolSite({ site, preview = false }: { site: PublicSite; preview?: boolean }) {
   const c = site.content
   const id = c.identity ?? {}
   const name = id.name?.trim() || site.org.name
@@ -27,7 +27,7 @@ export default function SchoolSite({ site }: { site: PublicSite }) {
   const hasContact = !!(id.address || id.phone || id.email)
 
   return (
-    <div className="min-h-screen bg-white text-slate-800">
+    <div className={`min-h-screen bg-white text-slate-800${preview ? ' pointer-events-none select-none' : ''}`}>
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
           <a href="/" className="flex items-center gap-3">

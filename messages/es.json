@@ -104,12 +104,12 @@
     "insRepeat": "Los cursos repetidos se muestran con su número de intento. Los créditos de un curso repetido se cuentan una sola vez."
   },
   "workflow": {
-    "draft": "Not submitted",
-    "lecturer_submitted": "Awaiting department review",
-    "pending_faculty": "Awaiting faculty review",
-    "pending_registry": "Awaiting registry review",
-    "pending_senate": "Awaiting Senate approval",
-    "senate_approved": "Senate approved — ready to publish"
+    "draft": "No enviado",
+    "lecturer_submitted": "En espera de revisión departamental",
+    "pending_faculty": "En espera de revisión de facultad",
+    "pending_registry": "En espera de revisión de secretaría",
+    "pending_senate": "En espera de aprobación del Senado",
+    "senate_approved": "Aprobado por el Senado — listo para publicar"
   },
   "notifications": {
     "reportSubmitted": {

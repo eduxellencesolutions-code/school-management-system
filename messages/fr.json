@@ -104,12 +104,12 @@
     "insRepeat": "Les cours répétés sont affichés avec leur numéro de tentative. Les crédits d'un cours répété ne sont comptés qu'une fois."
   },
   "workflow": {
-    "draft": "Not submitted",
-    "lecturer_submitted": "Awaiting department review",
-    "pending_faculty": "Awaiting faculty review",
-    "pending_registry": "Awaiting registry review",
-    "pending_senate": "Awaiting Senate approval",
-    "senate_approved": "Senate approved — ready to publish"
+    "draft": "Non soumis",
+    "lecturer_submitted": "En attente de revue départementale",
+    "pending_faculty": "En attente de revue de faculté",
+    "pending_registry": "En attente de revue de scolarité",
+    "pending_senate": "En attente d'approbation du Sénat",
+    "senate_approved": "Approuvé par le Sénat — prêt à publier"
   },
   "notifications": {
     "reportSubmitted": {

@@ -371,11 +371,11 @@ function SignupForm() {
             <div className="bg-brand-50 border border-brand-200 rounded p-3 text-xs text-brand-700">
               <p className="font-semibold mb-1">{t('adminGets')}</p>
               <ul className="flex flex-col gap-0.5 list-disc list-inside">
-                <li>Create and manage all classes</li>
-                <li>Invite teachers to your school</li>
-                <li>Set school logo, motto & signatures</li>
-                <li>Generate branded PDF report cards</li>
-                <li>View all scores and reports</li>
+                <li>{t('adminItems.0')}</li>
+                <li>{t('adminItems.1')}</li>
+                <li>{t('adminItems.2')}</li>
+                <li>{t('adminItems.3')}</li>
+                <li>{t('adminItems.4')}</li>
               </ul>
             </div>
 

@@ -1,6 +1,7 @@
 // FILE: src/app/(dashboard)/lecturer/courses/page.tsx
 import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
+import { getTranslations } from 'next-intl/server'
 
 export default async function MyCoursesPage() {
   const supabase = await createClient()
@@ -20,13 +21,14 @@ export default async function MyCoursesPage() {
 
   const statusBySubject = new Map((submissions ?? []).map((s: any) => [s.subject_id, s]))
 
+  const tw = await getTranslations('workflow')
   const statusLabel: Record<string, { label: string; color: string }> = {
-    draft: { label: 'Not submitted', color: 'bg-surface-100 text-ink-muted' },
-    lecturer_submitted: { label: 'Awaiting department review', color: 'bg-blue-50 text-blue-700' },
-    pending_faculty: { label: 'Awaiting faculty review', color: 'bg-blue-50 text-blue-700' },
-    pending_registry: { label: 'Awaiting registry review', color: 'bg-blue-50 text-blue-700' },
-    pending_senate: { label: 'Awaiting Senate approval', color: 'bg-purple-50 text-purple-700' },
-    senate_approved: { label: 'Senate approved — awaiting publication', color: 'bg-green-50 text-green-700' },
+    draft: { label: tw('draft'), color: 'bg-surface-100 text-ink-muted' },
+    lecturer_submitted: { label: tw('lecturer_submitted'), color: 'bg-blue-50 text-blue-700' },
+    pending_faculty: { label: tw('pending_faculty'), color: 'bg-blue-50 text-blue-700' },
+    pending_registry: { label: tw('pending_registry'), color: 'bg-blue-50 text-blue-700' },
+    pending_senate: { label: tw('pending_senate'), color: 'bg-purple-50 text-purple-700' },
+    senate_approved: { label: tw('senate_approved'), color: 'bg-green-50 text-green-700' },
     published: { label: 'Published', color: 'bg-green-100 text-green-800' },
     returned: { label: 'Returned for correction', color: 'bg-red-50 text-red-700' },
   }
