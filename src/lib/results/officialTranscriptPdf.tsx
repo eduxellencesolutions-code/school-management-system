@@ -75,7 +75,7 @@ export function OfficialTranscriptDocument({ issue, verifyPage, qr, codeIncluded
 
         <View style={s.box}>
           <View style={s.item}><Text style={s.label}>Student</Text><Text style={s.value}>{name}</Text></View>
-          <View style={s.item}><Text style={s.label}>Matriculation number</Text><Text style={s.value}>{p.admission_number}</Text></View>
+          <View style={s.item}><Text style={s.label}>Matriculation number</Text><Text style={s.value}>{(p.matriculation_number ?? p.admission_number)}</Text></View>
           <View style={s.item}><Text style={s.label}>Programme</Text><Text style={s.value}>{p.programme_name}{p.programme_code ? ` (${p.programme_code})` : ''}</Text></View>
           <View style={s.item}><Text style={s.label}>Department</Text><Text style={s.value}>{p.department_name}</Text></View>
           <View style={s.item}><Text style={s.label}>Faculty</Text><Text style={s.value}>{p.faculty_name}</Text></View>

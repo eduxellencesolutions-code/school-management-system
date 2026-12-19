@@ -48,7 +48,7 @@ export async function downloadStatementXlsx(bundle: ResultsBundle, exportId: str
     [],
     ['Institution', bundle.institution.name],
     ['Student', `${p.last_name} ${p.first_name}`],
-    ['Matriculation number', p.admission_number],
+    ['Matriculation number', (p.matriculation_number ?? p.admission_number)],
     ['Programme', p.programme_name],
     ['Department', p.department_name],
     ['Faculty', p.faculty_name],

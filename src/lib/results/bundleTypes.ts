@@ -94,7 +94,7 @@ export interface ResultsBundle {
     first_name: string
     last_name: string
     other_names: string | null
-    admission_number: string
+    admission_number: string; matriculation_number?: string | null
     photo_url: string | null
     programme_name: string
     programme_code: string | null

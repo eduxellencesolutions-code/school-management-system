@@ -90,7 +90,7 @@ function Hero({ bundle, showMatric, onToggleMatric }: { bundle: ResultsBundle; s
           <p className="text-sm text-[var(--r-muted)]">{p.programme_name}{p.current_level ? ` · ${t('level', { level: p.current_level })}` : ''}</p>
           <p className="text-sm text-[var(--r-muted)]">{p.department_name} · {p.faculty_name}</p>
           <p className="text-xs text-[var(--r-muted)] mt-1 flex items-center gap-1.5">
-            <span>{t('matric', { value: showMatric ? p.admission_number : maskMatric(p.admission_number) })}</span>
+            <span>{t('matric', { value: showMatric ? (p.matriculation_number ?? p.admission_number) : maskMatric((p.matriculation_number ?? p.admission_number)) })}</span>
             <button type="button" onClick={onToggleMatric} className="inline-flex items-center gap-1 underline" aria-pressed={showMatric}>
               {showMatric ? <EyeOff size={12} /> : <Eye size={12} />}{showMatric ? t('hide') : t('show')}
             </button>
