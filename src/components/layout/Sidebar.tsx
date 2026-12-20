@@ -105,6 +105,7 @@ export default function Sidebar({ user, org, features, isSchoolAdmin, permission
     ...(isAdmin || canDo('students.manage') ? [{ key: 'courseRegistration', href: '/registration', icon: ClipboardCheck, label: 'Course registration' }] : []),
     { key: 'registrationRequests', href: '/registration/requests', icon: CheckSquare, label: 'Registration requests' },
     ...(isAdmin || canDo('academic.registry_review') ? [{ key: 'registrationSettings', href: '/registration/settings', icon: Settings, label: 'Registration settings' }] : []),
+    ...(isAdmin || canDo('academic.registry_review') ? [{ key: 'registrySetup', href: '/tertiary/registry-setup', icon: Settings, label: 'Registry setup' }] : []),
   ] : []
 
   // Training Centre nav group. Admin-only items are gated on permissions;
