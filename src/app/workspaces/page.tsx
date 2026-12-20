@@ -12,6 +12,7 @@ const ICONS: Record<Workspace['type'], typeof School> = {
   representative: Handshake,
   super_admin: ShieldCheck,
   staff: ShieldCheck,
+  student: GraduationCap,
 }
 
 const ICON_STYLES: Record<Workspace['type'], string> = {
@@ -20,6 +21,7 @@ const ICON_STYLES: Record<Workspace['type'], string> = {
   representative: 'text-amber-600 bg-amber-50',
   super_admin: 'text-red-600 bg-red-50',
   staff: 'text-red-600 bg-red-50',
+  student: 'text-green-600 bg-green-50',
 }
 
 export default async function WorkspacesPage() {

@@ -1,7 +1,7 @@
 import { SupabaseClient } from '@supabase/supabase-js'
 
 export type Workspace = {
-  type: 'school' | 'solo_teacher' | 'representative' | 'super_admin' | 'staff'
+  type: 'school' | 'solo_teacher' | 'representative' | 'super_admin' | 'staff' | 'student'
   label: string
   sublabel: string
   href: string
@@ -98,6 +98,17 @@ export async function getUserWorkspaces(
       })
     }
   }
+  // Student portal workspace: an activated learner account.
+  const { data: learnerId } = await supabase.rpc('get_my_learner_id')
+  if (learnerId) {
+    workspaces.push({
+      type: 'student',
+      label: 'Student Portal',
+      sublabel: 'Results and course registration',
+      href: '/student',
+    })
+  }
+
 
   return workspaces
 }
