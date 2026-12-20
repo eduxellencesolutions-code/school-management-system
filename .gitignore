@@ -53,3 +53,8 @@ _audit_*/
 .score
 .env.local.backup
 mobile/node_modules/
+
+# Local audit exports
+audit_migrations.txt
+audit_routes.txt
+audit_screens.csv

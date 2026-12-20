@@ -1,8 +1,12 @@
 // Data layer for course registration and amendment requests.
-// Change this import to wherever your app exports its Supabase client.
 import { createClient } from '@/lib/supabase/client';
 
-const supabase = createClient();
+// Thin wrapper so every call uses the app's browser client.
+const supabase = {
+  rpc: (fn: string, args: Record<string, unknown>) => (createClient() as any).rpc(fn, args),
+  from: (table: string) => (createClient() as any).from(table),
+  auth: { getUser: () => createClient().auth.getUser() },
+};
 
 async function rpc<T = any>(fn: string, args: Record<string, unknown>): Promise<T> {
   const { data, error } = await supabase.rpc(fn, args);
