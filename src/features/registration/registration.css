@@ -1,0 +1,14 @@
+.reg { display: grid; gap: 12px; }
+.reg-banner { padding: 10px 14px; border-radius: 6px; border: 1px solid #ccc; }
+.reg-banner.ok { background: #ecf8ee; border-color: #8fd19e; }
+.reg-banner.warn { background: #fff7e0; border-color: #f0c36d; }
+.reg-banner.bad { background: #fdecec; border-color: #e59a9a; }
+.reg .bad { color: #b42318; }
+.reg-units { font-size: 0.95rem; }
+.reg-table { width: 100%; border-collapse: collapse; }
+.reg-table th, .reg-table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #e5e5e5; vertical-align: top; }
+.reg-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
+.reg-form textarea { min-width: 280px; min-height: 60px; }
+.reg-override { display: grid; gap: 4px; }
+.reg-submit { justify-self: start; padding: 8px 16px; }
+.reg-exceptions { margin: 0; padding-left: 18px; }
