@@ -86,7 +86,7 @@ export default function Sidebar({ user, org, features, isSchoolAdmin, permission
     ...(!isTertiary && !isCentre ? [{ key: 'classes', href: '/classes', icon: BookOpen }] : []),
     { key: 'students', href: '/students', icon: Users },
     ...(!isTertiary && !isCentre ? [{ key: 'scores', href: '/scores', icon: ClipboardList }] : []),
-    { key: 'reports', href: '/reports', icon: FileText },
+    ...(!isTertiary ? [{ key: 'reports', href: '/reports', icon: FileText }] : []),
     ...(isAdmin ? [{ key: 'announcements', href: '/announcements', icon: Megaphone }] : []),
   ]
 
@@ -101,7 +101,7 @@ export default function Sidebar({ user, org, features, isSchoolAdmin, permission
     { key: 'graduation', href: '/tertiary/graduation', icon: GraduationCap },
     { key: 'myCourses', href: '/lecturer/courses', icon: UserCog },
     { key: 'resultReview', href: '/results/review', icon: CheckSquare },
-    ...(isAdmin || canDo('students.manage') ? [{ key: 'admissions', href: '/admissions', icon: ClipboardList, label: 'Admissions' }] : []),
+    ...(isAdmin || canDo('students.manage') ? [{ key: 'admissions', href: '/tertiary/admissions', icon: ClipboardList, label: 'Admissions' }] : []),
     ...(isAdmin || canDo('students.manage') ? [{ key: 'courseRegistration', href: '/registration', icon: ClipboardCheck, label: 'Course registration' }] : []),
     { key: 'registrationRequests', href: '/registration/requests', icon: CheckSquare, label: 'Registration requests' },
     ...(isAdmin || canDo('academic.registry_review') ? [{ key: 'registrationSettings', href: '/registration/settings', icon: Settings, label: 'Registration settings' }] : []),
@@ -122,8 +122,8 @@ export default function Sidebar({ user, org, features, isSchoolAdmin, permission
   const studentLifeNav: NavEntry[] = [
     ...(isTertiary || has('basic_attendance') ? [{ key: 'attendance', href: isTertiary ? '/lecturer/attendance' : '/attendance', icon: CalendarCheck }] : []),
     ...(isTertiary || has('basic_attendance') ? [{ key: 'attendanceReports', href: isTertiary ? '/attendance/course-reports' : '/attendance/reports', icon: FileText }] : []),
-    ...(has('affective_psychomotor') ? [{ key: 'psychomotor', href: '/psychomotor', icon: Smile }] : []),
-    ...(has('homework') ? [{ key: 'homework', href: '/homework', icon: ClipboardCheck }] : []),
+    ...(!isTertiary && has('affective_psychomotor') ? [{ key: 'psychomotor', href: '/psychomotor', icon: Smile }] : []),
+    ...(!isTertiary && has('homework') ? [{ key: 'homework', href: '/homework', icon: ClipboardCheck }] : []),
     ...(has('fees') ? [{ key: 'fees', href: '/fees', icon: Wallet }] : []),
     ...(has('fees') && canDo('fees.manage_structures') ? [{ key: 'feeStructures', href: '/fees/structures', icon: Receipt }] : []),
     ...(has('fees') && canDo('finance.issue_invoices') ? [{ key: 'issueInvoices', href: '/fees/issue-invoices', icon: FilePlus2 }] : []),
@@ -135,7 +135,7 @@ export default function Sidebar({ user, org, features, isSchoolAdmin, permission
     ...(isAdmin || canDo('executive.view_overview') ? [{ key: 'executive', href: '/executive', icon: TrendingUp }] : []),
     ...(isAdmin || canDo('executive.view_overview') ? [{ key: 'executiveNotifications', href: '/executive/notifications', icon: Megaphone }] : []),
     ...(isAdmin && !isTertiary && !isCentre ? [{ key: 'lockResults', href: '/reports/lock', icon: Lock }] : []),
-    ...(isAdmin ? [{ key: 'parentManagement', href: '/parents', icon: Users }] : []),
+    ...(isAdmin && !isTertiary ? [{ key: 'parentManagement', href: '/parents', icon: Users }] : []),
     ...(isAdmin && !isTertiary && !isCentre && has('promotion_wizard') ? [{ key: 'promotionCenter', href: '/promotion', icon: TrendingUp }] : []),
     ...(isAdmin && !isTertiary && !isCentre && has('promotion_wizard') ? [{ key: 'promotionRules', href: '/promotion/rules', icon: Settings }] : []),
     ...(isAdmin ? [{ key: 'roles', href: '/roles', icon: ShieldCheck }] : []),
