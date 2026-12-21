@@ -1,4 +1,4 @@
-﻿'use server'
+'use server'
 
 import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 import { checkResultGenerationAccess } from '@/lib/billing/resultGate'
 import { checkSoloGenerationAccess } from '@/lib/billing/soloGate'
+import { checkTertiaryGenerationAccess } from '@/lib/billing/tertiaryGate'
 
 class GenError extends Error {
   constructor(public code: string, public params: Record<string, string> = {}) {
@@ -43,6 +44,17 @@ export async function generateReport(formData: FormData) {
           payUrl: access.pay_url,
         }
       }
+      const tertiary = await checkTertiaryGenerationAccess(supabase)
+      if (!tertiary.allowed) {
+        return {
+          success: false as const,
+          code: 'payment_required',
+          params: {},
+          message: tertiary.message,
+          quote: null,
+          payUrl: tertiary.payUrl,
+        }
+      }
     } else {
       const solo = await checkSoloGenerationAccess(supabase, user.id)
       if (!solo.allowed) {
@@ -52,7 +64,7 @@ export async function generateReport(formData: FormData) {
           params: {},
           message: solo.message,
           quote: null,
-          payUrl: '/settings#billing',
+          payUrl: '/settings/billing/solo',
         }
       }
     }

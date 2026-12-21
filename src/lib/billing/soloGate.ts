@@ -3,6 +3,25 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 export const SOLO_TERM_PRICE_NGN = 3000
 export const SOLO_YEAR_PRICE_NGN = 8000
 
+async function soloPriceMessage(supabase: SupabaseClient): Promise<string> {
+  let term = SOLO_TERM_PRICE_NGN
+  let year = SOLO_YEAR_PRICE_NGN
+  let symbol = '\u20a6'
+  try {
+    const { data: opts } = await supabase.rpc('get_solo_plan_options')
+    const t = Number(opts?.termly?.charge)
+    const y = Number(opts?.annual?.charge)
+    if (Number.isFinite(t) && t > 0 && Number.isFinite(y) && y > 0) {
+      term = t
+      year = y
+      symbol = opts?.currency === 'USD' ? '$' : '\u20a6'
+    }
+  } catch {
+    // fall back to the default prices above
+  }
+  return `Generating result cards and broadsheets requires Solo Teacher Pro: ${symbol}${term.toLocaleString()} per term or ${symbol}${year.toLocaleString()} per year.`
+}
+
 export async function checkSoloGenerationAccess(
   supabase: SupabaseClient,
   userId: string
@@ -21,8 +40,5 @@ export async function checkSoloGenerationAccess(
   const inGrace = p?.subscription_status === 'grace_period' && graceEnds !== null && graceEnds > now
 
   if (paidPlan && (inTerm || inGrace)) return { allowed: true, message: '' }
-  return {
-    allowed: false,
-    message: `Generating result cards and broadsheets requires Solo Teacher Pro: ₦${SOLO_TERM_PRICE_NGN.toLocaleString()} per term or ₦${SOLO_YEAR_PRICE_NGN.toLocaleString()} per year.`,
-  }
+  return { allowed: false, message: await soloPriceMessage(supabase) }
 }

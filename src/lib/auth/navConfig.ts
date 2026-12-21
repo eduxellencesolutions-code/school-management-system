@@ -23,6 +23,8 @@ export const NAV_ITEMS: NavItem[] = [
   { key: 'schools', href: '/schools', label: 'Schools', section: 'primary', requiredPermission: 'schools.view' },
   { key: 'solo-teachers', href: '/solo-teachers', label: 'Solo Teachers', section: 'primary', requiredPermission: 'schools.view' },
   { key: 'founding-institutions', href: '/founding-institutions', label: 'Founding Institutions', section: 'primary', superAdminOnly: true },
+  { key: 'founding-500-admin', href: '/founding-500-admin', label: 'Founding 500', section: 'primary', superAdminOnly: true },
+  { key: 'founding-500-campaign', href: '/founding-500-admin/campaign', label: 'Founding 500 Campaign', section: 'primary', superAdminOnly: true },
   { key: 'analytics', href: '/analytics', label: 'Analytics', section: 'primary', requiredPermission: 'analytics.view' },
   { key: 'support', href: '/support', label: 'Support', section: 'primary', requiredPermission: 'support.view' },
   { key: 'commissions', href: '/commissions', label: 'Commissions', section: 'more', requiredPermission: 'commissions.approve' },
