@@ -114,6 +114,10 @@ export default function Sidebar({ user, org, features, isSchoolAdmin, permission
     ...(isAdmin || canDo('academic.registry_review') ? [{ key: 'offeringImport', href: '/courses/import', icon: Settings, label: 'Import course offerings' }] : []),
     ...(isAdmin || canDo('academic.registry_review') ? [{ key: 'importFollowup', href: '/students/import/finalise', icon: Settings, label: 'Import follow-up' }] : []),
     ...(isAdmin || canDo('academic.registry_review') ? [{ key: 'gradingSim', href: '/settings/grading-simulator', icon: Settings, label: 'Grading simulator' }] : []),
+    ...(isAdmin || canDo('staff.career.view') || canDo('staff.career.manage') ? [{ key: 'hrStaff', href: '/hr', icon: UserCog, label: 'Staff and career records' }] : []),
+    ...(isAdmin || canDo('staff.career.manage') || canDo('staff.promotion.recommend') || canDo('staff.promotion.approve') ? [{ key: 'hrPromotions', href: '/hr/promotions', icon: Award, label: 'Promotions' }] : []),
+    ...(isAdmin || canDo('directory.manage') || canDo('directory.publish') ? [{ key: 'hrDirectory', href: '/hr/directory', icon: Users, label: 'Personnel directory' }] : []),
+    { key: 'hrMyCareer', href: '/hr/my-career', icon: Award, label: 'My career' },
   ] : []
 
   // Training Centre nav group. Admin-only items are gated on permissions;

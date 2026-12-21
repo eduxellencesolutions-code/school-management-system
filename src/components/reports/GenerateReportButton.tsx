@@ -9,7 +9,7 @@ import { FileText, Loader2 } from 'lucide-react'
 interface Props {
   groupId: string
   groupName: string
-  type: 'broadsheet' | 'result_cards'
+  type: 'broadsheet' | 'result_card'
   label?: string
 }
 
