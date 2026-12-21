@@ -106,11 +106,19 @@ export default function Sidebar({ user, org, features, isSchoolAdmin, permission
     { key: 'registrationRequests', href: '/registration/requests', icon: CheckSquare, label: 'Registration requests' },
     ...(isAdmin || canDo('academic.registry_review') ? [{ key: 'registrationSettings', href: '/registration/settings', icon: Settings, label: 'Registration settings' }] : []),
     ...(isAdmin || canDo('academic.registry_review') ? [{ key: 'registrySetup', href: '/tertiary/registry-setup', icon: Settings, label: 'Registry setup' }] : []),
+    ...(isAdmin || canDo('academic.registry_review') ? [{ key: 'readiness', href: '/settings/readiness', icon: Settings, label: 'Readiness report' }] : []),
+    ...(isAdmin || canDo('academic.registry_review') ? [{ key: 'resultApproval', href: '/settings/result-approval', icon: Settings, label: 'Result approval' }] : []),
+    ...(isAdmin || canDo('academic.registry_review') || canDo('research.supervise') ? [{ key: 'research', href: '/tertiary/research', icon: Settings, label: 'Postgraduate research' }] : []),
+    ...(isAdmin || canDo('academic.registry_review') ? [{ key: 'courseImport', href: '/tertiary/catalogue/import', icon: Settings, label: 'Import courses' }] : []),
+    ...(isAdmin || canDo('academic.registry_review') ? [{ key: 'offeringImport', href: '/courses/import', icon: Settings, label: 'Import course offerings' }] : []),
+    ...(isAdmin || canDo('academic.registry_review') ? [{ key: 'importFollowup', href: '/students/import/finalise', icon: Settings, label: 'Import follow-up' }] : []),
+    ...(isAdmin || canDo('academic.registry_review') ? [{ key: 'gradingSim', href: '/settings/grading-simulator', icon: Settings, label: 'Grading simulator' }] : []),
   ] : []
 
   // Training Centre nav group. Admin-only items are gated on permissions;
   // "My Modules" is shown to everyone in a centre org (RLS does the scoping).
   const trainingCentreNav: NavEntry[] = isCentre ? [
+    ...(canDo('training.manage_programmes') ? [{ key: 'centreSetup', href: '/settings/centre-setup', icon: Settings, label: 'Centre setup' }] : []),
     ...(canDo('training.manage_programmes') ? [{ key: 'trainingProgrammes', href: '/training/programmes', icon: Workflow }] : []),
     ...(canDo('training.manage_programmes') ? [{ key: 'trainingModules', href: '/training/modules', icon: BookMarked }] : []),
     ...(canDo('training.manage_programmes') ? [{ key: 'batches', href: '/training/batches', icon: Layers }] : []),

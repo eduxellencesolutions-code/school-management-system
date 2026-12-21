@@ -122,6 +122,8 @@ export async function POST(req: Request) {
     if (assignErr) console.error('staff activation assignments failed:', assignErr.message)
   }
   await admin.from('staff_invitations').update({ redeemed_user_id: userId }).eq('id', match.id)
+  const { error: roleErr } = await admin.rpc('apply_invited_roles', { p_invitation_id: match.id })
+  if (roleErr) console.error('staff activation role assignment failed:', roleErr.message)
   await admin.from('audit_logs').insert({
     user_id: userId,
     action: 'staff_invitation_redeemed',
