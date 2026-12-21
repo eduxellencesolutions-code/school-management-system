@@ -3728,5 +3728,193 @@
   },
   "accessLayout": {
     "poweredBy": "Powered by Eduxellence Results"
+  },
+  "activateLearnerPage": {
+    "title": "Activate your student account",
+    "subtitle": "Enter the admission number and activation code from your slip, then choose the email and password you will sign in with.",
+    "admissionNumber": "Admission number",
+    "activationCode": "Activation code",
+    "email": "Email address",
+    "password": "Password",
+    "confirmPassword": "Confirm password",
+    "submit": "Activate account",
+    "activating": "Activating…",
+    "errPassword": "Your password must be at least 8 characters.",
+    "errMismatch": "The two passwords do not match.",
+    "errFailed": "Activation failed. Please try again."
+  },
+  "setupGuidePage": {
+    "loading": "Loading your setup guide…",
+    "loadFailed": "Could not load your setup progress.",
+    "title": "Welcome to Eduxellence Results 👋",
+    "subtitleSolo": "Let’s get your classroom ready. Follow these steps to get started.",
+    "subtitleSchool": "Let’s get your school ready. Follow these steps and you’ll be ready to start managing results.",
+    "currentPlan": "Current plan:",
+    "typeVerificationBanner": "Institution type awaiting verification",
+    "typeVerificationBody": "We are confirming your institution type ({type}). You can keep setting up and enrolling students. Result generation unlocks once it is verified.",
+    "schoolSetup": "School Setup",
+    "classroomSetup": "Classroom Setup",
+    "percentComplete": "{percent}% Complete",
+    "stepsDone": "{completed} of {total} steps",
+    "estimatedTime": "Estimated setup time: 15–30 minutes",
+    "schoolReady": "🎉 Your School Is Ready!",
+    "classroomReady": "🎉 Your Classroom Is Ready!",
+    "congrats": "Congratulations! Your Eduxellence Results account is fully configured.",
+    "hideGuide": "Hide this guide",
+    "first10Minutes": "⚡ First 10 Minutes",
+    "first10MinutesSub": "Let’s get your account ready for real work.",
+    "first10MinutesDone": "{done} of {total} done",
+    "viewPlans": "View Plans →",
+    "setUpNow": "Set Up Now →",
+    "generatePreviewReport": "Generate / Preview a Report",
+    "tryIt": "Try It →",
+    "availableOn": "Available on {plan}",
+    "steps": {
+      "profile": {
+        "title": "School Profile",
+        "description": "Logo, motto, address, and contact information.",
+        "action": "Set Up Now"
+      },
+      "academicTerm": {
+        "title": "Academic Session & Term",
+        "description": "Set your active session and term.",
+        "action": "Set Up Now"
+      },
+      "classes": {
+        "title": "Classes",
+        "description": "Create your classes and arms/sections.",
+        "action": "Create Class"
+      },
+      "subjects": {
+        "title": "Subjects",
+        "description": "Create subjects and assign them to classes.",
+        "action": "Add Subject"
+      },
+      "students": {
+        "title": "Students",
+        "description": "Add students individually or bulk-import via Excel/CSV.",
+        "action": "Add / Import Students"
+      },
+      "grading": {
+        "title": "Grading",
+        "description": "Configure your grading system — scale, boundaries, and remarks.",
+        "action": "Configure Grading System"
+      },
+      "staff": {
+        "title": "Staff & Permissions",
+        "description": "Add teachers and staff, then assign the right roles.",
+        "actionAdd": "Add Staff",
+        "actionRoles": "Manage Roles"
+      },
+      "resultsEntered": {
+        "title": "Enter Results",
+        "description": "Enter scores for your students.",
+        "action": "Enter Scores"
+      },
+      "resultsLocked": {
+        "title": "Publish / Lock Results",
+        "description": "Finalize results so they can be viewed or printed.",
+        "action": "Lock or Publish"
+      },
+      "parentAccess": {
+        "title": "Parent Portal",
+        "description": "Link parents to their children so they can view results.",
+        "action": "Set Up Parent Access"
+      },
+      "attendance": {
+        "title": "Attendance",
+        "description": "Start marking daily attendance.",
+        "action": "Open Attendance"
+      },
+      "homework": {
+        "title": "Homework",
+        "description": "Create and assign homework to your classes.",
+        "action": "Set Up Homework"
+      },
+      "fees": {
+        "title": "Fees",
+        "description": "Set up fee structures and start recording payments.",
+        "action": "Set Up Fee Structures"
+      }
+    },
+    "soloSteps": {
+      "profile": {
+        "title": "Teacher Profile",
+        "description": "Add your signature, phone number, and photo.",
+        "action": "Set Up Now"
+      },
+      "classes": {
+        "title": "Classes",
+        "description": "Create your first class.",
+        "action": "Create Class"
+      },
+      "subjects": {
+        "title": "Subjects",
+        "description": "Create subjects for your class.",
+        "action": "Add Subject"
+      },
+      "students": {
+        "title": "Students",
+        "description": "Add students individually or bulk-import via Excel/CSV.",
+        "action": "Add / Import Students"
+      },
+      "resultsEntered": {
+        "title": "Results",
+        "description": "Enter scores for your students.",
+        "action": "Enter Scores"
+      },
+      "reportsGenerated": {
+        "title": "Reports",
+        "description": "Generate report cards for your students.",
+        "action": "Generate Report"
+      }
+    }
+  },
+  "centreSetupPage": {
+    "checking": "Checking your centre setup...",
+    "title": "Training centre setup",
+    "statusActive": "Your centre is set up and its plan is active.",
+    "statusConfigComplete": "Your configuration is complete. A paid plan is needed to unlock scores and completions.",
+    "statusIncomplete": "Work through these steps to get your centre ready to train learners.",
+    "requiredProgress": "{complete} of {total} required steps complete. Optional steps never block you.",
+    "required": "Required",
+    "optionalLater": "Optional, can be done later",
+    "open": "Open",
+    "labels": {
+      "complete": "Complete",
+      "incomplete": "Incomplete",
+      "needsAttention": "Needs attention",
+      "optional": "Optional",
+      "locked": "Locked pending subscription"
+    },
+    "guides": {
+      "programmes": "A training programme is the course of study a learner completes, such as a trade or certificate.",
+      "modules": "Modules are the units inside a programme. Each is taught and assessed separately.",
+      "trainers": "Every module needs a trainer who can enter its assessment scores.",
+      "batches": "A batch is a group of learners starting a programme together.",
+      "enrolments": "Enrol learners into a programme and place them in a batch.",
+      "assessment": "Record practical and module scores. Marking a score final locks it for completion.",
+      "completions": "Confirm completion when a learner meets the programme requirements, then issue the completion record.",
+      "staff": "Invite trainers and staff with a code, then assign their roles.",
+      "billing": "Setup is free. Scores, completions and certificates need an active paid plan."
+    }
+  },
+  "readinessPage": {
+    "checking": "Checking your configuration...",
+    "title": "Configuration readiness",
+    "headlineOperational": "Your institution is configured and its plan is active.",
+    "headlineConfigComplete": "Your academic configuration is complete. A paid plan is needed before results, attendance, review and portals unlock.",
+    "headlineNotReady": "Your institution is not ready for operational use yet.",
+    "requiredProgress": "{complete} of {total} required checks are complete. Optional checks never block readiness.",
+    "required": "Required",
+    "optional": "Optional",
+    "open": "Open",
+    "labels": {
+      "complete": "Complete",
+      "incomplete": "Incomplete",
+      "needsAttention": "Needs attention",
+      "optional": "Optional",
+      "locked": "Locked pending subscription"
+    }
   }
 }

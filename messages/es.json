@@ -3728,5 +3728,193 @@
   },
   "accessLayout": {
     "poweredBy": "Desarrollado por Eduxellence Results"
+  },
+  "activateLearnerPage": {
+    "title": "Active su cuenta de estudiante",
+    "subtitle": "Ingrese el número de admisión y el código de activación de su boleta, luego elija el correo electrónico y la contraseña con los que iniciará sesión.",
+    "admissionNumber": "Número de admisión",
+    "activationCode": "Código de activación",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "confirmPassword": "Confirmar contraseña",
+    "submit": "Activar cuenta",
+    "activating": "Activando…",
+    "errPassword": "Su contraseña debe tener al menos 8 caracteres.",
+    "errMismatch": "Las dos contraseñas no coinciden.",
+    "errFailed": "La activación falló. Por favor, inténtelo de nuevo."
+  },
+  "setupGuidePage": {
+    "loading": "Cargando su guía de configuración…",
+    "loadFailed": "No se pudo cargar su progreso de configuración.",
+    "title": "Bienvenido a Eduxellence Results 👋",
+    "subtitleSolo": "Preparemos su aula. Siga estos pasos para comenzar.",
+    "subtitleSchool": "Preparemos su escuela. Siga estos pasos y estará listo para gestionar resultados.",
+    "currentPlan": "Plan actual:",
+    "typeVerificationBanner": "Tipo de institución pendiente de verificación",
+    "typeVerificationBody": "Estamos confirmando el tipo de su institución ({type}). Puede continuar configurando e inscribiendo estudiantes. La generación de resultados se desbloquea una vez verificado.",
+    "schoolSetup": "Configuración de la escuela",
+    "classroomSetup": "Configuración del aula",
+    "percentComplete": "{percent}% completado",
+    "stepsDone": "{completed} de {total} pasos",
+    "estimatedTime": "Tiempo estimado: 15 a 30 minutos",
+    "schoolReady": "🎉 ¡Su escuela está lista!",
+    "classroomReady": "🎉 ¡Su aula está lista!",
+    "congrats": "¡Felicitaciones! Su cuenta de Eduxellence Results está completamente configurada.",
+    "hideGuide": "Ocultar esta guía",
+    "first10Minutes": "⚡ Primeros 10 minutos",
+    "first10MinutesSub": "Preparemos su cuenta para trabajo real.",
+    "first10MinutesDone": "{done} de {total} hechos",
+    "viewPlans": "Ver planes →",
+    "setUpNow": "Configurar ahora →",
+    "generatePreviewReport": "Generar / Vista previa de boletín",
+    "tryIt": "Probarlo →",
+    "availableOn": "Disponible en {plan}",
+    "steps": {
+      "profile": {
+        "title": "Perfil de la escuela",
+        "description": "Logo, lema, dirección y datos de contacto.",
+        "action": "Configurar ahora"
+      },
+      "academicTerm": {
+        "title": "Sesión académica y trimestre",
+        "description": "Configure su sesión y trimestre activos.",
+        "action": "Configurar ahora"
+      },
+      "classes": {
+        "title": "Clases",
+        "description": "Cree sus clases y secciones.",
+        "action": "Crear clase"
+      },
+      "subjects": {
+        "title": "Materias",
+        "description": "Cree materias y asígnelas a las clases.",
+        "action": "Agregar materia"
+      },
+      "students": {
+        "title": "Estudiantes",
+        "description": "Agregue estudiantes individualmente o importe en masa vía Excel/CSV.",
+        "action": "Agregar / Importar estudiantes"
+      },
+      "grading": {
+        "title": "Calificación",
+        "description": "Configure su sistema de calificación — escala, límites y observaciones.",
+        "action": "Configurar calificación"
+      },
+      "staff": {
+        "title": "Personal y permisos",
+        "description": "Agregue profesores y personal, luego asigne los roles correctos.",
+        "actionAdd": "Agregar personal",
+        "actionRoles": "Gestionar roles"
+      },
+      "resultsEntered": {
+        "title": "Ingresar resultados",
+        "description": "Ingrese las calificaciones de sus estudiantes.",
+        "action": "Ingresar calificaciones"
+      },
+      "resultsLocked": {
+        "title": "Publicar / Bloquear resultados",
+        "description": "Finalice los resultados para que puedan consultarse o imprimirse.",
+        "action": "Bloquear o publicar"
+      },
+      "parentAccess": {
+        "title": "Portal de padres",
+        "description": "Vincule a los padres con sus hijos para que puedan ver los resultados.",
+        "action": "Configurar acceso de padres"
+      },
+      "attendance": {
+        "title": "Asistencia",
+        "description": "Comience a marcar la asistencia diaria.",
+        "action": "Abrir asistencia"
+      },
+      "homework": {
+        "title": "Tareas",
+        "description": "Cree y asigne tareas a sus clases.",
+        "action": "Configurar tareas"
+      },
+      "fees": {
+        "title": "Tarifas",
+        "description": "Configure las estructuras de tarifas y comience a registrar pagos.",
+        "action": "Configurar estructuras de tarifas"
+      }
+    },
+    "soloSteps": {
+      "profile": {
+        "title": "Perfil del profesor",
+        "description": "Agregue su firma, número de teléfono y foto.",
+        "action": "Configurar ahora"
+      },
+      "classes": {
+        "title": "Clases",
+        "description": "Cree su primera clase.",
+        "action": "Crear clase"
+      },
+      "subjects": {
+        "title": "Materias",
+        "description": "Cree materias para su clase.",
+        "action": "Agregar materia"
+      },
+      "students": {
+        "title": "Estudiantes",
+        "description": "Agregue estudiantes individualmente o importe en masa vía Excel/CSV.",
+        "action": "Agregar / Importar estudiantes"
+      },
+      "resultsEntered": {
+        "title": "Resultados",
+        "description": "Ingrese las calificaciones de sus estudiantes.",
+        "action": "Ingresar calificaciones"
+      },
+      "reportsGenerated": {
+        "title": "Boletines",
+        "description": "Genere boletines para sus estudiantes.",
+        "action": "Generar boletín"
+      }
+    }
+  },
+  "centreSetupPage": {
+    "checking": "Verificando la configuración de su centro...",
+    "title": "Configuración del centro de capacitación",
+    "statusActive": "Su centro está configurado y su plan está activo.",
+    "statusConfigComplete": "Su configuración está completa. Se necesita un plan de pago para desbloquear calificaciones y certificados.",
+    "statusIncomplete": "Siga estos pasos para preparar su centro para capacitar estudiantes.",
+    "requiredProgress": "{complete} de {total} pasos requeridos completados. Los pasos opcionales nunca lo bloquean.",
+    "required": "Requerido",
+    "optionalLater": "Opcional, puede hacerse más tarde",
+    "open": "Abrir",
+    "labels": {
+      "complete": "Completo",
+      "incomplete": "Incompleto",
+      "needsAttention": "Requiere atención",
+      "optional": "Opcional",
+      "locked": "Bloqueado pendiente de suscripción"
+    },
+    "guides": {
+      "programmes": "Un programa de capacitación es el recorrido de estudio que completa un estudiante, como un oficio o certificado.",
+      "modules": "Los módulos son las unidades dentro de un programa. Cada uno se enseña y evalúa por separado.",
+      "trainers": "Cada módulo necesita un instructor que pueda ingresar sus calificaciones de evaluación.",
+      "batches": "Un grupo es un conjunto de estudiantes que comienzan un programa juntos.",
+      "enrolments": "Inscriba estudiantes en un programa y colóquelos en un grupo.",
+      "assessment": "Registre las calificaciones prácticas y de módulo. Marcar una calificación como final la bloquea para la certificación.",
+      "completions": "Confirme la finalización cuando un estudiante cumpla los requisitos del programa, luego emita el certificado.",
+      "staff": "Invite instructores y personal con un código, luego asigne sus roles.",
+      "billing": "La configuración es gratuita. Las calificaciones, certificados y diplomas necesitan un plan de pago activo."
+    }
+  },
+  "readinessPage": {
+    "checking": "Verificando su configuración...",
+    "title": "Estado de preparación de la configuración",
+    "headlineOperational": "Su institución está configurada y su plan está activo.",
+    "headlineConfigComplete": "Su configuración académica está completa. Se necesita un plan de pago antes de desbloquear resultados, asistencia, revisiones y portales.",
+    "headlineNotReady": "Su institución aún no está lista para uso operativo.",
+    "requiredProgress": "{complete} de {total} verificaciones requeridas están completas. Las verificaciones opcionales nunca bloquean la preparación.",
+    "required": "Requerido",
+    "optional": "Opcional",
+    "open": "Abrir",
+    "labels": {
+      "complete": "Completo",
+      "incomplete": "Incompleto",
+      "needsAttention": "Requiere atención",
+      "optional": "Opcional",
+      "locked": "Bloqueado pendiente de suscripción"
+    }
   }
 }

@@ -3728,5 +3728,193 @@
   },
   "accessLayout": {
     "poweredBy": "Propulsé par Eduxellence Results"
+  },
+  "activateLearnerPage": {
+    "title": "Activez votre compte étudiant",
+    "subtitle": "Saisissez le numéro d’admission et le code d’activation de votre fiche, puis choisissez l’adresse e-mail et le mot de passe avec lesquels vous vous connecterez.",
+    "admissionNumber": "Numéro d’admission",
+    "activationCode": "Code d’activation",
+    "email": "Adresse e-mail",
+    "password": "Mot de passe",
+    "confirmPassword": "Confirmer le mot de passe",
+    "submit": "Activer le compte",
+    "activating": "Activation…",
+    "errPassword": "Votre mot de passe doit contenir au moins 8 caractères.",
+    "errMismatch": "Les deux mots de passe ne correspondent pas.",
+    "errFailed": "Échec de l’activation. Veuillez réessayer."
+  },
+  "setupGuidePage": {
+    "loading": "Chargement de votre guide de configuration…",
+    "loadFailed": "Impossible de charger votre progression de configuration.",
+    "title": "Bienvenue sur Eduxellence Results 👋",
+    "subtitleSolo": "Préparons votre classe. Suivez ces étapes pour commencer.",
+    "subtitleSchool": "Préparons votre école. Suivez ces étapes et vous serez prêt à gérer les résultats.",
+    "currentPlan": "Forfait actuel :",
+    "typeVerificationBanner": "Type d’établissement en attente de vérification",
+    "typeVerificationBody": "Nous confirmons le type de votre établissement ({type}). Vous pouvez continuer la configuration et inscrire des élèves. La génération de résultats sera débloquée une fois vérifié.",
+    "schoolSetup": "Configuration de l’école",
+    "classroomSetup": "Configuration de la classe",
+    "percentComplete": "{percent}% terminé",
+    "stepsDone": "{completed} sur {total} étapes",
+    "estimatedTime": "Durée estimée : 15 à 30 minutes",
+    "schoolReady": "🎉 Votre école est prête !",
+    "classroomReady": "🎉 Votre classe est prête !",
+    "congrats": "Félicitations ! Votre compte Eduxellence Results est entièrement configuré.",
+    "hideGuide": "Masquer ce guide",
+    "first10Minutes": "⚡ 10 premières minutes",
+    "first10MinutesSub": "Préparons votre compte pour un usage réel.",
+    "first10MinutesDone": "{done} sur {total} effectuées",
+    "viewPlans": "Voir les forfaits →",
+    "setUpNow": "Configurer maintenant →",
+    "generatePreviewReport": "Générer / Prévisualiser un bulletin",
+    "tryIt": "Essayer →",
+    "availableOn": "Disponible avec {plan}",
+    "steps": {
+      "profile": {
+        "title": "Profil de l’école",
+        "description": "Logo, devise, adresse et coordonnées.",
+        "action": "Configurer maintenant"
+      },
+      "academicTerm": {
+        "title": "Année académique et trimestre",
+        "description": "Définissez votre année et votre trimestre actifs.",
+        "action": "Configurer maintenant"
+      },
+      "classes": {
+        "title": "Classes",
+        "description": "Créez vos classes et vos sections.",
+        "action": "Créer une classe"
+      },
+      "subjects": {
+        "title": "Matières",
+        "description": "Créez des matières et affectez-les aux classes.",
+        "action": "Ajouter une matière"
+      },
+      "students": {
+        "title": "Élèves",
+        "description": "Ajoutez des élèves individuellement ou importez en masse via Excel/CSV.",
+        "action": "Ajouter / Importer des élèves"
+      },
+      "grading": {
+        "title": "Notation",
+        "description": "Configurez votre système de notation — échelle, seuils et remarques.",
+        "action": "Configurer la notation"
+      },
+      "staff": {
+        "title": "Personnel et permissions",
+        "description": "Ajoutez des enseignants et du personnel, puis attribuez les bons rôles.",
+        "actionAdd": "Ajouter du personnel",
+        "actionRoles": "Gérer les rôles"
+      },
+      "resultsEntered": {
+        "title": "Saisir les résultats",
+        "description": "Saisissez les notes de vos élèves.",
+        "action": "Saisir les notes"
+      },
+      "resultsLocked": {
+        "title": "Publier / Verrouiller les résultats",
+        "description": "Finalisez les résultats pour qu’ils puissent être consultés ou imprimés.",
+        "action": "Verrouiller ou publier"
+      },
+      "parentAccess": {
+        "title": "Portail parents",
+        "description": "Liez les parents à leurs enfants pour qu’ils puissent consulter les résultats.",
+        "action": "Configurer l’accès parents"
+      },
+      "attendance": {
+        "title": "Présence",
+        "description": "Commencez à marquer la présence quotidienne.",
+        "action": "Ouvrir la présence"
+      },
+      "homework": {
+        "title": "Devoirs",
+        "description": "Créez et assignez des devoirs à vos classes.",
+        "action": "Configurer les devoirs"
+      },
+      "fees": {
+        "title": "Frais",
+        "description": "Configurez les structures de frais et commencez à enregistrer les paiements.",
+        "action": "Configurer les structures de frais"
+      }
+    },
+    "soloSteps": {
+      "profile": {
+        "title": "Profil de l’enseignant",
+        "description": "Ajoutez votre signature, numéro de téléphone et photo.",
+        "action": "Configurer maintenant"
+      },
+      "classes": {
+        "title": "Classes",
+        "description": "Créez votre première classe.",
+        "action": "Créer une classe"
+      },
+      "subjects": {
+        "title": "Matières",
+        "description": "Créez des matières pour votre classe.",
+        "action": "Ajouter une matière"
+      },
+      "students": {
+        "title": "Élèves",
+        "description": "Ajoutez des élèves individuellement ou importez en masse via Excel/CSV.",
+        "action": "Ajouter / Importer des élèves"
+      },
+      "resultsEntered": {
+        "title": "Résultats",
+        "description": "Saisissez les notes de vos élèves.",
+        "action": "Saisir les notes"
+      },
+      "reportsGenerated": {
+        "title": "Bulletins",
+        "description": "Générez des bulletins pour vos élèves.",
+        "action": "Générer un bulletin"
+      }
+    }
+  },
+  "centreSetupPage": {
+    "checking": "Vérification de la configuration de votre centre...",
+    "title": "Configuration du centre de formation",
+    "statusActive": "Votre centre est configuré et son forfait est actif.",
+    "statusConfigComplete": "Votre configuration est terminée. Un forfait payant est nécessaire pour débloquer les notes et les attestations.",
+    "statusIncomplete": "Suivez ces étapes pour préparer votre centre à former des apprenants.",
+    "requiredProgress": "{complete} sur {total} étapes requises terminées. Les étapes facultatives ne bloquent jamais.",
+    "required": "Requis",
+    "optionalLater": "Facultatif, peut être fait plus tard",
+    "open": "Ouvrir",
+    "labels": {
+      "complete": "Terminé",
+      "incomplete": "Incomplet",
+      "needsAttention": "Attention requise",
+      "optional": "Facultatif",
+      "locked": "Verrouillé en attente d’abonnement"
+    },
+    "guides": {
+      "programmes": "Un programme de formation est le parcours suivi par un apprenant, comme un métier ou un certificat.",
+      "modules": "Les modules sont les unités d’un programme. Chacun est enseigné et évalué séparément.",
+      "trainers": "Chaque module a besoin d’un formateur qui peut saisir ses notes d’évaluation.",
+      "batches": "Un groupe est un ensemble d’apprenants qui commencent un programme ensemble.",
+      "enrolments": "Inscrivez des apprenants à un programme et placez-les dans un groupe.",
+      "assessment": "Enregistrez les notes pratiques et de modules. Marquer une note finale la verrouille pour la certification.",
+      "completions": "Confirmez l’achèvement lorsqu’un apprenant satisfait aux exigences du programme, puis délivrez l’attestation.",
+      "staff": "Invitez des formateurs et du personnel avec un code, puis attribuez leurs rôles.",
+      "billing": "La configuration est gratuite. Les notes, attestations et certificats nécessitent un forfait payant actif."
+    }
+  },
+  "readinessPage": {
+    "checking": "Vérification de votre configuration...",
+    "title": "État de préparation de la configuration",
+    "headlineOperational": "Votre établissement est configuré et son forfait est actif.",
+    "headlineConfigComplete": "Votre configuration académique est terminée. Un forfait payant est nécessaire avant de débloquer les résultats, la présence, les revues et les portails.",
+    "headlineNotReady": "Votre établissement n’est pas encore prêt pour une utilisation opérationnelle.",
+    "requiredProgress": "{complete} sur {total} vérifications requises sont terminées. Les vérifications facultatives ne bloquent jamais la préparation.",
+    "required": "Requis",
+    "optional": "Facultatif",
+    "open": "Ouvrir",
+    "labels": {
+      "complete": "Terminé",
+      "incomplete": "Incomplet",
+      "needsAttention": "Attention requise",
+      "optional": "Facultatif",
+      "locked": "Verrouillé en attente d’abonnement"
+    }
   }
 }
