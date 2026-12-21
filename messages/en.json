@@ -3693,5 +3693,40 @@
     "helpText": "Set up fee structures and start recording payments.",
     "subtitle": "Define what is charged per class per term. Once a structure has been issued to students, it is locked.",
     "noTerms": "No academic terms found. Set up a term before creating fee structures."
+  },
+  "feeIssueInvoicesPage": {
+    "title": "Issue Invoices",
+    "subtitle": "Issue a fee structure to an entire class at once.",
+    "noTerms": "No academic terms found.",
+    "noClasses": "No classes found."
+  },
+  "feePaymentsPage": {
+    "title": "Record Payments",
+    "subtitle": "Record payments and view balances per student.",
+    "noClasses": "No classes found."
+  },
+  "executiveNotificationsPage": {
+    "title": "Notification Preferences",
+    "subtitle": "Choose what you want to be alerted about, and how often."
+  },
+  "messagingSendPage": {
+    "title": "Send message",
+    "subtitle": "Send an SMS to whole classes or chosen contacts. Each message is charged to your messaging wallet."
+  },
+  "workspacesPage": {
+    "title": "Choose a workspace",
+    "subtitle": "Your account has access to more than one area"
+  },
+  "mfaSetupPage": {
+    "title": "Secure your account",
+    "subtitle": "Your role has access to sensitive school records, so it needs a second step at sign-in. Scan the code with an authenticator app, then enter the 6-digit code it shows.",
+    "continueBtn": "I have finished, continue"
+  },
+  "logoutPage": {
+    "loggingOut": "Logging you out...",
+    "failed": "Failed to logout. Please try again."
+  },
+  "accessLayout": {
+    "poweredBy": "Powered by Eduxellence Results"
   }
 }

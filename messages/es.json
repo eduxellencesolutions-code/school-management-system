@@ -3693,5 +3693,40 @@
     "helpText": "Configure las estructuras de tarifas y comience a registrar pagos.",
     "subtitle": "Defina lo que se cobra por clase por trimestre. Una vez que una estructura se ha emitido a los estudiantes, queda bloqueada.",
     "noTerms": "No se encontraron trimestres académicos. Configure un trimestre antes de crear estructuras de tarifas."
+  },
+  "feeIssueInvoicesPage": {
+    "title": "Emitir facturas",
+    "subtitle": "Emita una estructura de tarifas a toda una clase a la vez.",
+    "noTerms": "No se encontraron trimestres académicos.",
+    "noClasses": "No se encontraron clases."
+  },
+  "feePaymentsPage": {
+    "title": "Registrar pagos",
+    "subtitle": "Registre pagos y vea los saldos por estudiante.",
+    "noClasses": "No se encontraron clases."
+  },
+  "executiveNotificationsPage": {
+    "title": "Preferencias de notificación",
+    "subtitle": "Elija sobre qué desea recibir alertas y con qué frecuencia."
+  },
+  "messagingSendPage": {
+    "title": "Enviar mensaje",
+    "subtitle": "Envíe un SMS a clases enteras o contactos seleccionados. Cada mensaje se cobra a su billetera de mensajería."
+  },
+  "workspacesPage": {
+    "title": "Elegir un espacio de trabajo",
+    "subtitle": "Su cuenta tiene acceso a más de un área"
+  },
+  "mfaSetupPage": {
+    "title": "Asegure su cuenta",
+    "subtitle": "Su rol tiene acceso a registros escolares sensibles, por lo que necesita un segundo paso al iniciar sesión. Escanee el código con una aplicación de autenticación, luego ingrese el código de 6 dígitos que muestra.",
+    "continueBtn": "He terminado, continuar"
+  },
+  "logoutPage": {
+    "loggingOut": "Cerrando sesión...",
+    "failed": "Error al cerrar sesión. Por favor, inténtelo de nuevo."
+  },
+  "accessLayout": {
+    "poweredBy": "Desarrollado por Eduxellence Results"
   }
 }

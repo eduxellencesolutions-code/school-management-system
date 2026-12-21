@@ -1,7 +1,9 @@
 // src/app/access/layout.tsx
+import { getTranslations } from 'next-intl/server'
 import { getPortalContext } from '@/lib/domains/portalContext'
 
 export default async function AccessLayout({ children }: { children: React.ReactNode }) {
+  const t = await getTranslations('accessLayout')
   const portal = await getPortalContext()
   const showInstitutionBranding = !!portal.organizationId
   const primaryColor = portal.colors?.primary
@@ -10,8 +12,6 @@ export default async function AccessLayout({ children }: { children: React.React
     return <>{children}</>
   }
 
-  // Injects a small institution header ABOVE the page's own self-contained
-  // centered card, rather than wrapping/duplicating that card's layout.
   return (
     <div className="pt-6 text-center">
       <h1
@@ -20,7 +20,7 @@ export default async function AccessLayout({ children }: { children: React.React
       >
         {portal.orgName}
       </h1>
-      <p className="text-xs text-ink-muted mt-1 mb-2">Powered by Eduxellence Results</p>
+      <p className="text-xs text-ink-muted mt-1 mb-2">{t('poweredBy')}</p>
       {children}
     </div>
   )

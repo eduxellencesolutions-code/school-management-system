@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
+import { getTranslations } from 'next-intl/server'
 import { getCachedUser } from '@/lib/supabase/getCachedUser'
 import { getUserWorkspaces, Workspace } from '@/lib/workspaces/getUserWorkspaces'
 import Link from 'next/link'
@@ -25,6 +26,7 @@ const ICON_STYLES: Record<Workspace['type'], string> = {
 }
 
 export default async function WorkspacesPage() {
+  const t = await getTranslations('workspacesPage')
   const supabase = await createClient()
   const { data: { user } } = await getCachedUser()
   if (!user) redirect('/login')
@@ -36,20 +38,19 @@ export default async function WorkspacesPage() {
   return (
     <div className="max-w-md mx-auto mt-16 flex flex-col gap-4">
       <div className="text-center mb-2">
-        <h1 className="text-lg font-semibold text-ink">Choose a workspace</h1>
-        <p className="text-sm text-ink-muted mt-1">
-          Your account has access to more than one area
-        </p>
+        <h1 className="text-lg font-semibold text-ink">{t('title')}</h1>
+        <p className="text-sm text-ink-muted mt-1">{t('subtitle')}</p>
       </div>
       {workspaces.map((w) => {
         const Icon = ICONS[w.type]
+        const style = ICON_STYLES[w.type] ?? ICON_STYLES.school
         return (
           <Link
             key={w.href + w.type}
             href={w.href}
             className="card p-4 flex items-center gap-3 hover:border-brand-300 transition-colors"
           >
-            <div className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${ICON_STYLES[w.type]}`}>
+            <div className={`w-9 h-9 rounded-full flex items-center justify-center ${style}`}>
               <Icon size={18} />
             </div>
             <div className="flex flex-col">

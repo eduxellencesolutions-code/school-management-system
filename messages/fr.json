@@ -3693,5 +3693,40 @@
     "helpText": "Configurez les structures de frais et commencez à enregistrer les paiements.",
     "subtitle": "Définissez ce qui est facturé par classe et par trimestre. Une fois qu’une structure a été émise aux élèves, elle est verrouillée.",
     "noTerms": "Aucun trimestre académique trouvé. Configurez un trimestre avant de créer des structures de frais."
+  },
+  "feeIssueInvoicesPage": {
+    "title": "Émettre des factures",
+    "subtitle": "Émettez une structure de frais à une classe entière en une seule fois.",
+    "noTerms": "Aucun trimestre académique trouvé.",
+    "noClasses": "Aucune classe trouvée."
+  },
+  "feePaymentsPage": {
+    "title": "Enregistrer les paiements",
+    "subtitle": "Enregistrez les paiements et consultez les soldes par élève.",
+    "noClasses": "Aucune classe trouvée."
+  },
+  "executiveNotificationsPage": {
+    "title": "Préférences de notification",
+    "subtitle": "Choisissez ce pour quoi vous voulez être alerté, et à quelle fréquence."
+  },
+  "messagingSendPage": {
+    "title": "Envoyer un message",
+    "subtitle": "Envoyez un SMS à des classes entières ou à des contacts choisis. Chaque message est facturé sur votre portefeuille de messagerie."
+  },
+  "workspacesPage": {
+    "title": "Choisir un espace de travail",
+    "subtitle": "Votre compte a accès à plusieurs zones"
+  },
+  "mfaSetupPage": {
+    "title": "Sécurisez votre compte",
+    "subtitle": "Votre rôle a accès à des dossiers scolaires sensibles, il nécessite donc une deuxième étape à la connexion. Scannez le code avec une application d’authentification, puis saisissez le code à 6 chiffres qu’elle affiche.",
+    "continueBtn": "J’ai terminé, continuer"
+  },
+  "logoutPage": {
+    "loggingOut": "Déconnexion en cours...",
+    "failed": "Échec de la déconnexion. Veuillez réessayer."
+  },
+  "accessLayout": {
+    "poweredBy": "Propulsé par Eduxellence Results"
   }
 }
