@@ -751,12 +751,7 @@
   },
   "founding": {
     "title": "You're eligible for Founding 500",
-    "price": "{price} for full Premium access this term.",
-    "slots": "Only {slots} of 500 slots left.",
-    "payPaystack": "Pay {price} with Paystack",
-    "payFlutterwave": "Pay with Flutterwave",
-    "starting": "Starting…",
-    "couldNot": "Could not start checkout"
+    "payLater": "Pay later"
   },
   "bell": {
     "title": "Notifications",
@@ -3051,7 +3046,8 @@
     "toastWelcomeSchool": "Welcome! Your school \"{school}\" has been set up.",
     "toastWelcome": "Account created! Welcome to Eduxellence.",
     "toastFail": "Signup failed — please try again",
-    "toastFailGeneric": "Signup failed"
+    "toastFailGeneric": "Signup failed",
+    "errReferralInvalid": "This referral code is invalid"
   },
   "repProfile": {
     "back": "← Back to My Schools",
@@ -3663,5 +3659,39 @@
       "title": "Website",
       "text": "Only your school administrator can manage the website."
     }
+  },
+  "courseReports": {
+    "title": "Course attendance reports",
+    "sessionsHeld": "{count, plural, one {# session} other {# sessions}} held",
+    "exportCsv": "Export CSV",
+    "student": "Student",
+    "policyNote": "Policy",
+    "below75Tooltip": "Below 75%"
+  },
+  "parentsPage": {
+    "title": "Parent Management",
+    "subtitle": "View, search, and manage parent portal access for your school."
+  },
+  "promotionPage": {
+    "title": "Promotion Center",
+    "helpText": "Review and confirm student promotions.",
+    "reviewingTerm": "Reviewing promotion for {term}",
+    "noTermSet": "No current academic term is set. Please set your current term in Settings first.",
+    "noClasses": "No classes found."
+  },
+  "promotionRulesPage": {
+    "title": "Promotion Rules",
+    "subtitle": "Set the criteria used to recommend which students are promoted or repeat a class."
+  },
+  "feeLedgerPage": {
+    "title": "Fee Ledger",
+    "subtitle": "Record charges, payments, and view balances per student.",
+    "noClasses": "No classes found."
+  },
+  "feeStructuresPage": {
+    "title": "Fee Structures",
+    "helpText": "Set up fee structures and start recording payments.",
+    "subtitle": "Define what is charged per class per term. Once a structure has been issued to students, it is locked.",
+    "noTerms": "No academic terms found. Set up a term before creating fee structures."
   }
 }

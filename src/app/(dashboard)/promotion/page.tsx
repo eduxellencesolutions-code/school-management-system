@@ -1,10 +1,12 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
+import { getTranslations } from 'next-intl/server'
 import PromotionCenter from '@/components/promotion/PromotionCenter'
 import NeedHelp from '@/components/support/NeedHelp'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 
 export default async function PromotionPage() {
+  const t = await getTranslations('promotionPage')
   const supabase = await createClient()
   const { user: authUser } = await getAuthenticatedUser(supabase)
   if (!authUser) redirect('/login')
@@ -17,13 +19,11 @@ export default async function PromotionPage() {
 
   const orgId = user?.organization_id
 
-  // Promotion is never available to solo teachers
   if (!orgId) redirect('/dashboard')
 
-  // ✅ FIX: Check permission instead of hard role check
-  const { data: canViewPromotion } = await supabase.rpc('has_permission', { 
-    p_user_id: authUser.id, 
-    p_permission_key: 'promotion.view' 
+  const { data: canViewPromotion } = await supabase.rpc('has_permission', {
+    p_user_id: authUser.id,
+    p_permission_key: 'promotion.view'
   })
   if (user?.role !== 'admin' && !canViewPromotion) redirect('/dashboard')
 
@@ -64,21 +64,21 @@ export default async function PromotionPage() {
     <div className="flex flex-col gap-6">
       <div>
         <div className="flex items-center gap-3">
-          <h1 className="page-title">Promotion Center</h1>
-          <NeedHelp text="Review and confirm student promotions." />
+          <h1 className="page-title">{t('title')}</h1>
+          <NeedHelp text={t('helpText')} />
         </div>
         <p className="page-subtitle">
-          {termLabel ? `Reviewing promotion for ${termLabel}` : 'Review and confirm student promotions.'}
+          {termLabel ? t('reviewingTerm', { term: termLabel }) : t('helpText')}
         </p>
       </div>
 
       {!termId || !sessionId ? (
         <div className="card p-8 text-center text-sm text-ink-muted">
-          No current academic term is set. Please set your current term in Settings first.
+          {t('noTermSet')}
         </div>
       ) : !classes || classes.length === 0 ? (
         <div className="card p-8 text-center text-sm text-ink-muted">
-          No classes found.
+          {t('noClasses')}
         </div>
       ) : (
         <PromotionCenter classes={classes} sessionId={sessionId} termId={termId} />

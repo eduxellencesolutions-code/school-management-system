@@ -751,12 +751,7 @@
   },
   "founding": {
     "title": "Es elegible para Founding 500",
-    "price": "{price} por acceso Premium completo este trimestre.",
-    "slots": "Solo quedan {slots} de 500 plazas.",
-    "payPaystack": "Pagar {price} con Paystack",
-    "payFlutterwave": "Pagar con Flutterwave",
-    "starting": "Iniciando…",
-    "couldNot": "No se pudo iniciar el pago"
+    "payLater": "Pagar más tarde"
   },
   "bell": {
     "title": "Notificaciones",
@@ -3051,7 +3046,8 @@
     "toastWelcomeSchool": "¡Bienvenido! Tu escuela \"{school}\" ha sido configurada.",
     "toastWelcome": "¡Cuenta creada! Bienvenido a Eduxellence.",
     "toastFail": "Error en el registro — por favor inténtalo de nuevo",
-    "toastFailGeneric": "Error en el registro"
+    "toastFailGeneric": "Error en el registro",
+    "errReferralInvalid": "Este código de referencia no es válido"
   },
   "repProfile": {
     "back": "← Volver a Mis Escuelas",
@@ -3663,5 +3659,39 @@
       "title": "Sitio web",
       "text": "Solo el administrador de su escuela puede gestionar el sitio web."
     }
+  },
+  "courseReports": {
+    "title": "Informes de asistencia por curso",
+    "sessionsHeld": "{count, plural, one {# sesión realizada} other {# sesiones realizadas}}",
+    "exportCsv": "Exportar CSV",
+    "student": "Estudiante",
+    "policyNote": "Política",
+    "below75Tooltip": "Bajo 75 %"
+  },
+  "parentsPage": {
+    "title": "Gestión de padres",
+    "subtitle": "Vea, busque y gestione el acceso al portal de padres de su escuela."
+  },
+  "promotionPage": {
+    "title": "Centro de promoción",
+    "helpText": "Revise y confirme las promociones de los estudiantes.",
+    "reviewingTerm": "Revisando la promoción de {term}",
+    "noTermSet": "No hay un trimestre académico actual establecido. Establezca primero su trimestre actual en Configuración.",
+    "noClasses": "No se encontraron clases."
+  },
+  "promotionRulesPage": {
+    "title": "Reglas de promoción",
+    "subtitle": "Establezca los criterios utilizados para recomendar qué estudiantes son promovidos o repiten un curso."
+  },
+  "feeLedgerPage": {
+    "title": "Libro mayor de tarifas",
+    "subtitle": "Registre cargos, pagos y vea los saldos por estudiante.",
+    "noClasses": "No se encontraron clases."
+  },
+  "feeStructuresPage": {
+    "title": "Estructuras de tarifas",
+    "helpText": "Configure las estructuras de tarifas y comience a registrar pagos.",
+    "subtitle": "Defina lo que se cobra por clase por trimestre. Una vez que una estructura se ha emitido a los estudiantes, queda bloqueada.",
+    "noTerms": "No se encontraron trimestres académicos. Configure un trimestre antes de crear estructuras de tarifas."
   }
 }

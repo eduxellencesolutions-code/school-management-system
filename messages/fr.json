@@ -751,12 +751,7 @@
   },
   "founding": {
     "title": "Vous êtes éligible à Founding 500",
-    "price": "{price} pour un accès Premium complet ce trimestre.",
-    "slots": "Plus que {slots} places sur 500.",
-    "payPaystack": "Payer {price} avec Paystack",
-    "payFlutterwave": "Payer avec Flutterwave",
-    "starting": "Démarrage…",
-    "couldNot": "Impossible de démarrer le paiement"
+    "payLater": "Payer plus tard"
   },
   "bell": {
     "title": "Notifications",
@@ -3051,7 +3046,8 @@
     "toastWelcomeSchool": "Bienvenue ! Votre école « {school} » a été configurée.",
     "toastWelcome": "Compte créé ! Bienvenue sur Eduxellence.",
     "toastFail": "Échec de l'inscription — veuillez réessayer",
-    "toastFailGeneric": "Échec de l'inscription"
+    "toastFailGeneric": "Échec de l'inscription",
+    "errReferralInvalid": "Ce code de parrainage est invalide"
   },
   "repProfile": {
     "back": "← Retour à Mes Écoles",
@@ -3663,5 +3659,39 @@
       "title": "Site web",
       "text": "Seul l'administrateur de votre école peut gérer le site web."
     }
+  },
+  "courseReports": {
+    "title": "Rapports de présence par cours",
+    "sessionsHeld": "{count, plural, one {# séance tenue} other {# séances tenues}}",
+    "exportCsv": "Exporter CSV",
+    "student": "Étudiant",
+    "policyNote": "Politique",
+    "below75Tooltip": "Sous 75 %"
+  },
+  "parentsPage": {
+    "title": "Gestion des parents",
+    "subtitle": "Consultez, recherchez et gérez l’accès au portail parents pour votre école."
+  },
+  "promotionPage": {
+    "title": "Centre de promotion",
+    "helpText": "Examinez et confirmez les promotions des élèves.",
+    "reviewingTerm": "Examen de la promotion pour {term}",
+    "noTermSet": "Aucun trimestre académique en cours n’est défini. Veuillez d’abord définir votre trimestre actuel dans Paramètres.",
+    "noClasses": "Aucune classe trouvée."
+  },
+  "promotionRulesPage": {
+    "title": "Règles de promotion",
+    "subtitle": "Définissez les critères utilisés pour recommander quels élèves sont promus ou redoublent une classe."
+  },
+  "feeLedgerPage": {
+    "title": "Registre des frais",
+    "subtitle": "Enregistrez les frais, les paiements et consultez les soldes par élève.",
+    "noClasses": "Aucune classe trouvée."
+  },
+  "feeStructuresPage": {
+    "title": "Structures de frais",
+    "helpText": "Configurez les structures de frais et commencez à enregistrer les paiements.",
+    "subtitle": "Définissez ce qui est facturé par classe et par trimestre. Une fois qu’une structure a été émise aux élèves, elle est verrouillée.",
+    "noTerms": "Aucun trimestre académique trouvé. Configurez un trimestre avant de créer des structures de frais."
   }
 }
