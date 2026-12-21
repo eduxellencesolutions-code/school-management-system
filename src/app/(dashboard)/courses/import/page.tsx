@@ -6,7 +6,7 @@ import Papa from 'papaparse'
 import { createClient } from '@/lib/supabase/client'
 
 type Row = Record<string, any>
-const FIELDS = ['cohort', 'course_code', 'course_title', 'credit_unit', 'classification', 'instructor', 'prerequisite', 'description'] as const
+const FIELDS = ['cohort', 'course_code', 'course_title', 'credit_unit', 'classification', 'semester', 'elective_group', 'pool_min', 'pool_max', 'instructor', 'prerequisite', 'description'] as const
 const ALIASES: Record<string, string[]> = {
   cohort: ['cohort', 'class', 'group'],
   course_code: ['course_code', 'code', 'coursecode'],
@@ -16,11 +16,15 @@ const ALIASES: Record<string, string[]> = {
   instructor: ['instructor', 'lecturer', 'teacher'],
   prerequisite: ['prerequisite', 'prereq'],
   description: ['description', 'notes'],
+  semester: ['semester', 'term'],
+  elective_group: ['elective_group', 'elective_pool', 'pool', 'group_name'],
+  pool_min: ['pool_min', 'min_select', 'minimum'],
+  pool_max: ['pool_max', 'max_select', 'maximum'],
 }
 const norm = (h: string) => h.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '')
 const HEADER: Record<string, string> = {}
 for (const f of FIELDS) for (const a of ALIASES[f]) HEADER[a] = f
-const TEMPLATE = Papa.unparse({ fields: [...FIELDS], data: [['2026 Fictional Intake', 'FIC 101', 'Introduction to Fictional Studies', '3', 'compulsory', '', '', ''], ['2026 Fictional Intake', 'FIC 102', 'Fictional Methods', '2', 'elective', '', 'FIC 101', '']] }) + '\n'
+const TEMPLATE = Papa.unparse({ fields: [...FIELDS], data: [['2026 Fictional Intake', 'FIC 101', 'Introduction to Fictional Studies', '3', 'compulsory', '', '', '', '', '', '', ''], ['2026 Fictional Intake', 'FIC 102', 'Fictional Methods', '2', 'elective', '', 'Pool A', '1', '1', '', 'FIC 101', '']] }) + '\n'
 const STATUS: Record<string, { text: string; cls: string }> = {
   create: { text: 'Will be created', cls: 'bg-green-50 text-green-700' },
   skip_existing: { text: 'Already exists', cls: 'bg-surface-100 text-ink-muted' },
@@ -43,6 +47,7 @@ export default function CourseOfferingImportPage() {
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
   const [history, setHistory] = useState<Row[]>([])
+  const [linkRes, setLinkRes] = useState<Row | null>(null)
 
   const loadHistory = useCallback(async () => {
     const { data } = await supabase.rpc('get_offering_import_history')
@@ -89,9 +94,17 @@ export default function CourseOfferingImportPage() {
     if (error) { setMsg({ ok: false, text: error.message }); return }
     setResult(data as Row)
     if (!dry) {
-      setMsg((data as Row).imported ? { ok: true, text: `Imported ${(data as Row).will_create} offering(s).` } : { ok: false, text: 'Nothing was imported because the file has errors. Fix them, or import only the valid rows.' })
+      setMsg((data as Row).imported ? { ok: true, text: `Imported ${(data as Row).will_create} offering(s)${(data as Row).curricula_created ? `, created ${(data as Row).curricula_created} curriculum row(s)` : ''}${(data as Row).pools_created ? ` and ${(data as Row).pools_created} elective pool(s)` : ''}.` } : { ok: false, text: 'Nothing was imported because the file has errors. Fix them, or import only the valid rows.' })
       loadHistory()
     }
+  }
+
+  async function linkExisting() {
+    setBusy(true); setMsg(null)
+    const { data, error } = await supabase.rpc('link_unlinked_offerings')
+    setBusy(false)
+    if (error) { setMsg({ ok: false, text: error.message }); return }
+    setLinkRes(data as Row)
   }
 
   function errorCsv() {
@@ -113,7 +126,7 @@ export default function CourseOfferingImportPage() {
           <label className="text-sm text-ink">Choose a file (.csv, .xlsx)
             <input type="file" accept=".csv,.xlsx,.xls" className="block text-sm mt-1" onChange={(e) => onFile(e.target.files?.[0])} /></label>
         </div>
-        <p className="text-xs text-ink-muted">Cohort is the exact cohort name. Classification is compulsory, elective or core. Instructor is a staff email or exact name (optional). One prerequisite per offering, by course code within the same cohort. For catalogue-level prerequisites use the catalogue import.</p>
+        <p className="text-xs text-ink-muted">Cohort is the exact cohort name. Classification is compulsory (stored as core), elective or core. Every elective needs an elective_group; the first row of a new pool must give pool_min and/or pool_max (how many electives a student must or may choose). Semester is optional and only needed when a cohort's programme has more than one semester curriculum. Offerings are linked to the curriculum of the cohort's programme, level and entry session, and a curriculum row is created if none exists. Instructor is a staff email or exact name (optional). One prerequisite per offering, by course code within the same cohort.</p>
         {problems.map((p) => <p key={p} className="text-sm text-red-700">{p}</p>)}
       </section>
 
@@ -149,6 +162,18 @@ export default function CourseOfferingImportPage() {
         <h2 className="text-sm font-semibold text-ink">Import history</h2>
         {history.length === 0 && <p className="text-sm text-ink-muted">No imports yet.</p>}
         {history.map((h) => <p key={h.id} className="text-sm text-ink-muted">{new Date(h.created_at).toLocaleString()} - {h.filename ?? 'file'}: {h.created_count} created, {h.skipped_count} existing, {h.error_count} with errors</p>)}
+      </section>
+
+      <section className="card p-5 flex flex-col gap-2">
+        <h2 className="text-sm font-semibold text-ink">Link existing offerings to their curriculum</h2>
+        <p className="text-sm text-ink-muted">Offerings created earlier on the Add a Course form may not be linked to a curriculum, so students cannot see them at registration. This links them using each cohort&apos;s programme, level and entry session. It never changes offerings that are already linked.</p>
+        <div><button className={btn} disabled={busy} onClick={linkExisting}>Link existing offerings</button></div>
+        {linkRes && (
+          <div className="text-sm text-ink">
+            <p>{linkRes.linked} linked, {linkRes.not_linked} could not be linked.</p>
+            {(linkRes.problems as Row[]).map((x, i) => <p key={i} className="text-red-700">{x.cohort} - {x.course}: {x.reason}</p>)}
+          </div>
+        )}
       </section>
     </div>
   )
