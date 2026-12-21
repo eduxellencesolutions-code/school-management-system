@@ -3916,5 +3916,25 @@
       "optional": "Optional",
       "locked": "Locked pending subscription"
     }
+  },
+  "verifyClient": {
+    "missingRef": "Missing payment reference — please contact support.",
+    "verifying": "Confirming your payment…",
+    "verifyingSub": "This usually takes a few seconds.",
+    "successTitle": "✅ Payment confirmed",
+    "successWithPlan": "Your {plan} plan is now active.",
+    "successGeneric": "Your payment was successful.",
+    "goDashboard": "Go to your dashboard →",
+    "pendingTitle": "Payment still processing",
+    "pendingBody": "This can take a minute. You’ll be notified once it’s confirmed — no need to pay again.",
+    "returnDashboard": "Return to dashboard →",
+    "reviewTitle": "Payment received, under review",
+    "reviewBody": "Your payment was received but needs a quick review before it can be applied.",
+    "failedTitle": "⚠️ Payment not successful",
+    "errorTitle": "⚠️ Something went wrong",
+    "failedBody": "Your payment could not be confirmed. No charge should have been made — please try again.",
+    "tryAgain": "← Try again",
+    "verifyError": "Something went wrong verifying your payment.",
+    "unreachable": "Could not reach the server to verify your payment."
   }
 }

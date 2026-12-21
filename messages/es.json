@@ -3916,5 +3916,25 @@
       "optional": "Opcional",
       "locked": "Bloqueado pendiente de suscripción"
     }
+  },
+  "verifyClient": {
+    "missingRef": "Falta la referencia de pago — por favor contacte al soporte.",
+    "verifying": "Confirmando su pago…",
+    "verifyingSub": "Esto suele tardar unos segundos.",
+    "successTitle": "✅ Pago confirmado",
+    "successWithPlan": "Su plan {plan} ahora está activo.",
+    "successGeneric": "Su pago fue exitoso.",
+    "goDashboard": "Ir a su panel →",
+    "pendingTitle": "Pago aún en proceso",
+    "pendingBody": "Esto puede tardar un minuto. Se le notificará una vez confirmado — no es necesario pagar nuevamente.",
+    "returnDashboard": "Volver al panel →",
+    "reviewTitle": "Pago recibido, en revisión",
+    "reviewBody": "Su pago fue recibido pero requiere una breve revisión antes de aplicarse.",
+    "failedTitle": "⚠️ Pago no exitoso",
+    "errorTitle": "⚠️ Algo salió mal",
+    "failedBody": "Su pago no pudo confirmarse. No debería haberse realizado ningún cargo — por favor, inténtelo de nuevo.",
+    "tryAgain": "← Intentar de nuevo",
+    "verifyError": "Algo salió mal al verificar su pago.",
+    "unreachable": "No se pudo contactar al servidor para verificar su pago."
   }
 }

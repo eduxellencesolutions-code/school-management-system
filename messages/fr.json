@@ -3916,5 +3916,25 @@
       "optional": "Facultatif",
       "locked": "Verrouillé en attente d’abonnement"
     }
+  },
+  "verifyClient": {
+    "missingRef": "Référence de paiement manquante — veuillez contacter le support.",
+    "verifying": "Confirmation de votre paiement…",
+    "verifyingSub": "Cela prend généralement quelques secondes.",
+    "successTitle": "✅ Paiement confirmé",
+    "successWithPlan": "Votre forfait {plan} est maintenant actif.",
+    "successGeneric": "Votre paiement a réussi.",
+    "goDashboard": "Aller à votre tableau de bord →",
+    "pendingTitle": "Paiement en cours de traitement",
+    "pendingBody": "Cela peut prendre une minute. Vous serez notifié une fois confirmé — inutile de payer à nouveau.",
+    "returnDashboard": "Retour au tableau de bord →",
+    "reviewTitle": "Paiement reçu, en cours de révision",
+    "reviewBody": "Votre paiement a été reçu mais nécessite une brève révision avant application.",
+    "failedTitle": "⚠️ Paiement non réussi",
+    "errorTitle": "⚠️ Une erreur s’est produite",
+    "failedBody": "Votre paiement n’a pas pu être confirmé. Aucun débit ne devrait avoir eu lieu — veuillez réessayer.",
+    "tryAgain": "← Réessayer",
+    "verifyError": "Une erreur s’est produite lors de la vérification de votre paiement.",
+    "unreachable": "Impossible de joindre le serveur pour vérifier votre paiement."
   }
 }

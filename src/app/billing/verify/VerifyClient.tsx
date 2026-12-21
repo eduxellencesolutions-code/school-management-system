@@ -2,9 +2,11 @@
 
 import { useEffect, useState } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
+import { useTranslations } from 'next-intl'
 import Link from 'next/link'
 
 export default function VerifyClient() {
+  const t = useTranslations('verifyClient')
   const params = useSearchParams()
   const router = useRouter()
   const [state, setState] = useState<'checking' | 'successful' | 'pending' | 'failed' | 'error' | 'needs_review'>('checking')
@@ -18,7 +20,7 @@ export default function VerifyClient() {
 
     if (!provider || !ref) {
       setState('error')
-      setMessage('Missing payment reference — please contact support.')
+      setMessage(t('missingRef'))
       return
     }
 
@@ -49,63 +51,63 @@ export default function VerifyClient() {
         }
         if (data.status === 'error') {
           setState('error')
-          setMessage(data.message ?? 'Something went wrong verifying your payment.')
+          setMessage(data.message ?? t('verifyError'))
           return
         }
         setState(data.status === 'pending' ? 'pending' : 'failed')
       } catch {
         setState('error')
-        setMessage('Could not reach the server to verify your payment.')
+        setMessage(t('unreachable'))
       }
     }
 
     poll()
-  }, [params])
+  }, [params, t])
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem' }}>
       <div style={{ maxWidth: '440px', textAlign: 'center' }}>
         {state === 'checking' && (
           <>
-            <h1 style={{ fontSize: '1.4rem', marginBottom: '0.5rem' }}>Confirming your payment…</h1>
-            <p style={{ color: '#666' }}>This usually takes a few seconds.</p>
+            <h1 style={{ fontSize: '1.4rem', marginBottom: '0.5rem' }}>{t('verifying')}</h1>
+            <p style={{ color: '#666' }}>{t('verifyingSub')}</p>
           </>
         )}
         {state === 'successful' && (
           <>
-            <h1 style={{ fontSize: '1.4rem', marginBottom: '0.5rem' }}>✅ Payment confirmed</h1>
-            <p style={{ color: '#666', marginBottom: '1.5rem' }}>
-              {plan ? `Your ${plan.replace('_', ' ')} plan is now active.` : 'Your payment was successful.'}
+            <h1 style={{ fontSize: '1.4rem', marginBottom: '0.5rem' }}>{t('successTitle')}</h1>
+            <p style={{ color: '#666' }}>
+              {plan ? t('successWithPlan', { plan: plan.replace('_', ' ') }) : t('successGeneric')}
             </p>
-            <Link href="/dashboard" style={{ color: '#2563eb' }}>Go to your dashboard →</Link>
+            <Link href="/dashboard" style={{ color: '#2563eb' }}>{t('goDashboard')}</Link>
           </>
         )}
         {state === 'pending' && (
           <>
-            <h1 style={{ fontSize: '1.4rem', marginBottom: '0.5rem' }}>Payment still processing</h1>
-            <p style={{ color: '#666', marginBottom: '1.5rem' }}>
-              This can take a minute. You'll be notified once it's confirmed — no need to pay again.
-            </p>
-            <Link href="/dashboard" style={{ color: '#2563eb' }}>Return to dashboard →</Link>
+            <h1 style={{ fontSize: '1.4rem', marginBottom: '0.5rem' }}>{t('pendingTitle')}</h1>
+            <p style={{ color: '#666', marginBottom: '1.5rem' }}>{t('pendingBody')}</p>
+            <Link href="/dashboard" style={{ color: '#2563eb' }}>{t('returnDashboard')}</Link>
           </>
         )}
         {state === 'needs_review' && (
           <>
-            <h1 style={{ fontSize: '1.4rem', marginBottom: '0.5rem' }}>Payment received, under review</h1>
+            <h1 style={{ fontSize: '1.4rem', marginBottom: '0.5rem' }}>{t('reviewTitle')}</h1>
             <p style={{ color: '#666', marginBottom: '1.5rem' }}>
-              {message ?? 'Your payment was received but needs a quick review before it can be applied.'}
+              {message ?? t('reviewBody')}
             </p>
-            <Link href="/dashboard" style={{ color: '#2563eb' }}>Return to dashboard →</Link>
+            <Link href="/dashboard" style={{ color: '#2563eb' }}>{t('returnDashboard')}</Link>
           </>
         )}
         {(state === 'failed' || state === 'error') && (
           <>
-            <h1 style={{ fontSize: '1.4rem', marginBottom: '0.5rem' }}>⚠️ {state === 'failed' ? 'Payment not successful' : 'Something went wrong'}</h1>
+            <h1 style={{ fontSize: '1.4rem', marginBottom: '0.5rem' }}>
+              {state === 'failed' ? t('failedTitle') : t('errorTitle')}
+            </h1>
             <p style={{ color: '#666', marginBottom: '1.5rem' }}>
-              {message ?? 'Your payment could not be confirmed. No charge should have been made — please try again.'}
+              {message ?? t('failedBody')}
             </p>
             <button onClick={() => router.back()} style={{ color: '#2563eb', background: 'none', border: 'none', cursor: 'pointer' }}>
-              ← Try again
+              {t('tryAgain')}
             </button>
           </>
         )}
