@@ -19,6 +19,7 @@ export default async function ReportPage({ params, searchParams }: { params: Pro
       <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
         <Link href="/solo-lecturer/reports" className="text-sm text-ink-muted hover:text-ink flex items-center gap-1"><ArrowLeft size={13} /> Reports</Link>
         <div className="flex items-center gap-2">
+          <a href={`/api/personal/reports/${id}/pdf`} className="btn-primary btn-sm btn">Download PDF</a>
           <a href={`/api/personal/reports/${id}/csv`} className="btn-secondary btn-sm btn">Download CSV</a>
           <PrintButton />
         </div>

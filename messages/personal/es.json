@@ -1,0 +1,121 @@
+{
+  "shell": {
+    "lecturerTitle": "Docente independiente",
+    "studentTitle": "Compa\u00f1ero acad\u00e9mico del estudiante"
+  },
+  "nav": {
+    "overview": "Resumen",
+    "sessions": "Sesiones",
+    "courses": "Cursos",
+    "students": "Estudiantes",
+    "gradingRules": "Escala de calificaci\u00f3n",
+    "reports": "Informes",
+    "billing": "Facturaci\u00f3n",
+    "profile": "Perfil",
+    "reminders": "Recordatorios por correo",
+    "semesters": "Semestres",
+    "lecturerCourses": "Cursos de docentes",
+    "releasedResults": "Resultados publicados",
+    "gpaCgpa": "GPA y CGPA",
+    "planner": "Simulador",
+    "catalogue": "Cat\u00e1logo",
+    "degreeProgress": "Avance del t\u00edtulo",
+    "research": "Investigaci\u00f3n",
+    "signOut": "Cerrar sesi\u00f3n"
+  },
+  "product": {
+    "getStarted": "EMPEZAR",
+    "createAccount": "CREAR UNA CUENTA GRATIS",
+    "chatWhatsApp": "ESCRIBIR POR WHATSAPP",
+    "askWhatsApp": "PREGUNTAR POR WHATSAPP",
+    "theProblem": "El problema",
+    "whatYouCanDo": "Lo que puede hacer",
+    "howItWorks": "C\u00f3mo funciona",
+    "pricing": "Precios",
+    "pricedAtCheckout": "El precio se muestra al pagar",
+    "whenYouPay": "Cu\u00e1ndo se paga:",
+    "faq": "Preguntas frecuentes",
+    "faqEmpty": "Las preguntas aparecer\u00e1n aqu\u00ed pronto.",
+    "ready": "\u00bfListo para empezar?",
+    "orEmail": "O escriba a",
+    "footer": "Los informes de las cuentas independientes de Docente y Estudiante son documentos personales o preparados por el docente. No son expedientes oficiales, resultados aprobados por un senado ni registros institucionales."
+  },
+  "products": {
+    "solo_lecturer": {
+      "name": "Docente independiente",
+      "tagline": "Gestione sus cursos, organice las notas de sus estudiantes, calcule calificaciones, siga el rendimiento de la clase y genere informes de resultados profesionales sin hojas de c\u00e1lculo complicadas.",
+      "problem": "Muchos docentes todav\u00eda suman a mano la evaluaci\u00f3n continua y el examen, aplican los rangos de calificaci\u00f3n de memoria y rehacen las actas cada periodo. Una celda equivocada puede cambiar una nota y las correcciones no dejan rastro. Esta herramienta funciona sola, sin suscripci\u00f3n de la universidad.",
+      "features": [
+        "Cree sesiones, periodos y varios cursos, cada uno con sus estudiantes, notas y resultados.",
+        "A\u00f1ada estudiantes uno a uno o importe una lista en Excel o CSV; se avisa de n\u00fameros de matr\u00edcula repetidos.",
+        "Configure los componentes de evaluaci\u00f3n y sus ponderaciones, que deben sumar 100. Nada est\u00e1 fijo.",
+        "Use escalas de ejemplo de 5, 4 o 7 puntos, o cree la suya. Las escalas usadas se conservan.",
+        "Introduzca las notas en una cuadr\u00edcula que guarda autom\u00e1ticamente, incluso si se corta la conexi\u00f3n, y avisa de notas por encima del m\u00e1ximo.",
+        "Vea la media, la mediana, la nota m\u00e1s alta y la m\u00e1s baja, la tasa de aprobados y la distribuci\u00f3n de notas.",
+        "Finalice los resultados y corrija con un motivo registrado. Las versiones anteriores se conservan.",
+        "Genere actas por curso y res\u00famenes del periodo en PDF o CSV.",
+        "Invite a sus estudiantes con un enlace o c\u00f3digo y publ\u00edqueles los resultados finalizados.",
+        "Los estudiantes pueden consultar un resultado, pero no cambiar su nota."
+      ],
+      "steps": [
+        "Cree una cuenta y elija su escala en la gu\u00eda de configuraci\u00f3n.",
+        "A\u00f1ada un periodo, sus cursos y sus estudiantes.",
+        "Introduzca las notas y revise las estad\u00edsticas de la clase.",
+        "Finalice el curso y genere su informe cuando est\u00e9 listo."
+      ],
+      "priceUnit": "por periodo acad\u00e9mico y por cuenta de docente.",
+      "trigger": "Cuando genera el informe final de un periodo. La configuraci\u00f3n, la entrada de notas, las vistas previas y las estad\u00edsticas son gratuitas. No paga por estudiante ni por curso.",
+      "freeNote": "Tras pagar un periodo puede regenerar sus informes tantas veces como necesite sin coste adicional. Un periodo nuevo requiere un pago nuevo."
+    },
+    "student": {
+      "name": "Compa\u00f1ero acad\u00e9mico del estudiante",
+      "tagline": "Organice sus cursos, registre sus notas, calcule su GPA y CGPA, controle las asignaturas pendientes y siga su trayectoria acad\u00e9mica.",
+      "problem": "Los estudiantes manejan notas, puntos y cr\u00e9ditos en varios semestres, y las reglas del CGPA cambian seg\u00fan la instituci\u00f3n y para las asignaturas repetidas. Esos c\u00e1lculos quitan tiempo y los resultados antiguos se pierden.",
+      "features": [
+        "Una gu\u00eda breve para elegir su escala: de 5, 4 o 7 puntos, o la suya.",
+        "A\u00f1ada semestres y cursos, o imp\u00f3rtelos desde Excel o CSV, y escriba una nota o una letra. Todo se guarda autom\u00e1ticamente.",
+        "GPA por semestre y CGPA ponderados por cr\u00e9ditos, seg\u00fan la regla de repetici\u00f3n que elija.",
+        "Seguimiento de asignaturas pendientes y avisos sobre requisitos previos, repeticiones sin registrar y carga de cr\u00e9ditos.",
+        "Simulador: \u00bfqu\u00e9 GPA necesito para alcanzar un CGPA objetivo? Nada cambia sus registros reales.",
+        "Avance del t\u00edtulo: cr\u00e9ditos restantes y GPA medio necesario para cada categor\u00eda.",
+        "Adjunte comprobantes o capturas de forma privada. Cada nota lleva una etiqueta de confianza.",
+        "Acepte los resultados que le env\u00eda su docente, o cons\u00faltelos.",
+        "Informe de semestre en PDF o CSV con GPA, CGPA, cursos, escala usada y estado de verificaci\u00f3n."
+      ],
+      "steps": [
+        "Cree una cuenta de Estudiante y elija su escala.",
+        "A\u00f1ada su semestre y sus cursos.",
+        "Introduzca sus notas cuando se publiquen y vea c\u00f3mo se actualiza su GPA.",
+        "Genere el informe del semestre cuando lo necesite."
+      ],
+      "priceUnit": "por informe de semestre.",
+      "trigger": "Cuando genera el informe de un semestre. Introducir cursos, ver el GPA y el CGPA, las asignaturas pendientes y el simulador son gratuitos.",
+      "freeNote": "Su CGPA hasta la fecha est\u00e1 incluido en cada informe de semestre, sin un segundo cobro. Regenerar un semestre ya pagado no cuesta nada y se conservan todas las versiones."
+    },
+    "postgraduate": {
+      "name": "Seguimiento acad\u00e9mico de posgrado",
+      "tagline": "Para estudiantes de diploma de posgrado, m\u00e1ster, MPhil y doctorado: tenga en un solo lugar sus cursos, hitos de investigaci\u00f3n, directores y plazos.",
+      "problem": "Los programas de posgrado mezclan cursos e investigaci\u00f3n, y los papeles est\u00e1n repartidos entre cuadernos, correos y mensajes. Las fechas de la propuesta se retrasan, se olvidan los comentarios del director y nadie recuerda lo acordado.",
+      "features": [
+        "Elija su titulaci\u00f3n y si su programa es de cursos, de investigaci\u00f3n o mixto.",
+        "Los estudiantes de investigaci\u00f3n pura no reciben un GPA inventado. Los programas con cursos conservan su GPA y su CGPA.",
+        "Plantillas de hitos para proyectos de diploma, tesis de m\u00e1ster e investigaci\u00f3n de MPhil o doctorado, que puede editar.",
+        "Registre fechas, estado, comentarios, notas y archivos de cada hito.",
+        "Registre pr\u00f3rrogas aprobadas con el motivo y qui\u00e9n las aprob\u00f3. El historial se conserva.",
+        "Guarde directores, reuniones, notas, acciones acordadas y los comentarios que est\u00e1 esperando.",
+        "Un panel con su etapa, avance, plazos clave, \u00faltimo comentario y pr\u00f3xima acci\u00f3n.",
+        "Avisos en el panel y recordatorios opcionales por correo para hitos vencidos, reuniones pr\u00f3ximas y comentarios pendientes."
+      ],
+      "steps": [
+        "Cree una cuenta de Estudiante y configure su programa de posgrado.",
+        "A\u00f1ada los hitos de la plantilla que encajen con su programa.",
+        "Registre directores, reuniones y comentarios a medida que ocurren.",
+        "Consulte su panel para ver qu\u00e9 requiere atenci\u00f3n."
+      ],
+      "priceUnit": "por informe de semestre de cursos.",
+      "trigger": "El seguimiento de la investigaci\u00f3n no tiene coste aparte. Si su programa incluye cursos, paga cuando genera un informe de GPA del semestre.",
+      "freeNote": "Esta herramienta sirve para seguir el avance. No puede aprobar propuestas, autorizaciones \u00e9ticas, defensas ni t\u00edtulos, y los datos de sus directores se marcan como aportados por el estudiante.",
+      "extraPricing": "Los recordatorios aparecen en su panel y tambi\u00e9n pueden enviarse por correo. Puede desactivarlos en cualquier momento."
+    }
+  }
+}

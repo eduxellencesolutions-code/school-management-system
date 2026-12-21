@@ -55,6 +55,10 @@
     {
       "path": "/api/cron/message-automations",
       "schedule": "0 15 * * *"
+    },
+    {
+      "path": "/api/cron/personal-reminders",
+      "schedule": "30 6 * * *"
     }
   ]
 }

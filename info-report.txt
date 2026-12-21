@@ -1,0 +1,234 @@
+﻿=== 1. Email, SMS, cron and i18n packages in package.json ===
+"@react-pdf/renderer": "^4.5.1",
+"next-intl": "^4.14.9",
+"resend": "^6.18.0",
+=== 2. vercel.json ===
+{
+  "crons": [
+    {
+      "path": "/api/cron/check-expirations",
+      "schedule": "0 1 * * *"
+    },
+    {
+      "path": "/api/cron/check-expirations/subscription-check",
+      "schedule": "0 1 * * *"
+    },
+    {
+      "path": "/api/cron/clean-trash",
+      "schedule": "0 0 * * *"
+    },
+    {
+      "path": "/api/cron/rep-alerts",
+      "schedule": "0 6 * * *"
+    },
+    {
+      "path": "/api/cron/leaderboard-snapshot",
+      "schedule": "0 2 * * *"
+    },
+    {
+      "path": "/api/cron/leaderboard-recognitions",
+      "schedule": "0 3 1 * *"
+    },
+    {
+      "path": "/api/cron/weekly-brief",
+      "schedule": "0 22 * * 0"
+    },
+    {
+      "path": "/api/cron/drain-signup-outbox",
+      "schedule": "0 6 * * *"
+    },
+    {
+      "path": "/api/cron/pilot-notices",
+      "schedule": "0 7 * * *"
+    },
+    {
+      "path": "/api/cron/topup",
+      "schedule": "0 6 * * *"
+    },
+    {
+      "path": "/api/cron/addon-reminders",
+      "schedule": "0 7 * * *"
+    },
+    {
+      "path": "/api/cron/domain-health",
+      "schedule": "0 5 * * *"
+    },
+    {
+      "path": "/api/cron/dispatch-messages",
+      "schedule": "0 8 * * *"
+    },
+    {
+      "path": "/api/cron/message-automations",
+      "schedule": "0 15 * * *"
+    }
+  ]
+}
+=== 3. Possible cron, reminder or job routes ===
+src\app\api\cron\addon-reminders\route.ts
+src\app\api\cron\check-expirations\route.ts
+src\app\api\cron\check-expirations\subscription-check\route.ts
+src\app\api\cron\clean-trash\route.ts
+src\app\api\cron\dispatch-messages\route.ts
+src\app\api\cron\domain-health\route.ts
+src\app\api\cron\drain-signup-outbox\route.ts
+src\app\api\cron\leaderboard-recognitions\route.ts
+src\app\api\cron\leaderboard-snapshot\route.ts
+src\app\api\cron\message-automations\route.ts
+src\app\api\cron\pilot-notices\route.ts
+src\app\api\cron\release-commissions\route.ts
+src\app\api\cron\rep-alerts\route.ts
+src\app\api\cron\topup\route.ts
+src\app\api\cron\weekly-brief\route.ts
+=== 4. Supabase edge functions ===
+=== 5. Where reminders or schedules are referenced ===
+src\app\api\cron\addon-reminders\route.ts:3: // Auth: Authorization: Bearer <CRON_SECRET>, like the other cron routes.
+src\app\api\cron\addon-reminders\route.ts:16: if (!process.env.CRON_SECRET || auth !== `Bearer ${process.env.CRON_SECRET}`) {
+src\app\api\cron\check-expirations\subscription-check\route.ts:11: if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+src\app\api\cron\check-expirations\route.ts:9: if (auth !== `Bearer ${process.env.CRON_SECRET}`) {
+src\app\api\cron\clean-trash\route.ts:9: if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+src\app\api\cron\dispatch-messages\route.ts:2: // Auth: Authorization: Bearer <CRON_SECRET>, like the other cron routes.
+src\app\api\cron\dispatch-messages\route.ts:12: if (!process.env.CRON_SECRET || auth !== `Bearer ${process.env.CRON_SECRET}`) {
+src\app\api\cron\domain-health\route.ts:4: // Auth: Authorization: Bearer <CRON_SECRET>, like the other cron routes.
+src\app\api\cron\domain-health\route.ts:25: if (!process.env.CRON_SECRET || auth !== `Bearer ${process.env.CRON_SECRET}`) {
+src\app\api\cron\drain-signup-outbox\route.ts:10: // Auth: Authorization: Bearer <CRON_SECRET>, matching the other cron routes.
+src\app\api\cron\drain-signup-outbox\route.ts:23: if (auth !== `Bearer ${process.env.CRON_SECRET}`) {
+src\app\api\cron\leaderboard-recognitions\route.ts:8: if (auth !== `Bearer ${process.env.CRON_SECRET}`) {
+src\app\api\cron\leaderboard-snapshot\route.ts:8: if (auth !== `Bearer ${process.env.CRON_SECRET}`) {
+src\app\api\cron\message-automations\route.ts:2: // Auth: Authorization: Bearer <CRON_SECRET>, like the other cron routes.
+src\app\api\cron\message-automations\route.ts:12: if (!process.env.CRON_SECRET || auth !== `Bearer ${process.env.CRON_SECRET}`) {
+src\app\api\cron\pilot-notices\route.ts:6: if (req.headers.get('authorization') !== `Bearer ${process.env.CRON_SECRET}`) return new NextResponse(null, { status: 401 })
+src\app\api\cron\release-commissions\route.ts:7: if (auth !== `Bearer ${process.env.CRON_SECRET}`) {
+src\app\api\cron\rep-alerts\route.ts:10: if (auth !== `Bearer ${process.env.CRON_SECRET}`) {
+src\app\api\cron\topup\route.ts:6: if (req.headers.get('authorization') !== `Bearer ${process.env.CRON_SECRET}`) return new NextResponse(null, { status: 401 })
+src\app\api\cron\weekly-brief\route.ts:8: if (auth !== `Bearer ${process.env.CRON_SECRET}`) {
+=== 6. Files that send email or SMS ===
+src\app\(dashboard)\messaging\history\actions.ts
+src\app\(dashboard)\messaging\send\actions.ts
+src\app\(dashboard)\messaging\send\page.tsx
+src\app\api\cron\addon-reminders\route.ts
+src\app\api\cron\domain-health\route.ts
+src\app\api\webhooks\new-signup\route.ts
+src\app\api\webhooks\twilio\inbound\route.ts
+src\app\api\webhooks\twilio\route.ts
+src\components\settings\TeacherForm.tsx
+src\lib\billing\notifyDispute.ts
+src\lib\email\resend.ts
+src\lib\messaging\providers\registry.ts
+src\lib\messaging\providers\termii.ts
+src\lib\messaging\providers\twilio.ts
+src\lib\messaging\automation.ts
+src\lib\messaging\dispatch.ts
+src\lib\staff\notify.ts
+=== 7. Environment variable NAMES that look related (values are not shown) ===
+.env.local : RESEND_API_KEY
+.env.local : TERMII_API_KEY
+.env.local : TERMII_BASE_URL
+.env.local : TERMII_SENDER_ID
+.env.local : TERMII_WEBHOOK_SECRET
+.env.local : TWILIO_ACCOUNT_SID
+.env.local : TWILIO_STATUS_CALLBACK_URL
+.env.local : TWILIO_AUTH_TOKEN
+.env.local : TWILIO_ENABLE_NIGERIA
+.env.local : TWILIO_INBOUND_CALLBACK_URL
+.env.local.backup : RESEND_API_KEY
+=== 8. i18n setup ===
+--- src\i18n\request.ts
+import { getRequestConfig } from 'next-intl/server'
+import { cookies } from 'next/headers'
+import { getPortalContext } from '@/lib/domains/portalContext'
+
+const ALL_LOCALES = ['en', 'fr', 'es']
+
+export default getRequestConfig(async () => {
+  const portal = await getPortalContext()
+
+  // Platform hosts offer every language. Institution domains respect the
+  // list configured for that institution (limited to languages we ship).
+  const fromPortal = (portal.supportedLocales ?? []).filter((l) => ALL_LOCALES.includes(l))
+  const supported = portal.isPlatformHost || fromPortal.length === 0 ? ALL_LOCALES : fromPortal
+
+  const fromCookie = (await cookies()).get('NEXT_LOCALE')?.value
+  const locale =
+    fromCookie && supported.includes(fromCookie) ? fromCookie
+    : portal.defaultLocale && supported.includes(portal.defaultLocale) ? portal.defaultLocale
+    : 'en'
+
+  return { locale, messages: (await import(`../../messages/${locale}.json`)).default }
+})
+--- src\i18n\routing.ts
+// src/i18n/routing.ts
+import { defineRouting } from 'next-intl/routing'
+
+export const routing = defineRouting({
+  locales: ['en', 'fr', 'es'],
+  defaultLocale: 'en',
+  localePrefix: 'never',  // â† ADD THIS LINE
+})
+const createNextIntlPlugin = require('next-intl/plugin')
+const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts')
+module.exports = withNextIntl(nextConfig)
+=== 9. Message files ===
+--- messages
+messages\en.json  (175 KB)
+messages\en.json.bak  (66 KB)
+messages\en.json.bak2  (67 KB)
+messages\es.json  (193 KB)
+messages\es.json.bak  (73 KB)
+messages\es.json.bak2  (74 KB)
+messages\fr.json  (199 KB)
+messages\fr.json.bak  (75 KB)
+messages\fr.json.bak2  (77 KB)
+--- top-level keys in en.json
+import, results, workflow, notifications, landing, footer, auth, nav, settingsNav, credit, billing, repBanner, founding, bell, dash, featureCards, onboarding, announce, upgrade, uni, train, classesPage, studentsPage, scoresPage, reportsPage, comp, grid, notifPage, reportErr, ticker, attend, attRep, attPdf, hw, psy, newClass, classDetail, subjectMgr, classStats, genReport, lockPage, lockBtn, actionErr, studentNew, studentDetail, reportDetail, genErr, lockProblem, settingsPage, annMgr, parentAccess, parentDash, parentReport, faculties, courses, tl, archive, trash, trashBtn, toastH, stuEdit, stuStatus, parentCard, scoreHist, lifecycle, remarksEd, parentDash2, parentAnn, schoolAnn, rv, jl, sc, ah, setNav, acad, subj, tpl, rem, teach, sig, gate, brand, dom, inst, billLabels, receipts, solo, cap, wiz, billQuery, foundingCard, k12Bill, tertPay, payBanner, roles, support, reportDl, slips, tcat, grad, trans, att, tres, instSettings, signupPage, repProfile, tGrading, msgCompose, promoCenter, helpPage, tertiaryPricing, parentResults, verifyPage, optOutPage, addonCard, remarkNew, accessDenied, billingVerify, repProgram, planDowngrade, wrongPortal, uiComponents, website, courseReports, parentsPage, promotionPage, promotionRulesPage, feeLedgerPage, feeStructuresPage, feeIssueInvoicesPage, feePaymentsPage, executiveNotificationsPage, messagingSendPage, workspacesPage, mfaSetupPage, logoutPage, accessLayout, activateLearnerPage, setupGuidePage, centreSetupPage, readinessPage, verifyClient, hr
+--- sample: nav
+{
+    "common":  {
+                   "signOut":  "Sign out",
+                   "openMenu":  "Open menu",
+                   "closeMenu":  "Close menu",
+                   "userFallback":  "User"
+               },
+    "sections":  {
+                     "tertiary":  "Tertiary Academic",
+                     "training":  "Training Centre",
+                     "studentLife":  "Student Life",
+                     "governance":  "Academic Governance"
+                 },
+    "plans":  {
+                  "free":  "Free",
+                  "teacher":  "Teacher",
+                  "solo_teacher_pro":  "Solo Teacher Pro",
+                  "small_school":  "Small School",
+                  "standard_school":  "Standard School",
+                  "premium_school":  "Premium",
+                  "founding_500":  "Founding 500 Promo"
+              },
+    "roles":  {
+                  "admin":  "Admin",
+                  "teacher":  "Teacher",
+--- sample: signupPage
+{
+    "title":  "Create your free account",
+    "haveAccount":  "Already have an account?",
+    "signIn":  "Sign in",
+    "signUpAs":  "I am signing up as",
+    "individual":  "Individual Teacher",
+    "organization":  "School / Institution",
+    "representative":  "Representative",
+    "fullName":  "Full name",
+    "fullNamePh":  "Amara Okafor",
+    "email":  "Email address",
+    "emailPh":  "you@school.com",
+    "password":  "Password",
+    "passwordPh":  "At least 8 characters",
+    "confirmPassword":  "Confirm Password",
+    "confirmPh":  "Confirm your password",
+    "passwordsMatch":  "✓ Passwords match",
+    "passwordsMismatch":  "Passwords do not match",
+    "referralCode":  "Referral code",
+    "referralOptional":  "(optional)",
+    "referralPh":  "e.g. JEREMI-BAU-927",
+    "referralHelp":  "Were you referred by someone? Enter their code here.",
+    "phone":  "Phone number",
+    "state":  "State",
+    "statePh":  "Select your state",

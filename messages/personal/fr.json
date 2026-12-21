@@ -1,0 +1,121 @@
+{
+  "shell": {
+    "lecturerTitle": "Enseignant-chercheur autonome",
+    "studentTitle": "Compagnon acad\u00e9mique de l'\u00e9tudiant"
+  },
+  "nav": {
+    "overview": "Vue d'ensemble",
+    "sessions": "Sessions",
+    "courses": "Cours",
+    "students": "\u00c9tudiants",
+    "gradingRules": "Bar\u00e8me de notation",
+    "reports": "Rapports",
+    "billing": "Facturation",
+    "profile": "Profil",
+    "reminders": "Rappels par e-mail",
+    "semesters": "Semestres",
+    "lecturerCourses": "Cours des enseignants",
+    "releasedResults": "R\u00e9sultats publi\u00e9s",
+    "gpaCgpa": "GPA et CGPA",
+    "planner": "Simulateur",
+    "catalogue": "Catalogue",
+    "degreeProgress": "Avancement du dipl\u00f4me",
+    "research": "Recherche",
+    "signOut": "Se d\u00e9connecter"
+  },
+  "product": {
+    "getStarted": "COMMENCER",
+    "createAccount": "CR\u00c9ER UN COMPTE GRATUIT",
+    "chatWhatsApp": "DISCUTER SUR WHATSAPP",
+    "askWhatsApp": "POSER UNE QUESTION SUR WHATSAPP",
+    "theProblem": "Le probl\u00e8me",
+    "whatYouCanDo": "Ce que vous pouvez faire",
+    "howItWorks": "Comment \u00e7a marche",
+    "pricing": "Tarifs",
+    "pricedAtCheckout": "Le tarif est affich\u00e9 au paiement",
+    "whenYouPay": "Quand vous payez :",
+    "faq": "Questions fr\u00e9quentes",
+    "faqEmpty": "Les questions appara\u00eetront bient\u00f4t ici.",
+    "ready": "Pr\u00eat \u00e0 commencer ?",
+    "orEmail": "Ou \u00e9crivez \u00e0",
+    "footer": "Les rapports des comptes ind\u00e9pendants Enseignant autonome et \u00c9tudiant sont des documents personnels ou pr\u00e9par\u00e9s par l'enseignant. Ce ne sont ni des relev\u00e9s de notes officiels, ni des r\u00e9sultats approuv\u00e9s par un s\u00e9nat, ni des documents institutionnels."
+  },
+  "products": {
+    "solo_lecturer": {
+      "name": "Enseignant-chercheur autonome",
+      "tagline": "G\u00e9rez vos cours, organisez les notes de vos \u00e9tudiants, calculez les moyennes, suivez les performances de la classe et g\u00e9n\u00e9rez des rapports de r\u00e9sultats professionnels sans tableurs compliqu\u00e9s.",
+      "problem": "Beaucoup d'enseignants additionnent encore \u00e0 la main le contr\u00f4le continu et l'examen, appliquent les seuils de notation de m\u00e9moire et refont les feuilles de r\u00e9sultats chaque trimestre. Une seule cellule erron\u00e9e peut changer une note, et les corrections ne laissent aucune trace. Cet espace fonctionne seul, sans abonnement de l'universit\u00e9.",
+      "features": [
+        "Cr\u00e9ez des sessions, des p\u00e9riodes et plusieurs cours, chacun avec ses \u00e9tudiants, ses notes et ses r\u00e9sultats.",
+        "Ajoutez les \u00e9tudiants un par un ou importez une liste Excel ou CSV ; les num\u00e9ros matricules en double sont signal\u00e9s.",
+        "Configurez les composantes d'\u00e9valuation et leurs pond\u00e9rations, dont le total doit faire 100. Rien n'est fig\u00e9.",
+        "Utilisez des bar\u00e8mes d'exemple sur 5, 4 ou 7 points, ou cr\u00e9ez le v\u00f4tre. Les bar\u00e8mes utilis\u00e9s sont conserv\u00e9s.",
+        "Saisissez les notes dans une grille qui enregistre automatiquement, m\u00eame si la connexion coupe, et signale les notes au-dessus du maximum.",
+        "Consultez la moyenne, la m\u00e9diane, la meilleure et la plus basse note, le taux de r\u00e9ussite et la r\u00e9partition des notes.",
+        "Validez les r\u00e9sultats, puis corrigez avec un motif enregistr\u00e9. Les versions pr\u00e9c\u00e9dentes sont conserv\u00e9es.",
+        "G\u00e9n\u00e9rez des feuilles de r\u00e9sultats par cours et des synth\u00e8ses de p\u00e9riode en PDF ou CSV.",
+        "Invitez vos \u00e9tudiants avec un lien ou un code et publiez-leur les r\u00e9sultats valid\u00e9s.",
+        "Les \u00e9tudiants peuvent contester un r\u00e9sultat, mais ne peuvent pas modifier votre note."
+      ],
+      "steps": [
+        "Cr\u00e9ez un compte et choisissez votre bar\u00e8me dans le guide de configuration.",
+        "Ajoutez une p\u00e9riode, vos cours et vos \u00e9tudiants.",
+        "Saisissez les notes et consultez les statistiques de la classe.",
+        "Validez le cours, puis g\u00e9n\u00e9rez votre rapport quand vous \u00eates pr\u00eat."
+      ],
+      "priceUnit": "par p\u00e9riode acad\u00e9mique et par compte d'enseignant.",
+      "trigger": "Lorsque vous g\u00e9n\u00e9rez le rapport final d'une p\u00e9riode. La configuration, la saisie des notes, les aper\u00e7us et les statistiques sont gratuits. Vous ne payez ni par \u00e9tudiant ni par cours.",
+      "freeNote": "Apr\u00e8s avoir pay\u00e9 une p\u00e9riode, vous pouvez r\u00e9g\u00e9n\u00e9rer ses rapports autant de fois que n\u00e9cessaire sans frais. Une nouvelle p\u00e9riode n\u00e9cessite un nouveau paiement."
+    },
+    "student": {
+      "name": "Compagnon acad\u00e9mique de l'\u00e9tudiant",
+      "tagline": "Organisez vos cours, enregistrez vos notes, calculez votre GPA et votre CGPA, suivez vos mati\u00e8res \u00e0 rattraper et gardez la trace de votre parcours.",
+      "problem": "Les \u00e9tudiants jonglent entre notes, points et cr\u00e9dits sur plusieurs semestres, et les r\u00e8gles du CGPA varient selon les \u00e9tablissements et pour les mati\u00e8res r\u00e9p\u00e9t\u00e9es. Ces calculs font perdre du temps et d'anciens r\u00e9sultats se perdent.",
+      "features": [
+        "Un court guide pour choisir votre bar\u00e8me : sur 5, 4 ou 7 points, ou le v\u00f4tre.",
+        "Ajoutez des semestres et des cours, ou importez-les depuis Excel ou CSV, puis saisissez une note ou une lettre. Tout s'enregistre automatiquement.",
+        "GPA par semestre et CGPA pond\u00e9r\u00e9s par les cr\u00e9dits, selon la r\u00e8gle de r\u00e9p\u00e9tition que vous choisissez.",
+        "Suivi des mati\u00e8res \u00e0 rattraper et conseils sur les pr\u00e9requis manquants, les rattrapages manquants et la charge de cr\u00e9dits.",
+        "Simulateur : quel GPA me faut-il pour atteindre un CGPA cible ? Rien ne modifie vos donn\u00e9es r\u00e9elles.",
+        "Avancement du dipl\u00f4me : cr\u00e9dits restants et GPA moyen n\u00e9cessaire pour chaque mention.",
+        "Joignez vos relev\u00e9s ou captures d'\u00e9cran en priv\u00e9. Chaque note porte une \u00e9tiquette de fiabilit\u00e9.",
+        "Acceptez les r\u00e9sultats que votre enseignant vous transmet, ou contestez-les.",
+        "Rapport de semestre en PDF ou CSV avec GPA, CGPA, cours, bar\u00e8me utilis\u00e9 et statut de v\u00e9rification."
+      ],
+      "steps": [
+        "Cr\u00e9ez un compte \u00c9tudiant et choisissez votre bar\u00e8me.",
+        "Ajoutez votre semestre et vos cours.",
+        "Saisissez vos notes \u00e0 mesure qu'elles sont publi\u00e9es et regardez votre GPA \u00e9voluer.",
+        "G\u00e9n\u00e9rez le rapport du semestre quand vous en avez besoin."
+      ],
+      "priceUnit": "par rapport de semestre.",
+      "trigger": "Lorsque vous g\u00e9n\u00e9rez le rapport d'un semestre. La saisie des cours, le calcul du GPA et du CGPA, les mati\u00e8res \u00e0 rattraper et le simulateur sont gratuits.",
+      "freeNote": "Votre CGPA \u00e0 ce jour est inclus dans chaque rapport de semestre, sans second paiement. R\u00e9g\u00e9n\u00e9rer un semestre d\u00e9j\u00e0 pay\u00e9 est gratuit et toutes les versions sont conserv\u00e9es."
+    },
+    "postgraduate": {
+      "name": "Suivi acad\u00e9mique de troisi\u00e8me cycle",
+      "tagline": "Pour les \u00e9tudiants en dipl\u00f4me postuniversitaire, master, MPhil et doctorat : gardez au m\u00eame endroit vos cours, vos jalons de recherche, vos directeurs et vos \u00e9ch\u00e9ances.",
+      "problem": "Les programmes de troisi\u00e8me cycle m\u00e9langent cours et recherche, et les documents sont dispers\u00e9s entre carnets, courriels et messages. Les dates du projet glissent, les retours du directeur sont oubli\u00e9s et personne ne se souvient de ce qui a \u00e9t\u00e9 convenu.",
+      "features": [
+        "Choisissez votre dipl\u00f4me et indiquez si votre programme est bas\u00e9 sur des cours, sur la recherche ou mixte.",
+        "Les \u00e9tudiants en recherche pure n'ont pas de GPA fictif. Les programmes avec cours conservent leur GPA et leur CGPA.",
+        "Mod\u00e8les de jalons pour les projets de dipl\u00f4me, les m\u00e9moires de master et les recherches MPhil ou doctorat, modifiables.",
+        "Enregistrez dates, statut, retours, notes et fichiers pour chaque jalon.",
+        "Enregistrez les prolongations approuv\u00e9es avec le motif et la personne qui les a approuv\u00e9es. L'historique est conserv\u00e9.",
+        "Gardez vos directeurs, r\u00e9unions, notes, actions convenues et les retours que vous attendez.",
+        "Un tableau de bord avec votre \u00e9tape, votre avancement, vos \u00e9ch\u00e9ances cl\u00e9s, le dernier retour et la prochaine action.",
+        "Alertes sur le tableau de bord et rappels par e-mail facultatifs pour les jalons en retard, les r\u00e9unions \u00e0 venir et les retours en attente."
+      ],
+      "steps": [
+        "Cr\u00e9ez un compte \u00c9tudiant et configurez votre programme de troisi\u00e8me cycle.",
+        "Ajoutez les jalons du mod\u00e8le qui correspondent \u00e0 votre programme.",
+        "Enregistrez directeurs, r\u00e9unions et retours au fur et \u00e0 mesure.",
+        "Consultez votre tableau de bord pour savoir ce qui demande votre attention."
+      ],
+      "priceUnit": "par rapport de semestre de cours.",
+      "trigger": "Le suivi de la recherche est gratuit. Si votre programme comporte des cours, vous payez lorsque vous g\u00e9n\u00e9rez un rapport de GPA de semestre.",
+      "freeNote": "Cet outil sert \u00e0 suivre l'avancement. Il ne peut pas approuver un projet, une autorisation \u00e9thique, une soutenance ou un dipl\u00f4me, et les informations sur vos directeurs sont indiqu\u00e9es comme fournies par l'\u00e9tudiant.",
+      "extraPricing": "Les rappels apparaissent sur votre tableau de bord et peuvent aussi \u00eatre envoy\u00e9s par e-mail. Vous pouvez les d\u00e9sactiver \u00e0 tout moment."
+    }
+  }
+}

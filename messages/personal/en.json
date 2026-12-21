@@ -1,0 +1,121 @@
+{
+  "shell": {
+    "lecturerTitle": "Solo Lecturer",
+    "studentTitle": "Student Academic Companion"
+  },
+  "nav": {
+    "overview": "Overview",
+    "sessions": "Sessions",
+    "courses": "Courses",
+    "students": "Students",
+    "gradingRules": "Grading rules",
+    "reports": "Reports",
+    "billing": "Billing",
+    "profile": "Profile",
+    "reminders": "Email reminders",
+    "semesters": "Semesters",
+    "lecturerCourses": "Lecturer courses",
+    "releasedResults": "Released results",
+    "gpaCgpa": "GPA and CGPA",
+    "planner": "Planner",
+    "catalogue": "Catalogue",
+    "degreeProgress": "Degree progress",
+    "research": "Research",
+    "signOut": "Sign out"
+  },
+  "product": {
+    "getStarted": "GET STARTED",
+    "createAccount": "CREATE A FREE ACCOUNT",
+    "chatWhatsApp": "CHAT ON WHATSAPP",
+    "askWhatsApp": "ASK ON WHATSAPP",
+    "theProblem": "The problem",
+    "whatYouCanDo": "What you can do",
+    "howItWorks": "How it works",
+    "pricing": "Pricing",
+    "pricedAtCheckout": "Pricing is shown at checkout",
+    "whenYouPay": "When you pay:",
+    "faq": "Frequently asked questions",
+    "faqEmpty": "Questions will appear here soon.",
+    "ready": "Ready to start?",
+    "orEmail": "Or email",
+    "footer": "Reports from independent Solo Lecturer and Student accounts are personal or lecturer-prepared documents. They are not official transcripts, Senate-approved results or institutional records."
+  },
+  "products": {
+    "solo_lecturer": {
+      "name": "Solo Lecturer",
+      "tagline": "Manage your courses, organise student scores, calculate grades, monitor class performance and generate professional result reports without relying on complicated spreadsheets.",
+      "problem": "Lecturers still add up continuous assessment and exam scores by hand, apply grade boundaries from memory, and rebuild result sheets every term. One wrong cell can change a grade, and corrections leave no trail. Solo Lecturer works on its own, with no university subscription needed.",
+      "features": [
+        "Create sessions, terms and several courses, each with its own students, scores and results.",
+        "Add students one by one or import an Excel or CSV class list, with duplicate matric numbers flagged.",
+        "Configure assessment components and weights that must add up to 100. Nothing is hard-coded.",
+        "Use 5-point, 4-point or 7-point sample scales, or build your own. Scales are kept as used.",
+        "Enter scores in a grid that saves automatically, even when your connection drops, and flags scores above the maximum.",
+        "See class average, median, highest, lowest, pass rate and grade distribution.",
+        "Finalise results, then correct with a recorded reason. Earlier versions are kept.",
+        "Generate course result sheets and term summaries as PDF or CSV.",
+        "Invite students to your class with a link or code and release finalised results to them.",
+        "Students can query a result but cannot change your grade."
+      ],
+      "steps": [
+        "Create an account and choose your grading scale from the setup guide.",
+        "Add a term, your courses and your students.",
+        "Enter scores and review the class analytics.",
+        "Finalise the course, then generate your report when you are ready."
+      ],
+      "priceUnit": "per academic term, per lecturer account.",
+      "trigger": "When you generate the final report for a term. Setup, score entry, previews and analytics are free. You do not pay per student or per course.",
+      "freeNote": "After paying for a term you can regenerate its reports as often as needed at no extra charge. A new term needs a new payment."
+    },
+    "student": {
+      "name": "Student Academic Companion",
+      "tagline": "Organise your courses, record your grades, calculate GPA and CGPA, monitor carryovers and keep track of your academic journey.",
+      "problem": "Students juggle scores, grade points and credit units across semesters, and CGPA rules differ between institutions and for repeated courses. Mistakes in these sums cost sleep, and old results get lost.",
+      "features": [
+        "A short setup guide to pick your grading scale: 5-point, 4-point, 7-point or your own.",
+        "Add semesters and courses, or import them from Excel or CSV, then enter a score or a letter grade. Both save automatically.",
+        "Semester GPA and CGPA weighted by credit units, following the repeat rule you choose.",
+        "Carryover tracker and guidance on missing prerequisites, missing retakes and credit load.",
+        "What-if planner: what GPA do I need to reach a target CGPA? Nothing in it changes your records.",
+        "Degree progress: credits remaining and the average GPA needed for each class.",
+        "Attach result slips or screenshots privately. Each grade carries a trust label.",
+        "Accept results your lecturer releases to you, or query them.",
+        "Semester report as PDF or CSV with GPA, CGPA, courses, scale used and verification status."
+      ],
+      "steps": [
+        "Create a Student account and pick your grading scale.",
+        "Add your semester and courses.",
+        "Enter your grades as they are released and watch your GPA update.",
+        "Generate the semester report when you need it."
+      ],
+      "priceUnit": "per semester report.",
+      "trigger": "When you generate the report for a semester. Entering courses, seeing your GPA and CGPA, carryovers and the planner are free.",
+      "freeNote": "Your CGPA to date is included in each semester report with no second charge. Regenerating the same paid semester costs nothing and every version is kept."
+    },
+    "postgraduate": {
+      "name": "Postgraduate Academic Tracker",
+      "tagline": "For postgraduate diploma, Master's, MPhil and PhD students: keep your coursework, research milestones, supervisors and deadlines in one place.",
+      "problem": "Postgraduate programmes mix coursework and research, and the paperwork is spread across notebooks, emails and chat messages. Proposal dates slip, supervisor feedback is forgotten and nobody remembers what was agreed.",
+      "features": [
+        "Choose your qualification and whether your programme is coursework, research or mixed.",
+        "Research-only students get no made-up GPA. Coursework and mixed programmes keep their GPA and CGPA.",
+        "Milestone templates for diploma projects, Master's theses and MPhil or PhD research that you can edit.",
+        "Record dates, status, feedback, notes and files for each milestone.",
+        "Record approved extensions with the reason and who approved them. The history is kept.",
+        "Keep supervisors, meetings, notes, action points and the feedback you are waiting for.",
+        "A dashboard of your stage, progress, key deadlines, latest feedback and next action.",
+        "Flags on your dashboard and optional email reminders for overdue milestones, upcoming meetings and pending feedback."
+      ],
+      "steps": [
+        "Create a Student account and set up your postgraduate programme.",
+        "Add the template milestones that fit your programme.",
+        "Record supervisors, meetings and feedback as they happen.",
+        "Check your dashboard for what needs attention next."
+      ],
+      "priceUnit": "per coursework semester report.",
+      "trigger": "Research tracking has no separate charge. If your programme has coursework, you pay when you generate a semester GPA report.",
+      "freeNote": "The tracker is a progress-management tool. It cannot approve proposals, ethical clearance, defences or awards, and supervisor details you enter are labelled student-provided.",
+      "extraPricing": "Reminders appear on your dashboard and can also be sent by email. You can turn email reminders off at any time."
+    }
+  }
+}

@@ -18,7 +18,7 @@ export default async function StudentReportPage({ params, searchParams }: { para
     <div className="flex flex-col gap-4 max-w-5xl">
       <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
         <Link href="/my-academics/reports" className="text-sm text-ink-muted hover:text-ink flex items-center gap-1"><ArrowLeft size={13} /> Reports</Link>
-        <div className="flex items-center gap-2"><a href={`/api/my-academics/reports/${id}/csv`} className="btn-secondary btn-sm btn">Download CSV</a><PrintButton /></div>
+        <div className="flex items-center gap-2"><a href={`/api/my-academics/reports/${id}/pdf`} className="btn-primary btn-sm btn">Download PDF</a><a href={`/api/my-academics/reports/${id}/csv`} className="btn-secondary btn-sm btn">Download CSV</a><PrintButton /></div>
       </div>
       <div className="print:hidden"><Flash ok={pickParam(sp, 'ok')} err={pickParam(sp, 'err')} /></div>
       <StudentReportView report={data} />
