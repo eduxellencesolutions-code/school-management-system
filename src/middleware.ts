@@ -65,6 +65,7 @@ export async function middleware(request: NextRequest) {
     pathname === '/activate' ||
     pathname.startsWith('/api/learner/activate') ||
     pathname.startsWith('/site/') ||
+    pathname === '/founding-500' ||
     pathname === '/' ||
     pathname.includes('.')
   ) {

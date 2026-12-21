@@ -8,6 +8,7 @@ import PlanUpgradeCard from '@/components/billing/PlanUpgradeCard'
 import FeatureCards from '@/components/dashboard/FeatureCards'
 import AnnouncementBanner from '@/components/announcements/AnnouncementBanner'
 import OnboardingBanner from '@/components/dashboard/OnboardingBanner'
+import TermCountdown from '@/components/term/TermCountdown'
 import { getPlanFeatures } from '@/lib/subscription/getPlanFeatures'
 import { getRequiredPlanMap } from '@/lib/plans/getRequiredPlanMap'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
@@ -447,6 +448,8 @@ export default async function DashboardPage() {
           accountType={onboarding.account_type}
         />
       )}
+
+      {orgType === 'school' && <TermCountdown />}
 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1">

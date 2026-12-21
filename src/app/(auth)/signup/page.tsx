@@ -108,6 +108,14 @@ function SignupForm() {
         metadata.organization_city = cityName
       }
 
+      const refInput = data.account_type === 'representative' ? '' : (data.referral_code ?? '').trim()
+      if (refInput) {
+        const { data: chk } = await supabase.rpc('validate_referral_code', { p_code: refInput })
+        if (!(chk as { valid?: boolean } | null)?.valid) {
+          throw new Error(t.has('errReferralInvalid') ? t('errReferralInvalid') : 'That referral code is not valid. Check it, or leave the field blank.')
+        }
+        metadata.referral_code = refInput
+      }
       const { data: authData, error: authError } = await supabase.auth.signUp({
         email: data.email.trim(),
         password: data.password,
