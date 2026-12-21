@@ -3,6 +3,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { applyWebhookPayment } from "@/lib/billing/engine";
 import { verifyPaystackSignature } from "@/lib/billing/paystack";
 import { isWalletTopupReference, confirmWalletTopup } from "@/lib/messaging/topup";
+import { verifyPaystackTransaction } from "@/lib/payments/paystack";
+import { applyVerifiedPayment } from "@/lib/payments/dispatch";
 
 export const runtime = "nodejs";
 
@@ -55,6 +57,18 @@ export async function POST(request: NextRequest) {
           currency: event.data.currency.toUpperCase(),
         });
         console.log("[paystack webhook] wallet top-up:", { reference: event.data.reference, ok: topup.ok, duplicate: topup.duplicate, error: topup.error });
+        return NextResponse.json({ received: true });
+      }
+
+      if (String(event.data.reference as unknown).startsWith("edux-personal-")) {
+        const verified = await verifyPaystackTransaction(event.data.reference);
+        if (verified.success && verified.status === "successful") {
+          const applied = await applyVerifiedPayment(verified, "paystack", "webhook");
+          console.log("[paystack webhook] personal payment:", { reference: event.data.reference, success: applied.success, needsReview: applied.needsReview, error: applied.error });
+          if (!applied.success && applied.retryable) {
+            return NextResponse.json({ received: false, error: applied.error }, { status: 500 });
+          }
+        }
         return NextResponse.json({ received: true });
       }
 

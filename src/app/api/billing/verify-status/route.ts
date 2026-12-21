@@ -34,6 +34,7 @@ export async function GET(req: NextRequest) {
       : m.type === 'gateway_test' ? 'gateway_test'
       : m.type === 'centre_subscription' ? m.planKey
       : m.type === 'topup_subscription' ? m.planKey
+      : m.type === 'personal_period' ? m.product
       : m.plan
     return NextResponse.json({ status: 'successful', plan })
   } catch (err) {

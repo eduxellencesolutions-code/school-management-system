@@ -62,6 +62,8 @@ export async function middleware(request: NextRequest) {
     pathname.startsWith('/verify') ||
     pathname.startsWith('/o/') ||
     pathname.startsWith('/staff/activate') ||
+    pathname.startsWith('/products/') ||
+    pathname.startsWith('/join/') ||
     pathname === '/activate' ||
     pathname.startsWith('/api/learner/activate') ||
     pathname.startsWith('/site/') ||

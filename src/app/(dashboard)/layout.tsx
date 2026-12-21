@@ -35,6 +35,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
     if (learnerId) redirect('/student')
   }
 
+  if (String(user?.role) === 'solo_lecturer') redirect('/solo-lecturer')
+  if (String(user?.role) === 'student') redirect('/my-academics')
+
   if (!user?.organization_id) {
     if (user?.role !== 'teacher') {
       const { data: rep } = await supabase

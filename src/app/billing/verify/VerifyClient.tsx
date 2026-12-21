@@ -77,7 +77,9 @@ export default function VerifyClient() {
           <>
             <h1 style={{ fontSize: '1.4rem', marginBottom: '0.5rem' }}>{t('successTitle')}</h1>
             <p style={{ color: '#666' }}>
-              {plan ? t('successWithPlan', { plan: plan.replace('_', ' ') }) : t('successGeneric')}
+              {plan === 'solo_lecturer_term' || plan === 'student_semester'
+                ? 'Payment received. You can now generate reports for that period, and regenerate them at no extra charge.'
+                : plan ? t('successWithPlan', { plan: plan.replace('_', ' ') }) : t('successGeneric')}
             </p>
             <Link href="/dashboard" style={{ color: '#2563eb' }}>{t('goDashboard')}</Link>
           </>

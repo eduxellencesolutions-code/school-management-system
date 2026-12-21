@@ -6,6 +6,7 @@ import { applySuccessfulTertiarySubscription } from './apply-tertiary-subscripti
 import { applySuccessfulK12Subscription } from './apply-k12-subscription'
 import { applySuccessfulCentreSubscription } from './apply-centre-subscription'
 import { applySuccessfulTopup } from './apply-topup-subscription'
+import { applySuccessfulPersonalPayment } from './apply-personal'
 
 export type ApplyResult = { success: boolean; error?: string; needsReview?: boolean; retryable?: boolean }
 
@@ -27,6 +28,7 @@ export async function applyVerifiedPayment(v: VerifyTransactionResult, provider:
     }
     case 'centre_subscription': return applySuccessfulCentreSubscription(m, provider, v.reference, v.amount, currency)
     case 'topup_subscription': return applySuccessfulTopup(m, provider, v.reference, v.amount, currency)
+    case 'personal_period': return applySuccessfulPersonalPayment(m, provider, v.reference, v.amount, currency, v.payerCountry)
     default: return applySuccessfulSubscription(m as CheckoutMetadata, provider, v.reference, v.amount, currency, v.payerCountry)
   }
 }
