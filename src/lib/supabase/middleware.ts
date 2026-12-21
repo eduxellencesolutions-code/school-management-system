@@ -32,7 +32,8 @@ export async function updateSession(request: NextRequest) {
                       url.pathname.startsWith('/forgot-password') ||
                       url.pathname === '/'
 
-  if (!user && !isAuthRoute) {
+  const isPublicRoute = url.pathname === '/founding-500'
+  if (!user && !isAuthRoute && !isPublicRoute) {
     url.pathname = '/login'
     return NextResponse.redirect(url)
   }
