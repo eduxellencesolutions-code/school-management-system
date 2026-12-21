@@ -58,3 +58,7 @@ mobile/node_modules/
 audit_migrations.txt
 audit_routes.txt
 audit_screens.csv
+
+audit-code*.txt
+
+catalogue-extract.txt
