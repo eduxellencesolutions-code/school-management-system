@@ -1,0 +1,38 @@
+'use server'
+
+import { revalidatePath } from 'next/cache'
+import { redirect } from 'next/navigation'
+import { requireSolo } from '@/lib/archive/solo'
+import { archiveRpc } from '@/lib/archive/rpc'
+
+export async function closeTermAction(formData: FormData) {
+  const termId = String(formData.get('term_id') ?? '')
+  const reason = String(formData.get('reason') ?? '').trim()
+  if (!termId) redirect('/archive')
+  const { supabase } = await requireSolo()
+  if (formData.get('confirm') !== 'on') redirect(`/archive/term/${termId}/close?error=confirm`)
+
+  const { data, error } = await archiveRpc(supabase, 'solo_close_term', { p_term_id: termId, p_reason: reason || null })
+  if (error || !data) redirect(`/archive/term/${termId}/close?error=failed`)
+  if (data.requires_reason) redirect(`/archive/term/${termId}/close?error=reason`)
+
+  revalidatePath('/archive')
+  revalidatePath('/settings/academic')
+  redirect(`/archive/term/${termId}?closed=1`)
+}
+
+export async function closeSessionAction(formData: FormData) {
+  const sessionId = String(formData.get('session_id') ?? '')
+  const reason = String(formData.get('reason') ?? '').trim()
+  if (!sessionId) redirect('/archive')
+  const { supabase } = await requireSolo()
+  if (formData.get('confirm') !== 'on') redirect(`/archive/session/${sessionId}/close?error=confirm`)
+
+  const { data, error } = await archiveRpc(supabase, 'solo_close_session', { p_session_id: sessionId, p_reason: reason || null })
+  if (error || !data) redirect(`/archive/session/${sessionId}/close?error=failed`)
+  if (!data.closed) redirect(`/archive/session/${sessionId}/close?error=open_terms`)
+
+  revalidatePath('/archive')
+  revalidatePath('/settings/academic')
+  redirect('/archive?session_closed=1')
+}

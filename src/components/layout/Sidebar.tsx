@@ -15,7 +15,7 @@ import {
   TicketIcon, LineChart, Receipt, FilePlus2, CreditCard,
   Menu, X, AlertCircle,
   Building2, Building, GraduationCap, Layers, BookMarked,
-  UserCog, CheckSquare, Workflow, Award, MessageSquare, History, Bell,
+  UserCog, CheckSquare, Workflow, Award, MessageSquare, History, Bell, Archive,
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 
@@ -88,6 +88,7 @@ export default function Sidebar({ user, org, features, isSchoolAdmin, permission
     ...(!isTertiary && !isCentre ? [{ key: 'scores', href: '/scores', icon: ClipboardList }] : []),
     ...(!isTertiary ? [{ key: 'reports', href: '/reports', icon: FileText }] : []),
     ...(isAdmin ? [{ key: 'announcements', href: '/announcements', icon: Megaphone }] : []),
+    ...(isSoloTeacher ? [{ key: 'archive', href: '/archive', icon: Archive, label: 'Academic Records Archive' }] : []),
   ]
 
   const tertiaryNav: NavEntry[] = isTertiary ? [
