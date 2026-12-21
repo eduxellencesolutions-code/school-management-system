@@ -2,7 +2,7 @@ import Papa from 'papaparse'
 
 export const CANONICAL_FIELDS = [
   'first_name', 'last_name', 'other_names', 'admission_number', 'gender', 'date_of_birth', 'email', 'phone',
-  'faculty', 'department', 'programme', 'level', 'entry_session', 'campus',
+  'faculty', 'department', 'programme', 'level', 'entry_session', 'campus', 'matriculation_number',
 ] as const
 export type CanonicalField = (typeof CANONICAL_FIELDS)[number]
 export type ImportRow = { _row: number } & Partial<Record<CanonicalField, string>>
@@ -27,6 +27,7 @@ const ALIASES: Record<CanonicalField, string[]> = {
   level: ['level', 'niveau', 'annee_etude'],
   entry_session: ['entry_session', 'session', 'annee_universitaire', 'annee_academique', 'promotion'],
   campus: ['campus', 'campus_code', 'code_campus', 'site'],
+  matriculation_number: ['matriculation_number', 'matric_number', 'matric_no', 'matriculation_no'],
 }
 
 // Adjust the values to your gender_type enum labels if they differ

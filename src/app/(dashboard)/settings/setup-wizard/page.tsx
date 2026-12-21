@@ -9,7 +9,7 @@ type Row = Record<string, any>
 interface Gap { severity: 'blocking' | 'warning' | 'info'; code: string; message: string; action_href?: string }
 interface Stage {
   key: string; title: string; required: boolean; why: string; how: string
-  links: { href: string; label: string }[]; counts?: { key: string; label: string }[]
+  links: { href: string; label: string }[]; counts?: { key: string; label: string }[]; pg?: boolean
 }
 
 const CATEGORIES: Record<string, { label: string; hint: string }> = {
@@ -72,6 +72,15 @@ const STAGES: Stage[] = [
     why: 'Deadlines, credit limits and approval rules for student course registration.',
     how: 'Students see compulsory courses and eligible electives.',
     links: [{ href: '/registration/settings', label: 'Registration settings' }] },
+  { key: 'approval', title: 'Result approval workflow', required: true,
+    why: 'Defines who reviews and approves course results before they are published.',
+    how: 'Unapproved results cannot be published, and each stage needs at least one officer holding its permission.',
+    links: [{ href: '/settings/result-approval', label: 'Approval workflow' }, { href: '/settings/academic-periods', label: 'Deadlines' }],
+    counts: [{ key: 'approval_workflows', label: 'workflows' }] },
+  { key: 'research', title: 'Postgraduate research', required: false, pg: true,
+    why: 'Research and mixed programmes progress through milestones and supervision, not ordinary semester registration.',
+    how: 'Milestones come from templates on each research qualification type.',
+    links: [{ href: '/tertiary/research', label: 'Research milestones' }, { href: '/settings/structure', label: 'Qualification types' }] },
   { key: 'billing', title: 'Plan and billing', required: false,
     why: 'Pick a plan from your verified student count. Operational features unlock when payment is confirmed.',
     how: 'Prices come from the server, never from this page.',
@@ -132,7 +141,8 @@ export default function SetupWizardPage() {
   const counts: Row = data.counts ?? {}
   const people: Row[] = data.people ?? []
   const stageRow = (k: string): Row => (data.stages ?? []).find((s: Row) => s.stage_key === k) ?? {}
-  const required = STAGES.filter((s) => s.required)
+  const visible = STAGES.filter((s) => !s.pg || data.profile?.offers_postgraduate)
+  const required = visible.filter((s) => s.required)
   const doneRequired = required.filter((s) => ['complete', 'not_applicable'].includes(stageRow(s.key).status)).length
   const cat = CATEGORIES[prof.category] ?? CATEGORIES.university
   const icons = { blocking: AlertCircle, warning: AlertTriangle, info: Info }
@@ -143,6 +153,7 @@ export default function SetupWizardPage() {
       <div>
         <h1 className="page-title mb-1">Institution setup</h1>
         <p className="page-subtitle">Work through the stages in any order. Each one links to the screen where it is configured, and your progress is saved.</p>
+        <Link href="/settings/readiness" className="text-sm font-medium underline mt-2 inline-block">View configuration readiness report</Link>
       </div>
 
       {msg && <p role="status" className={`text-sm rounded px-3 py-2 ${msg.ok ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}>{msg.text}</p>}
@@ -177,7 +188,7 @@ export default function SetupWizardPage() {
       </p>
 
       <ol className="flex flex-col gap-3">
-        {STAGES.map((s, i) => {
+        {visible.map((s, i) => {
           const row = stageRow(s.key)
           const status: string = row.status ?? 'not_started'
           const canEdit = isAdmin || row.assigned_to === data.me
