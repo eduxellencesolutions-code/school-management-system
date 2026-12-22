@@ -4,9 +4,9 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 
-type Step = { key: string; title: string; why: string; route: string; routes: string[]; required: boolean; skippable: boolean; done: boolean; skipped: boolean; detail: string | null; group: 'essential' | 'optional' | 'feature'; skippedLabel: string | null }
+type Step = { key: string; title: string; why: string; route: string; routes: string[]; required: boolean; skippable: boolean; done: boolean; skipped: boolean; detail: string | null; group: 'essential' | 'optional' | 'feature'; skippedLabel: string | null; collection: boolean }
 type State = { applicable: boolean; flow: string | null; label: string; steps: Step[]; next: Step | null; position: number; total: number; doneCount: number; percent: number; essentialsDone: boolean; complete: boolean; home: string }
-type Notice = { tone: 'ok' | 'info'; text: string; cancellable?: boolean; go?: { label: string; route: string } }
+type Notice = { tone: 'ok' | 'info'; text: string; cancellable?: boolean; go?: { label: string; route: string }; choices?: { label: string; route: string }[] }
 
 declare global {
   interface Window { __setupFlowPatched?: boolean }
@@ -81,7 +81,7 @@ export default function SetupFlowGuide() {
     moveTimer.current = setTimeout(() => { setNotice(null); go(target.route) }, 1500)
   }, [go])
 
-  const check = useCallback(async (reason: 'load' | 'save' | 'route') => {
+  const check = useCallback(async (reason: 'load' | 'save' | 'route' | 'manual') => {
     let after: State
     try {
       const res = await fetch('/api/setup-flow', { cache: 'no-store' })
@@ -97,7 +97,10 @@ export default function SetupFlowGuide() {
     if (!here) return
     const now = after.steps.find((s) => s.key === prev.key)
     if (now && (now.done || now.skipped)) {
-      if (after.next && after.next.required) advance(after.next, 'Saved. Next: ' + after.next.title)
+      if (now.collection && now.done && reason !== 'manual' && after.next) {
+        if (moveTimer.current) clearTimeout(moveTimer.current)
+        setNotice({ tone: 'ok', text: 'Saved. You can add more here, or move on.', choices: [{ label: 'Add another', route: now.route }, { label: 'Continue to: ' + after.next.title, route: after.next.route }] })
+      } else if (after.next && after.next.required) advance(after.next, 'Saved. Next: ' + after.next.title)
       else if (after.next) setNotice({ tone: 'ok', text: 'Saved. Your required setup is complete. Optional next: ' + after.next.title })
       else setNotice({ tone: 'ok', text: 'Saved. Your setup is complete.' })
       return
@@ -106,7 +109,7 @@ export default function SetupFlowGuide() {
       advance(after.next, 'Saved. Next part of this step: ' + (after.next.detail ?? after.next.title))
       return
     }
-    if (reason === 'save' && now && !now.done) {
+    if ((reason === 'save' || reason === 'manual') && now && !now.done) {
       const idx = after.steps.findIndex((s) => s.key === now.key)
       const alt = now.skippable ? after.steps.find((s, i) => i > idx && !s.done && !s.skipped && s.required) : undefined
       setNotice({ tone: 'info', text: 'Not finished yet: ' + (now.detail ?? 'this step still needs more.'), go: alt ? { label: 'Continue to: ' + alt.title, route: alt.route } : undefined })
@@ -150,6 +153,7 @@ export default function SetupFlowGuide() {
       lastPathRef.current = pathRef.current
       pathRef.current = pathname
       later('route', 600)
+      setNotice((n) => (n && n.choices ? null : n))
     }
   }, [pathname, later])
 
@@ -190,6 +194,7 @@ export default function SetupFlowGuide() {
       {notice && (
         <div className={'mb-3 flex items-center justify-between gap-3 rounded border px-3 py-2 text-sm ' + (notice.tone === 'ok' ? 'border-green-200 bg-green-50 text-green-900' : 'border-amber-200 bg-amber-50 text-amber-900')}>
           <span>{notice.text}</span>
+          {notice.choices && notice.choices.map((c) => (<button key={c.label} type="button" onClick={() => { setNotice(null); go(c.route) }} className="whitespace-nowrap text-xs font-medium underline">{c.label}</button>))}
           {notice.go && <Link href={notice.go.route} className="whitespace-nowrap text-xs font-medium underline">{notice.go.label}</Link>}
           {notice.cancellable && (
             <button type="button" className="text-xs font-medium underline" onClick={() => { if (moveTimer.current) clearTimeout(moveTimer.current); setNotice(null) }}>Stay here</button>
@@ -227,7 +232,7 @@ export default function SetupFlowGuide() {
         </div>
         <div className="flex flex-shrink-0 flex-wrap items-center gap-2">
           {here && (
-            <button type="button" onClick={() => void check('save')} className="rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700">I have saved - continue</button>
+            <button type="button" onClick={() => void check('manual')} className="rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700">I have saved - continue</button>
           )}
           {!here && (
             <Link href={next.route} className="rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700">{optionalPhase ? 'Open' : 'Continue setup'}</Link>

@@ -203,7 +203,7 @@ export default async function SettingsPage() {
 
             {isAdmin && (
               <div className="mt-2">
-                <Link href="/settings/institution" className="btn-secondary btn-sm btn inline-flex items-center gap-2">
+                <Link href="/settings/school-profile" className="btn-secondary btn-sm btn inline-flex items-center gap-2">
                   <Building size={14} /> {t('manageBranding')}
                 </Link>
               </div>

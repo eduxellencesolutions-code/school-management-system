@@ -84,6 +84,9 @@ export default function Sidebar({ user, org, features, isSchoolAdmin, permission
   const coreNav: NavEntry[] = [
     { key: 'dashboard', href: '/dashboard', icon: LayoutDashboard },
     ...(!isTertiary && !isCentre ? [{ key: 'classes', href: '/classes', icon: BookOpen }] : []),
+    ...(!isTertiary && !isCentre && (isSoloTeacher || isAdmin || isSchoolAdmin) ? [{ key: 'subjects', href: '/settings/subjects', icon: BookMarked, label: 'Subjects' }] : []),
+    ...(!isSoloTeacher && !isTertiary && !isCentre && isAdmin ? [{ key: 'schoolLevels', href: '/settings/school-levels', icon: Layers, label: 'School levels' }] : []),
+    ...(isAdmin && !isSoloTeacher && !isCentre ? [{ key: 'schoolProfile', href: '/settings/school-profile', icon: Building, label: isTertiary ? 'Institution profile' : 'School profile' }] : []),
     { key: 'students', href: '/students', icon: Users },
     ...(!isTertiary && !isCentre ? [{ key: 'scores', href: '/scores', icon: ClipboardList }] : []),
     ...(!isTertiary ? [{ key: 'reports', href: '/reports', icon: FileText }] : []),

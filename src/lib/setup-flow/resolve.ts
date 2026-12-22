@@ -13,6 +13,7 @@ export type FlowStep = {
   detail: string | null
   group: 'essential' | 'optional' | 'feature'
   skippedLabel: string | null
+  collection: boolean
 }
 
 export type FlowState = {
@@ -43,6 +44,7 @@ type Def = {
   detail?: string | null
   group?: 'essential' | 'optional' | 'feature'
   skippedLabel?: string
+  collection?: boolean
 }
 
 const NONE: FlowState = {
@@ -60,6 +62,7 @@ function build(flow: string, label: string, home: string, defs: Def[], skips: Se
       detail: d.done ? null : (d.detail ?? null),
       group: d.group ?? (required ? 'essential' : 'optional'),
       skippedLabel: d.skippedLabel ?? null,
+      collection: d.collection === true,
     }
   })
   const live = all.filter((_, i) => defs[i].locked !== true)
@@ -116,13 +119,13 @@ async function k12(supabase: any, orgId: string): Promise<FlowState> {
     { key: 'institution_type', title: 'Confirm your institution type', why: 'Choose whether you run a school, a higher institution or a training centre. This decides which setup steps and plans apply.', route: '/settings/institution', routes: ['/settings/institution'], skippable: true, done: typeDone, detail: 'Choose your institution type and press save.' },
     { key: 'school_levels', title: 'Choose the levels your school offers', why: 'Pick any mix of Nursery, Primary, JSS and SSS. This decides which classes and options you see. You can skip this and set it up later.', route: '/settings/school-levels', routes: ['/settings/school-levels'], skippable: true, group: 'optional', skippedLabel: 'Pending configuration', done: levelCount > 0, detail: 'Select the levels you offer, or choose Do this later.' },
     { key: 'academic_term', title: 'Set your current term and its end date', why: 'Scores, reports and the term countdown all belong to a term.', route: cal.route, routes: ['/settings/academic', '/term-overview'], done: done('academic_term') && ts.hasEnd, detail: cal.detail },
-    { key: 'classes', title: 'Create your classes', why: 'Students, subjects and scores are organised by class.', route: levelCount > 0 && !done('classes') ? '/settings/school-levels/classes' : '/classes/new', routes: ['/classes', '/settings/school-levels'], done: done('classes'), detail: 'Create at least one class.' },
-    { key: 'subjects', title: 'Add your subjects', why: 'Scores are entered subject by subject.', route: '/settings/subjects/new', routes: ['/settings/subjects'], done: done('subjects'), detail: 'Add at least one subject.' },
-    { key: 'students', title: 'Add your students', why: 'Add or import the students who will receive results.', route: '/students', routes: ['/students'], skippable: true, done: done('students'), detail: 'Add at least one student.' },
-    { key: 'profile', title: 'Complete your school profile', why: 'Your logo, address, motto and contact details appear on every report card.', route: '/settings/institution', skippable: true, done: done('profile'), detail: 'Add your logo, address, motto and contact email.' },
+    { key: 'classes', title: 'Create your classes', why: 'Students, subjects and scores are organised by class.', route: levelCount > 0 && !done('classes') ? '/settings/school-levels/classes' : '/classes/new', routes: ['/classes', '/settings/school-levels'], collection: true, done: done('classes'), detail: 'Create at least one class.' },
+    { key: 'subjects', title: 'Add your subjects', why: 'Scores are entered subject by subject.', route: '/settings/subjects/new', routes: ['/settings/subjects'], collection: true, done: done('subjects'), detail: 'Add at least one subject.' },
+    { key: 'students', title: 'Add your students', why: 'Add or import the students who will receive results.', route: '/students/new', routes: ['/students'], skippable: true, collection: true, done: done('students'), detail: 'Add at least one student.' },
+    { key: 'profile', title: 'Complete your school profile', why: 'Your logo, address, motto and contact details appear on every report card.', route: '/settings/school-profile', routes: ['/settings/school-profile', '/settings/branding'], skippable: true, done: done('profile'), detail: 'Add your logo, address, motto and contact email.' },
     { key: 'grading', title: 'Confirm your grading scale', why: 'The grading scale turns scores into grades on report cards.', route: '/admin', routes: ['/admin'], skippable: true, done: done('grading'), detail: 'Set up your grading scale.' },
-    { key: 'staff', title: 'Invite your teachers', why: 'Teachers need their own accounts to enter scores for their classes.', route: '/settings/teachers/new', routes: ['/settings/teachers', '/roles'], required: false, done: done('staff'), locked: locked('staff') },
-    { key: 'results_entered', title: 'Enter your first scores', why: 'Scores are what report cards are built from.', route: '/scores', routes: ['/scores'], done: done('results_entered'), detail: 'Enter scores for at least one student.' },
+    { key: 'staff', title: 'Invite your teachers', why: 'Teachers need their own accounts to enter scores for their classes.', route: '/settings/teachers/new', routes: ['/settings/teachers', '/roles'], required: false, collection: true, done: done('staff'), locked: locked('staff') },
+    { key: 'results_entered', title: 'Enter your first scores', why: 'Scores are what report cards are built from.', route: '/scores', routes: ['/scores'], collection: true, done: done('results_entered'), detail: 'Enter scores for at least one student.' },
     { key: 'results_locked_or_published', title: 'Lock or publish your first reports', why: 'Locking stops further changes and makes results official.', route: '/reports/lock', routes: ['/reports'], required: false, group: 'feature', done: done('results_locked_or_published'), locked: locked('results_locked_or_published') },
     { key: 'parent_access', title: 'Give parents access', why: 'Parents can then see results and school messages.', route: '/parents', routes: ['/parents'], required: false, group: 'feature', done: done('parent_access'), locked: locked('parent_access') },
     { key: 'attendance', title: 'Start taking attendance', why: 'Attendance appears on report cards and in term-end readiness.', route: '/attendance', routes: ['/attendance'], required: false, group: 'feature', done: done('attendance'), locked: locked('attendance') },
@@ -143,10 +146,10 @@ async function soloTeacher(supabase: any, userId: string, currentTermId: string 
   const defs: Def[] = [
     { key: 'profile', title: 'Complete your profile', why: 'Your signature, phone and photo appear on your reports.', route: '/settings/profile', skippable: true, done: st.profile === true, detail: 'Add your signature, phone number and photo.' },
     { key: 'academic_term', title: 'Set your current term', why: 'Scores and reports belong to a term.', route: '/settings/academic', routes: ['/settings/academic'], done: ts.has && ts.hasEnd, detail: cal.detail },
-    { key: 'classes', title: 'Create your first class', why: 'Students and subjects are organised by class.', route: '/classes/new', routes: ['/classes'], done: st.classes === true, detail: 'Create at least one class.' },
-    { key: 'subjects', title: 'Add your subjects', why: 'Scores are entered subject by subject.', route: '/settings/subjects/new', routes: ['/settings/subjects'], done: st.subjects === true, detail: 'Add at least one subject.' },
-    { key: 'students', title: 'Add your students', why: 'Add or import the students you teach.', route: '/students', routes: ['/students'], done: st.students === true, detail: 'Add at least one student.' },
-    { key: 'results_entered', title: 'Enter your first scores', why: 'Scores are what reports are built from.', route: '/scores', routes: ['/scores'], done: st.results_entered === true, detail: 'Enter scores for at least one student.' },
+    { key: 'classes', title: 'Create your first class', why: 'Students and subjects are organised by class.', route: '/classes/new', routes: ['/classes'], collection: true, done: st.classes === true, detail: 'Create at least one class.' },
+    { key: 'subjects', title: 'Add your subjects', why: 'Scores are entered subject by subject.', route: '/settings/subjects/new', routes: ['/settings/subjects'], collection: true, done: st.subjects === true, detail: 'Add at least one subject.' },
+    { key: 'students', title: 'Add your students', why: 'Add or import the students you teach.', route: '/students/new', routes: ['/students'], collection: true, done: st.students === true, detail: 'Add at least one student.' },
+    { key: 'results_entered', title: 'Enter your first scores', why: 'Scores are what reports are built from.', route: '/scores', routes: ['/scores'], collection: true, done: st.results_entered === true, detail: 'Enter scores for at least one student.' },
     { key: 'reports_generated', title: 'Generate your first report', why: 'See how your reports look before the term ends.', route: '/reports/generate', routes: ['/reports'], required: false, done: st.reports_generated === true },
   ]
   return build('solo_teacher', 'Teaching account setup', '/dashboard', defs, skips)
@@ -175,16 +178,16 @@ async function university(supabase: any, orgId: string): Promise<FlowState> {
   const defs: Def[] = [
     { key: 'institution_type', title: 'Confirm your institution type', why: 'Choose whether you run a school, a higher institution or a training centre. This decides which setup steps and plans apply.', route: '/settings/institution', routes: ['/settings/institution'], skippable: true, done: typeDone, detail: 'Choose your institution type and press save.' },
     { key: 'profile', title: 'Choose your institution type and calendar', why: 'This tailors the rest of setup to a university, polytechnic, college or other institution.', route: '/settings/setup-wizard', done: !!inst.profile?.category, detail: 'Pick your institution category and calendar type, then save.' },
-    { key: 'identity', title: 'Complete your institution identity', why: 'Your name, address, logo and contact appear on results, transcripts and communications.', route: '/settings/institution', routes: ['/settings/institution', '/settings/branding'], done: ok('identity', idMissing.length === 0), detail: 'Missing: ' + idMissing.join(', ') + '.' },
+    { key: 'identity', title: 'Complete your institution identity', why: 'Your name, address, logo and contact appear on results, transcripts and communications.', route: '/settings/school-profile', routes: ['/settings/school-profile', '/settings/branding', '/settings/institution'], done: ok('identity', idMissing.length === 0), detail: 'Missing: ' + idMissing.join(', ') + '.' },
     { key: 'structure', title: 'Build your academic structure', why: 'Faculties and departments are what programmes, staff and approvals hang from.', route: n('faculties') === 0 ? '/faculties' : '/departments', routes: ['/faculties', '/departments', '/settings/structure'], done: ok('structure', n('faculties') > 0 && n('departments') > 0), detail: n('faculties') === 0 ? 'Add at least one faculty or school.' : 'Add at least one department.' },
-    { key: 'programmes', title: 'Add your programmes', why: 'Every student is admitted to a programme at a level.', route: '/programmes', routes: ['/programmes'], done: ok('programmes', n('programmes') > 0), detail: 'Add at least one programme.' },
+    { key: 'programmes', title: 'Add your programmes', why: 'Every student is admitted to a programme at a level.', route: '/programmes', routes: ['/programmes'], collection: true, done: ok('programmes', n('programmes') > 0), detail: 'Add at least one programme.' },
     { key: 'calendar', title: 'Set up your session and current term', why: 'Sessions and terms control registration, deadlines and which results belong to which period.', route: sessions === 0 ? '/settings/academic' : cal.route, routes: ['/settings/academic', '/term-overview', '/settings/academic-periods'], done: ok('calendar', sessions > 0 && ts.hasEnd), detail: sessions === 0 ? 'Create a session and a term with an end date.' : cal.detail },
     { key: 'curriculum', title: 'Create your curriculum', why: 'A curriculum version lists the courses each cohort must take.', route: n('curriculum_versions') > 0 ? '/tertiary/registry-setup' : '/tertiary/catalogue', routes: ['/tertiary/catalogue', '/tertiary/registry-setup', '/courses'], done: ok('curriculum', n('approved_versions') > 0), detail: 'Create a curriculum version and approve it.' },
     { key: 'grading', title: 'Set your grading scale', why: 'Grade boundaries and GPA rules decide every published result.', route: '/settings/tertiary-grading', routes: ['/settings/tertiary-grading', '/settings/grading-simulator'], done: ok('grading', n('grading_scale_configs') > 0), detail: 'Create a grading scale.' },
     { key: 'admissions', title: 'Set up admissions and matric numbers', why: 'Intakes and numbering formats keep admission and matriculation numbers separate.', route: '/tertiary/registry-setup', routes: ['/tertiary/registry-setup', '/tertiary/admissions'], done: ok('admissions', n('admission_intakes') > 0 && n('matric_number_formats') > 0), detail: 'Add an admission intake and a matric number format.' },
-    { key: 'staff', title: 'Invite your staff', why: 'Deans, heads of department, lecturers and registry officers need accounts with the right permissions.', route: '/settings/staff-invitations', routes: ['/settings/staff-invitations', '/settings/institutional-roles', '/roles'], skippable: true, done: ok('staff', n('staff_role_assignments') > 0 || invites > 0), detail: 'Invite at least one staff member.' },
+    { key: 'staff', title: 'Invite your staff', why: 'Deans, heads of department, lecturers and registry officers need accounts with the right permissions.', route: '/settings/staff-invitations', routes: ['/settings/staff-invitations', '/settings/institutional-roles', '/roles'], skippable: true, collection: true, done: ok('staff', n('staff_role_assignments') > 0 || invites > 0), detail: 'Invite at least one staff member.' },
     { key: 'approval', title: 'Set your result approval workflow', why: 'It defines who reviews and approves course results before they are published.', route: '/settings/result-approval', routes: ['/settings/result-approval'], done: ok('approval', n('approval_workflows') > 0), detail: 'Create an approval workflow.' },
-    { key: 'students', title: 'Add your students', why: 'Import existing students or admit new ones.', route: '/tertiary/students', routes: ['/tertiary/students'], required: false, done: ok('students', n('tertiary_student_records') > 0) },
+    { key: 'students', title: 'Add your students', why: 'Import existing students or admit new ones.', route: '/tertiary/students', routes: ['/tertiary/students'], required: false, collection: true, done: ok('students', n('tertiary_student_records') > 0) },
     { key: 'fees', title: 'Set up fees', why: 'Set tuition and other charges, or leave fees to another system.', route: '/fees/structures', routes: ['/fees'], required: false, done: ok('fees', n('fee_structures') > 0) },
   ]
   return build('university', 'Institution setup', '/dashboard', defs, skips)
@@ -210,8 +213,8 @@ async function lecturer(supabase: any, userId: string): Promise<FlowState> {
     { key: 'term', title: 'Create your session and term', why: 'Courses and reports belong to a term or semester.', route: '/solo-lecturer/setup', routes: [...setupRoutes, '/solo-lecturer/sessions'], done: terms > 0, detail: 'Create a session and a term.' },
     { key: 'course', title: 'Add your first course', why: 'Students and scores belong to a course.', route: '/solo-lecturer/setup', routes: [...setupRoutes, '/solo-lecturer/courses'], done: courses > 0, detail: 'Add a course.' },
     { key: 'components', title: 'Set how the marks are split', why: 'Scores are entered against components such as CA and exam.', route: cid ? '/solo-lecturer/courses/' + cid : '/solo-lecturer/setup', routes: ['/solo-lecturer/courses', ...setupRoutes], done: comps > 0, detail: 'Add at least one assessment component to the course.' },
-    { key: 'students', title: 'Add your students', why: 'Import or add the students in your course.', route: '/solo-lecturer/setup', routes: [...setupRoutes, '/solo-lecturer/students'], done: students > 0, detail: 'Add or import your students.' },
-    { key: 'scores', title: 'Enter your first scores', why: 'Results and reports are built from scores.', route: cid ? '/solo-lecturer/courses/' + cid + '/scores' : '/solo-lecturer/courses', routes: ['/solo-lecturer/courses'], done: scores > 0, detail: 'Enter scores for at least one student.' },
+    { key: 'students', title: 'Add your students', why: 'Import or add the students in your course.', route: '/solo-lecturer/setup', routes: [...setupRoutes, '/solo-lecturer/students'], collection: true, done: students > 0, detail: 'Add or import your students.' },
+    { key: 'scores', title: 'Enter your first scores', why: 'Results and reports are built from scores.', route: cid ? '/solo-lecturer/courses/' + cid + '/scores' : '/solo-lecturer/courses', routes: ['/solo-lecturer/courses'], collection: true, done: scores > 0, detail: 'Enter scores for at least one student.' },
     { key: 'reports', title: 'Generate your first report', why: 'See how your reports look.', route: '/solo-lecturer/reports', routes: ['/solo-lecturer/reports'], required: false, done: reports > 0 },
     { key: 'profile', title: 'Complete your profile', why: 'Your institution and department appear on reports.', route: '/solo-lecturer/settings', routes: ['/solo-lecturer/settings'], required: false, done: !!prof.data?.institution_name },
   ]
@@ -231,7 +234,7 @@ async function student(supabase: any, userId: string): Promise<FlowState> {
   const defs: Def[] = [
     { key: 'scale', title: 'Choose your grading scale', why: 'Your scale turns a score into a grade and points for GPA.', route: '/my-academics/setup', routes: ['/my-academics/setup', '/my-academics/grading'], done: scales > 0, detail: 'Pick a grading scale.' },
     { key: 'term', title: 'Add your first semester', why: 'Courses and GPA are worked out semester by semester.', route: '/my-academics/setup', routes: ['/my-academics/setup', '/my-academics/semesters'], done: terms > 0, detail: 'Add a semester.' },
-    { key: 'courses', title: 'Add your courses and grades', why: 'Your GPA and CGPA are calculated from these.', route: tid ? '/my-academics/semesters/' + tid : '/my-academics/setup', routes: ['/my-academics/semesters'], done: courses > 0, detail: 'Add at least one course to a semester.' },
+    { key: 'courses', title: 'Add your courses and grades', why: 'Your GPA and CGPA are calculated from these.', route: tid ? '/my-academics/semesters/' + tid : '/my-academics/setup', routes: ['/my-academics/semesters'], collection: true, done: courses > 0, detail: 'Add at least one course to a semester.' },
     { key: 'plan', title: 'Set your degree plan', why: 'It lets you see how far you are from graduating.', route: '/my-academics/progress', routes: ['/my-academics/progress'], required: false, done: plan > 0 },
   ]
   return build('student', 'Student setup', '/my-academics', defs, skips)

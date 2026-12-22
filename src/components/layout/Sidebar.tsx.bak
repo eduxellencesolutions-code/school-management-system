@@ -84,10 +84,14 @@ export default function Sidebar({ user, org, features, isSchoolAdmin, permission
   const coreNav: NavEntry[] = [
     { key: 'dashboard', href: '/dashboard', icon: LayoutDashboard },
     ...(!isTertiary && !isCentre ? [{ key: 'classes', href: '/classes', icon: BookOpen }] : []),
+    ...(!isTertiary && !isCentre && (isSoloTeacher || isAdmin || isSchoolAdmin) ? [{ key: 'subjects', href: '/settings/subjects', icon: BookMarked, label: 'Subjects' }] : []),
+    ...(!isSoloTeacher && !isTertiary && !isCentre && isAdmin ? [{ key: 'schoolLevels', href: '/settings/school-levels', icon: Layers, label: 'School levels' }] : []),
     { key: 'students', href: '/students', icon: Users },
     ...(!isTertiary && !isCentre ? [{ key: 'scores', href: '/scores', icon: ClipboardList }] : []),
     ...(!isTertiary ? [{ key: 'reports', href: '/reports', icon: FileText }] : []),
     ...(isAdmin ? [{ key: 'announcements', href: '/announcements', icon: Megaphone }] : []),
+    ...(!isSoloTeacher && !isTertiary && !isCentre && (isAdmin || canDo('directory.manage')) ? [{ key: 'schoolStaffDirectory', href: '/settings/staff-directory', icon: Users, label: 'Staff directory' }] : []),
+    ...(!isSoloTeacher && !isTertiary && !isCentre ? [{ key: 'myDirectoryProfile', href: '/my-directory-profile', icon: UserCog, label: 'My directory profile' }] : []),
     ...(isSoloTeacher ? [{ key: 'archive', href: '/archive', icon: Archive, label: 'Academic Records Archive' }] : []),
   ]
 
