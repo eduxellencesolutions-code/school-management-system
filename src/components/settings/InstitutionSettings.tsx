@@ -139,7 +139,7 @@ export default function InstitutionSettings({ organization, userId }: Props) {
     }
     const column = columnMap[type]
 
-    const { error } = await supabase.from('organizations').update({ [column]: null }).eq('id', organization.id)
+    const { error } = await (supabase as any).rpc('update_organization_profile', { p_patch: { [column]: null } })
     if (error) { toast.error(t('removeFail')); return }
 
     if (type === 'logo') setLogoPreview(null)
@@ -190,7 +190,7 @@ export default function InstitutionSettings({ organization, userId }: Props) {
       else if (type === 'principal_sig') { updateData.principal_signature_url = storeValue; setPrincipalSigPreview(previewUrl); setPrincipalSigSignedUrl(previewUrl) }
       else if (type === 'teacher_sig') { updateData.teacher_signature_url = storeValue; setTeacherSigPreview(previewUrl); setTeacherSigSignedUrl(previewUrl) }
 
-      const { error: updateError } = await supabase.from('organizations').update(updateData).eq('id', organization.id)
+      const { error: updateError } = await (supabase as any).rpc('update_organization_profile', { p_patch: updateData })
       if (updateError) {
         toast.dismiss(loadingToast)
         toast.error(t('saveFail', { msg: updateError.message }))
@@ -235,7 +235,7 @@ export default function InstitutionSettings({ organization, userId }: Props) {
           pass_mark: parseInt(formData.pass_mark as unknown as string) || 40
         }
       }
-      const { error } = await supabase.from('organizations').update(updateData).eq('id', organization.id)
+      const { error } = await (supabase as any).rpc('update_organization_profile', { p_patch: updateData })
       if (error) throw error
       toast.success(t('saveSuccess'))
       router.refresh()
