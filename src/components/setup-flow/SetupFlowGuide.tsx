@@ -51,7 +51,7 @@ if (typeof window !== 'undefined' && !window.__setupFlowPatched) {
   window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
     const res = await original(input, init)
     try {
-      if (res.ok && isSaveRequest(input, init)) window.dispatchEvent(new Event('setupflow:save'))
+      if ((res.ok || res.status === 303) && isSaveRequest(input, init)) window.dispatchEvent(new Event('setupflow:save'))
     } catch {}
     return res
   }
@@ -109,7 +109,7 @@ export default function SetupFlowGuide() {
     if (reason === 'save' && now && !now.done) {
       const idx = after.steps.findIndex((s) => s.key === now.key)
       const alt = now.skippable ? after.steps.find((s, i) => i > idx && !s.done && !s.skipped && s.required) : undefined
-      setNotice({ tone: 'info', text: 'Saved. ' + (now.detail ?? 'This step still needs more.'), go: alt ? { label: 'Continue to: ' + alt.title, route: alt.route } : undefined })
+      setNotice({ tone: 'info', text: 'Not finished yet: ' + (now.detail ?? 'this step still needs more.'), go: alt ? { label: 'Continue to: ' + alt.title, route: alt.route } : undefined })
       if (moveTimer.current) clearTimeout(moveTimer.current)
       moveTimer.current = setTimeout(() => setNotice(null), alt ? 20000 : 8000)
     }
@@ -130,6 +130,19 @@ export default function SetupFlowGuide() {
       if (moveTimer.current) clearTimeout(moveTimer.current)
       if (checkTimer.current) clearTimeout(checkTimer.current)
     }
+  }, [check, later])
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      if (document.visibilityState !== 'visible') return
+      const s = stateRef.current
+      if (!s || !s.applicable || !s.next) return
+      if (!inScope(pathRef.current, s.next.routes)) return
+      void check('route')
+    }, 5000)
+    const onVisible = () => { if (document.visibilityState === 'visible') later('route', 300) }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => { clearInterval(id); document.removeEventListener('visibilitychange', onVisible) }
   }, [check, later])
 
   useEffect(() => {
@@ -213,6 +226,9 @@ export default function SetupFlowGuide() {
           </details>
         </div>
         <div className="flex flex-shrink-0 flex-wrap items-center gap-2">
+          {here && (
+            <button type="button" onClick={() => void check('save')} className="rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700">I have saved - continue</button>
+          )}
           {!here && (
             <Link href={next.route} className="rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700">{optionalPhase ? 'Open' : 'Continue setup'}</Link>
           )}
