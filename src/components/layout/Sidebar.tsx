@@ -88,6 +88,8 @@ export default function Sidebar({ user, org, features, isSchoolAdmin, permission
     ...(!isTertiary && !isCentre ? [{ key: 'scores', href: '/scores', icon: ClipboardList }] : []),
     ...(!isTertiary ? [{ key: 'reports', href: '/reports', icon: FileText }] : []),
     ...(isAdmin ? [{ key: 'announcements', href: '/announcements', icon: Megaphone }] : []),
+    ...(!isSoloTeacher && !isTertiary && !isCentre && (isAdmin || canDo('directory.manage')) ? [{ key: 'schoolStaffDirectory', href: '/settings/staff-directory', icon: Users, label: 'Staff directory' }] : []),
+    ...(!isSoloTeacher && !isTertiary && !isCentre ? [{ key: 'myDirectoryProfile', href: '/my-directory-profile', icon: UserCog, label: 'My directory profile' }] : []),
     ...(isSoloTeacher ? [{ key: 'archive', href: '/archive', icon: Archive, label: 'Academic Records Archive' }] : []),
   ]
 

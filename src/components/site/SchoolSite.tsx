@@ -1,6 +1,8 @@
 // src/components/site/SchoolSite.tsx
 import type { PublicSite } from '@/lib/site/types'
 import { safeColor, safeHttpsUrl, siteMediaUrl } from '@/lib/site/types'
+import type { TeamTeaser } from '@/lib/site/team'
+import { TeamCard } from '@/components/site/TeamCards'
 
 const SOCIAL_LABELS: Record<string, string> = {
   facebook: 'Facebook', instagram: 'Instagram', x: 'X', youtube: 'YouTube', whatsapp: 'WhatsApp', linkedin: 'LinkedIn',
@@ -10,7 +12,7 @@ function paragraphs(text?: string): string[] {
   return (text ?? '').split(/\n{2,}/).map(p => p.trim()).filter(Boolean)
 }
 
-export default function SchoolSite({ site, preview = false }: { site: PublicSite; preview?: boolean }) {
+export default function SchoolSite({ site, preview = false, team = null }: { site: PublicSite; preview?: boolean; team?: TeamTeaser | null }) {
   const c = site.content
   const id = c.identity ?? {}
   const name = id.name?.trim() || site.org.name
@@ -37,6 +39,7 @@ export default function SchoolSite({ site, preview = false }: { site: PublicSite
           <nav className="hidden items-center gap-5 text-sm font-medium md:flex">
             {welcome.length > 0 && <a href="#about" className="hover:underline">About</a>}
             {photos.length > 0 && <a href="#gallery" className="hover:underline">Gallery</a>}
+            {team?.nav && <a href="/our-team" className="hover:underline">Our Team</a>}
             {hasContact && <a href="#contact" className="hover:underline">Contact</a>}
             <a href="/login" className="rounded px-3 py-1.5 text-white" style={{ background: primary }}>Student login</a>
           </nav>
@@ -86,6 +89,18 @@ export default function SchoolSite({ site, preview = false }: { site: PublicSite
           {(c.welcome?.author || c.welcome?.role) && (
             <p className="mt-6 font-semibold">{c.welcome?.author}{c.welcome?.role ? `, ${c.welcome.role}` : ''}</p>
           )}
+        </section>
+      )}
+
+      {team && team.featured.length > 0 && (
+        <section id="team" className="bg-slate-50 px-4 py-16">
+          <div className="mx-auto max-w-6xl">
+            <h2 className="text-2xl font-bold sm:text-3xl" style={{ color: secondary }}>{team.heading}</h2>
+            <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {team.featured.map(p => <TeamCard key={p.id} c={p} b={{ name, motto: motto || null, primary, secondary, logo: logo ?? null, phone: id.phone ?? null, email: id.email ?? null }} />)}
+            </div>
+            <p className="mt-6"><a href="/our-team" className="font-semibold underline" style={{ color: primary }}>Meet the whole team</a></p>
+          </div>
         </section>
       )}
 
