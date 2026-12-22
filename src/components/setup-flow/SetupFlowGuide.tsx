@@ -6,7 +6,7 @@ import { usePathname, useRouter } from 'next/navigation'
 
 type Step = { key: string; title: string; why: string; route: string; routes: string[]; required: boolean; skippable: boolean; done: boolean; skipped: boolean; detail: string | null; group: 'essential' | 'optional' | 'feature'; skippedLabel: string | null }
 type State = { applicable: boolean; flow: string | null; label: string; steps: Step[]; next: Step | null; position: number; total: number; doneCount: number; percent: number; essentialsDone: boolean; complete: boolean; home: string }
-type Notice = { tone: 'ok' | 'info'; text: string; cancellable?: boolean }
+type Notice = { tone: 'ok' | 'info'; text: string; cancellable?: boolean; go?: { label: string; route: string } }
 
 declare global {
   interface Window { __setupFlowPatched?: boolean }
@@ -107,9 +107,11 @@ export default function SetupFlowGuide() {
       return
     }
     if (reason === 'save' && now && !now.done) {
-      setNotice({ tone: 'info', text: 'Saved. ' + (now.detail ?? 'This step still needs more.') })
+      const idx = after.steps.findIndex((s) => s.key === now.key)
+      const alt = now.skippable ? after.steps.find((s, i) => i > idx && !s.done && !s.skipped && s.required) : undefined
+      setNotice({ tone: 'info', text: 'Saved. ' + (now.detail ?? 'This step still needs more.'), go: alt ? { label: 'Continue to: ' + alt.title, route: alt.route } : undefined })
       if (moveTimer.current) clearTimeout(moveTimer.current)
-      moveTimer.current = setTimeout(() => setNotice(null), 7000)
+      moveTimer.current = setTimeout(() => setNotice(null), alt ? 20000 : 8000)
     }
   }, [advance])
 
@@ -175,6 +177,7 @@ export default function SetupFlowGuide() {
       {notice && (
         <div className={'mb-3 flex items-center justify-between gap-3 rounded border px-3 py-2 text-sm ' + (notice.tone === 'ok' ? 'border-green-200 bg-green-50 text-green-900' : 'border-amber-200 bg-amber-50 text-amber-900')}>
           <span>{notice.text}</span>
+          {notice.go && <Link href={notice.go.route} className="whitespace-nowrap text-xs font-medium underline">{notice.go.label}</Link>}
           {notice.cancellable && (
             <button type="button" className="text-xs font-medium underline" onClick={() => { if (moveTimer.current) clearTimeout(moveTimer.current); setNotice(null) }}>Stay here</button>
           )}

@@ -99,24 +99,27 @@ function calendarHelp(has: boolean, hasEnd: boolean) {
 }
 
 async function k12(supabase: any, orgId: string): Promise<FlowState> {
-  const [dashRes, orgRes, skips] = await Promise.all([
+  const [dashRes, orgRes, skips, orgMarks] = await Promise.all([
     supabase.rpc('get_onboarding_dashboard'),
-    supabase.from('organizations').select('current_term_id').eq('id', orgId).maybeSingle(),
+    supabase.from('organizations').select('current_term_id, type_verification_status').eq('id', orgId).maybeSingle(),
     readSkips(supabase, 'k12'),
+    readSkips(supabase, 'org'),
   ])
   const byKey = new Map<string, any>(((dashRes.data?.steps ?? []) as any[]).map((s: any) => [String(s.key), s] as [string, any]))
   const done = (k: string) => byKey.get(k)?.status === 'completed'
   const locked = (k: string) => { const s = byKey.get(k); return !!s && (s.is_locked === true || s.status === 'locked') }
   const ts = await termState(supabase, orgRes.data?.current_term_id)
   const levelCount = await countOf(supabase.from('school_levels').select('level_key', { count: 'exact', head: true }).eq('organization_id', orgId).eq('is_active', true))
+  const typeDone = orgRes.data?.type_verification_status === 'verified' || orgMarks.has('institution_type_confirmed')
   const cal = calendarHelp(ts.has, ts.hasEnd)
   const defs: Def[] = [
-    { key: 'profile', title: 'Complete your school profile', why: 'Your logo, address, motto and contact details appear on every report card.', route: '/settings/institution', skippable: true, done: done('profile'), detail: 'Add your logo, address, motto and contact email.' },
+    { key: 'institution_type', title: 'Confirm your institution type', why: 'Choose whether you run a school, a higher institution or a training centre. This decides which setup steps and plans apply.', route: '/settings/institution', routes: ['/settings/institution'], skippable: true, done: typeDone, detail: 'Choose your institution type and press save.' },
     { key: 'school_levels', title: 'Choose the levels your school offers', why: 'Pick any mix of Nursery, Primary, JSS and SSS. This decides which classes and options you see. You can skip this and set it up later.', route: '/settings/school-levels', routes: ['/settings/school-levels'], skippable: true, group: 'optional', skippedLabel: 'Pending configuration', done: levelCount > 0, detail: 'Select the levels you offer, or choose Do this later.' },
     { key: 'academic_term', title: 'Set your current term and its end date', why: 'Scores, reports and the term countdown all belong to a term.', route: cal.route, routes: ['/settings/academic', '/term-overview'], done: done('academic_term') && ts.hasEnd, detail: cal.detail },
     { key: 'classes', title: 'Create your classes', why: 'Students, subjects and scores are organised by class.', route: levelCount > 0 && !done('classes') ? '/settings/school-levels/classes' : '/classes/new', routes: ['/classes', '/settings/school-levels'], done: done('classes'), detail: 'Create at least one class.' },
     { key: 'subjects', title: 'Add your subjects', why: 'Scores are entered subject by subject.', route: '/settings/subjects/new', routes: ['/settings/subjects'], done: done('subjects'), detail: 'Add at least one subject.' },
     { key: 'students', title: 'Add your students', why: 'Add or import the students who will receive results.', route: '/students', routes: ['/students'], skippable: true, done: done('students'), detail: 'Add at least one student.' },
+    { key: 'profile', title: 'Complete your school profile', why: 'Your logo, address, motto and contact details appear on every report card.', route: '/settings/institution', skippable: true, done: done('profile'), detail: 'Add your logo, address, motto and contact email.' },
     { key: 'grading', title: 'Confirm your grading scale', why: 'The grading scale turns scores into grades on report cards.', route: '/admin', routes: ['/admin'], skippable: true, done: done('grading'), detail: 'Set up your grading scale.' },
     { key: 'staff', title: 'Invite your teachers', why: 'Teachers need their own accounts to enter scores for their classes.', route: '/settings/teachers/new', routes: ['/settings/teachers', '/roles'], required: false, done: done('staff'), locked: locked('staff') },
     { key: 'results_entered', title: 'Enter your first scores', why: 'Scores are what report cards are built from.', route: '/scores', routes: ['/scores'], done: done('results_entered'), detail: 'Enter scores for at least one student.' },
@@ -150,12 +153,13 @@ async function soloTeacher(supabase: any, userId: string, currentTermId: string 
 }
 
 async function university(supabase: any, orgId: string): Promise<FlowState> {
-  const [instRes, orgRes, sessions, invites, skips] = await Promise.all([
+  const [instRes, orgRes, sessions, invites, skips, orgMarks] = await Promise.all([
     supabase.rpc('get_institution_setup'),
-    supabase.from('organizations').select('name, address, logo_url, contact_email, email, current_term_id').eq('id', orgId).maybeSingle(),
+    supabase.from('organizations').select('name, address, logo_url, contact_email, email, current_term_id, type_verification_status').eq('id', orgId).maybeSingle(),
     countOf(supabase.from('academic_sessions').select('id', { count: 'exact', head: true }).eq('organization_id', orgId)),
     countOf(supabase.from('staff_invitations').select('id', { count: 'exact', head: true }).eq('organization_id', orgId)),
     readSkips(supabase, 'university'),
+    readSkips(supabase, 'org'),
   ])
   const inst = instRes.data ?? {}
   const c = inst.counts ?? {}
@@ -164,10 +168,12 @@ async function university(supabase: any, orgId: string): Promise<FlowState> {
   for (const [k, v] of stages) if (v === 'deferred') skips.add(k)
   const ok = (k: string, cond: boolean) => cond || stages.get(k) === 'complete' || stages.get(k) === 'not_applicable'
   const ts = await termState(supabase, o.current_term_id)
+  const typeDone = orgRes.data?.type_verification_status === 'verified' || orgMarks.has('institution_type_confirmed')
   const cal = calendarHelp(ts.has, ts.hasEnd)
   const n = (k: string) => Number(c[k] ?? 0)
   const idMissing = [!o.name && 'name', !o.address && 'address', !o.logo_url && 'logo', !(o.contact_email || o.email) && 'contact email'].filter(Boolean)
   const defs: Def[] = [
+    { key: 'institution_type', title: 'Confirm your institution type', why: 'Choose whether you run a school, a higher institution or a training centre. This decides which setup steps and plans apply.', route: '/settings/institution', routes: ['/settings/institution'], skippable: true, done: typeDone, detail: 'Choose your institution type and press save.' },
     { key: 'profile', title: 'Choose your institution type and calendar', why: 'This tailors the rest of setup to a university, polytechnic, college or other institution.', route: '/settings/setup-wizard', done: !!inst.profile?.category, detail: 'Pick your institution category and calendar type, then save.' },
     { key: 'identity', title: 'Complete your institution identity', why: 'Your name, address, logo and contact appear on results, transcripts and communications.', route: '/settings/institution', routes: ['/settings/institution', '/settings/branding'], done: ok('identity', idMissing.length === 0), detail: 'Missing: ' + idMissing.join(', ') + '.' },
     { key: 'structure', title: 'Build your academic structure', why: 'Faculties and departments are what programmes, staff and approvals hang from.', route: n('faculties') === 0 ? '/faculties' : '/departments', routes: ['/faculties', '/departments', '/settings/structure'], done: ok('structure', n('faculties') > 0 && n('departments') > 0), detail: n('faculties') === 0 ? 'Add at least one faculty or school.' : 'Add at least one department.' },
