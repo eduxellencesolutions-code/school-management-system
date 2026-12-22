@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import toast from 'react-hot-toast'
 import { User, Upload, Send, ArrowLeft } from 'lucide-react'
@@ -25,6 +25,8 @@ export default function TeacherForm({ classes, subjects, orgId, roleOptions }: P
   const [sendEmail, setSendEmail] = useState(true)
   const [sendSms, setSendSms] = useState(false)
   const [result, setResult] = useState<{ created: Created; delivery: Delivery[] } | null>(null)
+  const resultRef = useRef<HTMLDivElement | null>(null)
+  useEffect(() => { if (result) resultRef.current?.scrollIntoView({ block: 'start' }) }, [result])
 
   const defaultRoleOptions = [
     { value: 'teacher', label: 'Teacher' },
@@ -160,7 +162,7 @@ export default function TeacherForm({ classes, subjects, orgId, roleOptions }: P
   if (result) {
     const exp = new Date(result.created.expiresAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
     return (
-      <div className="card p-6 flex flex-col gap-4 max-w-2xl" data-testid="teacher-invite-result">
+      <div ref={resultRef} className="card p-6 flex flex-col gap-4 max-w-2xl scroll-mt-4" data-testid="teacher-invite-result">
         <h2 className="font-semibold text-ink">Invitation created for {result.created.name}</h2>
         <p className="text-sm text-ink-muted">
           They activate at /staff/activate with the Staff ID and code below, then choose their own password.
