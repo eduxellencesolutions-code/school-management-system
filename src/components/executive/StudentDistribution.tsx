@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import { Loader2 } from 'lucide-react'
 
 const SECTION_LABELS: Record<string, string> = {
-  nursery: 'Nursery', primary: 'Primary', secondary: 'Secondary', unassigned: 'Unassigned Section',
+  nursery: 'Nursery / Early Years', primary: 'Primary', jss: 'Junior Secondary (JSS)', sss: 'Senior Secondary (SSS)', secondary: 'Secondary (level not set)', unassigned: 'Unassigned Section',
 }
 
 export default function StudentDistribution() {

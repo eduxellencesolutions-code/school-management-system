@@ -36,7 +36,7 @@ export default function OnboardingBanner({ percent, completedSteps, totalSteps, 
       </div>
       <div className="flex items-center gap-3 flex-shrink-0">
         <Link
-          href="/setup-guide"
+          href="/setup/next"
           className="text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 px-3 py-1.5 rounded-md whitespace-nowrap"
         >
           {t('continue')}

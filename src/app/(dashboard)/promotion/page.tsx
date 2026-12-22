@@ -21,6 +21,9 @@ export default async function PromotionPage() {
 
   if (!orgId) redirect('/dashboard')
 
+  const { data: lvRows } = await supabase.from('school_levels').select('level_key').eq('organization_id', orgId).eq('is_active', true)
+  const activeLevels: string[] = ((lvRows ?? []) as any[]).map((r) => String(r.level_key))
+
   const { data: canViewPromotion } = await supabase.rpc('has_permission', {
     p_user_id: authUser.id,
     p_permission_key: 'promotion.view'
@@ -54,10 +57,13 @@ export default async function PromotionPage() {
 
   const { data: classes } = await supabase
     .from('groups')
-    .select('id, name')
+    .select('id, name, arm, school_level')
     .eq('organization_id', orgId)
     .eq('type', 'class')
     .eq('is_active', true)
+    .order('sort_order', { ascending: true, nullsFirst: false })
+    .order('sort_rank')
+    .order('sort_num')
     .order('name')
 
   return (
@@ -81,7 +87,7 @@ export default async function PromotionPage() {
           {t('noClasses')}
         </div>
       ) : (
-        <PromotionCenter classes={classes} sessionId={sessionId} termId={termId} />
+        <PromotionCenter classes={classes} levels={activeLevels} sessionId={sessionId} termId={termId} />
       )}
     </div>
   )

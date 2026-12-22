@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { canCreateAcademicSession, AccountRef } from '@/lib/plans/gating'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
+import { isRedirectError } from 'next/dist/client/components/redirect-error'
 
 async function getContext() {
   const supabase = await createClient()
@@ -39,7 +40,7 @@ export async function createSession(formData: FormData): Promise<void> {
 
     const name = (formData.get('name') as string)?.trim()
     if (!name) {
-      console.error('Session name is required')
+      redirect('/settings/academic?err=' + encodeURIComponent('Enter a session name.'))
       return
     }
 
@@ -47,6 +48,7 @@ export async function createSession(formData: FormData): Promise<void> {
     const gate = await canCreateAcademicSession(plan, ref)
     if (!gate.allowed) {
       console.error('Session limit gate blocked creation:', gate.reason)
+      redirect('/settings/academic?err=' + encodeURIComponent(String(gate.reason ?? 'Your plan does not allow more sessions.')))
       return
     }
 
@@ -59,12 +61,14 @@ export async function createSession(formData: FormData): Promise<void> {
 
     if (error) {
       console.error('Error creating session:', error)
+      redirect('/settings/academic?err=' + encodeURIComponent('Could not create the session: ' + error.message))
       return
     }
 
     console.log('Session created successfully')
     revalidatePath('/settings/academic')
   } catch (error: any) {
+    if (isRedirectError(error)) throw error
     console.error('Create session error:', error)
   }
 }
@@ -80,15 +84,15 @@ export async function createTerm(formData: FormData): Promise<void> {
     const endDate = (formData.get('end_date') as string) || null
 
     if (!sessionId) {
-      console.error('Session ID is required')
+      redirect('/settings/academic?err=' + encodeURIComponent('Choose a session first.'))
       return
     }
     if (!name) {
-      console.error('Term name is required')
+      redirect('/settings/academic?err=' + encodeURIComponent('Enter a term name.'))
       return
     }
     if (!endDate) {
-      console.error('Term end date is required')
+      redirect('/settings/academic?err=' + encodeURIComponent('Enter the term end date.'))
       return
     }
 
@@ -104,12 +108,23 @@ export async function createTerm(formData: FormData): Promise<void> {
 
     if (error) {
       console.error('Error creating term:', error)
+      redirect('/settings/academic?err=' + encodeURIComponent('Could not create the term: ' + error.message))
       return
     }
 
     console.log('Term created successfully')
+    if (orgId) {
+      try {
+        const { data: orgRow } = await supabase.from('organizations').select('current_term_id').eq('id', orgId).single()
+        if (!orgRow?.current_term_id) {
+          const { data: made } = await supabase.from('terms').select('id').eq('organization_id', orgId).eq('session_id', sessionId).eq('name', name).order('created_at', { ascending: false }).limit(1).maybeSingle()
+          if (made?.id) await supabase.rpc('set_current_term', { p_term_id: made.id })
+        }
+      } catch (e) { console.error('Auto-set current term failed:', e) }
+    }
     revalidatePath('/settings/academic')
   } catch (error: any) {
+    if (isRedirectError(error)) throw error
     console.error('Create term error:', error)
   }
 }
@@ -120,7 +135,7 @@ export async function deleteSession(formData: FormData): Promise<void> {
     const supabase = await createClient()
     const id = formData.get('id') as string
     if (!id) {
-      console.error('Session ID is required')
+      redirect('/settings/academic?err=' + encodeURIComponent('Choose a session first.'))
       return
     }
 

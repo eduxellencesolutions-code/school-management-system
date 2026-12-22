@@ -16,6 +16,7 @@ import LocaleSwitcher from '@/components/i18n/LocaleSwitcher'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 import { getPortalContext, comparePortalToSession } from '@/lib/domains/portalContext'
 import WrongPortalNotice from '@/components/domains/WrongPortalNotice'
+import SetupFlowGuide from '@/components/setup-flow/SetupFlowGuide'
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient()
@@ -109,6 +110,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
         <div className="max-w-7xl mx-auto px-6 py-6">
           <div className="mb-4">
+            <SetupFlowGuide />
             {!existingRep && <RepresentativeBanner />}
             {org?.type !== 'school' && <FoundingBanner />}
             {subState.isGracePeriod && subState.daysRemaining !== null && (

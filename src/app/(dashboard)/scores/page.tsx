@@ -39,7 +39,7 @@ export default async function ScoresPage({ searchParams }: Props) {
     canImport = true
     const { data } = await supabase
       .from('groups').select('id, name, code')
-      .eq('organization_id', orgId).eq('is_active', true).order('name')
+      .eq('organization_id', orgId).eq('is_active', true).order('sort_order', { ascending: true, nullsFirst: false }).order('sort_rank').order('sort_num').order('name')
     groups = data ?? []
   } else if (orgId && !isAdmin) {
     // INSTITUTION TEACHER: per-class access mapping
@@ -63,7 +63,7 @@ export default async function ScoresPage({ searchParams }: Props) {
     const classIds = [...classAccess.keys()]
     const { data } = await supabase
       .from('groups').select('id, name, code')
-      .in('id', classIds).eq('is_active', true).order('name')
+      .in('id', classIds).eq('is_active', true).order('sort_order', { ascending: true, nullsFirst: false }).order('sort_rank').order('sort_num').order('name')
     groups = data ?? []
 
     userRole = 'mixed' // determined per class below
@@ -86,7 +86,7 @@ export default async function ScoresPage({ searchParams }: Props) {
     canImport = true
     const { data } = await supabase
       .from('groups').select('id, name, code')
-      .eq('instructor_id', authUser.id).eq('is_active', true).order('name')
+      .eq('instructor_id', authUser.id).eq('is_active', true).order('sort_order', { ascending: true, nullsFirst: false }).order('sort_rank').order('sort_num').order('name')
     groups = data ?? []
   }
 

@@ -46,7 +46,7 @@ export function CountdownDisplay({ data, compact = false }: { data: Countdown; c
         <p className="mt-1 text-sm text-slate-600">
           {data.can_edit ? 'Set your current term and its end date to start your countdown.' : 'Ask your school administrator to set the term dates.'}
         </p>
-        {data.can_edit && <Link href="/term-overview" className="mt-3 inline-block text-sm font-medium underline">Set up the academic calendar</Link>}
+        {data.can_edit && <Link href={data.term_id ? '/term-overview' : '/settings/academic'} className="mt-3 inline-block text-sm font-medium underline">Set up the academic calendar</Link>}
       </div>
     )
   }

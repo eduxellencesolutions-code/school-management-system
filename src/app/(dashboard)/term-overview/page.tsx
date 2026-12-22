@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { Loader2 } from 'lucide-react'
+import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import { CountdownDisplay, type Countdown } from '@/components/term/TermCountdown'
 
@@ -98,7 +99,7 @@ export default function TermOverviewPage() {
         </form>
       )}
       {cd?.state === 'not_configured' && cd.can_edit && !cd.term_id && (
-        <p className="text-sm text-slate-700">Set your current term from your academic settings first, then return here to give it an end date.</p>
+        <p className="text-sm text-slate-700">You have not set a current term yet. <Link href="/settings/academic" className="font-medium underline">Create your session and term, and make it current</Link>, then return here to give it an end date.</p>
       )}
 
       <section id="readiness" className="card p-5 flex flex-col gap-3">

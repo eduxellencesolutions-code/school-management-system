@@ -11,7 +11,8 @@ import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
 
-export default async function AcademicPeriodsPage() {
+export default async function AcademicPeriodsPage({ searchParams }: { searchParams: Promise<{ err?: string }> }) {
+  const sp = await searchParams
   const t = await getTranslations('acad')
   const tn = await getTranslations('setNav')
   const supabase = await createClient()
@@ -57,6 +58,7 @@ export default async function AcademicPeriodsPage() {
       <div>
         <h1 className="page-title">{t('title')}</h1>
         <p className="page-subtitle">{orgId ? t('subOrg') : t('subSolo')}</p>
+        {sp.err && <p className="mt-2 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{sp.err}</p>}
         {!orgId && (<Link href="/archive" className="text-xs text-brand-600 hover:underline">Open Academic Records Archive</Link>)}
       </div>
 

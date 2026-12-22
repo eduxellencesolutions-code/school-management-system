@@ -51,7 +51,7 @@ export default function GenerateReportPage() {
 
       if (orgId && isAdmin) {
         // Admin sees all classes in the organization
-        const res = await supabase.from('groups').select('id, name').eq('organization_id', orgId).eq('is_active', true).order('name')
+        const res = await supabase.from('groups').select('id, name').eq('organization_id', orgId).eq('is_active', true).order('sort_order', { ascending: true, nullsFirst: false }).order('sort_rank').order('sort_num').order('name')
         classData = res.data
       } else if (orgId && !isAdmin) {
         // Non-admin teacher: only classes where they are the CLASS TEACHER
@@ -63,14 +63,14 @@ export default function GenerateReportPage() {
 
         const classIds = [...new Set((assignments ?? []).map(a => a.class_id).filter(Boolean))]
         if (classIds.length > 0) {
-          const res = await supabase.from('groups').select('id, name').in('id', classIds).eq('is_active', true).order('name')
+          const res = await supabase.from('groups').select('id, name').in('id', classIds).eq('is_active', true).order('sort_order', { ascending: true, nullsFirst: false }).order('sort_rank').order('sort_num').order('name')
           classData = res.data
         } else {
           classData = []
         }
       } else {
         // Solo teacher: only their own classes
-        const res = await supabase.from('groups').select('id, name').eq('instructor_id', userData.user.id).eq('is_active', true).order('name')
+        const res = await supabase.from('groups').select('id, name').eq('instructor_id', userData.user.id).eq('is_active', true).order('sort_order', { ascending: true, nullsFirst: false }).order('sort_rank').order('sort_num').order('name')
         classData = res.data
       }
 

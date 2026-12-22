@@ -175,7 +175,7 @@ export default async function DashboardPage() {
 
     const { data: first } = await supabase
       .from('groups').select('id, name')
-      .eq('instructor_id', authUser.id).eq('is_active', true).limit(1).maybeSingle()
+      .eq('instructor_id', authUser.id).eq('is_active', true).order('sort_order', { ascending: true, nullsFirst: false }).order('sort_rank').order('sort_num').order('name').limit(1).maybeSingle()
     firstClass = first
 
     if (firstClass) {
@@ -244,7 +244,7 @@ export default async function DashboardPage() {
 
     const { data: first } = await supabase
       .from('groups').select('id, name')
-      .eq('organization_id', orgId).eq('is_active', true).limit(1).maybeSingle()
+      .eq('organization_id', orgId).eq('is_active', true).order('sort_order', { ascending: true, nullsFirst: false }).order('sort_rank').order('sort_num').order('name').limit(1).maybeSingle()
     firstClass = first
 
     if (firstClass) {

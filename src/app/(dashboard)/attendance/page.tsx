@@ -67,6 +67,9 @@ export default async function AttendancePage() {
     .select('id, name')
     .eq('type', 'class')
     .eq('is_active', true)
+    .order('sort_order', { ascending: true, nullsFirst: false })
+    .order('sort_rank')
+    .order('sort_num')
     .order('name')
 
   const { data: classes } = isSoloTeacher

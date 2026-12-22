@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import PersonalShell from '@/components/personal/PersonalShell'
+import SetupFlowGuide from '@/components/setup-flow/SetupFlowGuide'
 import { requirePersonal } from '@/lib/personal/ctx'
 import { getPersonalT } from '@/lib/personal/i18n'
 
@@ -25,6 +26,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
       { href: '/reminder-settings', label: text('nav.reminders', 'Email reminders') },
       { href: '/my-academics/settings', label: text('nav.profile', 'Profile') },
     ]}>
+      <SetupFlowGuide />
       {children}
     </PersonalShell>
   )

@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 import { BookOpen, Plus, Users, ClipboardList, Settings } from 'lucide-react'
 import DeleteGroupButton from '@/components/classes/DeleteGroupButton'
+import { sortClasses } from '@/lib/classes/order'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 
 // Force dynamic rendering to fix searchParams error
@@ -87,7 +88,13 @@ export default async function ClassesPage({ searchParams }: PageProps) {
       query = groupsQuery.eq('instructor_id', authUser.id)
     }
 
-    const { data: groups, error } = await query
+    const { data: groupsRaw, error } = await query
+    const orderInfo: any[] = groupsRaw && groupsRaw.length > 0
+      ? ((await supabase.from('groups').select('id, sort_order, school_level').in('id', groupsRaw.map((g: any) => g.id))).data ?? [])
+      : []
+    const groups: any[] | null = groupsRaw
+      ? sortClasses(groupsRaw.map((g: any) => ({ ...g, ...(orderInfo.find((o: any) => o.id === g.id) ?? {}) })))
+      : groupsRaw
 
     if (error) {
       console.error('Error fetching classes:', error)

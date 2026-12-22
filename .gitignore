@@ -69,3 +69,4 @@ phase1-code-audit.txt
 install-*.ps1
 fix-*.ps1
 phase1-code-audit.ps1
+*.bak

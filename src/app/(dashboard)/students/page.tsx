@@ -47,6 +47,9 @@ export default async function StudentsPage({ searchParams }: Props) {
     .from('groups')
     .select('id, name')
     .eq('is_active', true)
+    .order('sort_order', { ascending: true, nullsFirst: false })
+    .order('sort_rank')
+    .order('sort_num')
     .order('name')
 
   let query = supabase
