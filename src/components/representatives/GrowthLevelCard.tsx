@@ -31,11 +31,11 @@ export default function GrowthLevelCard() {
             <div className="h-full bg-brand-500" style={{ width: `${data.progressPct}%` }} />
           </div>
           <p className="text-xs text-ink-faint mb-3">
-            {data.qualifiedCount} qualifying schools � {data.schoolsNeededForNext} more to reach {data.nextLabel} ({data.nextCommissionRate}%)
+            {data.qualifiedCount} qualified customers � {data.schoolsNeededForNext} more to reach {data.nextLabel} ({data.nextCommissionRate}%)
           </p>
         </>
       ) : (
-        <p className="text-xs text-ink-faint mb-3">Top level reached � {data.qualifiedCount} qualifying schools</p>
+        <p className="text-xs text-ink-faint mb-3">Top level reached � {data.qualifiedCount} qualified customers</p>
       )}
 
       <div className="grid grid-cols-2 gap-2 text-xs pt-2 border-t border-surface-100">

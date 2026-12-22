@@ -16,6 +16,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
       { href: '/solo-lecturer/students', label: text('nav.students', 'Students') },
       { href: '/solo-lecturer/grading', label: text('nav.gradingRules', 'Grading rules') },
       { href: '/solo-lecturer/reports', label: text('nav.reports', 'Reports') },
+      { href: '/solo-lecturer/sms', label: text('nav.sms', 'Text messages') },
       { href: '/solo-lecturer/billing', label: text('nav.billing', 'Billing') },
       { href: '/reminder-settings', label: text('nav.reminders', 'Email reminders') },
       { href: '/solo-lecturer/settings', label: text('nav.profile', 'Profile') },

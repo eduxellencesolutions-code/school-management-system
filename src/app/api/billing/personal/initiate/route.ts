@@ -5,6 +5,7 @@ import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 import { initiateFlutterwaveCheckout } from '@/lib/payments/flutterwave'
 import { initiatePaystackCheckout } from '@/lib/payments/paystack'
 import type { PersonalCheckoutMetadata } from '@/lib/payments/types'
+import { createUsdQuote } from '@/lib/billing/usdQuote'
 
 type Loose = {
   from: (t: string) => any
@@ -43,6 +44,11 @@ export async function POST(req: NextRequest) {
   if (st?.entitled) return NextResponse.json({ error: 'This period is already paid for.', code: 'already_paid' }, { status: 409 })
 
   const reference = `edux-personal-${user.id}-${Date.now()}`
+  const quote = await createUsdQuote(user.id, product, periodKey, reference)
+  if (!quote.ok) return NextResponse.json({ error: quote.error }, { status: quote.status })
+  if (quote.currency !== currency || Math.abs(quote.amount - amount) > 0.005) {
+    return NextResponse.json({ error: 'The amount changed since you reviewed it. Please review it again.', code: 'quote_changed', amount: quote.amount }, { status: 409 })
+  }
   const metadata: PersonalCheckoutMetadata = {
     type: 'personal_period', accountId: user.id, product, periodKey,
     platform_key: 'results', expected_amount: amount, expected_currency: currency,

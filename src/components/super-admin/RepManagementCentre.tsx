@@ -148,7 +148,7 @@ export default function RepManagementCentre() {
                 </td>
                 <td className="px-4 py-3">
                   <span className="text-xs font-medium text-ink">{r.growthLabel}</span>
-                  <div className="text-xs text-ink-faint">{r.commission_rate}% · {r.qualified_customers_count} schools</div>
+                  <div className="text-xs text-ink-faint">{r.commission_rate}% · {r.qualified_customers_count} customers</div>
                 </td>
                 <td className="px-4 py-3 text-center font-mono">{r.totalSchools}</td>
                 <td className="px-4 py-3 text-center font-mono">{r.followUpsCount}</td>

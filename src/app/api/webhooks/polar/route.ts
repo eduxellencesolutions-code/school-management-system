@@ -10,6 +10,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { applyWebhookPayment } from "@/lib/billing/engine";
+import { handlePolarOrderRefunded } from "@/lib/billing/refunds";
 
 export const runtime = "nodejs";
 
@@ -110,6 +111,10 @@ export async function POST(request: NextRequest) {
   }
 
   try {
+    if (event.type === "order.refunded") {
+      await handlePolarOrderRefunded({ id: event.data.id, refunded_amount: event.data.refunded_amount, currency: event.data.currency });
+      return NextResponse.json({ received: true });
+    }
     if (event.type === "order.paid") {
       const order = event.data;
       const webhookId = request.headers.get("webhook-id") ?? order.id;

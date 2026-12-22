@@ -5,6 +5,7 @@ import { verifyPaystackSignature } from "@/lib/billing/paystack";
 import { isWalletTopupReference, confirmWalletTopup } from "@/lib/messaging/topup";
 import { verifyPaystackTransaction } from "@/lib/payments/paystack";
 import { applyVerifiedPayment } from "@/lib/payments/dispatch";
+import { handlePaystackRefundEvent } from "@/lib/billing/refunds";
 
 export const runtime = "nodejs";
 
@@ -47,6 +48,10 @@ export async function POST(request: NextRequest) {
   }
 
   try {
+    if (typeof event.event === "string" && (event.event.startsWith("refund.") || event.event.startsWith("charge.dispute."))) {
+      await handlePaystackRefundEvent(event as unknown as { event: string; data: Record<string, unknown> });
+      return NextResponse.json({ received: true });
+    }
     if (event.event === "charge.success" && event.data.status === "success") {
       if (isWalletTopupReference(event.data.reference)) {
         const topup = await confirmWalletTopup({
