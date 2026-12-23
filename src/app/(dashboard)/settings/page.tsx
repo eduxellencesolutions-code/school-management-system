@@ -153,8 +153,8 @@ export default async function SettingsPage() {
                 <Signature size={16} className="text-brand-500" />
                 <h3 className="font-medium text-sm text-ink">{t('sigTitle')}</h3>
               </div>
-              <p className="text-xs text-ink-muted mb-3">{t('sigHelp')}</p>
-              <MySignatureUpload currentSignatureUrl={profile?.signature_url} />
+              <p className="text-xs text-ink-muted mb-3"><Link href="/settings/account" className="text-sm text-brand-500 hover:underline">Your signature is managed under Settings, then Account</Link></p>
+              
             </div>
           )}
 

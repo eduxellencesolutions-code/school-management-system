@@ -111,7 +111,7 @@ export default async function ProfileSettingsPage() {
             <p className="text-xs text-ink-muted">
               Upload your signature. It will appear on report cards for classes where you are the class teacher.
             </p>
-            <MySignatureUpload currentSignatureUrl={profile.signature_url} />
+            <Link href="/settings/account" className="text-sm text-brand-500 hover:underline">Your signature is managed under Settings, then Account</Link>
           </div>
         </div>
       )}

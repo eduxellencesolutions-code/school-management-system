@@ -160,6 +160,28 @@ export async function runAutomations(opts: { orgId?: string; budgetMs?: number }
     })
   }
 
+  const handleHomework = async (ev: any, o: Outcome) => {
+    const org = ev.organization_id as string
+    const s = await getSettings(org)
+    if (!s?.homework_enabled) return skip(o, 'switched off')
+    const p = ev.payload ?? {}
+    const { data: hw } = await admin.from('homework_assignments').select('id, title, due_date, group_id, subject_id').eq('id', p.assignment_id).maybeSingle()
+    if (!hw) return skip(o, 'homework no longer exists')
+    if (daysBetween(today, String(hw.due_date)) > 0) return skip(o, 'already past due')
+    const { data: subj } = await admin.from('subjects').select('name').eq('id', hw.subject_id).maybeSingle()
+    const subjectName = String(subj?.name ?? '').trim() || 'new'
+    const title = String(hw.title ?? '').trim().slice(0, 60)
+    const rows = await rowsForGroup(org, hw.group_id)
+    const { schoolName } = await getOrg(org)
+    const tpl = templateFor(s.templates, 'homework')
+    await each(rows, async (r) => {
+      const vars = { ...mergeVars(r, [hw.group_id], schoolName), subject: subjectName, title, due_date: fmtDate(String(hw.due_date)) }
+      const { text, missing } = renderTemplate(tpl, vars, TEMPLATE_FIELDS.homework)
+      if (missing.length) return note(o, 'missing_merge_data')
+      await queueOne(org, r, text, 'academic', `auto:homework:${ev.id}:${r.id}`, o)
+    })
+  }
+
   const handleAbsence = async (ev: any, o: Outcome) => {
     const org = ev.organization_id as string
     const p = ev.payload ?? {}
@@ -219,6 +241,7 @@ export async function runAutomations(opts: { orgId?: string; budgetMs?: number }
       if (ev.trigger_type === 'result_published') await handleResult(ev, o)
       else if (ev.trigger_type === 'absence') await handleAbsence(ev, o)
       else if (ev.trigger_type === 'fee_reminder') await handleFee(ev, o)
+      else if (ev.trigger_type === 'homework') await handleHomework(ev, o)
       else skip(o, 'unknown event')
     } catch (e) {
       console.error('[automation] event failed', ev.id, e)

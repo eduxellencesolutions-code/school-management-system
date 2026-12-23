@@ -75,8 +75,9 @@ export default function SuperAdminShell({
   }, [])
 
   const visibleItems = getVisibleNavItems(access)
-  const primaryItems = visibleItems.filter(i => i.section === 'primary')
-  const moreItemsRaw = visibleItems.filter(i => i.section === 'more')
+  const HEADLINE_KEYS = ['welcome', 'overview']
+  const primaryItems = visibleItems.filter(i => HEADLINE_KEYS.includes(i.key))
+  const moreItemsRaw = visibleItems.filter(i => !HEADLINE_KEYS.includes(i.key))
   const moreUngrouped = moreItemsRaw.filter(i => !i.group)
   const moreGrouped = NAV_GROUPS
     .map(g => ({ group: g, items: moreItemsRaw.filter(i => i.group === g.key) }))

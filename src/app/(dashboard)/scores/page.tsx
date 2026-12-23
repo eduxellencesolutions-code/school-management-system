@@ -91,7 +91,7 @@ export default async function ScoresPage({ searchParams }: Props) {
   }
 
   const selectedGroupId = params.class
-  const selectedSubjectId = restrictedSubjectId ?? params.subject
+  const selectedSubjectId = restrictedSubjectId ?? (restrictedSubjectIds?.length === 1 ? restrictedSubjectIds[0] : params.subject)
 
   // Subjects for the selected class
   const { data: subjectsRaw } = selectedGroupId
@@ -172,7 +172,7 @@ export default async function ScoresPage({ searchParams }: Props) {
         selectedGroupId={selectedGroupId ?? ''}
         selectedSubjectId={selectedSubjectId ?? ''}
         userRole={userRole === 'mixed' ? 'class_teacher' : userRole}
-        lockSubject={!!restrictedSubjectIds || !!restrictedSubjectId}
+        lockSubject={!!restrictedSubjectId || restrictedSubjectIds?.length === 1}
       />
 
       {!current.termId && (
