@@ -7,7 +7,7 @@ import { getTeacherDashboardData } from '@/lib/teacher-utils'
 import PlanUpgradeCard from '@/components/billing/PlanUpgradeCard'
 import FeatureCards from '@/components/dashboard/FeatureCards'
 import AnnouncementBanner from '@/components/announcements/AnnouncementBanner'
-import OnboardingBanner from '@/components/dashboard/OnboardingBanner'
+
 import TermCountdown from '@/components/term/TermCountdown'
 import { getPlanFeatures } from '@/lib/subscription/getPlanFeatures'
 import { getRequiredPlanMap } from '@/lib/plans/getRequiredPlanMap'
@@ -440,14 +440,7 @@ export default async function DashboardPage() {
     <div className="flex flex-col gap-6">
       <AnnouncementBanner />
 
-      {onboarding && !onboarding.dismissed && onboarding.percent < 100 && (
-        <OnboardingBanner
-          percent={onboarding.percent}
-          completedSteps={onboarding.completed_steps}
-          totalSteps={onboarding.total_steps}
-          accountType={onboarding.account_type}
-        />
-      )}
+      {/* Setup progress is shown by the setup guide in the dashboard layout. */}
 
       {orgType === 'school' && <TermCountdown />}
 

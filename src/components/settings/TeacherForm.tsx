@@ -77,7 +77,7 @@ export default function TeacherForm({ classes, subjects, orgId, roleOptions }: P
     setUploadingSig(true)
     try {
       const ext = file.name.split('.').pop()
-      const path = `signatures/${orgId}/${Date.now()}.${ext}`
+      const path = `${orgId}/teacher_${Date.now()}.${ext}`
       const { error } = await supabase.storage.from('signatures').upload(path, file, { upsert: true })
       if (error) throw error
       setSigPath(path)
@@ -294,7 +294,7 @@ export default function TeacherForm({ classes, subjects, orgId, roleOptions }: P
           <label className="block text-xs font-medium text-ink mb-2">Classes this teacher has access to</label>
           <div className="flex flex-wrap gap-2">
             {classes.map(c => (
-              <label key={c.id} className={`flex items-center gap-1.5 px-3 py-1.5 rounded border text-xs cursor-pointer transition-colors
+              <label key={c.id} style={{ position: 'relative' }} className={`flex items-center gap-1.5 px-3 py-1.5 rounded border text-xs cursor-pointer transition-colors
                 ${formData.selectedClasses.includes(c.id)
                   ? 'border-brand-500 bg-brand-50 text-brand-700'
                   : 'border-surface-200 text-ink-muted hover:border-brand-300'}`}>
@@ -320,7 +320,7 @@ export default function TeacherForm({ classes, subjects, orgId, roleOptions }: P
             </p>
             <div className="flex flex-wrap gap-2">
               {availableSubjects.map(s => (
-                <label key={s.id} className={`flex items-center gap-1.5 px-3 py-1.5 rounded border text-xs cursor-pointer transition-colors
+                <label key={s.id} style={{ position: 'relative' }} className={`flex items-center gap-1.5 px-3 py-1.5 rounded border text-xs cursor-pointer transition-colors
                   ${formData.selectedSubjects.includes(s.id)
                     ? 'border-green-500 bg-green-50 text-green-700'
                     : 'border-surface-200 text-ink-muted hover:border-green-300'}`}>
