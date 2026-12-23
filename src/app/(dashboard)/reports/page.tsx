@@ -1,6 +1,7 @@
-﻿import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
+import SubmitClassPanel from '@/components/reports/SubmitClassPanel'
 import { getTranslations, getLocale } from 'next-intl/server'
 import { Plus, FileText, Download, Archive, Trash2, AlertCircle } from 'lucide-react'
 import DeleteReportButton from '@/components/reports/DeleteReportButton'
@@ -281,12 +282,15 @@ export default async function ReportsPage() {
           <p className="page-subtitle">{t('subtitle')}</p>
         </div>
         <div className="flex items-center gap-2">
-          {classes && classes.length > 0 && (
+          {classes && classes.length > 0 && ((isAdmin || isPrincipal || isSolo || String(profile?.role) === 'proprietor') || myClassTeacherOf.length > 0) && (
             <Link href="/reports/generate" className="btn-primary btn">
               <Plus size={15} /> {t('generate')}
             </Link>
           )}
-          <Link href="/reports/archive" className="btn-secondary btn">
+          {!(isAdmin || isPrincipal || isSolo || String(profile?.role) === 'proprietor') && myClassTeacherOf.length === 0 && (
+              <span className="text-xs text-ink-muted max-w-xs">You are not assigned as a class teacher. Please talk to your school admin if you should generate results.</span>
+            )}
+            <Link href="/reports/archive" className="btn-secondary btn">
             <Archive size={15} /> {t('archive')}
           </Link>
           <Link href="/reports/trash" className="btn-secondary btn">
@@ -300,14 +304,14 @@ export default async function ReportsPage() {
           <div className="flex items-start gap-3">
             <AlertCircle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
             <div className="flex-1">
-              <p className="font-semibold text-amber-900">Payment required to generate results</p>
+              <p className="font-semibold text-amber-900">{isAdmin || isPrincipal ? 'Payment required to generate results' : 'Waiting for your school administration to pay before results can be generated. Please tell them your class is ready.'}</p>
               <p className="text-sm text-amber-800 mt-1">
                 You have <strong>{quote.active_student_count} active students</strong> this term.
                 Total: <strong>{quote.local_currency === 'NGN' ? '₦' : ''}{quote.local_amount?.toLocaleString()}</strong>
               </p>
               <Link
                 href="/settings/billing/upgrade"
-                className="inline-flex items-center gap-2 mt-3 bg-blue-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-700"
+                className={isAdmin || isPrincipal ? 'inline-flex items-center gap-2 mt-3 bg-blue-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-700' : 'hidden'}
               >
                 Pay Now to Generate Results
               </Link>
@@ -316,7 +320,11 @@ export default async function ReportsPage() {
         </div>
       )}
 
-      {/* Statistics cards */}
+      {!(isAdmin || isPrincipal || isSolo || String(profile?.role) === 'proprietor') && myClassTeacherOf.length > 0 && !subActive && (
+          <SubmitClassPanel classes={(classes ?? []).filter((c: any) => myClassTeacherOf.includes(c.id)).map((c: any) => ({ id: c.id, name: c.name }))} />
+        )}
+
+        {/* Statistics cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="stat-card"><div className="stat-value">{totalReports}</div><div className="stat-label">{t('total')}</div></div>
         <div className="stat-card border-green-200"><div className="stat-value text-green-600">{completedReports}</div><div className="stat-label">{t('ready')}</div></div>

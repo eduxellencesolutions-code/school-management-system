@@ -90,6 +90,7 @@ export default function Sidebar({ user, org, features, isSchoolAdmin, permission
     { key: 'students', href: '/students', icon: Users },
     ...(!isTertiary && !isCentre ? [{ key: 'scores', href: '/scores', icon: ClipboardList }] : []),
     ...(!isTertiary ? [{ key: 'reports', href: '/reports', icon: FileText }] : []),
+    ...(!isSoloTeacher && !isTertiary && !isCentre && MESSAGING_ROLES.includes(String(user?.role)) ? [{ key: 'resultRequests', href: '/reports/requests', icon: ClipboardCheck, label: 'Results ready' }] : []),
     ...(isAdmin ? [{ key: 'announcements', href: '/announcements', icon: Megaphone }] : []),
     ...(!isSoloTeacher && !isTertiary && !isCentre && (isAdmin || canDo('directory.manage')) ? [{ key: 'schoolStaffDirectory', href: '/settings/staff-directory', icon: Users, label: 'Staff directory' }] : []),
     ...(!isSoloTeacher && !isTertiary && !isCentre ? [{ key: 'myDirectoryProfile', href: '/my-directory-profile', icon: UserCog, label: 'My directory profile' }] : []),

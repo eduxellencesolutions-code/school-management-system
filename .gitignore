@@ -70,3 +70,8 @@ install-*.ps1
 fix-*.ps1
 phase1-code-audit.ps1
 *.bak
+
+# Local scratch and backup files
+domain-files.txt
+domain-search.txt
+*.bak
