@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
@@ -33,6 +33,20 @@ export default function SubjectManager({ groupId, subjects, templates }: Props) 
   const [name, setName] = useState('')
   const [code, setCode] = useState('')
   const [templateId, setTemplateId] = useState(templates[0]?.id ?? '')
+  const [canManage, setCanManage] = useState(false)
+
+  useEffect(() => {
+    let active = true
+    ;(async () => {
+      const { user } = await getAuthenticatedUser(supabase)
+      if (!user) return
+      const { data: me } = await supabase.from('users').select('organization_id, role').eq('id', user.id).single()
+      const ok = !me?.organization_id || ['admin', 'school_admin', 'principal', 'proprietor'].includes(String(me.role))
+      if (active) setCanManage(ok)
+    })()
+    return () => { active = false }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   async function addSubject() {
     if (!name.trim()) { toast.error(t('nameRequired')); return }
@@ -89,7 +103,7 @@ export default function SubjectManager({ groupId, subjects, templates }: Props) 
         <h2 className="font-semibold text-sm text-ink">
           {t('heading')} <span className="text-ink-faint font-normal">({subjects.length})</span>
         </h2>
-        {!adding && (
+        {canManage && !adding && (
           <button onClick={() => setAdding(true)} className="btn-primary btn-sm btn">
             <Plus size={13} /> {t('addSubject')}
           </button>
@@ -97,7 +111,7 @@ export default function SubjectManager({ groupId, subjects, templates }: Props) 
       </div>
 
       {/* Add subject form */}
-      {adding && (
+      {canManage && adding && (
         <div className="border-b border-surface-200 px-5 py-4 bg-brand-50">
           <p className="text-xs font-semibold text-brand-700 uppercase tracking-wider mb-3">{t('newSubject')}</p>
           <div className="flex flex-col gap-3">
@@ -186,6 +200,7 @@ export default function SubjectManager({ groupId, subjects, templates }: Props) 
                   </Link>
                   <button
                     onClick={() => removeSubject(s.id, s.name)}
+                    style={canManage ? undefined : { display: 'none' }}
                     className="p-1.5 rounded text-ink-faint hover:text-red-500 hover:bg-red-50 transition-colors"
                     title={t('remove')}
                   >

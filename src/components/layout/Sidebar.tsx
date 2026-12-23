@@ -139,11 +139,11 @@ export default function Sidebar({ user, org, features, isSchoolAdmin, permission
   ] : []
 
   const studentLifeNav: NavEntry[] = [
-    ...(isTertiary || has('basic_attendance') ? [{ key: 'attendance', href: isTertiary ? '/lecturer/attendance' : '/attendance', icon: CalendarCheck }] : []),
+    ...(isTertiary || (has('basic_attendance') && (isAdmin || canDo('attendance.view'))) ? [{ key: 'attendance', href: isTertiary ? '/lecturer/attendance' : '/attendance', icon: CalendarCheck }] : []),
     ...(isTertiary || has('basic_attendance') ? [{ key: 'attendanceReports', href: isTertiary ? '/attendance/course-reports' : '/attendance/reports', icon: FileText }] : []),
     ...(!isTertiary && has('affective_psychomotor') ? [{ key: 'psychomotor', href: '/psychomotor', icon: Smile }] : []),
-    ...(!isTertiary && has('homework') ? [{ key: 'homework', href: '/homework', icon: ClipboardCheck }] : []),
-    ...(has('fees') ? [{ key: 'fees', href: '/fees', icon: Wallet }] : []),
+    ...(!isTertiary && has('homework') && (isAdmin || canDo('homework.view')) ? [{ key: 'homework', href: '/homework', icon: ClipboardCheck }] : []),
+    ...(has('fees') && (isAdmin || canDo('fees.view')) ? [{ key: 'fees', href: '/fees', icon: Wallet }] : []),
     ...(has('fees') && canDo('fees.manage_structures') ? [{ key: 'feeStructures', href: '/fees/structures', icon: Receipt }] : []),
     ...(has('fees') && canDo('finance.issue_invoices') ? [{ key: 'issueInvoices', href: '/fees/issue-invoices', icon: FilePlus2 }] : []),
     ...(has('fees') && canDo('fees.record_payment') ? [{ key: 'recordPayments', href: '/fees/payments', icon: CreditCard }] : []),

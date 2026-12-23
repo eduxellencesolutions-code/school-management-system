@@ -111,7 +111,9 @@ export default function AccountPage() {
       if (!user) throw new Error('Not authenticated')
 
       const ext = file.name.split('.').pop()
-      const path = `signatures/self/${user.id}-${Date.now()}.${ext}`
+      const { data: me } = await supabase.from('users').select('organization_id').eq('id', user.id).single()
+        if (!me?.organization_id) throw new Error('No organisation for this account')
+        const path = `${me.organization_id}/self/${user.id}-${Date.now()}.${ext}`
 
       const { error: uploadError } = await supabase.storage
         .from('signatures')
@@ -351,7 +353,8 @@ export default function AccountPage() {
         </div>
       </div>
 
-      {/* Two-Factor Authentication (Placeholder) */}
+      {/* Two-factor placeholder hidden until enrolment is available for school accounts */}
+        {false && (
       <div className="card border-brand-200 bg-brand-50">
         <div className="card-header flex items-center gap-2">
           <Key size={16} className="text-brand-500" />
@@ -366,7 +369,9 @@ export default function AccountPage() {
         </div>
       </div>
 
-      {/* Danger Zone */}
+      )}
+
+        {/* Danger Zone */}
       <div className="card border-red-200">
         <div className="card-header flex items-center gap-2">
           <AlertTriangle size={16} className="text-red-500" />

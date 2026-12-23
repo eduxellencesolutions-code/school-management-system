@@ -117,7 +117,7 @@ export default function TeacherForm({ classes, subjects, orgId, roleOptions }: P
             phone: formData.phone.trim(),
             role,
             autoStaffNumber: true,
-            signatureUrl: sigPath ?? undefined,
+            signatureUrl: undefined,
             assignments: isPrincipal ? undefined : {
               classTeacherOf: classTeacher ? formData.classTeacherOf || undefined : undefined,
               subjectIds: formData.selectedSubjects,
@@ -241,27 +241,7 @@ export default function TeacherForm({ classes, subjects, orgId, roleOptions }: P
         </div>
       </div>
 
-      <div className="card p-6 flex flex-col gap-3">
-        <h2 className="font-semibold text-sm text-ink flex items-center gap-2">
-          <Upload size={15} className="text-brand-500" /> Signature <span className="text-ink-faint font-normal text-xs">(optional)</span>
-        </h2>
-        <div className="flex items-center gap-4">
-          <div className="w-32 h-20 rounded border border-surface-200 flex items-center justify-center overflow-hidden bg-surface-50">
-            {sigPreview
-              ? <img src={sigPreview} alt="Signature" className="w-full h-full object-contain" />
-              : <span className="text-xs text-ink-faint">No signature</span>}
-          </div>
-          <div>
-            <label className="btn-secondary btn-sm btn cursor-pointer">
-              {uploadingSig ? 'Uploading...' : 'Upload signature'}
-              <input type="file" accept="image/*" className="hidden"
-                onChange={e => { const f = e.target.files?.[0]; if (f) handleSignatureUpload(f) }}
-                disabled={uploadingSig} />
-            </label>
-            <p className="text-xs text-ink-muted mt-1">PNG or JPG, transparent background preferred</p>
-          </div>
-        </div>
-      </div>
+      <p className="text-xs text-ink-faint">The teacher uploads their own signature after signing in, under Settings and then Account.</p>
 
       <div className="card p-6 flex flex-col gap-3">
         <h2 className="font-semibold text-sm text-ink">Class Assignment</h2>
