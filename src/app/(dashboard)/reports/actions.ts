@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 import { checkResultGenerationAccess } from '@/lib/billing/resultGate'
+import { checkClassGenerationAccess } from '@/lib/billing/classGate'
 import { checkSoloGenerationAccess } from '@/lib/billing/soloGate'
 import { checkTertiaryGenerationAccess } from '@/lib/billing/tertiaryGate'
 
@@ -33,7 +34,7 @@ export async function generateReport(formData: FormData) {
 
     // ✅ Payment & subscription gate — shows exact quote before blocking
     if (profile.organization_id) {
-      const access = await checkResultGenerationAccess(supabase, profile.organization_id)
+      const access = await checkClassGenerationAccess(supabase, profile.organization_id, groupId)
       if (!access.allowed) {
         return {
           success: false as const,

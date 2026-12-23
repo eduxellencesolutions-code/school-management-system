@@ -45,6 +45,17 @@ export default async function ReportsPage() {
     const access = await checkResultGenerationAccess(supabase, orgId)
     subActive = access.allowed
     quote = access.allowed ? null : (access.quote ?? null)
+    if (!access.allowed) {
+      const { count: coveredClasses } = await supabase
+        .from('class_result_entitlements')
+        .select('id', { count: 'exact', head: true })
+        .eq('organization_id', orgId)
+        .in('status', ['covered', 'generated', 'published'])
+      if ((coveredClasses ?? 0) > 0) {
+        subActive = true
+        quote = null
+      }
+    }
   }
 
   // Permission check for results.view
