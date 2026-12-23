@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { getTranslations, getLocale } from 'next-intl/server'
 import { ArrowLeft } from 'lucide-react'
 import ReportDownloadButtons from '@/components/reports/ReportDownloadButtons'
+import { getPrincipalSignatory, signSignaturePath } from '@/lib/media/signatories'
 import DeleteReportButton from '@/components/reports/DeleteReportButton'
 import ReportLifecycleActions from '@/components/reports/ReportLifecycleActions'
 import RemarksEditor from '@/components/reports/RemarksEditor'
@@ -128,7 +129,10 @@ export default async function ReportDetailPage({ params }: Props) {
     }
   }
 
-  let remarkTemplates: any[] = []
+  const principalSig = await getPrincipalSignatory(orgFull?.id)
+    const teacherSigUrl = await signSignaturePath(classTeacher?.signature_url)
+
+    let remarkTemplates: any[] = []
   if (canEditRemarks) {
     const { data } = profile?.organization_id
       ? await supabase.from('remark_templates').select('*').eq('organization_id', profile.organization_id)
@@ -234,10 +238,10 @@ export default async function ReportDetailPage({ params }: Props) {
               address: orgFull?.address,
             }}
             teacherName={classTeacher?.name}
-            teacherSignature={classTeacher?.signature_url}
-            principalName={orgFull?.principal_name}
+            teacherSignature={teacherSigUrl}
+            principalName={principalSig.name ?? orgFull?.principal_name}
             principalTitle={orgFull?.principal_title}
-            principalSignature={orgFull?.principal_signature_url}
+            principalSignature={principalSig.signatureUrl}
             studentRemarks={report.student_remarks ?? {}}
             generatedDate={report.completed_at ?? report.created_at}
             canDownloadPdf={canDownloadPdf}

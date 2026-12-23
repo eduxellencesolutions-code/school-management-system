@@ -169,7 +169,13 @@ export async function GET(request: Request) {
     principalSignatureUrl = signed?.signedUrl ?? null;
   }
 
-  const remarksMap = (report.student_remarks ?? {}) as Record<string, StudentRemarkEntry>;
+  const { getPrincipalSignatory, getClassTeacherSignatory } = await import('@/lib/media/signatories');
+    const principalSig = await getPrincipalSignatory(learner.organization_id);
+    principalSignatureUrl = principalSig.signatureUrl ?? null;
+    const classTeacherSig = await getClassTeacherSignatory(report.group_id);
+    if (classTeacherSig.name) teacherSignatureUrl = classTeacherSig.signatureUrl ?? null;
+
+    const remarksMap = (report.student_remarks ?? {}) as Record<string, StudentRemarkEntry>;
   const studentRemarks = remarksMap[learnerId] ?? null;
 
   const classSize = (reportData.learners ?? []).length;
@@ -212,9 +218,9 @@ export async function GET(request: Request) {
       principal: studentRemarks?.principal_remark ?? null,
     },
     signatories: {
-      teacherName: teacher?.name ?? null,
+      teacherName: classTeacherSig.name ?? teacher?.name ?? null,
       teacherSignatureUrl: teacherSignatureUrl,
-      principalName: org?.principal_name ?? null,
+      principalName: principalSig.name ?? org?.principal_name ?? null,
       principalTitle: org?.principal_title ?? 'Head Teacher',
       principalSignatureUrl: principalSignatureUrl,
     },

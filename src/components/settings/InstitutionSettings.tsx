@@ -43,6 +43,8 @@ interface Props {
 
 const KNOWN_TITLES = ['Principal', 'Head Teacher', 'Headmaster', 'Headmistress', 'Proprietor', 'Proprietress']
 
+import SignatoryPicker from '@/components/settings/SignatoryPicker'
+
 export default function InstitutionSettings({ organization, userId }: Props) {
   const t = useTranslations('instSettings')
   const router = useRouter()
@@ -345,7 +347,8 @@ export default function InstitutionSettings({ organization, userId }: Props) {
           <PenTool size={16} className="text-brand-500" />
           {t('signatures')}
         </h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <SignatoryPicker organizationId={organization.id} />
+          <div className="hidden">
           <div>
             <label className="block text-xs font-medium text-ink mb-2">{t('principalSig')}</label>
             <div className="flex items-center gap-4">

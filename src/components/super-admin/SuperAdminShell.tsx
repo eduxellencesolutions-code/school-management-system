@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { LayoutDashboard, Building, Users, UsersRound, Ticket, DollarSign, Handshake, ShieldAlert, BarChart3, Megaphone, Menu, Home, Wallet, FolderOpen, Settings, TrendingUp, Briefcase, PhoneCall, MessageSquare, AlertTriangle, ChevronRight, Trophy, CreditCard } from 'lucide-react'
 import LogoutButton from '@/components/super-admin/LogoutButton'
+import NotificationBell from '@/components/notifications/NotificationBell'
 import GlobalSearch from '@/components/super-admin/GlobalSearch'
 import { getVisibleNavItems, NAV_GROUPS, type NavAccess } from '@/lib/auth/navConfig'
 
@@ -156,6 +157,7 @@ export default function SuperAdminShell({
             )}
           </nav>
 
+          <div className="lg:hidden"><NotificationBell /></div>
           <div className="lg:hidden">
             <button onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} className="btn-secondary btn-sm btn flex items-center gap-1">
               <Menu size={16} />
@@ -197,6 +199,7 @@ export default function SuperAdminShell({
             )}
           </div>
 
+          <div className="hidden lg:block shrink-0"><NotificationBell /></div>
           <div className="hidden lg:block shrink-0">
             <LogoutButton />
           </div>
