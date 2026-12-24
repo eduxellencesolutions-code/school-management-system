@@ -83,6 +83,7 @@ export default function Sidebar({ user, org, features, isSchoolAdmin, permission
 
   const coreNav: NavEntry[] = [
     { key: 'dashboard', href: '/dashboard', icon: LayoutDashboard },
+    ...(isSchoolAdmin && !isTertiary && !isCentre && !isSoloTeacher ? [{ key: 'termClosure', href: '/term-closure', icon: Workflow, label: 'Term closure' }] : []),
     ...(!isTertiary && !isCentre ? [{ key: 'classes', href: '/classes', icon: BookOpen }] : []),
     ...(!isTertiary && !isCentre && (isSoloTeacher || isAdmin || isSchoolAdmin) ? [{ key: 'subjects', href: '/settings/subjects', icon: BookMarked, label: 'Subjects' }] : []),
     ...(!isSoloTeacher && !isTertiary && !isCentre && isAdmin ? [{ key: 'schoolLevels', href: '/settings/school-levels', icon: Layers, label: 'School levels' }] : []),
@@ -94,7 +95,7 @@ export default function Sidebar({ user, org, features, isSchoolAdmin, permission
     ...(isAdmin ? [{ key: 'announcements', href: '/announcements', icon: Megaphone }] : []),
     ...(!isSoloTeacher && !isTertiary && !isCentre && (isAdmin || canDo('directory.manage')) ? [{ key: 'schoolStaffDirectory', href: '/settings/staff-directory', icon: Users, label: 'Staff directory' }] : []),
     ...(!isSoloTeacher && !isTertiary && !isCentre ? [{ key: 'myDirectoryProfile', href: '/my-directory-profile', icon: UserCog, label: 'My directory profile' }] : []),
-    ...(isSoloTeacher ? [{ key: 'archive', href: '/archive', icon: Archive, label: 'Academic Records Archive' }] : []),
+    /* solo archive links removed */
   ]
 
   const tertiaryNav: NavEntry[] = isTertiary ? [
@@ -106,6 +107,8 @@ export default function Sidebar({ user, org, features, isSchoolAdmin, permission
     { key: 'catalogue', href: '/tertiary/catalogue', icon: BookMarked },
     { key: 'transcripts', href: '/tertiary/transcripts', icon: GraduationCap },
     { key: 'graduation', href: '/tertiary/graduation', icon: GraduationCap },
+    { key: 'tertiaryCertificates', href: '/tertiary/certificates', icon: Award, label: 'Certificates' },
+    { key: 'templatesTertiary', href: '/alumni/templates', icon: Layers, label: 'Certificate templates' },
     { key: 'myCourses', href: '/lecturer/courses', icon: UserCog },
     { key: 'resultReview', href: '/results/review', icon: CheckSquare },
     ...(isAdmin || canDo('students.manage') ? [{ key: 'admissions', href: '/tertiary/admissions', icon: ClipboardList, label: 'Admissions' }] : []),
@@ -159,7 +162,12 @@ export default function Sidebar({ user, org, features, isSchoolAdmin, permission
     ...(isAdmin && !isTertiary && !isCentre && has('promotion_wizard') ? [{ key: 'promotionCenter', href: '/promotion', icon: TrendingUp }] : []),
     ...(isAdmin && !isTertiary && !isCentre && has('promotion_wizard') ? [{ key: 'promotionRules', href: '/promotion/rules', icon: Settings }] : []),
     ...(isAdmin ? [{ key: 'roles', href: '/roles', icon: ShieldCheck }] : []),
-    ...(isAdmin && isTertiary ? [{ key: 'setupStatus', href: '/settings/setup-wizard', icon: AlertCircle }] : []),
+    ...((isAdmin || isSchoolAdmin) && !isSoloTeacher && !isTertiary && !isCentre ? [{ key: 'alumni', href: '/alumni', icon: GraduationCap, label: 'Alumni' }, { key: 'alumniCertificates', href: '/alumni/certificates', icon: Award, label: 'Certificates' }, { key: 'k12TranscriptsSchool', href: '/alumni/transcripts', icon: FileText, label: 'Transcripts' }, { key: 'templatesSchool', href: '/alumni/templates', icon: Layers, label: 'Templates' }] : []),
+    ...(isTertiary && (isAdmin || canDo('academic.level_view')) ? [{ key: 'levelResults', href: '/level-results', icon: ClipboardList, label: 'Level results' }] : []),
+  ...(isTertiary && (isAdmin || canDo('academic.level_submit') || canDo('academic.registry_review') || canDo('academic.department_review')) ? [{ key: 'levelSubmissions', href: '/level-results/submissions', icon: ClipboardCheck, label: 'Level sheet submissions' }] : []),
+  ...(isAdmin && isTertiary ? [{ key: 'levelCoordinators', href: '/settings/level-coordinators', icon: Settings, label: 'Level coordinators' }] : []),
+  ...(!isSoloTeacher && (isAdmin || canDo('students.manage')) ? [{ key: 'parentLinks', href: '/settings/parent-links', icon: Users, label: 'Parent links' }] : []),
+  ...(isAdmin && isTertiary ? [{ key: 'setupStatus', href: '/settings/setup-wizard', icon: AlertCircle }] : []),
     { key: 'support', href: '/school-support', icon: TicketIcon },
   ]
 

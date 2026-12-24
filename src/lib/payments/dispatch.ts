@@ -7,6 +7,7 @@ import { applySuccessfulK12Subscription } from './apply-k12-subscription'
 import { applySuccessfulCentreSubscription } from './apply-centre-subscription'
 import { applySuccessfulTopup } from './apply-topup-subscription'
 import { applySuccessfulPersonalPayment } from './apply-personal'
+import { applySuccessfulSeatPayment, type SeatCheckoutMetadata } from './apply-seats'
 
 export type ApplyResult = { success: boolean; error?: string; needsReview?: boolean; retryable?: boolean }
 
@@ -14,6 +15,9 @@ export async function applyVerifiedPayment(v: VerifyTransactionResult, provider:
   const m = v.metadata
   if (!m || !v.reference || v.amount === undefined) return { success: false, error: 'Payment verification incomplete' }
   const currency = v.currency ?? 'NGN'
+  if ((m as { type: string }).type === 'solo_seats') {
+    return applySuccessfulSeatPayment(m as unknown as SeatCheckoutMetadata, provider, v.reference, v.amount, currency, v.payerCountry)
+  }
   switch (m.type) {
     case 'founding_500': return applyFounding500Payment(m, provider, v.reference, v.amount, currency)
     case 'tertiary_subscription': return applySuccessfulTertiarySubscription(m, provider, v.reference, v.amount, currency)

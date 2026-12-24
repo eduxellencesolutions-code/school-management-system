@@ -28,7 +28,8 @@ export async function GET(req: NextRequest) {
     }
 
     const m = verification.metadata
-    const plan = m.type === 'founding_500' ? 'founding_500'
+    const plan = (m as { type: string }).type === 'solo_seats' ? 'solo_seats'
+      : m.type === 'founding_500' ? 'founding_500'
       : m.type === 'tertiary_subscription' ? (m.tierKey ?? 'founding_conversion')
       : m.type === 'k12_subscription' ? m.planKey
       : m.type === 'gateway_test' ? 'gateway_test'

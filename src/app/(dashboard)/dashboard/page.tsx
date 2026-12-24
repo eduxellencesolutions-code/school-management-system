@@ -9,6 +9,7 @@ import FeatureCards from '@/components/dashboard/FeatureCards'
 import AnnouncementBanner from '@/components/announcements/AnnouncementBanner'
 
 import TermCountdown from '@/components/term/TermCountdown'
+import TransitionProgress from '@/components/term/TransitionProgress'
 import { getPlanFeatures } from '@/lib/subscription/getPlanFeatures'
 import { getRequiredPlanMap } from '@/lib/plans/getRequiredPlanMap'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
@@ -443,6 +444,7 @@ export default async function DashboardPage() {
       {/* Setup progress is shown by the setup guide in the dashboard layout. */}
 
       {orgType === 'school' && <TermCountdown />}
+      {orgType === 'school' && <TransitionProgress />}
 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1">

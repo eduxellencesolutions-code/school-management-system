@@ -5,6 +5,8 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { isRedirectError } from 'next/dist/client/components/redirect-error'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
+import { ensureParentForLearner } from '@/lib/parents/guardianAccounts'
+import { canAddStudent, type AccountRef } from '@/lib/plans/gating'
 
 export async function deleteStudent(formData: FormData) {
   const supabase = await createClient()
@@ -134,7 +136,28 @@ export async function createStudent(formData: FormData) {
   if (!groupId) redirect('/students/new?error=no_class')
   if (!firstName?.trim() || !lastName?.trim()) redirect('/students/new?error=missing_name')
 
+  const accountRef: AccountRef = profile?.organization_id
+    ? { type: 'org', orgId: profile.organization_id }
+    : { type: 'solo', userId: user.id }
+  let accountPlan = 'free'
+  let accountOrgType: string | null = null
+  if (profile?.organization_id) {
+    const { data: orgRow } = await supabase
+      .from('organizations').select('subscription_plan, type').eq('id', profile.organization_id).single()
+    accountPlan = orgRow?.subscription_plan ?? 'free'
+    accountOrgType = orgRow?.type ?? null
+  } else {
+    const { data: soloRow } = await supabase
+      .from('users').select('subscription_plan').eq('id', user.id).single()
+    accountPlan = soloRow?.subscription_plan ?? 'free'
+  }
+  const gate = await canAddStudent(accountPlan, accountOrgType, accountRef)
+  if (!gate.allowed) {
+    redirect('/students/new?error=' + encodeURIComponent(gate.reason ?? 'Student limit reached. Upgrade to add more students.'))
+  }
+  const newLearnerId = crypto.randomUUID()
   const { error } = await supabase.from('learners').insert({
+    id: newLearnerId,
     organization_id: profile?.organization_id ?? null,
     group_id: groupId,
     first_name: firstName.trim(),
@@ -158,5 +181,6 @@ export async function createStudent(formData: FormData) {
   }
 
   revalidatePath('/students')
+  await ensureParentForLearner(supabase, newLearnerId).catch((e) => console.error('[parents] auto-create failed:', e))
   redirect(`/students?class=${groupId}&success=added`)
 }

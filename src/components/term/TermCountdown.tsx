@@ -55,6 +55,7 @@ export function CountdownDisplay({ data, compact = false }: { data: Countdown; c
       <div className={`rounded-xl border ${tone} p-4`}>
         <p className="text-sm font-semibold text-slate-900">TERM CLOSED</p>
         <p className="mt-1 text-sm text-slate-600">{data.term_name} has been closed. Its records stay available in your academic history.</p>
+        <Link href="/term-closure" className="mt-3 inline-block text-sm font-medium underline">Continue to next-term setup</Link>
       </div>
     )
   }
@@ -62,8 +63,8 @@ export function CountdownDisplay({ data, compact = false }: { data: Countdown; c
     return (
       <div className={`rounded-xl border ${tone} p-4`}>
         <p className="text-sm font-semibold text-slate-900">TERM ENDED</p>
-        <p className="mt-1 text-sm text-slate-600">{data.term_name} reached its end date. Review your term status and continue with your academic closure process.</p>
-        <Link href="/term-overview#readiness" className="mt-3 inline-block text-sm font-medium underline">Open term-end readiness</Link>
+        <p className="mt-1 text-sm text-slate-600">{data.term_name} has ended. Begin term closure and archiving. Nothing is closed or archived until you confirm.</p>
+        <Link href="/term-closure" className="mt-3 inline-block rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white">START TERM CLOSURE WIZARD</Link>
       </div>
     )
   }
@@ -92,7 +93,7 @@ export function CountdownDisplay({ data, compact = false }: { data: Countdown; c
         {data.recently_changed ? ' - the end date was recently changed' : ''}
       </p>
       {data.state === 'approaching_end' && (
-        <p className="mt-2 text-sm text-amber-900">Your term is ending soon. <Link href="/term-overview#readiness" className="font-medium underline">Review your term-end readiness</Link></p>
+        <p className="mt-2 text-sm text-amber-900">Your {data.term_name} ends in {data.days_remaining} day(s). Begin preparing for term closure. <Link href="/term-closure" className="font-medium underline">Open the closure checklist</Link></p>
       )}
       {data.state === 'upcoming' && <p className="mt-2 text-xs text-slate-600">This term has not started yet.</p>}
     </div>

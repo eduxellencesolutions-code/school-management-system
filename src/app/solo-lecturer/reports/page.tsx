@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { requirePersonal, pickParam } from '@/lib/personal/ctx'
 import { Flash, Section, Pill } from '@/components/personal/ui'
 import PayForPeriodButton from '@/components/personal/PayForPeriodButton'
+import SoloSeatPanel from '@/components/billing/SoloSeatPanel'
 import { generateReportAction } from '../report-actions'
 
 export const dynamic = 'force-dynamic'
@@ -23,6 +24,11 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   const courseCode = new Map(((courses ?? []) as any[]).map(x => [x.id, x.code]))
   const B = '/solo-lecturer/reports'
   const gateways: string[] = o?.billing?.gateways ?? []
+  const statusList = await Promise.all(((terms ?? []) as any[]).map(async (t: any) => {
+    const { data } = await c.rpc('solo_generation_status', { p_term: t.id })
+    return [t.id, data] as const
+  }))
+  const statusByTerm = new Map<string, any>(statusList)
 
   return (
     <div className="flex flex-col gap-5 max-w-4xl">
@@ -31,15 +37,22 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
       {((terms ?? []) as any[]).length === 0 && <p className="text-sm text-ink-muted">Create a term and finalise a course first. <Link href="/solo-lecturer/setup" className="text-brand-600 hover:underline">Open the setup guide</Link>.</p>}
       {((terms ?? []) as any[]).map(t => {
         const entitled = paid.has(t.id)
+        const st = statusByTerm.get(t.id)
+        const canGenerate = st ? Boolean(st.allowed) : entitled
         const fin = ((courses ?? []) as any[]).filter(x => x.term_id === t.id && x.status === 'finalised')
         const termRuns = ((runs ?? []) as any[]).filter(r => r.term_id === t.id)
         return (
           <Section key={t.id} title={`${sessionName.get(t.session_id) ?? ''}: ${t.name}`} hint={`${fin.length} finalised course(s)`}>
             {entitled ? (
+              <>
               <p className="text-xs text-green-700">Reports for this term are unlocked.</p>
+              {st && Number(st.seats_needed) > 0 && <SoloSeatPanel periodKey={t.id} />}
+            </>
             ) : (
               <div className="flex flex-col gap-2">
-                {o?.available && gateways.length > 0 ? (
+                {st?.reason === 'free' ? (
+                  <p className="text-xs text-green-700">Free for up to {st.free_limit} active students. You have {st.active}.</p>
+                ) : o?.available && gateways.length > 0 ? (
                   <>
                     <p className="text-sm text-ink">Unlock result reports for this term: <strong>{SYMBOL[o.currency] ?? ''}{Number(o.price.charge).toLocaleString()}</strong></p>
                     <div className="flex flex-wrap gap-2">
@@ -51,7 +64,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
                 )}
               </div>
             )}
-            {entitled && fin.length > 0 && (
+            {canGenerate && fin.length > 0 && (
               <div className="flex flex-wrap gap-2">
                 {fin.map(x => (
                   <form key={x.id} action={generateReportAction}>
@@ -62,7 +75,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
                 <form action={generateReportAction}><input type="hidden" name="kind" value="term_summary" /><input type="hidden" name="term_id" value={t.id} /><button type="submit" className="btn-secondary btn-sm btn">Term summary</button></form>
               </div>
             )}
-            {entitled && fin.length === 0 && <p className="text-sm text-ink-muted">Finalise a course in this term to generate its result sheet.</p>}
+            {canGenerate && fin.length === 0 && <p className="text-sm text-ink-muted">Finalise a course in this term to generate its result sheet.</p>}
             {termRuns.length > 0 && (
               <ul className="text-sm flex flex-col gap-1 border-t border-surface-100 pt-3">
                 {termRuns.map(r => (

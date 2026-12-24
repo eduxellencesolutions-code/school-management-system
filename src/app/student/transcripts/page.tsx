@@ -84,6 +84,7 @@ export default function StudentTranscriptsPage() {
     <div className="max-w-3xl space-y-5">
       <div>
         <h1 className="page-title mb-1">Official transcripts</h1>
+        <p className="text-sm mb-1"><a href="/student/documents" className="text-brand-600 underline">My certificates and documents</a></p>
         <p className="page-subtitle">An official transcript is issued by your institution&apos;s registry after it checks your record. It is not the same as the unofficial statement on your results page.</p>
       </div>
       {error && <div className="card p-4"><p className="text-sm text-red-600">{error}</p></div>}

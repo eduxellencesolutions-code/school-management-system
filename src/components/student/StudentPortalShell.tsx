@@ -10,6 +10,7 @@ import { ClipboardCheck, FileText, GraduationCap, LogOut, Users } from 'lucide-r
 const NAV_ITEMS = [
   { label: 'My results', href: '/student', icon: GraduationCap },
   { label: 'Transcripts', href: '/student/transcripts', icon: FileText },
+  { label: 'My documents', href: '/student/documents', icon: FileText },
   { label: 'Course registration', href: '/student/registration', icon: ClipboardCheck },
   { label: 'My institutional team', href: '/student/team', icon: Users },
 ]

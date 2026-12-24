@@ -90,6 +90,7 @@ export default async function NewSessionPage({ searchParams }: { searchParams: P
                         <option value="repeat">Repeat class</option>
                         <option value="graduate">Graduate</option>
                         <option value="leave">Left the class</option>
+                        <option value="later">Decide later (stays in class for now)</option>
                       </select>
                     </li>
                   ))}

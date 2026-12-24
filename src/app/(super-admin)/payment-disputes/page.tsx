@@ -73,6 +73,7 @@ export default function PaymentDisputesPage() {
     <div className="flex flex-col gap-6 max-w-6xl">
       <div>
         <h1 className="page-title mb-1">Payment disputes and refunds</h1>
+        <p className="text-sm mt-1"><a href="/seat-payment-reviews" className="text-brand-600 underline">Held seat payments</a></p>
         <p className="page-subtitle">An open dispute holds the commission. A won dispute releases it. A lost or accepted dispute, or a confirmed refund, reverses it.</p>
       </div>
 

@@ -57,7 +57,7 @@ export async function generateReport(formData: FormData) {
         }
       }
     } else {
-      const solo = await checkSoloGenerationAccess(supabase, user.id)
+      const solo = await checkSoloGenerationAccess(supabase, user.id, termIdOverride || null)
       if (!solo.allowed) {
         return {
           success: false as const,

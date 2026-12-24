@@ -24,6 +24,26 @@ async function soloPriceMessage(supabase: SupabaseClient): Promise<string> {
 
 export async function checkSoloGenerationAccess(
   supabase: SupabaseClient,
+  userId: string,
+  termId?: string | null
+): Promise<{ allowed: boolean; message: string }> {
+  const { data: st, error } = await supabase.rpc('solo_generation_status', { p_term: termId || null })
+  if (error || !st) return legacyCheckSoloGenerationAccess(supabase, userId)
+  if (st.allowed) return { allowed: true, message: '' }
+  const active = Number(st.active ?? 0)
+  if (st.reason === 'needs_seats') {
+    const missing = Number(st.seats_missing ?? 0)
+    return {
+      allowed: false,
+      message: `You have ${active} active students. Your plan covers up to ${st.cap} for each term. Buy ${missing} extra student seat${missing === 1 ? '' : 's'} for this term to generate results.`,
+    }
+  }
+  const base = await soloPriceMessage(supabase)
+  return { allowed: false, message: `You have ${active} active students. Free accounts can generate results for up to ${st.free_limit} students. ${base}` }
+}
+
+async function legacyCheckSoloGenerationAccess(
+  supabase: SupabaseClient,
   userId: string
 ): Promise<{ allowed: boolean; message: string }> {
   const { data: p } = await supabase
