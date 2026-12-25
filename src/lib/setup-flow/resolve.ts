@@ -144,7 +144,6 @@ async function soloTeacher(supabase: any, userId: string, currentTermId: string 
   const st = dashRes.data?.steps ?? {}
   const cal = calendarHelp(ts.has, ts.hasEnd)
   const defs: Def[] = [
-    { key: 'profile', title: 'Complete your profile', why: 'Your signature, phone and photo appear on your reports.', route: '/settings/profile', skippable: true, done: st.profile === true, detail: 'Add your signature, phone number and photo.' },
     { key: 'academic_term', title: 'Set your current term', why: 'Scores and reports belong to a term.', route: '/settings/academic', routes: ['/settings/academic'], done: ts.has && ts.hasEnd, detail: cal.detail },
     { key: 'classes', title: 'Create your first class', why: 'Students and subjects are organised by class.', route: '/classes/new', routes: ['/classes'], collection: true, done: st.classes === true, detail: 'Create at least one class.' },
     { key: 'subjects', title: 'Add your subjects', why: 'Scores are entered subject by subject.', route: '/settings/subjects/new', routes: ['/settings/subjects'], collection: true, done: st.subjects === true, detail: 'Add at least one subject.' },

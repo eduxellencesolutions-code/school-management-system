@@ -130,7 +130,7 @@ export default async function ReportDetailPage({ params }: Props) {
   }
 
   const principalSig = await getPrincipalSignatory(orgFull?.id)
-    const teacherSigUrl = await signSignaturePath(classTeacher?.signature_url)
+    const teacherSigUrl = await signSignaturePath(profile?.organization_id ? classTeacher?.signature_url : null)
 
     let remarkTemplates: any[] = []
   if (canEditRemarks) {

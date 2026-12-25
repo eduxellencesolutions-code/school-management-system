@@ -147,7 +147,7 @@ export default async function SettingsPage() {
             )}
           </div>
 
-          {canUploadSignature && (
+          {canUploadSignature && isInstitution && (
             <div className="mt-4 pt-4 border-t border-surface-200">
               <div className="flex items-center gap-2 mb-3">
                 <Signature size={16} className="text-brand-500" />

@@ -1456,7 +1456,9 @@
     "errSelectTerm": "Please select a term",
     "generated": "Report generated!",
     "genFail": "Failed to generate report",
-    "loadFail": "Failed to load class data"
+    "loadFail": "Failed to load class data",
+    "payChoose": "Choose a plan",
+    "payDismiss": "Dismiss"
   },
   "lockPage": {
     "title": "Academic Control Center",
@@ -3001,7 +3003,7 @@
     "statePh": "Select your state",
     "repInfo": "You'll get a referral code and a dashboard to track referrals and commission.",
     "nextSchool": "Next: Set up your school →",
-    "individualInfo": "Individual teachers get <b>1 class, up to 30 students</b>, and Excel/CSV exports free.",
+    "individualInfo": "",
     "creating": "Creating account…",
     "createAndApply": "Create account & apply",
     "createFree": "Create free account",

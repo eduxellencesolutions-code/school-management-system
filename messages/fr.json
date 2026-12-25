@@ -1456,7 +1456,9 @@
     "errSelectTerm": "Veuillez sélectionner un trimestre",
     "generated": "Bulletin généré !",
     "genFail": "Échec de la génération du bulletin",
-    "loadFail": "Échec du chargement des données de la classe"
+    "loadFail": "Échec du chargement des données de la classe",
+    "payChoose": "Choisir un forfait",
+    "payDismiss": "Fermer"
   },
   "lockPage": {
     "title": "Centre de contrôle académique",
@@ -3001,7 +3003,7 @@
     "statePh": "Sélectionnez votre État",
     "repInfo": "Vous recevrez un code de parrainage et un tableau de bord pour suivre les parrainages et les commissions.",
     "nextSchool": "Suivant : Configurez votre école →",
-    "individualInfo": "Les enseignants individuels bénéficient de <b>1 classe, jusqu'à 30 élèves</b> et export Excel/CSV gratuits.",
+    "individualInfo": "",
     "creating": "Création du compte…",
     "createAndApply": "Créer le compte et postuler",
     "createFree": "Créer un compte gratuit",

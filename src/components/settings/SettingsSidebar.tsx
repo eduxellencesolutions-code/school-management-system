@@ -47,7 +47,7 @@ export default function SettingsSidebar({ isInstitution, isAdmin, isTertiary = f
       { key: 'academic', href: '/settings/academic', icon: Calendar },
       ...(isTertiary ? [{ key: 'tertiaryGrading', href: '/settings/tertiary-grading', icon: Calendar }] : []),
       { key: 'billing', href: '/settings#billing', icon: CreditCard },
-      { key: 'wallet', href: '/settings/wallet', icon: Wallet },
+      ...(isInstitution ? [{ key: 'wallet', href: '/settings/wallet', icon: Wallet }] : []),
     ]),
   )
 

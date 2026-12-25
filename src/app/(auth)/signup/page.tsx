@@ -438,11 +438,6 @@ function SignupForm() {
               </button>
             ) : (
               <>
-                {accountType === 'individual' && (
-                  <div className="bg-surface-50 border border-surface-200 rounded p-3 text-xs text-ink-muted">
-                    {t('individualInfo')}
-                  </div>
-                )}
                 {isPersonal && (
                   <div className="bg-surface-50 border border-surface-200 rounded p-3 text-xs text-ink-muted">
                     {accountType === 'solo_lecturer'

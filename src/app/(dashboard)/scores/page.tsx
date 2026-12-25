@@ -187,7 +187,7 @@ export default async function ScoresPage({ searchParams }: Props) {
         </p>
       )}
 
-      {selectedGroupId && selectedSubjectId && learners && components && selectedSubject && existingScores ? (
+      {selectedGroupId && selectedSubjectId && learners && components && components.length > 0 && selectedSubject && existingScores ? (
         learners.length === 0 ? (
           <div className="card py-12 flex flex-col items-center text-center">
             <BookOpen size={32} className="text-surface-200 mb-3" />
@@ -210,6 +210,11 @@ export default async function ScoresPage({ searchParams }: Props) {
             readOnly={current.readOnly}
           />
         )
+      ) : selectedGroupId && selectedSubjectId && selectedSubject && (!components || components.length === 0) ? (
+        <div className="rounded border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+          This subject has no score columns yet (CA 1, CA 2, Exam). Open it in Settings, Subjects and choose a template.{' '}
+          <Link href={`/settings/subjects/${selectedSubjectId}`} className="underline">Edit this subject</Link>
+        </div>
       ) : selectedGroupId && subjects?.length === 0 ? (
         <div className="card py-12 flex flex-col items-center text-center">
           <p className="text-sm text-ink-muted mb-3">{t('noSubjects')}</p>

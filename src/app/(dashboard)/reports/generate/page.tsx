@@ -32,6 +32,7 @@ export default function GenerateReportPage() {
   const [currentTermId, setCurrentTermId] = useState<string | null>(null)
   const [terms, setTerms] = useState<Term[]>([])
   const [selectedTermId, setSelectedTermId] = useState('')
+  const [payNotice, setPayNotice] = useState<string | null>(null)
 
   const supabase = createClient()
 
@@ -170,7 +171,7 @@ export default function GenerateReportPage() {
       return
     }
 
-    setGenerating(true)
+    setGenerating(true); setPayNotice(null)
     const formData = new FormData()
     formData.append('group_id', selectedClass)
     formData.append('type', 'broadsheet')
@@ -181,8 +182,8 @@ export default function GenerateReportPage() {
 
     if (!result.success) {
       const r = result as { code?: string; params?: Record<string, string>; message?: string }
-      if (r.code && r.code !== 'failed' && te.has(r.code)) toast.error(te(r.code, r.params ?? {}))
-      else toast.error(r.message && r.code === 'failed' ? r.message : t('genFail'))
+      const msg = (r.code && r.code !== 'failed' && te.has(r.code)) ? te(r.code, r.params ?? {}) : (r.message && r.code === 'failed' ? r.message : t('genFail'))
+      if (!isInstitution && (/plan|solo|billing|upgrade|seat/i.test(String(r.code ?? '')) || /Solo Teacher Pro|student seat/i.test(String(msg)))) { setPayNotice(String(msg)); window.scrollTo({ top: 0, behavior: 'smooth' }) } else toast.error(msg)
       return
     }
 
@@ -220,6 +221,16 @@ export default function GenerateReportPage() {
           <p className="page-subtitle">{t('subtitle')}</p>
         </div>
       </div>
+
+      {payNotice && (
+        <div role="alert" className="card p-4 bg-amber-50 border-amber-200 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-amber-900">{payNotice}</p>
+          <div className="flex gap-2 shrink-0">
+            <Link href="/settings/billing/solo" className="btn-primary btn btn-sm">Choose a plan</Link>
+            <button type="button" onClick={() => setPayNotice(null)} className="btn btn-sm">Dismiss</button>
+          </div>
+        </div>
+      )}
 
       {isInstitution ? (
         currentTermName ? (

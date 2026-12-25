@@ -1456,7 +1456,9 @@
     "errSelectTerm": "Seleccione un trimestre",
     "generated": "¡Boletín generado!",
     "genFail": "No se pudo generar el boletín",
-    "loadFail": "No se pudieron cargar los datos de la clase"
+    "loadFail": "No se pudieron cargar los datos de la clase",
+    "payChoose": "Elegir un plan",
+    "payDismiss": "Cerrar"
   },
   "lockPage": {
     "title": "Centro de control académico",

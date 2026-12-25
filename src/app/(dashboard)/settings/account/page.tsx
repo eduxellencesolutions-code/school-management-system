@@ -46,6 +46,7 @@ export default function AccountPage() {
   // Signature state
   const [signatureUrl, setSignatureUrl] = useState<string | null>(null)
   const [uploadingSig, setUploadingSig] = useState(false)
+  const [hasOrg, setHasOrg] = useState(false)
 
   // Load user info and signature on mount
   useState(() => {
@@ -58,8 +59,9 @@ export default function AccountPage() {
         })
 
         const { data: profile } = await supabase
-          .from('users').select('signature_url').eq('id', user.id).single()
+          .from('users').select('signature_url, organization_id').eq('id', user.id).single()
         setSignatureUrl(profile?.signature_url ?? null)
+        setHasOrg(!!profile?.organization_id)
       }
     }
     loadUserInfo()
@@ -215,7 +217,7 @@ export default function AccountPage() {
       </div>
 
       {/* My Signature */}
-      <div className="card">
+      <div className={hasOrg ? 'card' : 'hidden'}>
         <div className="card-header flex items-center gap-2">
           <PenTool size={16} className="text-brand-500" />
           <h2 className="font-semibold text-sm text-ink">My Signature</h2>

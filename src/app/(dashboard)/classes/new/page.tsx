@@ -49,6 +49,8 @@ export default function NewClassPage() {
   const [levelsLoaded, setLevelsLoaded] = useState(false)
   const [isSchoolOrg, setIsSchoolOrg] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [formError, setFormError] = useState<string | null>(null)
+  function onInvalidSubmit(errs: any) { setFormError('Please check these fields: ' + Object.keys(errs).join(', ')) }
 
   const schema = useMemo(() => makeSchema(t), [t])
   const { register, handleSubmit, watch, formState: { errors } } = useForm<FormData>({
@@ -96,6 +98,7 @@ export default function NewClassPage() {
 
   async function onValidSubmit(data: FormData) {
     if (isSubmitting) return
+    setFormError(null)
     setIsSubmitting(true)
 
     try {
@@ -114,7 +117,7 @@ export default function NewClassPage() {
     } catch (err) {
       // Server actions throw redirect errors: that's expected
       if (!(err instanceof Error && err.message?.includes('NEXT_REDIRECT'))) {
-        console.error('Error creating class:', err)
+        console.error('Error creating class:', err); setFormError('Could not create the class: ' + (err instanceof Error ? err.message : 'unknown error'))
       }
     } finally {
       setIsSubmitting(false)
@@ -136,6 +139,11 @@ export default function NewClassPage() {
       <h1 className="page-title mb-1">{t('title')}</h1>
       <p className="page-subtitle mb-6">{t('sub')}</p>
 
+      {formError && (
+        <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-4">
+          <p className="text-sm text-red-700">{formError}</p>
+        </div>
+      )}
       {errorText && (
         <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-4">
           <p className="text-sm text-red-700">{errorText}</p>
@@ -148,7 +156,7 @@ export default function NewClassPage() {
         </div>
       )}
 
-      <form id="class-form" onSubmit={handleSubmit(onValidSubmit)} className="card p-6 flex flex-col gap-4">
+      <form id="class-form" onSubmit={handleSubmit(onValidSubmit, onInvalidSubmit)} className="card p-6 flex flex-col gap-4">
         {isSchoolOrg && levelsLoaded && levels.length === 0 && (
           <div className="rounded border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
             Your school levels are not set yet. Setting them lets this form show only the levels you offer and suggest the right classes. <Link href="/settings/school-levels" className="font-medium underline">Set school levels</Link>. You can still create this class now using Section below.
