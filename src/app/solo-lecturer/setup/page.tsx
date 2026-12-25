@@ -3,6 +3,7 @@ import { requirePersonal, pickParam } from '@/lib/personal/ctx'
 import { Flash, Section, Pill } from '@/components/personal/ui'
 import { chooseScaleAction, makeDefaultScaleAction, setupTermAction, setupCourseAction } from '../setup-actions'
 import { importStudentsAction } from '../actions'
+import TemplateLink from '@/components/personal/TemplateLink'
 
 export const dynamic = 'force-dynamic'
 
@@ -115,7 +116,8 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
       <Section title="4. Add your students" hint="Paste or upload a list with matric number and name. You can also do this later from the Students page.">
         {hasCourse ? (
           <>
-            <form action={importStudentsAction} className="flex flex-col gap-2">
+            <TemplateLink fileName="students_template.csv" headers={['matric_no', 'name', 'programme', 'level', 'email']} />
+          <form action={importStudentsAction} className="flex flex-col gap-2">
               <input type="hidden" name="back" value="/solo-lecturer/setup" />
               <input type="file" name="file" accept=".csv,.txt,text/csv" className="text-sm" />
               <textarea name="text" rows={3} placeholder={'matric,name\nU2026/001,Ada Okafor\nU2026/002,Bayo Adeyemi'} className="input font-mono text-xs" />

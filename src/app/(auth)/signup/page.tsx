@@ -27,9 +27,9 @@ type AccountType = 'individual' | 'organization' | 'representative' | 'solo_lect
 const TILES: { key: string; account_type: AccountType; org_type?: 'school' | 'university'; icon: typeof School; title: string; text: string }[] = [
   { key: 'k12', account_type: 'organization', org_type: 'school', icon: School, title: 'K-12 School', text: 'Nursery, primary and secondary schools.' },
   { key: 'higher', account_type: 'organization', org_type: 'university', icon: Building2, title: 'Higher Institution', text: 'Universities, polytechnics, colleges and institutes.' },
-  { key: 'teacher', account_type: 'individual', icon: User, title: 'Solo Teacher', text: 'An individual teacher managing your own classes.' },
-  { key: 'lecturer', account_type: 'solo_lecturer', icon: BookOpen, title: 'Solo Lecturer', text: 'Manage your courses, organise student scores, calculate grades, monitor class performance and generate professional academic result reports without relying on complicated spreadsheets.' },
-  { key: 'student', account_type: 'student', icon: GraduationCap, title: 'Student', text: 'Organise your courses, record your grades, calculate GPA and CGPA, monitor carryovers, track academic progress and manage your academic journey.' },
+  { key: 'teacher', account_type: 'individual', icon: User, title: 'Solo Teacher', text: 'For an independent teacher. Manage your own classes, enter scores and generate report cards.' },
+  { key: 'lecturer', account_type: 'solo_lecturer', icon: BookOpen, title: 'Solo Lecturer', text: 'Manage your courses, enter student scores, calculate grades and generate result reports.' },
+  { key: 'student', account_type: 'student', icon: GraduationCap, title: 'Student', text: 'Record your grades, calculate GPA and CGPA and track your academic progress.' },
   { key: 'rep', account_type: 'representative', icon: Users, title: 'Representative', text: 'Introduce institutions to Eduxellence and earn commission.' },
 ]
 

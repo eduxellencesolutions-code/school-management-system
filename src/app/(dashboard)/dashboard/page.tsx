@@ -15,6 +15,9 @@ import { getRequiredPlanMap } from '@/lib/plans/getRequiredPlanMap'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 import TrainingCentreDashboard from '@/components/dashboard/TrainingCentreDashboard'
 import UniversityDashboard from '@/components/dashboard/UniversityDashboard'
+import DashboardScoreGrid from '@/components/dashboard/DashboardScoreGrid'
+
+function pickOne<T>(v: T | T[] | null | undefined): T | null { return Array.isArray(v) ? (v[0] ?? null) : (v ?? null) }
 import { getTranslations, getLocale } from 'next-intl/server'
 
 // Real feature_key values used by FeatureCards, kept here so the required-plan
@@ -667,9 +670,9 @@ export default async function DashboardPage() {
               </thead>
               <tbody>
                 {recentScores.map((score) => {
-                  const learner = (score.learner as unknown as { first_name: string; last_name: string; admission_number?: string }[])?.[0] ?? null
-                  const subject = (score.subject as unknown as { name: string }[])?.[0] ?? null
-                  const component = (score.component as unknown as { name: string }[])?.[0] ?? null
+                  const learner = pickOne(score.learner as unknown as { first_name: string; last_name: string; admission_number?: string } | null)
+                  const subject = pickOne(score.subject as unknown as { name: string } | null)
+                  const component = pickOne(score.component as unknown as { name: string } | null)
                   return (
                     <tr key={score.id} className="border-b border-surface-100 hover:bg-surface-50 transition-colors">
                       <td className="px-4 py-2">
@@ -691,7 +694,8 @@ export default async function DashboardPage() {
         </div>
       )}
 
-      {scoreGridData && scoreGridData.learners && scoreGridData.learners.length > 0 && scoreGridData.subjects && scoreGridData.subjects.length > 0 && (
+      {firstClass && <DashboardScoreGrid groupId={firstClass.id} termId={current.termId} title={t('scoreGrid', { name: firstClass.name || t('classFallback') })} enterLabel={t('enterScores')} studentLabel={t('colStudent')} />}
+      {false && scoreGridData && scoreGridData.learners && scoreGridData.learners.length > 0 && scoreGridData.subjects && scoreGridData.subjects.length > 0 && (
         <div className="card">
           <div className="card-header flex items-center justify-between">
             <h2 className="font-semibold text-sm text-ink flex items-center gap-2">

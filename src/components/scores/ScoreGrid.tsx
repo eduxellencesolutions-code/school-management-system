@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils'
 import { Download, CheckCircle2, Loader2 } from 'lucide-react'
 import * as XLSX from 'xlsx'
 import Papa from 'papaparse'
+import { buildWorkbook, buildCsv, contentChecksum, gradingFingerprint, gradeFor, fileBaseName, DEFAULT_BANDS, FORMAT_ID, FORMAT_VERSION, type SubjectFileMeta, type SubjectFileRow } from '@/lib/classTeacher/subjectFile'
 
 interface Learner { id: string; first_name: string; last_name: string; admission_number?: string }
 interface Component { id: string; name: string; max_score: number; sequence: number }
@@ -24,9 +25,12 @@ interface Props {
   canImport?: boolean
   termId: string
   readOnly?: boolean
+  groupName?: string
+  termName?: string | null
+  sessionName?: string | null
 }
 
-export default function ScoreGrid({ groupId, subjectId, learners, components, subject, existingScores, canImport = false, termId, readOnly = false }: Props) {
+export default function ScoreGrid({ groupId, subjectId, learners, components, subject, existingScores, canImport = false, termId, readOnly = false, groupName = '', termName = '', sessionName = '' }: Props) {
   const t = useTranslations('grid')
   const supabase = createClient()
   const [scores, setScores] = useState<ScoreMap>(() => {
@@ -142,6 +146,57 @@ export default function ScoreGrid({ groupId, subjectId, learners, components, su
     toast.success(t('excelDownloaded'))
   }
 
+  async function exportStandard(kind: 'xlsx' | 'csv') {
+    if (!groupName || !termName) { toast.error('Class or term is missing, so the file cannot be built.'); return }
+    const maxTotal = getMaxTotal()
+    const built = learners.map(l => {
+      const comps: Record<string, number | null> = {}
+      let any = false
+      for (const c of sortedComponents) {
+        const v = scores[l.id]?.[c.id]?.value ?? null
+        comps[c.name] = v
+        if (v !== null) any = true
+      }
+      const total = any ? getRowTotal(l.id) : null
+      const pct = total !== null && maxTotal > 0 ? Math.round((total / maxTotal) * 1000) / 10 : null
+      const g = pct !== null ? gradeFor(DEFAULT_BANDS, Math.round(pct)) : { grade: '', remark: '' }
+      return { l, comps, total, pct, g }
+    })
+    const ranked = built.filter(b => b.total !== null).map(b => b.total as number).sort((a, b) => b - a)
+    const rows: SubjectFileRow[] = built.map(b => ({
+      admission_no: b.l.admission_number ?? '',
+      name: `${b.l.last_name} ${b.l.first_name}`,
+      components: b.comps,
+      total: b.total,
+      percentage: b.pct,
+      grade: b.g.grade,
+      position: b.total !== null ? ranked.indexOf(b.total) + 1 : null,
+      remark: b.g.remark,
+      status: 'present',
+    }))
+    const baseMeta = {
+      class: groupName, session: sessionName ?? '', term: termName,
+      subject_name: subject.name, subject_code: subject.code ?? undefined,
+      components: sortedComponents.map(c => ({ name: c.name, max: c.max_score })),
+    }
+    const checksum = await contentChecksum(baseMeta, rows)
+    const meta: SubjectFileMeta = {
+      format: FORMAT_ID, version: FORMAT_VERSION, ...baseMeta,
+      grading_fingerprint: gradingFingerprint(DEFAULT_BANDS), exported_at: new Date().toISOString(), checksum,
+    }
+    const base = fileBaseName(meta)
+    if (kind === 'xlsx') {
+      XLSX.writeFile(buildWorkbook(meta, rows), `${base}.xlsx`)
+    } else {
+      const blob = new Blob(['\uFEFF' + buildCsv(meta, rows)], { type: 'text/csv;charset=utf-8' })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url; a.download = `${base}.csv`; a.click()
+      URL.revokeObjectURL(url)
+    }
+    toast.success(t('excelDownloaded'))
+  }
+
   async function handleImportFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
     if (!file) return
@@ -151,7 +206,7 @@ export default function ScoreGrid({ groupId, subjectId, learners, components, su
     try {
       const rows: any[] = await new Promise((resolve, reject) => {
         if (file.name.endsWith('.csv')) {
-          Papa.parse(file, { header: true, skipEmptyLines: true, complete: r => resolve(r.data), error: reject })
+          file.text().then(txt => { const clean = txt.replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => !l.startsWith('#')).join('\n'); Papa.parse(clean, { header: true, skipEmptyLines: true, complete: r => resolve(r.data as any[]), error: reject }) }).catch(reject)
         } else {
           const reader = new FileReader()
           reader.onload = ev => {
@@ -243,8 +298,8 @@ export default function ScoreGrid({ groupId, subjectId, learners, components, su
               />
             </label>
           )}
-          <button onClick={exportToExcel} className="btn-secondary btn-sm btn">
-            <Download size={13} /> {t('exportExcel')}
+          <button onClick={() => exportStandard('xlsx')} className="btn-secondary btn-sm btn">
+            <Download size={13} /> {t('exportExcel')}</button><button onClick={() => exportStandard('csv')} className="btn-secondary btn-sm btn"><Download size={13} /> CSV
           </button>
         </div>
       </div>

@@ -1,4 +1,5 @@
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
+import { getTranslations } from 'next-intl/server'
 
 export type FlowStep = {
   key: string
@@ -142,6 +143,7 @@ async function soloTeacher(supabase: any, userId: string, currentTermId: string 
     termState(supabase, currentTermId),
   ])
   const st = dashRes.data?.steps ?? {}
+  const { data: me } = await supabase.from('users').select('signature_url').eq('id', userId).maybeSingle()
   const cal = calendarHelp(ts.has, ts.hasEnd)
   const defs: Def[] = [
     { key: 'academic_term', title: 'Set your current term', why: 'Scores and reports belong to a term.', route: '/settings/academic', routes: ['/settings/academic'], done: ts.has && ts.hasEnd, detail: cal.detail },
@@ -149,6 +151,7 @@ async function soloTeacher(supabase: any, userId: string, currentTermId: string 
     { key: 'subjects', title: 'Add your subjects', why: 'Scores are entered subject by subject.', route: '/settings/subjects/new', routes: ['/settings/subjects'], collection: true, done: st.subjects === true, detail: 'Add at least one subject.' },
     { key: 'students', title: 'Add your students', why: 'Add or import the students you teach.', route: '/students/new', routes: ['/students'], collection: true, done: st.students === true, detail: 'Add at least one student.' },
     { key: 'results_entered', title: 'Enter your first scores', why: 'Scores are what reports are built from.', route: '/scores', routes: ['/scores'], collection: true, done: st.results_entered === true, detail: 'Enter scores for at least one student.' },
+    { key: 'signature', title: 'Add your signature', why: 'Your signature appears on your report cards as the teacher signature.', route: '/settings/account', routes: ['/settings/account', '/settings/profile'], required: false, done: !!me?.signature_url, detail: 'Upload your signature image.' },
     { key: 'reports_generated', title: 'Generate your first report', why: 'See how your reports look before the term ends.', route: '/reports/generate', routes: ['/reports'], required: false, done: st.reports_generated === true },
   ]
   return build('solo_teacher', 'Teaching account setup', '/dashboard', defs, skips)
@@ -239,7 +242,7 @@ async function student(supabase: any, userId: string): Promise<FlowState> {
   return build('student', 'Student setup', '/my-academics', defs, skips)
 }
 
-export async function resolveSetupFlow(supabase: any): Promise<FlowState> {
+async function resolveSetupFlowEnglish(supabase: any): Promise<FlowState> {
   try {
     const { user } = await getAuthenticatedUser(supabase)
     if (!user) return NONE
@@ -258,4 +261,28 @@ export async function resolveSetupFlow(supabase: any): Promise<FlowState> {
   } catch {
     return NONE
   }
+}
+
+async function localise(state: FlowState): Promise<FlowState> {
+  if (!state.flow || state.steps.length === 0) return state
+  try {
+    const t: any = await getTranslations('setupFlow')
+    const pick = (k: string, fb: string | null): string | null => (fb !== null && t.has(k) ? String(t(k)) : fb)
+    const steps = state.steps.map((s) => ({
+      ...s,
+      title: pick(`${state.flow}.${s.key}.title`, s.title) as string,
+      why: pick(`${state.flow}.${s.key}.why`, s.why) as string,
+      detail: pick(`${state.flow}.${s.key}.detail`, s.detail),
+    }))
+    return {
+      ...state,
+      label: pick(`${state.flow}.label`, state.label) as string,
+      steps,
+      next: state.next ? (steps.find((s) => s.key === state.next!.key) ?? state.next) : null,
+    }
+  } catch { return state }
+}
+
+export async function resolveSetupFlow(supabase: any): Promise<FlowState> {
+  return localise(await resolveSetupFlowEnglish(supabase))
 }

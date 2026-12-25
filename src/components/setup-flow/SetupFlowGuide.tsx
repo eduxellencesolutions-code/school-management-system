@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
+import { useTranslations } from 'next-intl'
 
 type Step = { key: string; title: string; why: string; route: string; routes: string[]; required: boolean; skippable: boolean; done: boolean; skipped: boolean; detail: string | null; group: 'essential' | 'optional' | 'feature'; skippedLabel: string | null; collection: boolean }
 type State = { applicable: boolean; flow: string | null; label: string; steps: Step[]; next: Step | null; position: number; total: number; doneCount: number; percent: number; essentialsDone: boolean; complete: boolean; home: string }
@@ -18,12 +19,12 @@ function inScope(path: string, routes: string[]): boolean {
   return routes.some((r) => path === r || path.startsWith(r + '/'))
 }
 
-function statusLabel(s: Step): string {
-  if (s.done) return 'Completed'
-  if (s.skipped) return s.skippedLabel ?? 'Skipped for now'
-  if (s.group === 'essential') return 'Required'
-  if (s.group === 'feature') return 'Optional - needed only if you use this feature'
-  return 'Optional'
+function statusLabel(s: Step, ui: (k: string, fb: string) => string): string {
+  if (s.done) return ui('statusDone', 'Completed')
+  if (s.skipped) return s.skippedLabel ?? ui('statusSkipped', 'Skipped for now')
+  if (s.group === 'essential') return ui('statusRequired', 'Required')
+  if (s.group === 'feature') return ui('statusFeature', 'Optional - needed only if you use this feature')
+  return ui('statusOptional', 'Optional')
 }
 
 function isSaveRequest(input: RequestInfo | URL, init?: RequestInit): boolean {
@@ -59,6 +60,14 @@ if (typeof window !== 'undefined' && !window.__setupFlowPatched) {
 
 export default function SetupFlowGuide() {
   const router = useRouter()
+  let tt: any = null
+  try { tt = useTranslations() } catch { tt = null }
+  const ui = (k: string, fb: string, v?: Record<string, string | number>): string => {
+    try { if (tt && tt.has && tt.has('setupFlow.ui.' + k)) return String(tt('setupFlow.ui.' + k, v)) } catch {}
+    return v ? fb.replace(/\{(\w+)\}/g, (_m: string, n: string) => String(v[n] ?? '')) : fb
+  }
+  const uiRef = useRef(ui)
+  uiRef.current = ui
   const pathname = usePathname() ?? ''
   const [state, setState] = useState<State | null>(null)
   const [notice, setNotice] = useState<Notice | null>(null)
@@ -99,20 +108,20 @@ export default function SetupFlowGuide() {
     if (now && (now.done || now.skipped)) {
       if (now.collection && now.done && reason !== 'manual' && after.next) {
         if (moveTimer.current) clearTimeout(moveTimer.current)
-        setNotice({ tone: 'ok', text: 'Saved. You can add more here, or move on.', choices: [{ label: 'Add another', route: now.route }, { label: 'Continue to: ' + after.next.title, route: after.next.route }] })
-      } else if (after.next && after.next.required) advance(after.next, 'Saved. Next: ' + after.next.title)
-      else if (after.next) setNotice({ tone: 'ok', text: 'Saved. Your required setup is complete. Optional next: ' + after.next.title })
-      else setNotice({ tone: 'ok', text: 'Saved. Your setup is complete.' })
+        setNotice({ tone: 'ok', text: uiRef.current('savedMore', 'Saved. You can add more here, or move on.'), choices: [{ label: uiRef.current('addAnother', 'Add another'), route: now.route }, { label: uiRef.current('continueTo', 'Continue to: {title}', { title: after.next.title }), route: after.next.route }] })
+      } else if (after.next && after.next.required) advance(after.next, uiRef.current('savedNext', 'Saved. Next: {title}', { title: after.next.title }))
+      else if (after.next) setNotice({ tone: 'ok', text: uiRef.current('savedOptional', 'Saved. Your required setup is complete. Optional next: {title}', { title: after.next.title }) })
+      else setNotice({ tone: 'ok', text: uiRef.current('savedComplete', 'Saved. Your setup is complete.') })
       return
     }
     if (after.next && after.next.key === prev.key && after.next.route !== prev.route && !inScope(pathRef.current, [after.next.route])) {
-      advance(after.next, 'Saved. Next part of this step: ' + (after.next.detail ?? after.next.title))
+      advance(after.next, uiRef.current('savedNextPart', 'Saved. Next part of this step: {detail}', { detail: after.next.detail ?? after.next.title }))
       return
     }
-    if ((reason === 'save' || reason === 'manual') && now && !now.done) {
+    if (reason === 'manual' && now && !now.done) {
       const idx = after.steps.findIndex((s) => s.key === now.key)
       const alt = now.skippable ? after.steps.find((s, i) => i > idx && !s.done && !s.skipped && s.required) : undefined
-      setNotice({ tone: 'info', text: 'Not finished yet: ' + (now.detail ?? 'this step still needs more.'), go: alt ? { label: 'Continue to: ' + alt.title, route: alt.route } : undefined })
+      setNotice({ tone: 'info', text: uiRef.current('notFinished', 'Not finished yet: {detail}', { detail: now.detail ?? uiRef.current('stepNeedsMore', 'this step still needs more.') }), go: alt ? { label: uiRef.current('continueTo', 'Continue to: {title}', { title: alt.title }), route: alt.route } : undefined })
       if (moveTimer.current) clearTimeout(moveTimer.current)
       moveTimer.current = setTimeout(() => setNotice(null), alt ? 20000 : 8000)
     }
@@ -162,7 +171,7 @@ export default function SetupFlowGuide() {
     try {
       const res = await fetch('/api/setup-flow', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, stepKey }) })
       const json = await res.json()
-      if (!res.ok) { setNotice({ tone: 'info', text: json?.error ?? 'Could not save that.' }); return }
+      if (!res.ok) { setNotice({ tone: 'info', text: json?.error ?? uiRef.current('couldNotSave', 'Could not save that.') }); return }
       stateRef.current = json
       setState(json)
       if (action === 'skip' && json.next && json.next.required) go(json.next.route)
@@ -183,46 +192,46 @@ export default function SetupFlowGuide() {
   if (minimised) {
     return (
       <div className="mb-4 flex items-center justify-between gap-3 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs text-blue-900 print:hidden">
-        <span>{state.label}: {state.percent}% complete. {optionalPhase ? 'Optional' : 'Next'}: {next.title}</span>
-        <button type="button" onClick={() => toggleMin(false)} className="font-medium underline">Show guide</button>
+        <span>{ui('minimisedLine', '{label}: {percent}% complete. {kind}: {title}', { label: state.label, percent: state.percent, kind: optionalPhase ? ui('optional', 'Optional') : ui('next', 'Next'), title: next.title })}</span>
+        <button type="button" onClick={() => toggleMin(false)} className="font-medium underline">{ui('showGuide', 'Show guide')}</button>
       </div>
     )
   }
 
   return (
-    <div className="mb-4 rounded-lg border border-blue-200 bg-blue-50 p-4 print:hidden" role="region" aria-label="Setup guide">
+    <div className="mb-4 rounded-lg border border-blue-200 bg-blue-50 p-4 print:hidden" role="region" aria-label={ui('guideLabel', 'Setup guide')}>
       {notice && (
         <div className={'mb-3 flex items-center justify-between gap-3 rounded border px-3 py-2 text-sm ' + (notice.tone === 'ok' ? 'border-green-200 bg-green-50 text-green-900' : 'border-amber-200 bg-amber-50 text-amber-900')}>
           <span>{notice.text}</span>
           {notice.choices && notice.choices.map((c) => (<button key={c.label} type="button" onClick={() => { setNotice(null); go(c.route) }} className="whitespace-nowrap text-xs font-medium underline">{c.label}</button>))}
           {notice.go && <Link href={notice.go.route} className="whitespace-nowrap text-xs font-medium underline">{notice.go.label}</Link>}
           {notice.cancellable && (
-            <button type="button" className="text-xs font-medium underline" onClick={() => { if (moveTimer.current) clearTimeout(moveTimer.current); setNotice(null) }}>Stay here</button>
+            <button type="button" className="text-xs font-medium underline" onClick={() => { if (moveTimer.current) clearTimeout(moveTimer.current); setNotice(null) }}>{ui('stayHere', 'Stay here')}</button>
           )}
         </div>
       )}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-medium text-blue-700">{state.label} - {state.percent}% complete</p>
+          <p className="text-xs font-medium text-blue-700">{ui('headline', '{label} - {percent}% complete', { label: state.label, percent: state.percent })}</p>
           <p className="mt-0.5 text-sm font-semibold text-blue-900">
-            {optionalPhase ? 'Optional: ' : 'Step ' + state.position + ' of ' + state.total + ': '}{next.title}
+            {optionalPhase ? ui('optionalPrefix', 'Optional:') + ' ' : ui('stepOf', 'Step {n} of {total}:', { n: state.position, total: state.total }) + ' '}{next.title}
           </p>
           <p className="mt-0.5 text-xs text-blue-800">
-            {here ? 'Finish this step and save. We will take you to the next one automatically.' : next.why}
+            {here ? ui('finishHere', 'Finish this step and save. We will take you to the next one automatically.') : next.why}
           </p>
-          {here && next.detail && <p className="mt-0.5 text-xs text-blue-700">Still needed: {next.detail}</p>}
+          {here && next.detail && <p className="mt-0.5 text-xs text-blue-700">{ui('stillNeeded', 'Still needed:')} {next.detail}</p>}
           <div className="mt-2 h-1.5 w-full max-w-md rounded bg-blue-100"><div className="h-1.5 rounded bg-blue-600" style={{ width: state.percent + '%' }} /></div>
           <details className="mt-3 text-xs text-blue-900">
-            <summary className="cursor-pointer font-medium">See all steps</summary>
+            <summary className="cursor-pointer font-medium">{ui('seeAll', 'See all steps')}</summary>
             {(['essential', 'optional', 'feature'] as const).map((g) => {
               const items = state.steps.filter((s) => s.group === g)
               if (items.length === 0) return null
               return (
                 <div key={g} className="mt-2">
-                  <p className="font-semibold">{g === 'essential' ? 'Essential setup' : g === 'optional' ? 'Optional setup' : 'Needed only when you use the feature'}</p>
+                  <p className="font-semibold">{g === 'essential' ? ui('groupEssential', 'Essential setup') : g === 'optional' ? ui('groupOptional', 'Optional setup') : ui('groupFeature', 'Needed only when you use the feature')}</p>
                   <ul className="mt-1 space-y-0.5">
                     {items.map((s) => (
-                      <li key={s.key} className="flex justify-between gap-3"><Link href={s.route} className="underline">{s.title}</Link><span className="whitespace-nowrap">{statusLabel(s)}</span></li>
+                      <li key={s.key} className="flex justify-between gap-3"><Link href={s.route} className="underline">{s.title}</Link><span className="whitespace-nowrap">{statusLabel(s, ui)}</span></li>
                     ))}
                   </ul>
                 </div>
@@ -232,18 +241,18 @@ export default function SetupFlowGuide() {
         </div>
         <div className="flex flex-shrink-0 flex-wrap items-center gap-2">
           {here && (
-            <button type="button" onClick={() => void check('manual')} className="rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700">I have saved - continue</button>
+            <button type="button" onClick={() => void check('manual')} className="rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700">{ui('saveContinue', 'I have saved - continue')}</button>
           )}
           {!here && (
-            <Link href={next.route} className="rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700">{optionalPhase ? 'Open' : 'Continue setup'}</Link>
+            <Link href={next.route} className="rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700">{optionalPhase ? ui('open', 'Open') : ui('continueSetup', 'Continue setup')}</Link>
           )}
           {next.skippable && (
-            <button type="button" disabled={busy} onClick={() => void act('skip', next.key)} className="rounded-md border border-blue-300 px-3 py-1.5 text-sm text-blue-800 hover:bg-blue-100 disabled:opacity-60">Do this later</button>
+            <button type="button" disabled={busy} onClick={() => void act('skip', next.key)} className="rounded-md border border-blue-300 px-3 py-1.5 text-sm text-blue-800 hover:bg-blue-100 disabled:opacity-60">{ui('doLater', 'Do this later')}</button>
           )}
           {optionalPhase && (
-            <button type="button" disabled={busy} onClick={() => void act('dismiss')} className="rounded-md border border-blue-300 px-3 py-1.5 text-sm text-blue-800 hover:bg-blue-100 disabled:opacity-60">Hide guide</button>
+            <button type="button" disabled={busy} onClick={() => void act('dismiss')} className="rounded-md border border-blue-300 px-3 py-1.5 text-sm text-blue-800 hover:bg-blue-100 disabled:opacity-60">{ui('hide', 'Hide guide')}</button>
           )}
-          <button type="button" onClick={() => toggleMin(true)} className="text-xs text-blue-600 underline">Minimise</button>
+          <button type="button" onClick={() => toggleMin(true)} className="text-xs text-blue-600 underline">{ui('minimise', 'Minimise')}</button>
         </div>
       </div>
     </div>

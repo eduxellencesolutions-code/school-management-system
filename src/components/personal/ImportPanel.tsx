@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import SheetFill from '@/components/personal/SheetFill'
+import TemplateLink from '@/components/personal/TemplateLink'
 import { importCatalogueAction, importCoursesAction } from '@/app/my-academics/catalogue-actions'
 import type { ImportResult } from '@/lib/personal/importTypes'
 
@@ -22,6 +23,7 @@ export default function ImportPanel({ kind, termId, placeholder }: { kind: 'cata
 
   return (
     <form className="flex flex-col gap-2" onSubmit={e => e.preventDefault()}>
+      <TemplateLink fileName={`${kind}_template.csv`} headers={placeholder.split(/\r?\n/)[0].split(',').map(h => h.trim()).filter(Boolean)} />
       <SheetFill />
       <textarea name="text" rows={5} value={text} onChange={e => { setText(e.target.value); setRes(null) }} placeholder={placeholder} className="input font-mono text-xs" />
       <div className="flex gap-2">

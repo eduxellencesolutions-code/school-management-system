@@ -1,3 +1,4 @@
+import ComponentsForm from '@/components/personal/ComponentsForm'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowLeft } from 'lucide-react'
@@ -50,24 +51,8 @@ export default async function CoursePage({ params, searchParams }: { params: Pro
         </form>
       </Section>
 
-      <Section title="Assessment components" hint="For example Continuous assessment (max 30, weight 30) and Exam (max 70, weight 70). Weights must add up to 100 before you can finalise. Leave a row blank to ignore it; removing a component deletes its scores.">
-        <form action={saveComponentsAction} className="flex flex-col gap-2">
-          <input type="hidden" name="back" value={B} /><input type="hidden" name="course_id" value={id} />
-          <div className="grid grid-cols-12 gap-2 text-xs text-ink-faint"><span className="col-span-6">Name</span><span className="col-span-3">Maximum score</span><span className="col-span-3">Weight (out of 100)</span></div>
-          {Array.from({ length: rowsCount }).map((_, i) => {
-            const cp = comps[i]
-            return (
-              <div key={i} className="grid grid-cols-12 gap-2">
-                <input type="hidden" name={`c_id_${i}`} value={cp?.id ?? ''} />
-                <input name={`c_name_${i}`} defaultValue={cp?.name ?? ''} disabled={locked} className="input input-sm col-span-6" />
-                <input name={`c_max_${i}`} type="number" step="0.01" defaultValue={cp?.max_score ?? ''} disabled={locked} className="input input-sm col-span-3" />
-                <input name={`c_weight_${i}`} type="number" step="0.01" defaultValue={cp?.weight ?? ''} disabled={locked} className="input input-sm col-span-3" />
-              </div>
-            )
-          })}
-          <p className={`text-xs ${weightOk ? 'text-green-700' : 'text-amber-700'}`}>Weights add up to {fmtNum(g.weight_total)}{weightOk ? '.' : '. They must add up to 100.'}</p>
-          {!locked && <div><button type="submit" className="btn-primary btn-sm btn">Save components</button></div>}
-        </form>
+      <Section title="Assessment components" hint="Split the 100 marks between the parts of your assessment, for example Continuous assessment 30 and Exam 70. A student's total is the sum of their marks in each part. The parts must add up to 100 before you can finalise.">
+        <ComponentsForm action={saveComponentsAction} back={B} courseId={id} locked={locked} initial={comps as any[]} />
       </Section>
 
       <Section title={`Students in this course (${(g.students as any[]).length})`}>

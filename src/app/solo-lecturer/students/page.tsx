@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { requirePersonal, pickParam } from '@/lib/personal/ctx'
 import { Flash, Section, Pill } from '@/components/personal/ui'
 import SheetFill from '@/components/personal/SheetFill'
+import TemplateLink from '@/components/personal/TemplateLink'
 import { addStudentAction, importStudentsAction, setStudentStatusAction } from '../actions'
 import { graduateStudentsAction, reactivateGraduateAction } from './graduation-actions'
 
@@ -39,6 +40,7 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
         </form>
       </Section>
       <Section title="Import from a spreadsheet" hint="Choose an Excel (.xlsx) or CSV file, or paste rows. The rows appear in the box below so you can check them first. First line must name the columns: matric number, name (or surname and first name), programme, level, email.">
+        <TemplateLink fileName="students_template.csv" headers={['matric_no', 'name', 'programme', 'level', 'email']} />
         <form action={importStudentsAction} className="flex flex-col gap-2">
           <input type="hidden" name="back" value={B} />
           <SheetFill />

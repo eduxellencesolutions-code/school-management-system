@@ -4,6 +4,7 @@ import { ArrowLeft } from 'lucide-react'
 import { requirePersonal, pickParam } from '@/lib/personal/ctx'
 import { Flash, Section, Pill, fmtNum } from '@/components/personal/ui'
 import SheetFill from '@/components/personal/SheetFill'
+import TemplateLink from '@/components/personal/TemplateLink'
 import { importScoresAction, finaliseCourseAction, reopenCourseAction } from '../../../actions'
 import ScoreGrid from '@/components/personal/ScoreGrid'
 
@@ -70,6 +71,7 @@ export default async function ScoresPage({ params, searchParams }: { params: Pro
           <Section title="Import scores from a spreadsheet" hint="An Excel (.xlsx) or CSV file with a matric number column and one column per component, named exactly as the components. Existing scores for the same cells are replaced.">
             <form action={importScoresAction} className="flex flex-col gap-2">
               <input type="hidden" name="back" value={B} /><input type="hidden" name="course_id" value={id} />
+              <TemplateLink fileName={`${course.code}_scores_template.csv`} headers={['matric', 'name', ...comps.map(x => x.name)]} rows={students.map(s => [String(s.matric_no ?? ''), String(s.name ?? '')])} />
               <SheetFill />
               <textarea name="text" rows={3} placeholder={`matric,${comps.map(x => x.name).join(',')}`} className="input font-mono text-xs" />
               <div><button type="submit" className="btn-secondary btn-sm btn">Import scores</button></div>

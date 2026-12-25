@@ -7,6 +7,8 @@ import { createClient } from '@/lib/supabase/client'
 import { STAGE_LABEL, cellText, courseColumns, downloadLevelPdf, downloadLevelXlsx, type LevelSheet } from '@/lib/level/levelSheetFiles'
 import {
   FIELD_LABELS, autoMap, buildRows, courseInfoFrom, downloadErrorReport, downloadTemplate, extractCatalogue, parsePasted, readWorkbook,
+  downloadRegisteredTemplate, mergeCourseSheets, withExtras, type RegistryCourse,
+  downloadRegistrationTemplate, parseRegistrations, type RegRow,
   type Component, type CourseInfo, type ImportRow, type ParsedTable,
 } from '@/lib/level/levelImport'
 
@@ -45,6 +47,10 @@ export default function LevelCoordinationPage() {
   const [confirmPartial, setConfirmPartial] = useState(false)
   const [sheet, setSheet] = useState<LevelSheet | null>(null)
   const [open, setOpen] = useState<string | null>(null)
+  const [regText, setRegText] = useState('')
+  const [regMsg, setRegMsg] = useState('')
+  const [regPending, setRegPending] = useState<RegRow[]>([])
+  const [regFile, setRegFile] = useState('')
 
   const loadCtx = useCallback(async (tid?: string) => {
     const { data, error: e } = await supabase.rpc('personal_level_context', { p_term_id: (tid ?? termId) || null })
@@ -64,13 +70,14 @@ export default function LevelCoordinationPage() {
     if (e) toast.error(e.message); else void loadCtx()
   }
 
-  function setTable(list: ParsedTable[]) {
+  function setTable(input: ParsedTable[]) {
+    const list = mergeCourseSheets(input)
     setTables(list); setReport(null)
     const cat = list.findIndex(t => /catalogue|catalog/i.test(t.sheet))
     let res = list.findIndex(t => /result|score/i.test(t.sheet))
     if (res < 0) res = list.findIndex((t, i) => i !== cat && t.headers.length > 0 && t.rows.length > 0 && !/instruction|information/i.test(t.sheet))
     setCatIdx(cat); setResIdx(res)
-    setMapping(res >= 0 ? autoMap(list[res].headers, components) : {})
+    setMapping(res >= 0 ? autoMap(list[res].headers, withExtras(components, list[res])) : {})
   }
   async function onFile(e: React.ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0]
@@ -81,7 +88,56 @@ export default function LevelCoordinationPage() {
     if (!pasteText.trim()) return
     setFileName('Pasted data'); setSource('paste'); setTable([parsePasted(pasteText)])
   }
-  function changeResSheet(i: number) { setResIdx(i); setMapping(i >= 0 ? autoMap(tables[i].headers, components) : {}); setReport(null) }
+  function changeResSheet(i: number) { setResIdx(i); setMapping(i >= 0 ? autoMap(tables[i].headers, withExtras(components, tables[i])) : {}); setReport(null) }
+
+  async function registerCore() {
+    if (!termId || !level.trim()) { toast.error('Choose the semester and the level first.'); return }
+    setBusy(true)
+    const { data, error: e } = await supabase.rpc('personal_level_register_core', { p_term_id: termId, p_level: level, p_programme: programme || null })
+    setBusy(false)
+    if (e) { toast.error(e.message); return }
+    setRegMsg(data.registered + ' registration(s) added across ' + data.courses + ' core course(s) for ' + data.students + ' student(s). ' + data.already + ' were already registered.')
+    void loadCtx()
+  }
+  async function registerRows(rows: { matric: string; course_code: string; reg_type: string }[]) {
+    if (!termId) { toast.error('Choose the semester first.'); return false }
+    if (rows.length === 0) { toast.error('Nothing to register.'); return false }
+    setBusy(true)
+    const { data, error: e } = await supabase.rpc('personal_level_register_list', { p_term_id: termId, p_rows: rows })
+    setBusy(false)
+    if (e) { toast.error(e.message); return false }
+    const errs = (data.errors ?? []) as Row[]
+    setRegMsg(data.registered + ' registered, ' + data.already + ' already registered' + (errs.length ? ', ' + errs.length + ' not registered: ' + errs.slice(0, 3).map(x => (x.matric ?? '') + ' ' + (x.course ?? '') + ' - ' + x.message).join('; ') : '.'))
+    void loadCtx()
+    return true
+  }
+  async function downloadRegTemplate() {
+    if (!termId) { toast.error('Choose the semester first.'); return }
+    const { data: sts, error: e1 } = await supabase.from('personal_students').select('matric_no, full_name, level, status').eq('status', 'active').order('matric_no').limit(3000)
+    if (e1) { toast.error(e1.message); return }
+    const courses = ((ctx?.courses ?? []) as Row[]).map(c => ({ code: String(c.code), title: String(c.title ?? ''), type: String(c.course_type ?? ''), level: String(c.level ?? '') }))
+    if (courses.length === 0) { toast.error('Create the courses for this semester first.'); return }
+    await downloadRegistrationTemplate({ session: term?.session ?? '', semester: term?.name ?? '', level }, courses,
+      ((sts ?? []) as Row[]).map(s => ({ matric: String(s.matric_no), name: String(s.full_name), level: String(s.level ?? '') })))
+  }
+  async function onRegFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const f = e.target.files?.[0]
+    if (!f) return
+    try {
+      const parsed = parseRegistrations(await readWorkbook(f))
+      setRegFile(f.name); setRegPending(parsed.rows)
+      if (parsed.error) toast.error(parsed.error)
+      else toast.success(parsed.rows.length + ' registration row(s) read. Press Register to save them.')
+    } catch { toast.error('That file could not be read. Save it as .xlsx or .csv and try again.') }
+  }
+  async function registerList() {
+    const rows = regText.split(/\r?\n/).map(l => l.split(/[,\t;]/).map(x => x.trim())).filter(p => p[0] && p[1]).map(p => ({ matric: p[0], course_code: p[1], reg_type: p[2] ?? '' }))
+    if (await registerRows(rows)) setRegText('')
+  }
+  async function registerUnregistered(type: string) {
+    const rows = ((report?.agg.unreg ?? []) as Row[]).map(u => ({ matric: String(u.matric), course_code: String(u.course), reg_type: type }))
+    if (await registerRows(rows)) await check()
+  }
 
   async function saveQuick() {
     if (!termId) { toast.error('Choose the semester first.'); return }
@@ -99,13 +155,14 @@ export default function LevelCoordinationPage() {
   }
 
   async function sendChunks(rows: ImportRow[], commit: boolean, partial: boolean) {
-    const agg: Row = { accepted: 0, rejected: 0, duplicates: 0, new_scores: 0, updated_scores: 0, unchanged_scores: 0, incomplete_records: 0, new_enrolments: 0, warnings: 0, issues: [], unknown: [] }
+    const agg: Row = { unreg: [], accepted: 0, rejected: 0, duplicates: 0, new_scores: 0, updated_scores: 0, unchanged_scores: 0, incomplete_records: 0, new_enrolments: 0, warnings: 0, issues: [], unknown: [] }
     for (let i = 0; i < rows.length; i += CHUNK) {
       const slice = rows.slice(i, i + CHUNK).map(r => ({ matric: r.matric, name: r.name, course_code: r.course_code, scores: r.scores, row: r.row }))
       const { data, error: e } = await supabase.rpc('personal_level_scores_apply', { p_term_id: termId, p_level: level || null, p_rows: slice, p_commit: commit, p_allow_partial: partial })
       if (e) throw new Error(e.message)
       for (const k of ['accepted', 'rejected', 'duplicates', 'new_scores', 'updated_scores', 'unchanged_scores', 'incomplete_records', 'new_enrolments', 'warnings']) agg[k] += Number(data[k] ?? 0)
       agg.issues.push(...(data.issues ?? []))
+      for (const u of data.unregistered ?? []) agg.unreg.push(u)
       for (const u of data.unknown_students ?? []) if (!agg.unknown.some((x: Row) => String(x.matric).toLowerCase() === String(u.matric).toLowerCase())) agg.unknown.push(u)
       setProgress(`${Math.min(i + CHUNK, rows.length)} of ${rows.length} records`)
     }
@@ -119,7 +176,7 @@ export default function LevelCoordinationPage() {
     if (!mapping.matric || !mapping.course_code) { toast.error('Map the matriculation number and the course code columns.'); return }
     setBusy(true); setReport(null); setProgress('Checking...')
     try {
-      const built = buildRows(tbl, mapping, components)
+      const built = buildRows(tbl, mapping, withExtras(components, tbl))
       const info = courseInfoFrom(built.rows, catIdx >= 0 ? extractCatalogue(tables[catIdx]) : [])
       let statuses: Row[] = []
       if (info.size > 0) {
@@ -133,7 +190,7 @@ export default function LevelCoordinationPage() {
       }
       const blocked = new Set(statuses.filter(s => s.status === 'created' || s.status === 'error').map(s => s.code))
       const sendable = built.rows.filter(r => !blocked.has(r.course_code))
-      const agg = sendable.length ? await sendChunks(sendable, false, false) : { accepted: 0, rejected: 0, duplicates: 0, new_scores: 0, updated_scores: 0, unchanged_scores: 0, incomplete_records: 0, new_enrolments: 0, warnings: 0, issues: [], unknown: [] }
+      const agg = sendable.length ? await sendChunks(sendable, false, false) : { unreg: [], accepted: 0, rejected: 0, duplicates: 0, new_scores: 0, updated_scores: 0, unchanged_scores: 0, incomplete_records: 0, new_enrolments: 0, warnings: 0, issues: [], unknown: [] }
       const clientIssues = built.problems.map(p => ({ row: p.row, matric: '', course: '', severity: p.message.startsWith('Duplicate') ? 'info' : 'error', message: p.message }))
       const courseIssues = statuses.filter(s => s.status === 'error').map(s => ({ row: '', matric: '', course: s.code, severity: 'error', message: s.message }))
       setReport({ built, info, statuses, agg, sendable, waiting: built.rows.length - sendable.length, issues: [...clientIssues, ...courseIssues, ...agg.issues],
@@ -185,21 +242,13 @@ export default function LevelCoordinationPage() {
   }
 
   async function downloadPrefilled() {
+    if (!termId || !level.trim()) { toast.error('Choose the semester and the level first.'); return }
+    const { data, error: e } = await supabase.rpc('personal_level_registry', { p_term_id: termId, p_level: level, p_programme: programme || null })
+    if (e) { toast.error(e.message); return }
+    const list = ((data?.courses ?? []) as RegistryCourse[]).filter(c => c.students.length > 0)
+    if (list.length === 0) { toast.error('No students are registered on any course yet. Register students first (step 3).'); return }
     const info = { session: term?.session ?? '', semester: term?.name ?? '', department: ctx?.profile?.department ?? '', programme: programme || (ctx?.profile?.programme ?? ''), level, coordinator: '' }
-    let students: { matric: string; name: string }[] = []
-    if (level.trim()) {
-      const { data, error: e } = await supabase.rpc('personal_level_roster', { p_level: level, p_programme: programme || null })
-      if (e) { toast.error(e.message); return }
-      students = ((data ?? []) as Row[]).map(s => ({ matric: String(s.matric_no), name: String(s.full_name) }))
-    }
-    const lv = level.trim().toLowerCase()
-    const fromCtx: CourseInfo[] = ((ctx?.courses ?? []) as Row[]).filter(c => !lv || !c.level || String(c.level).toLowerCase() === lv)
-      .map(c => ({ code: String(c.code), title: String(c.title ?? ''), credit_unit: String(c.credit_unit ?? ''), course_type: String(c.course_type ?? '') }))
-    const fromQuick: CourseInfo[] = quick.filter(c => String(c.code).trim()).map(c => ({ code: String(c.code).trim().toUpperCase(), title: String(c.title ?? ''), credit_unit: String(c.credit_unit ?? ''), course_type: String(c.course_type ?? '') }))
-    const merged = new Map<string, CourseInfo>()
-    for (const c of [...fromQuick, ...fromCtx]) merged.set(c.code, c)
-    await downloadTemplate(info, components, { courses: Array.from(merged.values()), students })
-    if (students.length === 0 && level.trim()) toast('No active students are recorded at this level, so the Results sheet has no student rows.')
+    await downloadRegisteredTemplate(info, list)
   }
 
   async function loadSheet() {
@@ -298,9 +347,25 @@ export default function LevelCoordinationPage() {
       </section>
 
       <section className="card p-4 flex flex-col gap-3">
-        <h2 className="font-semibold text-ink">3. Import courses, students and scores</h2>
+        <h2 className="font-semibold text-ink">3. Register students on courses</h2>
+        <p className="text-xs text-ink-muted">Scores can only be entered for registered students. Core courses are registered for every active student at this level, and a student who took the same course code before is registered as a carryover. Electives and resits are registered for the students who take them.</p>
+        <div><button className={btn} disabled={busy} onClick={registerCore}>Register all core courses for this level</button></div>
+        <label className="flex flex-col gap-1 text-xs text-ink-muted">Electives, carryovers and resits: one per line as matric number, course code, type (elective, carryover or resit)
+          <textarea className="input font-mono text-xs" rows={4} value={regText} onChange={e => setRegText(e.target.value)} placeholder="CTY/001, MTH102, elective" />
+        </label>
+        <div><button className={btn2} disabled={busy || !regText.trim()} onClick={registerList}>Register these students</button></div>
+        <div className="flex flex-wrap items-center gap-2 border-t border-surface-100 pt-3">
+          <button className={btn2} onClick={() => void downloadRegTemplate()}>Download registration template</button>
+          <input type="file" accept=".xlsx,.xls,.csv,.txt" onChange={onRegFile} className="text-sm" />
+          {regPending.length > 0 && <button className={btn} disabled={busy} onClick={async () => { if (await registerRows(regPending)) { setRegPending([]); setRegFile('') } }}>Register {regPending.length} row(s) from {regFile}</button>}
+        </div>
+        {regMsg && <p className="text-xs text-ink-muted">{regMsg}</p>}
+      </section>
+
+      <section className="card p-4 flex flex-col gap-3">
+        <h2 className="font-semibold text-ink">4. Import scores (new courses can also be created from the file)</h2>
         <div className="flex flex-wrap items-center gap-2">
-          <button className={btn2} onClick={() => void downloadPrefilled()}>Download Level Coordinator Excel Template (pre-filled with my class list)</button>
+          <button className={btn2} onClick={() => void downloadPrefilled()}>Download score sheets (one sheet per course, filled in from registrations)</button>
           <input type="file" accept=".xlsx,.xls,.csv,.txt" onChange={onFile} className="text-sm" />
         </div>
         <label className="flex flex-col gap-1 text-xs text-ink-muted">Or paste from Excel or Google Sheets (include the header row)
@@ -321,7 +386,7 @@ export default function LevelCoordinationPage() {
                   <label key={f} className="flex flex-col gap-1 text-xs text-ink-muted">{FIELD_LABELS[f]}
                     <select className="input input-sm" value={mapping[f] ?? ''} onChange={e => { setMapping({ ...mapping, [f]: e.target.value }); setReport(null) }}><option value="">Not in my sheet</option>{resTable.headers.filter(Boolean).map(h => <option key={h} value={h}>{h}</option>)}</select>
                   </label>))}
-                {components.filter(c => c.name.trim()).map(c => (
+                {withExtras(components, resTable).filter(c => c.name.trim()).map(c => (
                   <label key={c.name} className="flex flex-col gap-1 text-xs text-ink-muted">Score: {c.name}
                     <select className="input input-sm" value={mapping['comp:' + c.name] ?? ''} onChange={e => { setMapping({ ...mapping, ['comp:' + c.name]: e.target.value }); setReport(null) }}><option value="">Not in my sheet</option>{resTable.headers.filter(Boolean).map(h => <option key={h} value={h}>{h}</option>)}</select>
                   </label>))}
@@ -346,6 +411,9 @@ export default function LevelCoordinationPage() {
               <div className="text-sm rounded bg-amber-50 p-2">{agg.unknown.length} student(s) are not on your class list: {agg.unknown.slice(0, 8).map((u: Row) => u.matric).join(', ')}{agg.unknown.length > 8 ? '...' : ''}.
                 Correct the numbers in your sheet, or add them to your class list if they are genuine.
                 <button className={btn2 + ' ml-2'} disabled={busy} onClick={addUnknown}>Add them to my class list</button></div>)}
+            {(agg.unreg ?? []).length > 0 && (
+              <div className="text-sm rounded bg-amber-50 p-2">{agg.unreg.length} student-course pair(s) are not registered, so their scores were not accepted. Register them as:
+                {['core', 'elective', 'carryover', 'resit'].map(k => <button key={k} className={btn2 + ' ml-2'} disabled={busy} onClick={() => void registerUnregistered(k)}>{k[0].toUpperCase() + k.slice(1)}</button>)}</div>)}
             {report.issues.length > 0 && (
               <div>
                 <button className={btn2} onClick={() => void downloadErrorReport(report.issues)}>Download error report ({report.issues.length})</button>
@@ -364,7 +432,7 @@ export default function LevelCoordinationPage() {
       </section>
 
       <section className="card p-4 flex flex-col gap-3">
-        <h2 className="font-semibold text-ink">4. Consolidated level result sheet</h2>
+        <h2 className="font-semibold text-ink">5. Consolidated level result sheet</h2>
         <div className="flex flex-wrap items-center gap-2">
           <button className={btn} disabled={busy} onClick={loadSheet}>Show consolidated sheet</button>
           {sheet && <><button className={btn2} onClick={() => void exportAs('xlsx')}>Download Excel</button><button className={btn2} onClick={() => void exportAs('pdf')}>Download PDF</button></>}

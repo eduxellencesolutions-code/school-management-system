@@ -93,7 +93,7 @@ export async function GET(request: Request) {
     .eq('type', 'broadsheet')
     .eq('report_status', 'published')
     .eq('deleted', false)
-    .eq('organization_id', learner.organization_id)
+    .or(learner.organization_id ? 'organization_id.eq.' + learner.organization_id : 'organization_id.is.null')
     .order('published_at', { ascending: false });
 
   if (reportError) {
@@ -170,7 +170,7 @@ export async function GET(request: Request) {
   }
 
   const { getPrincipalSignatory, getClassTeacherSignatory } = await import('@/lib/media/signatories');
-    const principalSig = await getPrincipalSignatory(learner.organization_id);
+    const principalSig = (learner.organization_id ? await getPrincipalSignatory(learner.organization_id) : { name: null, signatureUrl: null }) as { name?: string | null; signatureUrl?: string | null };
     principalSignatureUrl = principalSig.signatureUrl ?? null;
     const classTeacherSig = await getClassTeacherSignatory(report.group_id);
     if (classTeacherSig.name) teacherSignatureUrl = classTeacherSig.signatureUrl ?? null;
@@ -222,6 +222,7 @@ export async function GET(request: Request) {
       teacherSignatureUrl: teacherSignatureUrl,
       principalName: principalSig.name ?? org?.principal_name ?? null,
       principalTitle: org?.principal_title ?? 'Head Teacher',
+      isSolo: !learner.organization_id,
       principalSignatureUrl: principalSignatureUrl,
     },
     reportId: report.id,

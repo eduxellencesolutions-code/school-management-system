@@ -105,6 +105,7 @@ export default function UploadStudentsPage() {
       </p>
 
       <div className="card p-6 flex flex-col gap-4">
+        <button type="button" className="mb-2 block text-xs text-brand-600 hover:underline" onClick={() => { const csv = 'first_name,last_name,other_names,admission_number,email,phone,date_of_birth,gender,level\r\n'; const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); const a = document.createElement('a'); a.href = url; a.download = 'students_template.csv'; a.click(); URL.revokeObjectURL(url) }}>Download template (CSV)</button>
         <input type="file" accept=".csv" onChange={handleFile} className="input" />
 
         {checked && (

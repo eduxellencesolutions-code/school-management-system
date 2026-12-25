@@ -20,5 +20,7 @@ export default getRequestConfig(async () => {
 
   const base = (await import(`../../messages/${locale}.json`)).default
   const personal = (await import(`../../messages/personal/${locale}.json`)).default
-  return { locale, messages: { ...base, personal } }
+  let setupFlow: Record<string, unknown> = {}
+  try { setupFlow = (await import(`../../messages/setupFlow/${locale}.json`)).default } catch {}
+  return { locale, messages: { ...base, personal, setupFlow } }
 })
