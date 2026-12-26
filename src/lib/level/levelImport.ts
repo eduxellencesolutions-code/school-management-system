@@ -172,7 +172,7 @@ export function withExtras(components: Component[], t?: ParsedTable): Component[
   return [...components, ...names.filter(n => !have.has(n.trim().toLowerCase())).map(n => ({ name: n, max_score: 0, weight: 0 }))]
 }
 
-export async function downloadRegisteredTemplate(info: { session: string; semester: string; department: string; programme: string; level: string; coordinator: string }, courses: RegistryCourse[]): Promise<void> {
+export async function downloadRegisteredTemplate(info: { session: string; semester: string; department: string; programme: string; level: string; coordinator: string }, courses: RegistryCourse[], lecturers: Record<string, { mine: boolean; name: string }> = {}): Promise<void> {
   const XLSX = await import('xlsx')
   const wb = XLSX.utils.book_new()
   const sized = (ws: any, widths: number[]) => { ws['!cols'] = widths.map(w => ({ wch: w })); return ws }
@@ -188,16 +188,23 @@ export async function downloadRegisteredTemplate(info: { session: string; semest
     ['5. Scores above the maximum are rejected. Finalised courses are not included and cannot be changed by upload.'],
     ['6. A student who is not registered for a course is rejected. To add or remove a student, change the registration in the app and download the workbook again.'],
     ['7. Upload the whole workbook on the Level Coordination page, review the preview, then confirm the import.'],
+    ['8. The Course Overview sheet shows which courses you teach and which are taught by other lecturers. Send each lecturer only their own course sheet.'],
   ]
   XLSX.utils.book_append_sheet(wb, sized(XLSX.utils.aoa_to_sheet(instructions), [150]), 'Instructions')
   XLSX.utils.book_append_sheet(wb, sized(XLSX.utils.aoa_to_sheet([
     ['Field', 'Value'], ['Academic session', info.session], ['Semester', info.semester], ['Department', info.department], ['Programme', info.programme], ['Level', info.level], ['Coordinator', info.coordinator],
   ]), [22, 40]), 'Level Information')
+  const lec = (code: string) => lecturers[code.split(' ').join('').toUpperCase()]
+  const isMine = (code: string) => { const l = lec(code); return !l || l.mine }
+  const overview: (string | number)[][] = [['Section', 'Course Code', 'Course Title', 'Credit Units', 'Taught By', 'Registered Students', 'Sheet in this workbook']]
+  const sorted = [...courses].sort((a, b) => Number(isMine(b.code)) - Number(isMine(a.code)) || a.code.localeCompare(b.code))
+  for (const c of sorted) overview.push([isMine(c.code) ? "Coordinator's Teaching Courses" : "Other Lecturers' Courses", c.code, c.title ?? '', c.credit_unit ?? '', isMine(c.code) ? 'Me' : (lec(c.code)?.name || 'Not set'), c.students.length, c.status === 'finalised' ? 'Finalised, not included' : 'Yes'])
+  XLSX.utils.book_append_sheet(wb, sized(XLSX.utils.aoa_to_sheet(overview), [32, 14, 36, 12, 26, 20, 24]), 'Course Overview')
   const structure: (string | number)[][] = [['Course Code', 'Component', 'Maximum Score', 'Weight %']]
   for (const c of open) for (const k of c.components) structure.push([c.code, k.name, Number(k.max_score), Number(k.weight)])
   XLSX.utils.book_append_sheet(wb, sized(XLSX.utils.aoa_to_sheet(structure), [14, 24, 16, 12]), 'Assessment Structure')
-  const used = new Set<string>(['Instructions', 'Level Information', 'Assessment Structure'])
-  for (const c of open) {
+  const used = new Set<string>(['Instructions', 'Level Information', 'Course Overview', 'Assessment Structure'])
+  for (const c of [...open].sort((a, b) => Number(isMine(b.code)) - Number(isMine(a.code)))) {
     let name = c.code.replace(/[\\/?*\[\]:]/g, '').slice(0, 31) || 'Course'
     let n = 2
     while (used.has(name)) name = (c.code.replace(/[\\/?*\[\]:]/g, '').slice(0, 28) || 'Course') + ' ' + n++
@@ -251,4 +258,30 @@ export function parseRegistrations(tables: ParsedTable[]): { rows: RegRow[]; err
   }
   if (rows.length === 0) return { rows: [], error: 'No rows with a Registration Type were found. Fill the Registration Type column with Elective, Carryover or Resit.' }
   return { rows }
+}
+
+
+export async function downloadLevelReports(dash: any, info: { session: string; semester: string; level: string }): Promise<void> {
+  const XLSX = await import('xlsx')
+  const wb = XLSX.utils.book_new()
+  const sized = (ws: any, widths: number[]) => { ws['!cols'] = widths.map(w => ({ wch: w })); return ws }
+  const provisional = Number(dash.pending) > 0
+  const label = provisional ? 'PROVISIONAL: some course results are not finalised' : 'FINAL: all registered course results are finalised'
+  const summary: (string | number)[][] = [
+    ['Level report - ' + info.session + ' ' + info.semester + ' - level ' + info.level], [label], [''], ['Measure', 'Value'],
+    ['Students', Number(dash.students)], ['Courses', Number(dash.courses)], ['Courses finalised', Number(dash.courses_finalised)],
+    ['Registrations', Number(dash.registrations)], ['Scores entered', Number(dash.entered)], ['Scores expected', Number(dash.expected)],
+    ['Results submitted', Number(dash.submitted)], ['Results pending', Number(dash.pending)],
+    ['Students with incomplete results', Number(dash.students_incomplete)], ['Students with failed courses', Number(dash.students_with_failures)],
+  ]
+  XLSX.utils.book_append_sheet(wb, sized(XLSX.utils.aoa_to_sheet(summary), [48, 18]), 'Summary')
+  const missing: (string | number)[][] = [['Matric Number', 'Student Name', 'Course Code', 'Registration Type', 'Scores Missing', 'Components', 'Status'], ...(dash.missing ?? []).map((m: any) => [m.matric, m.name, m.course, m.type, Number(m.missing), Number(m.of), label.split(':')[0]])]
+  XLSX.utils.book_append_sheet(wb, sized(XLSX.utils.aoa_to_sheet(missing), [18, 30, 14, 18, 14, 12, 14]), 'Missing Results')
+  const out: (string | number)[][] = [['Matric Number', 'Student Name', 'Course Code', 'Registration Type', 'Reason', 'Status'], ...(dash.outstanding ?? []).map((m: any) => [m.matric, m.name, m.course, m.type, m.reason, label.split(':')[0]])]
+  XLSX.utils.book_append_sheet(wb, sized(XLSX.utils.aoa_to_sheet(out), [18, 30, 14, 18, 30, 14]), 'Outstanding Courses')
+  const stats: (string | number)[][] = [['Course Code', 'Course Title', 'Status', 'Registered', 'Results', 'Passed', 'Failed', 'Pass Rate %', 'Average Total'], ...(dash.course_stats ?? []).map((c: any) => [c.code, c.title, c.status, Number(c.registered), Number(c.results), Number(c.passed), Number(c.failed), Number(c.results) > 0 ? Math.round((100 * Number(c.passed)) / Number(c.results)) : '', c.average ?? ''])]
+  XLSX.utils.book_append_sheet(wb, sized(XLSX.utils.aoa_to_sheet(stats), [14, 36, 12, 12, 10, 10, 10, 12, 14]), 'Course Statistics')
+  const dist: (string | number)[][] = [['GPA Range', 'Students'], ...(dash.gpa_dist ?? []).map((d: any) => [d.label, Number(d.students)])]
+  XLSX.utils.book_append_sheet(wb, sized(XLSX.utils.aoa_to_sheet(dist), [30, 12]), 'GPA Distribution')
+  XLSX.writeFile(wb, 'Level_Reports.xlsx')
 }

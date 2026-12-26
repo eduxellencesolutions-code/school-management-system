@@ -9,6 +9,7 @@ export interface BundleCourse {
   grade_point: number | null
   quality_points: number | null
   outcome: string | null
+  components?: { name: string; max: number; score: number | null }[]
   outcome_status: string | null
   attempt_number: number
   is_repeat: boolean
@@ -115,4 +116,8 @@ export interface ResultsBundle {
   graduation: BundleGraduation | null
   final_state: 'in_progress' | 'graduation_approved'
   rules: Record<string, string>
+}
+export function componentText(c: { components?: { name: string; max: number; score: number | null }[] }): string {
+  const list = c.components ?? []
+  return list.map(x => x.name + ' ' + (x.score === null || x.score === undefined ? '-' : x.score) + '/' + x.max).join('; ')
 }

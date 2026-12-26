@@ -1,4 +1,5 @@
 // FILE: src/lib/results/statementPdf.tsx
+import { componentText } from './bundleTypes'
 import { Document, Page, Text, View, StyleSheet } from '@react-pdf/renderer'
 import type { ResultsBundle } from './bundleTypes'
 
@@ -90,7 +91,7 @@ export function StatementDocument({ bundle, reference, generatedAt }: Props) {
             {sem.courses.map(c => (
               <View key={c.subject_id} style={s.tr} wrap={false}>
                 <Text style={s.c1}>{c.code ?? '-'}</Text>
-                <Text style={s.c2}>{c.name}{c.is_repeat ? ` (attempt ${c.attempt_number})` : ''}</Text>
+                <Text style={s.c2}>{c.name}{c.is_repeat ? ` (attempt ${c.attempt_number})` : ''}{componentText(c) ? <Text style={{ fontSize: 7, color: '#666666' }}>{String.fromCharCode(10) + componentText(c)}</Text> : null}</Text>
                 <Text style={s.c3}>{fmt(c.credit_unit, 0)}</Text><Text style={s.c4}>{fmt(c.total_score, 1)}</Text>
                 <Text style={s.c5}>{c.grade_letter ?? '-'}</Text><Text style={s.c6}>{fmt(c.grade_point, 1)}</Text>
                 <Text style={s.c7}>{c.outcome ? c.outcome.charAt(0).toUpperCase() + c.outcome.slice(1) : 'Not configured'}</Text>

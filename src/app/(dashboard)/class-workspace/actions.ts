@@ -40,7 +40,10 @@ export async function addSubject(formData: FormData) {
     group_id: groupId, term_id: termId, subject_key: keyOf(code || name), name, code: code || null,
     source: kind === 'own' ? 'own' : 'import', own_subject_id: ownId, sequence: (count ?? 0) + 1,
   })
-  if (error) redirect(back(groupId, termId, error.code === '23505' ? '&error=already_added' : '&error=save_failed'))
+  if (error) {
+    console.error('addSubject failed:', error.code, error.message, error.details)
+    redirect(back(groupId, termId, error.code === '23505' ? '&error=already_added' : '&error=save_failed'))
+  }
   revalidatePath('/class-workspace')
   redirect(back(groupId, termId))
 }

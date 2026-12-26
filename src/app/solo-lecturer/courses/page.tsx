@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic'
 export default async function CoursesPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sp = await searchParams
   const { c } = await requirePersonal('solo_lecturer')
-  const { data: courses } = await c.from('personal_courses').select('id, term_id, code, title, credit_unit, level, status').order('code')
+  const { data: courses } = await c.from('personal_courses').select('id, term_id, code, title, credit_unit, level, status').eq('taught_by_me', true).order('code')
   const { data: terms } = await c.from('personal_terms').select('id, name, session_id').order('created_at', { ascending: false })
   const { data: sessions } = await c.from('personal_sessions').select('id, name')
   const { data: scales } = await c.from('personal_grading_scales').select('id, name, is_default').is('archived_at', null).order('name')
@@ -20,7 +20,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Prom
   const B = '/solo-lecturer/courses'
   return (
     <div className="flex flex-col gap-5 max-w-5xl">
-      <div><h1 className="page-title">Courses</h1><p className="page-subtitle">Each course belongs to a term. Open a course to set up its assessment components, enrol students and enter scores.</p></div>
+      <div><h1 className="page-title">My Teaching</h1><p className="page-subtitle">Only the courses you personally teach. Open a course to set up its assessment components, enrol students and enter scores. Courses taught by other lecturers are in <Link href="/solo-lecturer/level" className="text-brand-600 hover:underline">Level Coordination</Link>.</p></div>
       <Flash ok={pickParam(sp, 'ok')} err={pickParam(sp, 'err')} />
       {termList.length === 0 ? (
         <p className="text-sm text-ink-muted">Create a session and a term first under <Link href="/solo-lecturer/sessions" className="text-brand-600 hover:underline">Sessions</Link>.</p>
