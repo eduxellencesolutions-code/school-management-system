@@ -143,7 +143,6 @@ async function soloTeacher(supabase: any, userId: string, currentTermId: string 
     termState(supabase, currentTermId),
   ])
   const st = dashRes.data?.steps ?? {}
-  const { data: me } = await supabase.from('users').select('signature_url').eq('id', userId).maybeSingle()
   const cal = calendarHelp(ts.has, ts.hasEnd)
   const defs: Def[] = [
     { key: 'academic_term', title: 'Set your current term', why: 'Scores and reports belong to a term.', route: '/settings/academic', routes: ['/settings/academic'], done: ts.has && ts.hasEnd, detail: cal.detail },
@@ -151,7 +150,6 @@ async function soloTeacher(supabase: any, userId: string, currentTermId: string 
     { key: 'subjects', title: 'Add your subjects', why: 'Scores are entered subject by subject.', route: '/settings/subjects/new', routes: ['/settings/subjects'], collection: true, done: st.subjects === true, detail: 'Add at least one subject.' },
     { key: 'students', title: 'Add your students', why: 'Add or import the students you teach.', route: '/students/new', routes: ['/students'], collection: true, done: st.students === true, detail: 'Add at least one student.' },
     { key: 'results_entered', title: 'Enter your first scores', why: 'Scores are what reports are built from.', route: '/scores', routes: ['/scores'], collection: true, done: st.results_entered === true, detail: 'Enter scores for at least one student.' },
-    { key: 'signature', title: 'Add your signature', why: 'Your signature appears on your report cards as the teacher signature.', route: '/settings/account', routes: ['/settings/account', '/settings/profile'], required: false, done: !!me?.signature_url, detail: 'Upload your signature image.' },
     { key: 'reports_generated', title: 'Generate your first report', why: 'See how your reports look before the term ends.', route: '/reports/generate', routes: ['/reports'], required: false, done: st.reports_generated === true },
   ]
   return build('solo_teacher', 'Teaching account setup', '/dashboard', defs, skips)

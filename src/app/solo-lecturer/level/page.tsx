@@ -46,6 +46,8 @@ export default function LevelCoordinationPage() {
   const [report, setReport] = useState<Row | null>(null)
   const [confirmPartial, setConfirmPartial] = useState(false)
   const [sheet, setSheet] = useState<LevelSheet | null>(null)
+  const [paid, setPaid] = useState(true)
+  const [totalStudents, setTotalStudents] = useState(0)
   const [open, setOpen] = useState<string | null>(null)
   const [regText, setRegText] = useState('')
   const [regMsg, setRegMsg] = useState('')
@@ -284,7 +286,12 @@ export default function LevelCoordinationPage() {
     const { data, error: e } = await supabase.rpc('personal_level_sheet', { p_term_id: termId, p_level: level, p_programme: programme || null })
     setBusy(false)
     if (e) { toast.error(e.message); return }
-    setSheet(data as LevelSheet)
+    const fullSheet = data as LevelSheet
+    const gate = await supabase.rpc('personal_level_export_gate', { p_term_id: termId })
+    const unlocked = !gate.error
+    setPaid(unlocked)
+    setTotalStudents(fullSheet.students.length)
+    setSheet(unlocked ? fullSheet : { ...fullSheet, students: fullSheet.students.slice(0, 10) })
   }
   async function exportAs(kind: 'xlsx' | 'pdf') {
     if (!sheet) return
@@ -576,6 +583,12 @@ export default function LevelCoordinationPage() {
         </div>
         {sheet && (
           <>
+            {!paid && totalStudents > sheet.students.length && (
+              <div className="rounded border border-brand-200 bg-brand-50 px-3 py-2 text-sm flex flex-wrap items-center justify-between gap-2">
+                <span>Preview: showing the first {sheet.students.length} of {totalStudents} students. Subscribe to view and export the whole level.</span>
+                <Link href="/solo-lecturer/billing" className="btn-primary btn btn-sm">View all {totalStudents} students</Link>
+              </div>
+            )}
             <p className="text-xs text-ink-muted">{String(sheet.meta.label)} | {sheet.meta.session} {sheet.meta.term} | Level {sheet.meta.level} | {sheet.meta.student_count} student(s), {sheet.meta.provisional_count} not final{sheet.meta.truncated ? ' (first 500 shown)' : ''}</p>
             <div className="overflow-x-auto">
               <table className="text-xs w-full">

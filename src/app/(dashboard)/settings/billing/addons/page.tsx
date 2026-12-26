@@ -20,7 +20,7 @@ export default async function AddonsPage() {
   if (!allowed) redirect('/dashboard')
 
   const { data: org } = await supabase.from('organizations').select('type').eq('id', profile.organization_id).single()
-  if (org?.type !== 'school') redirect('/dashboard')
+  if (org?.type !== 'school' && org?.type !== 'university') redirect('/dashboard')
 
   const [{ data: addonRows }, { data: catalog }] = await Promise.all([
     supabase.rpc('get_my_addons'),
@@ -30,9 +30,12 @@ export default async function AddonsPage() {
   const rows: any[] = addonRows ?? []
   const prices: any[] = catalog ?? []
 
+  const { data: myOrgId } = await (supabase as any).rpc('get_my_org_id')
+  const { data: myOrg } = myOrgId ? await (supabase as any).from('organizations').select('type').eq('id', myOrgId).maybeSingle() : { data: null }
+  const isUniversity = (myOrg as any)?.type === 'university'
   const optionsFor = (key: string): AddonOption[] =>
     prices
-      .filter((p) => p.addon_key === key)
+      .filter((p) => p.addon_key === key && (!isUniversity || p.billing_period === 'annual'))
       .sort((a, b) => (a.billing_period === 'annual' ? -1 : 1) - (b.billing_period === 'annual' ? -1 : 1))
       .map((p) => ({ period: p.billing_period, label: PERIOD_LABEL[p.billing_period] ?? p.billing_period, priceUsd: Number(p.price_usd) }))
 

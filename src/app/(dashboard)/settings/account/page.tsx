@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import toast from 'react-hot-toast'
@@ -49,7 +49,7 @@ export default function AccountPage() {
   const [hasOrg, setHasOrg] = useState(false)
 
   // Load user info and signature on mount
-  useState(() => {
+  useEffect(() => {
     async function loadUserInfo() {
       const { user } = await getAuthenticatedUser(supabase)
       if (user) {
@@ -65,7 +65,7 @@ export default function AccountPage() {
       }
     }
     loadUserInfo()
-  })
+  }, [])
 
   const handlePasswordChange = async (e: React.FormEvent) => {
     e.preventDefault()

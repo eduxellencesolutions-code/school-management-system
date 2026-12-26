@@ -35,6 +35,7 @@ export default async function StudentReportsPage({ searchParams }: { searchParam
               <form action={generateStudentReportAction}><input type="hidden" name="term_id" value={s.term.id} /><button type="submit" disabled={(s.courses as any[]).length === 0} className="btn-primary btn-sm btn">Generate semester report</button></form>
             ) : o?.available && gateways.length > 0 ? (
               <div className="flex flex-col gap-2">
+                <a href={`/api/my-academics/semesters/${s.term.id}/preview-pdf`} target="_blank" rel="noreferrer" className="btn-secondary btn-sm btn w-fit">Preview report (first few courses)</a>
                 <p className="text-sm text-ink">Unlock this semester&apos;s report: <strong>{SYMBOL[o.currency] ?? ''}{Number(o.price.charge).toLocaleString()}</strong></p>
                 <div className="flex flex-wrap gap-2">{gateways.map(g => <PayForPeriodButton key={g} periodKey={s.term.id} amount={Number(o.price.charge)} provider={g as 'paystack' | 'flutterwave'} label={`Pay with ${g === 'paystack' ? 'Paystack' : 'Flutterwave'}`} />)}</div>
               </div>

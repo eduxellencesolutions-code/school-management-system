@@ -120,7 +120,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
             {subState.isExpiringSoon && subState.daysUntilExpiry !== null && (
               <ExpiringSoonBanner daysUntilExpiry={subState.daysUntilExpiry} />
             )}
-            {org?.type === 'school' && <AddonExpiryBanner />}
+            {(org?.type === 'school' || org?.type === 'university') && <AddonExpiryBanner />}
           </div>
           {children}
         </div>

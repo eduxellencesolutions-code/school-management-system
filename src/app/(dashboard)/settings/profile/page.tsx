@@ -101,7 +101,7 @@ export default async function ProfileSettingsPage() {
       </div>
 
       {/* Teacher Signature - Show for teachers, lecturers, assistants, and principals */}
-      {['teacher', 'lecturer', 'assistant', 'principal'].includes(profile.role) && (
+      {isInstitution && ['teacher', 'lecturer', 'assistant', 'principal'].includes(profile.role) && (
         <div className="card">
           <div className="card-header flex items-center gap-2">
             <Signature size={16} className="text-brand-500" />

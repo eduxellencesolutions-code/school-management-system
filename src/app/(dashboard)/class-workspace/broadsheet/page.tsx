@@ -5,6 +5,7 @@ import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 import { DEFAULT_BANDS, gradeFor } from '@/lib/classTeacher/subjectFile'
 import { setEligibility } from '../actions'
 import ExportButtons, { type SheetData } from './ExportButtons'
+import { checkSoloGenerationAccess } from '@/lib/billing/soloGate'
 
 export const dynamic = 'force-dynamic'
 
@@ -40,6 +41,12 @@ export default async function BroadsheetPage({ searchParams }: { searchParams: P
   const students: any[] = board.students ?? []
   const summary: any = board.summary ?? {}
   const complete = !!summary.complete
+const FREE_ROWS = 10
+const { data: hasPro } = await supabase.rpc('solo_has_pro')
+  const upgrade = hasPro === true ? '' : (await checkSoloGenerationAccess(supabase, user.id, termId)).message
+const full = hasPro === true
+const visible = full ? students : students.slice(0, FREE_ROWS)
+const hiddenCount = students.length - visible.length
   const sessionName = session?.name ?? ''
   const { data: impRows } = await supabase.from('ct_imports')
     .select('ct_subject_id, file_name, row_count, matched_count, unmatched_count, missing_count')
@@ -92,7 +99,7 @@ export default async function BroadsheetPage({ searchParams }: { searchParams: P
   let col = 3
   const groupSpans = subjects.map(s => { const len = defsOf(s).length + 1; const g = { start: col, len }; col += len; return g })
 
-  const rows = students.map(st => {
+  const rows = visible.map(st => {
     const g = gradeOf(st.average)
     const cells: (string | number)[] = []
     for (const s of subjects) {
@@ -103,14 +110,14 @@ export default async function BroadsheetPage({ searchParams }: { searchParams: P
   })
   const footerRow = (label: string, kind: 'avg' | 'hi' | 'lo') => {
     const key = kind === 'avg' ? 'average' : kind === 'hi' ? 'highest' : 'lowest'
-    return ['', '', label, ...subjects.flatMap(s => [...defsOf(s).map(d => stat(students.map(st => compVal(st, s, d.name)), kind)), fmt(s[key])]), '', '', '', '', ''] as (string | number)[]
+    return ['', '', label, ...subjects.flatMap(s => [...defsOf(s).map(d => stat(visible.map(st => compVal(st, s, d.name)), kind)), fmt(s[key])]), '', '', '', '', ''] as (string | number)[]
   }
   const footer = [footerRow('Subject average', 'avg'), footerRow('Highest', 'hi'), footerRow('Lowest', 'lo')]
 
   const sheet: SheetData = {
     fileName: `${group.name}_${term.name}_Broadsheet`.replace(/[^A-Za-z0-9]+/g, '_'),
     title,
-    lines: [[`Class: ${group.name}`, `Session: ${sessionName}`, `Term: ${term.name}`, `Students: ${summary.students ?? students.length}`]],
+    lines: [[`Class: ${group.name}`, `Session: ${sessionName}`, `Term: ${term.name}`, `Students: ${summary.students ?? students.length}${full ? '' : ` (first ${visible.length} shown on the free plan)`}`]],
     groupHeader, groupSpans, header, rows, footer,
     summary: [
       ['Class average', fmt(summary.class_average)], ['Highest average', fmt(summary.highest_average)], ['Lowest average', fmt(summary.lowest_average)],
@@ -195,11 +202,18 @@ export default async function BroadsheetPage({ searchParams }: { searchParams: P
         </div>
       )}
 
-      {subjects.length > 0 && students.length > 0 && (
+      {hiddenCount > 0 && (
+<div className="card p-4 flex flex-wrap items-center justify-between gap-3 border border-brand-200">
+<p className="text-sm text-ink">Showing the first {visible.length} of {students.length} students on the free plan. {upgrade || 'Subscribe to Solo Teacher Pro to view and export the whole class.'}</p>
+<Link href="/settings#billing" className="btn-primary btn btn-sm">View all {students.length} students</Link>
+</div>
+)}
+
+{subjects.length > 0 && students.length > 0 && (
         <form action={setEligibility} className="card p-4 flex flex-wrap items-end gap-3">
           <input type="hidden" name="group_id" value={groupId} /><input type="hidden" name="term_id" value={termId} />
           <div className="w-full"><h2 className="font-semibold text-sm text-ink">Mark a student for a subject</h2><p className="text-xs text-ink-muted">Absent, exempt, withdrawn and new students are left out of that subject, so their average is calculated on the subjects they actually took.</p></div>
-          <select name="learner_id" className="input max-w-xs">{students.map(s => <option key={s.learner_id} value={s.learner_id}>{s.name}{s.admission_number ? ` (${s.admission_number})` : ''}</option>)}</select>
+          <select name="learner_id" className="input max-w-xs">{visible.map(s => <option key={s.learner_id} value={s.learner_id}>{s.name}{s.admission_number ? ` (${s.admission_number})` : ''}</option>)}</select>
           <select name="ct_subject_id" className="input max-w-[12rem]">{subjects.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select>
           <select name="status" className="input max-w-[10rem]">
             <option value="absent">Absent</option><option value="exempt">Exempt</option><option value="withdrawn">Withdrawn</option><option value="new">Newly admitted</option><option value="clear">Clear the mark</option>

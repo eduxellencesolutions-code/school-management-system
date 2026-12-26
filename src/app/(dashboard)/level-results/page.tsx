@@ -15,6 +15,8 @@ export default function LevelResultsPage() {
   const [progId, setProgId] = useState('')
   const [termId, setTermId] = useState('')
   const [sheet, setSheet] = useState<LevelSheet | null>(null)
+  const [paid, setPaid] = useState(true)
+  const [totalStudents, setTotalStudents] = useState(0)
   const [loaded, setLoaded] = useState(false)
   const [busy, setBusy] = useState(false)
   const [open, setOpen] = useState<string | null>(null)
@@ -36,7 +38,19 @@ export default function LevelResultsPage() {
     const { data, error: e } = await supabase.rpc('get_level_consolidated', { p_department_id: scope.department_id, p_programme_id: progId || null, p_level: scope.level, p_term_id: termId })
     setBusy(false)
     if (e) { toast.error(e.message); return }
-    setSheet(data as LevelSheet)
+    const fullSheet = data as LevelSheet
+    let unlocked = true
+    try {
+      const { data: auth } = await supabase.auth.getUser()
+      const { data: me } = await supabase.from('users').select('organization_id').eq('id', auth?.user?.id ?? '').maybeSingle()
+      if (me?.organization_id) {
+        const { data: ent } = await supabase.rpc('get_tertiary_entitlement', { p_org_id: me.organization_id })
+        if (ent && ent.entitled === false) unlocked = false
+      }
+    } catch { /* keep the sheet available if the check cannot run */ }
+    setPaid(unlocked)
+    setTotalStudents(fullSheet.students.length)
+    setSheet(unlocked ? fullSheet : { ...fullSheet, students: fullSheet.students.slice(0, 10) })
   }
 
   const cols = sheet ? courseColumns(sheet) : []
@@ -76,6 +90,12 @@ export default function LevelResultsPage() {
       {sheet && (
         <>
           <div className="card p-4 flex flex-col gap-2">
+            {!paid && totalStudents > sheet.students.length && (
+              <div className="rounded border border-brand-200 bg-brand-50 px-3 py-2 text-sm flex flex-wrap items-center justify-between gap-2">
+                <span>Preview: showing the first {sheet.students.length} of {totalStudents} students. Subscribe to view and export the whole level.</span>
+                <a href="/settings/billing" className="btn-primary btn btn-sm">View all {totalStudents} students</a>
+              </div>
+            )}
             <p className="text-sm font-medium">{String(sheet.meta.label)}</p>
             <p className="text-xs text-ink-muted">{sheet.meta.department} | {sheet.meta.programme} | Level {sheet.meta.level} | {sheet.meta.session} {sheet.meta.term} | {sheet.meta.student_count} student(s), {sheet.meta.provisional_count} provisional</p>
             {!sheet.meta.complete && <p className="text-xs text-amber-700">Some results are not yet approved and published. GPA values for those students are provisional and are not final.</p>}

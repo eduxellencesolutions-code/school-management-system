@@ -224,7 +224,13 @@ export default async function ReportDetailPage({ params }: Props) {
             canPublish={canPublish}
             isSolo={isSolo}
           />
-          <ReportDownloadButtons
+          {data.preview && (
+        <div className="rounded border border-brand-200 bg-brand-50 px-3 py-2 text-sm flex flex-wrap items-center justify-between gap-2">
+          <span>Preview: showing the first {learners.length} of {data.summary?.total_learners ?? learners.length} students, ranked against the whole class. Subscribe to generate and download the full broadsheet.</span>
+          <a href={isSolo ? '/settings/billing/solo' : '/reports/requests'} className="btn-primary btn btn-sm">View all {data.summary?.total_learners ?? learners.length} students</a>
+        </div>
+      )}
+      <ReportDownloadButtons
             reportId={id}
             groupName={group?.name ?? 'Report'}
             termName={data.term_name ?? ''}

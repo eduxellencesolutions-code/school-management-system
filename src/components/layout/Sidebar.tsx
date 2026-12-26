@@ -72,7 +72,7 @@ export default function Sidebar({ user, org, features, isSchoolAdmin, permission
       ]
     : []
 
-  const canManageAddons = !isSoloTeacher && !isTertiary && !isCentre && MESSAGING_ROLES.includes(String(user?.role))
+  const canManageAddons = !isSoloTeacher && !isCentre && MESSAGING_ROLES.includes(String(user?.role))
 
   const planName = t.has(`plans.${plan}`) ? t(`plans.${plan}`) : plan
   const roleKey = user?.role ?? 'teacher'

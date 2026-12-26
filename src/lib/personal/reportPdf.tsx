@@ -143,6 +143,7 @@ export function StudentReportDocument({ report }: { report: any }) {
           <Text style={s.small}>Session {snap.header?.session} | {snap.header?.semester} | Grading: {snap.scale?.name ?? '-'}</Text>
         </View>
         <Text style={s.title}>SEMESTER ACADEMIC SUMMARY - PERSONAL RECORD, NOT AN OFFICIAL TRANSCRIPT</Text>
+        {snap.preview ? <Text style={s.warn}>PREVIEW ONLY: showing {courses.length} of {snap.preview_total} courses. Unlock this semester to get the full report and the CSV.</Text> : null}
         <View style={s.th} fixed>
           <Text style={[s.thText, { width: w.code }]}>Code</Text><Text style={[s.thText, { width: w.title }]}>Course title</Text><Text style={[s.thText, { width: w.units }]}>Units</Text>
           <Text style={[s.thText, { width: w.score }]}>Score</Text><Text style={[s.thText, { width: w.grade }]}>Grade</Text><Text style={[s.thText, { width: w.pts }]}>Points</Text><Text style={[s.thText, { width: w.src }]}>Source</Text>
