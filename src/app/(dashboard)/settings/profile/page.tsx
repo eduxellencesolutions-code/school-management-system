@@ -101,7 +101,7 @@ export default async function ProfileSettingsPage() {
       </div>
 
       {/* Teacher Signature - Show for teachers, lecturers, assistants, and principals */}
-      {['teacher', 'lecturer', 'assistant', 'principal'].includes(profile.role) && (
+      {isInstitution && ['teacher', 'lecturer', 'assistant', 'principal'].includes(profile.role) && (
         <div className="card">
           <div className="card-header flex items-center gap-2">
             <Signature size={16} className="text-brand-500" />
@@ -109,9 +109,9 @@ export default async function ProfileSettingsPage() {
           </div>
           <div className="card-body flex flex-col gap-3">
             <p className="text-xs text-ink-muted">
-              Upload your signature. It will appear on report cards for classes where you are the class teacher.
+              {isInstitution ? 'Upload your signature. It will appear on report cards for classes where you are the class teacher.' : 'Upload your signature. It appears on your report cards as the teacher signature. No principal or head teacher signature is added to your reports.'}
             </p>
-            <MySignatureUpload currentSignatureUrl={profile.signature_url} />
+            <Link href="/settings/account" className="text-sm text-brand-500 hover:underline">Your signature is managed under Settings, then Account</Link>
           </div>
         </div>
       )}

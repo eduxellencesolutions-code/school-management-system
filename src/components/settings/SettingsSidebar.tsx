@@ -11,11 +11,12 @@ import { createClient } from '@/lib/supabase/client'
 interface Props {
   isInstitution: boolean
   isAdmin: boolean
+  isTertiary?: boolean
 }
 
 type Item = { key: string; href: string; icon: any }
 
-export default function SettingsSidebar({ isInstitution, isAdmin }: Props) {
+export default function SettingsSidebar({ isInstitution, isAdmin, isTertiary = false }: Props) {
   const t = useTranslations('settingsNav')
   const pathname = usePathname()
   const router = useRouter()
@@ -42,10 +43,12 @@ export default function SettingsSidebar({ isInstitution, isAdmin }: Props) {
   items.push(
     { key: 'templates', href: '/settings/templates', icon: FileText },
     { key: 'subjects', href: '/settings/subjects', icon: BookOpen },
-    { key: 'academic', href: '/settings/academic', icon: Calendar },
-    { key: 'tertiaryGrading', href: '/settings/tertiary-grading', icon: Calendar },
-    { key: 'billing', href: '/settings#billing', icon: CreditCard },
-    { key: 'wallet', href: '/settings/wallet', icon: Wallet },
+    ...(isInstitution && !isAdmin ? [] : [
+      { key: 'academic', href: '/settings/academic', icon: Calendar },
+      ...(isTertiary ? [{ key: 'tertiaryGrading', href: '/settings/tertiary-grading', icon: Calendar }] : []),
+      { key: 'billing', href: '/settings#billing', icon: CreditCard },
+      ...(isInstitution ? [{ key: 'wallet', href: '/settings/wallet', icon: Wallet }] : []),
+    ]),
   )
 
   const handleLogout = async () => {

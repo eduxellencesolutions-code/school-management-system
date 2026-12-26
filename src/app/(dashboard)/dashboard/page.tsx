@@ -7,12 +7,17 @@ import { getTeacherDashboardData } from '@/lib/teacher-utils'
 import PlanUpgradeCard from '@/components/billing/PlanUpgradeCard'
 import FeatureCards from '@/components/dashboard/FeatureCards'
 import AnnouncementBanner from '@/components/announcements/AnnouncementBanner'
-import OnboardingBanner from '@/components/dashboard/OnboardingBanner'
+
+import TermCountdown from '@/components/term/TermCountdown'
+import TransitionProgress from '@/components/term/TransitionProgress'
 import { getPlanFeatures } from '@/lib/subscription/getPlanFeatures'
 import { getRequiredPlanMap } from '@/lib/plans/getRequiredPlanMap'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 import TrainingCentreDashboard from '@/components/dashboard/TrainingCentreDashboard'
 import UniversityDashboard from '@/components/dashboard/UniversityDashboard'
+import DashboardScoreGrid from '@/components/dashboard/DashboardScoreGrid'
+
+function pickOne<T>(v: T | T[] | null | undefined): T | null { return Array.isArray(v) ? (v[0] ?? null) : (v ?? null) }
 import { getTranslations, getLocale } from 'next-intl/server'
 
 // Real feature_key values used by FeatureCards, kept here so the required-plan
@@ -174,7 +179,7 @@ export default async function DashboardPage() {
 
     const { data: first } = await supabase
       .from('groups').select('id, name')
-      .eq('instructor_id', authUser.id).eq('is_active', true).limit(1).maybeSingle()
+      .eq('instructor_id', authUser.id).eq('is_active', true).order('sort_order', { ascending: true, nullsFirst: false }).order('sort_rank').order('sort_num').order('name').limit(1).maybeSingle()
     firstClass = first
 
     if (firstClass) {
@@ -243,7 +248,7 @@ export default async function DashboardPage() {
 
     const { data: first } = await supabase
       .from('groups').select('id, name')
-      .eq('organization_id', orgId).eq('is_active', true).limit(1).maybeSingle()
+      .eq('organization_id', orgId).eq('is_active', true).order('sort_order', { ascending: true, nullsFirst: false }).order('sort_rank').order('sort_num').order('name').limit(1).maybeSingle()
     firstClass = first
 
     if (firstClass) {
@@ -439,14 +444,10 @@ export default async function DashboardPage() {
     <div className="flex flex-col gap-6">
       <AnnouncementBanner />
 
-      {onboarding && !onboarding.dismissed && onboarding.percent < 100 && (
-        <OnboardingBanner
-          percent={onboarding.percent}
-          completedSteps={onboarding.completed_steps}
-          totalSteps={onboarding.total_steps}
-          accountType={onboarding.account_type}
-        />
-      )}
+      {/* Setup progress is shown by the setup guide in the dashboard layout. */}
+
+      {orgType === 'school' && <TermCountdown />}
+      {orgType === 'school' && <TransitionProgress />}
 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
@@ -669,9 +670,9 @@ export default async function DashboardPage() {
               </thead>
               <tbody>
                 {recentScores.map((score) => {
-                  const learner = (score.learner as unknown as { first_name: string; last_name: string; admission_number?: string }[])?.[0] ?? null
-                  const subject = (score.subject as unknown as { name: string }[])?.[0] ?? null
-                  const component = (score.component as unknown as { name: string }[])?.[0] ?? null
+                  const learner = pickOne(score.learner as unknown as { first_name: string; last_name: string; admission_number?: string } | null)
+                  const subject = pickOne(score.subject as unknown as { name: string } | null)
+                  const component = pickOne(score.component as unknown as { name: string } | null)
                   return (
                     <tr key={score.id} className="border-b border-surface-100 hover:bg-surface-50 transition-colors">
                       <td className="px-4 py-2">
@@ -693,7 +694,8 @@ export default async function DashboardPage() {
         </div>
       )}
 
-      {scoreGridData && scoreGridData.learners && scoreGridData.learners.length > 0 && scoreGridData.subjects && scoreGridData.subjects.length > 0 && (
+      {firstClass && <DashboardScoreGrid groupId={firstClass.id} termId={current.termId} title={t('scoreGrid', { name: firstClass.name || t('classFallback') })} enterLabel={t('enterScores')} studentLabel={t('colStudent')} />}
+      {false && scoreGridData && scoreGridData.learners && scoreGridData.learners.length > 0 && scoreGridData.subjects && scoreGridData.subjects.length > 0 && (
         <div className="card">
           <div className="card-header flex items-center justify-between">
             <h2 className="font-semibold text-sm text-ink flex items-center gap-2">

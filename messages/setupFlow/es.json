@@ -1,0 +1,117 @@
+{
+  "solo_teacher": {
+    "label": "Configuración de tu cuenta docente",
+    "academic_term": {
+      "title": "Define tu periodo actual",
+      "why": "Las calificaciones y los informes pertenecen a un periodo."
+    },
+    "classes": {
+      "title": "Crea tu primera clase",
+      "why": "Los estudiantes y las asignaturas se organizan por clase.",
+      "detail": "Crea al menos una clase."
+    },
+    "subjects": {
+      "title": "Añade tus asignaturas",
+      "why": "Las calificaciones se registran asignatura por asignatura.",
+      "detail": "Añade al menos una asignatura."
+    },
+    "students": {
+      "title": "Añade a tus estudiantes",
+      "why": "Añade o importa a los estudiantes a quienes enseñas.",
+      "detail": "Añade al menos un estudiante."
+    },
+    "results_entered": {
+      "title": "Registra tus primeras calificaciones",
+      "why": "Los informes se generan a partir de las calificaciones.",
+      "detail": "Registra calificaciones de al menos un estudiante."
+    },
+    "signature": {
+      "title": "Añade tu firma",
+      "why": "Tu firma aparece en tus boletines como firma del docente.",
+      "detail": "Sube la imagen de tu firma."
+    },
+    "reports_generated": {
+      "title": "Genera tu primer informe",
+      "why": "Mira cómo quedan tus informes antes de que termine el periodo."
+    }
+  },
+  "solo_lecturer": {
+    "label": "Configuración de tu cuenta de profesor",
+    "scale": {
+      "title": "Elige tu escala de calificación",
+      "why": "La escala convierte una nota total en una letra y puntos de calificación.",
+      "detail": "Elige una escala de calificación."
+    },
+    "term": {
+      "title": "Crea tu sesión y tu semestre",
+      "why": "Los cursos y los informes pertenecen a un semestre.",
+      "detail": "Crea una sesión y un semestre."
+    },
+    "course": {
+      "title": "Añade tu primer curso",
+      "why": "Los estudiantes y las calificaciones pertenecen a un curso.",
+      "detail": "Añade un curso."
+    },
+    "components": {
+      "title": "Define cómo se reparten las notas",
+      "why": "Las calificaciones se registran por componentes, como evaluación continua y examen.",
+      "detail": "Añade al menos un componente de evaluación al curso."
+    },
+    "students": {
+      "title": "Añade a tus estudiantes",
+      "why": "Importa o añade a los estudiantes de tu curso.",
+      "detail": "Añade o importa a tus estudiantes."
+    },
+    "scores": {
+      "title": "Registra tus primeras calificaciones",
+      "why": "Los resultados y los informes se generan a partir de las calificaciones.",
+      "detail": "Registra calificaciones de al menos un estudiante."
+    },
+    "reports": {
+      "title": "Genera tu primer informe",
+      "why": "Mira cómo quedan tus informes."
+    },
+    "profile": {
+      "title": "Completa tu perfil",
+      "why": "Tu institución y departamento aparecen en los informes."
+    }
+  },
+  "ui": {
+    "savedMore": "Guardado. Puedes añadir más aquí o continuar.",
+    "addAnother": "Añadir otro",
+    "continueTo": "Continuar con: {title}",
+    "savedOptional": "Guardado. Tu configuración obligatoria está completa. Siguiente opcional: {title}",
+    "savedComplete": "Guardado. Tu configuración está completa.",
+    "savedNext": "Guardado. Siguiente: {title}",
+    "savedNextPart": "Guardado. Siguiente parte de este paso: {detail}",
+    "notFinished": "Aún no has terminado: {detail}",
+    "stepNeedsMore": "este paso necesita algo más.",
+    "couldNotSave": "No se pudo guardar.",
+    "optional": "Opcional",
+    "next": "Siguiente",
+    "minimisedLine": "{label}: {percent}% completado. {kind}: {title}",
+    "showGuide": "Mostrar guía",
+    "guideLabel": "Guía de configuración",
+    "headline": "{label} - {percent}% completado",
+    "optionalPrefix": "Opcional:",
+    "stepOf": "Paso {n} de {total}:",
+    "finishHere": "Termina este paso y guarda. Te llevaremos al siguiente automáticamente.",
+    "stillNeeded": "Falta:",
+    "seeAll": "Ver todos los pasos",
+    "groupEssential": "Configuración esencial",
+    "groupOptional": "Configuración opcional",
+    "groupFeature": "Solo si usas la función",
+    "saveContinue": "Ya guardé, continuar",
+    "open": "Abrir",
+    "continueSetup": "Continuar configuración",
+    "doLater": "Hacerlo después",
+    "hide": "Ocultar guía",
+    "minimise": "Minimizar",
+    "stayHere": "Quedarme aquí",
+    "statusDone": "Completado",
+    "statusSkipped": "Omitido por ahora",
+    "statusRequired": "Obligatorio",
+    "statusFeature": "Opcional: solo si usas esta función",
+    "statusOptional": "Opcional"
+  }
+}

@@ -26,6 +26,7 @@ export default function AddonCard({ addonKey, title, points, status, statusLine,
   const t = useTranslations('addonCard')
   const [period, setPeriod] = useState<'annual' | 'term'>(options[0]?.period ?? 'annual')
   const [busy, setBusy] = useState(false)
+  const [gateway, setGateway] = useState<'paystack' | 'flutterwave' | 'polar'>('paystack')
   const [error, setError] = useState<string | null>(null)
   const chosen = options.find((o) => o.period === period) ?? options[0]
 
@@ -43,7 +44,7 @@ export default function AddonCard({ addonKey, title, points, status, statusLine,
       const res = await fetch('/api/billing/addons/initiate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ addon: addonKey, period }),
+        body: JSON.stringify({ addon: addonKey, period, preferredGateway: gateway }),
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok || !data.checkout_url) {
@@ -83,6 +84,11 @@ export default function AddonCard({ addonKey, title, points, status, statusLine,
             </select>
           )}
           {options.length === 1 && chosen && <span className="text-sm font-medium text-ink">{chosen.label}: ${chosen.priceUsd}</span>}
+          <select value={gateway} onChange={(e) => setGateway(e.target.value as 'paystack' | 'flutterwave' | 'polar')} className="input w-auto" aria-label="Payment method">
+            <option value="paystack">Pay with Paystack</option>
+            <option value="flutterwave">Pay with Flutterwave</option>
+            <option value="polar">Pay with card (Polar)</option>
+          </select>
           <button type="button" onClick={buy} disabled={busy || !chosen} className="btn-primary btn btn-sm">
             {busy ? t('openingCheckout') : status === 'none' ? t('buy') : t('renew')}
           </button>

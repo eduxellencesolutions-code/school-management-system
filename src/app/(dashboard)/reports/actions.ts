@@ -1,11 +1,13 @@
-﻿'use server'
+'use server'
 
 import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 import { checkResultGenerationAccess } from '@/lib/billing/resultGate'
+import { checkClassGenerationAccess } from '@/lib/billing/classGate'
 import { checkSoloGenerationAccess } from '@/lib/billing/soloGate'
+import { checkTertiaryGenerationAccess } from '@/lib/billing/tertiaryGate'
 
 class GenError extends Error {
   constructor(public code: string, public params: Record<string, string> = {}) {
@@ -22,6 +24,7 @@ export async function generateReport(formData: FormData) {
     const groupId = formData.get('group_id') as string
     const type = formData.get('type') as string
     const termIdOverride = formData.get('term_id') as string | null // solo teacher may override
+    let previewLimit = 0
 
     if (!groupId) throw new GenError('class_required')
     if (!type) throw new GenError('type_required')
@@ -32,8 +35,8 @@ export async function generateReport(formData: FormData) {
 
     // ✅ Payment & subscription gate — shows exact quote before blocking
     if (profile.organization_id) {
-      const access = await checkResultGenerationAccess(supabase, profile.organization_id)
-      if (!access.allowed) {
+      const access = await checkClassGenerationAccess(supabase, profile.organization_id, groupId)
+      if (!access.allowed && type === 'broadsheet') { previewLimit = 10 } else if (!access.allowed) {
         return {
           success: false as const,
           code: access.code,
@@ -43,16 +46,27 @@ export async function generateReport(formData: FormData) {
           payUrl: access.pay_url,
         }
       }
+      const tertiary = await checkTertiaryGenerationAccess(supabase)
+      if (!tertiary.allowed && type === 'broadsheet') { previewLimit = 10 } else if (!tertiary.allowed) {
+        return {
+          success: false as const,
+          code: 'payment_required',
+          params: {},
+          message: tertiary.message,
+          quote: null,
+          payUrl: tertiary.payUrl,
+        }
+      }
     } else {
-      const solo = await checkSoloGenerationAccess(supabase, user.id)
-      if (!solo.allowed) {
+      const solo = await checkSoloGenerationAccess(supabase, user.id, termIdOverride || null)
+      if (!solo.allowed && type === 'broadsheet') { previewLimit = 10 } else if (!solo.allowed) {
         return {
           success: false as const,
           code: 'payment_required',
           params: {},
           message: solo.message,
           quote: null,
-          payUrl: '/settings#billing',
+          payUrl: '/settings/billing/solo',
         }
       }
     }
@@ -111,7 +125,7 @@ export async function generateReport(formData: FormData) {
     const sessionName = (termRow?.session as any)?.name ?? ''
 
     // ✅ FIX: Pass termName, sessionName, and termId to generateReportData
-    const reportData = await generateReportData(groupId, supabase, termName, sessionName, termId as string)
+    const reportData = await generateReportData(groupId, supabase, termName, sessionName, termId as string, previewLimit)
 
     const { data: report, error: insertError } = await supabase
       .from('reports')
@@ -156,7 +170,7 @@ export async function generateReport(formData: FormData) {
 }
 
 // ✅ FIX: Updated to accept termName, sessionName, and termId
-async function generateReportData(groupId: string, supabase: any, termName: string, sessionName: string, termId: string) {
+async function generateReportData(groupId: string, supabase: any, termName: string, sessionName: string, termId: string, previewLimit = 0) {
   const { data: learners } = await supabase
     .from('learners')
     .select('id, first_name, last_name, admission_number')
@@ -304,7 +318,8 @@ async function generateReportData(groupId: string, supabase: any, termName: stri
 
   // ✅ FIX: Return object now includes term_name and session_name
   return {
-    learners: sortedByPosition,
+    learners: previewLimit > 0 ? sortedByPosition.slice(0, previewLimit) : sortedByPosition,
+    preview: previewLimit > 0,
     subjects: subjects.map((s: any) => ({ id: s.id, name: s.name, code: s.code, template_id: s.template_id })),
     grading_system: grades,
     generated_at: new Date().toISOString(),

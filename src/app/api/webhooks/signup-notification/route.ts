@@ -27,6 +27,8 @@ function buildAdminLink(signupType: string, payload: Record<string, any>) {
     case 'solo_teacher': return `${SUPER_ADMIN_BASE}/solo-teachers/${encodeURIComponent(String(payload.user_id ?? ''))}`;
     case 'representative': return `${SUPER_ADMIN_BASE}/representatives/${encodeURIComponent(String(payload.representative_id ?? ''))}`;
     case 'founding_application': return `${SUPER_ADMIN_BASE}/founding-institutions`;
+    case 'solo_lecturer': return SUPER_ADMIN_BASE;
+    case 'student': return SUPER_ADMIN_BASE;
     default: return SUPER_ADMIN_BASE;
   }
 }
@@ -37,6 +39,8 @@ function labelFor(signupType: string) {
     solo_teacher: 'Solo Teacher',
     representative: 'Representative',
     founding_application: 'Founding 50 application',
+    solo_lecturer: 'Solo Lecturer',
+    student: 'Student',
   }[signupType] ?? signupType;
 }
 
@@ -55,6 +59,10 @@ function buildEmail(signupType: string, payload: Record<string, any>) {
     ['Institution type', payload.organization_type],
     ['Location', payload.region_name ?? payload.territory_state],
     ['Phone', payload.phone],
+    ['Institution', payload.institution_name],
+    ['Department', payload.department],
+    ['Programme', payload.programme],
+    ['Country', payload.country_code],
     ['Estimated students', payload.estimated_students != null ? String(payload.estimated_students) : undefined],
     ['Programmes', payload.programmes],
     ['Referral / representative code', payload.referral_code],

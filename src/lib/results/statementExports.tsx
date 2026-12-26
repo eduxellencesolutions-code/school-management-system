@@ -1,4 +1,5 @@
 // FILE: src/lib/results/statementExports.tsx
+import { componentText } from './bundleTypes'
 import { saveAs } from 'file-saver'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { ResultsBundle } from './bundleTypes'
@@ -48,7 +49,7 @@ export async function downloadStatementXlsx(bundle: ResultsBundle, exportId: str
     [],
     ['Institution', bundle.institution.name],
     ['Student', `${p.last_name} ${p.first_name}`],
-    ['Matriculation number', p.admission_number],
+    ['Matriculation number', (p.matriculation_number ?? p.admission_number)],
     ['Programme', p.programme_name],
     ['Department', p.department_name],
     ['Faculty', p.faculty_name],
@@ -73,10 +74,10 @@ export async function downloadStatementXlsx(bundle: ResultsBundle, exportId: str
     ...published.map(x => [x.session_name, x.term_name, x.gpa, x.cgpa_to_date, x.credits_attempted, x.credits_earned, x.quality_points, x.state]),
   ]
   const courseRows: (string | number | null)[][] = [
-    ['Session', 'Semester', 'Code', 'Course title', 'Credit units', 'Score', 'Grade', 'Grade point', 'Quality points', 'Outcome', 'Attempt', 'Credits earned'],
+    ['Session', 'Semester', 'Code', 'Course title', 'Credit units', 'Score', 'Grade', 'Grade point', 'Quality points', 'Outcome', 'Attempt', 'Credits earned', 'Component breakdown'],
     ...published.flatMap(x =>
       x.courses.map(c => [x.session_name, x.term_name, c.code, c.name, c.credit_unit, c.total_score, c.grade_letter, c.grade_point, c.quality_points,
-        c.outcome ?? 'not configured', c.attempt_number, c.credits_earned])),
+        c.outcome ?? 'not configured', c.attempt_number, c.credits_earned, componentText(c)])),
   ]
 
   const wb = XLSX.utils.book_new()

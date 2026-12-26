@@ -70,7 +70,19 @@ export interface TopupCheckoutMetadata {
   platform_key: string; expected_amount: number; expected_currency: Currency
 }
 
-export type AnyCheckoutMetadata = CheckoutMetadata | FoundingCheckoutMetadata | TertiaryCheckoutMetadata | K12CheckoutMetadata | GatewayTestMetadata | CentreCheckoutMetadata | TopupCheckoutMetadata
+export type PersonalProduct = 'solo_lecturer_term' | 'student_semester'
+
+export interface PersonalCheckoutMetadata {
+  type: 'personal_period'
+  accountId: string   // user_id
+  product: PersonalProduct
+  periodKey: string   // term or semester id
+  platform_key: string
+  expected_amount: number
+  expected_currency: Currency
+}
+
+export type AnyCheckoutMetadata = PersonalCheckoutMetadata | CheckoutMetadata | FoundingCheckoutMetadata | TertiaryCheckoutMetadata | K12CheckoutMetadata | GatewayTestMetadata | CentreCheckoutMetadata | TopupCheckoutMetadata
 
 export interface InitiateCheckoutInput {
   email: string

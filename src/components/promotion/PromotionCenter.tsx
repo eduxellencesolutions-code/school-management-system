@@ -3,8 +3,52 @@
 import { useState, useEffect } from 'react'
 import { useTranslations } from 'next-intl'
 import { Loader2, CheckCircle2, AlertTriangle, RotateCcw } from 'lucide-react'
+import { levelRank } from '@/lib/classes/order'
 
-interface ClassOption { id: string; name: string }
+interface ClassOption { id: string; name: string; arm?: string | null; school_level?: string | null }
+
+const LEVEL_KEYS = ['nursery', 'primary', 'jss', 'sss']
+const LEVEL_NAME: Record<string, string> = { nursery: 'Nursery / Early Years', primary: 'Primary', jss: 'Junior Secondary (JSS)', sss: 'Senior Secondary (SSS)' }
+
+function classLabel(c: ClassOption): string {
+  return c.name + (c.arm ? ' ' + c.arm : '')
+}
+function levelOf(c: ClassOption): string | null {
+  if (c.school_level) return c.school_level
+  const r = levelRank(c)
+  return r >= 1 && r <= 4 ? LEVEL_KEYS[r - 1] : null
+}
+function numberOf(c: ClassOption): number {
+  const m = String(c.name).match(/(\d+)/)
+  return m ? Number(m[1]) : 0
+}
+function sameArm(a: ClassOption, b: ClassOption): boolean {
+  return String(a.arm ?? '').toLowerCase() === String(b.arm ?? '').toLowerCase()
+}
+
+// Suggests where a class moves up to. Never assumes a level the school does not offer.
+function suggestDestination(classes: ClassOption[], fromId: string, levels: string[]): { classId: string | null; message: string | null; tone: 'info' | 'warn' } {
+  const from = classes.find((c) => c.id === fromId)
+  if (!from) return { classId: null, message: null, tone: 'info' }
+  const level = levelOf(from)
+  if (!level) return { classId: null, message: 'We could not tell which level this class belongs to, so choose the destination class yourself.', tone: 'warn' }
+  const pool = classes.filter((c) => c.id !== from.id)
+  const n = numberOf(from)
+  const sameLevelNext = pool.filter((c) => levelOf(c) === level && numberOf(c) === n + 1)
+  const pick = sameLevelNext.find((c) => sameArm(c, from)) ?? sameLevelNext[0]
+  if (pick) return { classId: pick.id, message: 'Suggested destination: ' + classLabel(pick) + '. You can change it.', tone: 'info' }
+  const nextLevel = LEVEL_KEYS[LEVEL_KEYS.indexOf(level) + 1]
+  if (!nextLevel) return { classId: null, message: 'This is the highest level a school can offer, so there is no class to move these students up to. Students who are leaving are not moved.', tone: 'warn' }
+  if (levels.length > 0 && !levels.includes(nextLevel)) {
+    return { classId: null, message: 'Your school does not offer ' + LEVEL_NAME[nextLevel] + ', so there is no class to move these students up to. Choose a class yourself, or leave them where they are.', tone: 'warn' }
+  }
+  const inNext = pool.filter((c) => levelOf(c) === nextLevel)
+  if (inNext.length === 0) return { classId: null, message: 'No ' + LEVEL_NAME[nextLevel] + ' classes exist yet. Create them first, then come back.', tone: 'warn' }
+  const lowest = Math.min(...inNext.map(numberOf))
+  const first = inNext.filter((c) => numberOf(c) === lowest)
+  const pick2 = first.find((c) => sameArm(c, from)) ?? first[0]
+  return { classId: pick2.id, message: 'Suggested destination: ' + classLabel(pick2) + ' (next level). You can change it.', tone: 'info' }
+}
 
 interface Recommendation {
   learnerId: string
@@ -32,11 +76,12 @@ interface HistoryEntry {
 
 interface Props {
   classes: ClassOption[]
+  levels?: string[]
   sessionId: string
   termId: string
 }
 
-export default function PromotionCenter({ classes, sessionId, termId }: Props) {
+export default function PromotionCenter({ classes, sessionId, termId, levels = [] }: Props) {
   const t = useTranslations('promoCenter')
   const [fromGroupId, setFromGroupId] = useState(classes[0]?.id ?? '')
   const [toGroupId, setToGroupId] = useState('')
@@ -62,6 +107,9 @@ export default function PromotionCenter({ classes, sessionId, termId }: Props) {
   }
 
   useEffect(() => { if (fromGroupId) loadHistory() }, [fromGroupId])
+
+  const suggestion = suggestDestination(classes, fromGroupId, levels)
+  useEffect(() => { setToGroupId(suggestion.classId ?? '') }, [fromGroupId, suggestion.classId])
 
   async function loadPreview() {
     setLoading(true)
@@ -147,7 +195,7 @@ export default function PromotionCenter({ classes, sessionId, termId }: Props) {
         <div className="flex flex-col gap-1">
           <label className="text-xs font-medium text-ink-muted">{t('fromClass')}</label>
           <select value={fromGroupId} onChange={(e) => { setFromGroupId(e.target.value); setRecommendations(null); setConfirmed(null) }} className="border border-surface-200 rounded px-2 py-1.5 text-sm">
-            {classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            {classes.map((c) => <option key={c.id} value={c.id}>{classLabel(c)}</option>)}
           </select>
         </div>
 
@@ -155,7 +203,7 @@ export default function PromotionCenter({ classes, sessionId, termId }: Props) {
           <label className="text-xs font-medium text-ink-muted">{t('toClass')}</label>
           <select value={toGroupId} onChange={(e) => setToGroupId(e.target.value)} className="border border-surface-200 rounded px-2 py-1.5 text-sm">
             <option value="">{t('selectDestination')}</option>
-            {destinationOptions.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            {destinationOptions.map((c) => <option key={c.id} value={c.id}>{classLabel(c)}</option>)}
           </select>
         </div>
 
@@ -164,6 +212,8 @@ export default function PromotionCenter({ classes, sessionId, termId }: Props) {
           {loading ? t('loading') : t('previewPromotion')}
         </button>
       </div>
+
+      {suggestion.message && <div className={'card p-3 text-sm ' + (suggestion.tone === 'warn' ? 'text-amber-800 bg-amber-50 border-amber-100' : 'text-ink-muted')}>{suggestion.message}</div>}
 
       {error && <div className="card p-4 flex items-center gap-2 text-sm text-red-600 bg-red-50 border-red-100"><AlertTriangle size={15} /> {error}</div>}
 

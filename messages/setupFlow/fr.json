@@ -1,0 +1,117 @@
+{
+  "solo_teacher": {
+    "label": "Configuration de votre compte enseignant",
+    "academic_term": {
+      "title": "Définissez votre période actuelle",
+      "why": "Les notes et les bulletins appartiennent à une période."
+    },
+    "classes": {
+      "title": "Créez votre première classe",
+      "why": "Les élèves et les matières sont organisés par classe.",
+      "detail": "Créez au moins une classe."
+    },
+    "subjects": {
+      "title": "Ajoutez vos matières",
+      "why": "Les notes sont saisies matière par matière.",
+      "detail": "Ajoutez au moins une matière."
+    },
+    "students": {
+      "title": "Ajoutez vos élèves",
+      "why": "Ajoutez ou importez les élèves que vous enseignez.",
+      "detail": "Ajoutez au moins un élève."
+    },
+    "results_entered": {
+      "title": "Saisissez vos premières notes",
+      "why": "Les bulletins sont construits à partir des notes.",
+      "detail": "Saisissez les notes d'au moins un élève."
+    },
+    "signature": {
+      "title": "Ajoutez votre signature",
+      "why": "Votre signature apparaît sur vos bulletins comme signature de l'enseignant.",
+      "detail": "Téléversez l'image de votre signature."
+    },
+    "reports_generated": {
+      "title": "Générez votre premier bulletin",
+      "why": "Voyez à quoi ressemblent vos bulletins avant la fin de la période."
+    }
+  },
+  "solo_lecturer": {
+    "label": "Configuration de votre compte de chargé de cours",
+    "scale": {
+      "title": "Choisissez votre barème de notation",
+      "why": "Le barème transforme une note totale en lettre et en points.",
+      "detail": "Choisissez un barème de notation."
+    },
+    "term": {
+      "title": "Créez votre session et votre semestre",
+      "why": "Les cours et les relevés appartiennent à un semestre.",
+      "detail": "Créez une session et un semestre."
+    },
+    "course": {
+      "title": "Ajoutez votre premier cours",
+      "why": "Les étudiants et les notes appartiennent à un cours.",
+      "detail": "Ajoutez un cours."
+    },
+    "components": {
+      "title": "Définissez la répartition des notes",
+      "why": "Les notes sont saisies par composante, comme le contrôle continu et l'examen.",
+      "detail": "Ajoutez au moins une composante d'évaluation au cours."
+    },
+    "students": {
+      "title": "Ajoutez vos étudiants",
+      "why": "Importez ou ajoutez les étudiants de votre cours.",
+      "detail": "Ajoutez ou importez vos étudiants."
+    },
+    "scores": {
+      "title": "Saisissez vos premières notes",
+      "why": "Les résultats et les relevés sont construits à partir des notes.",
+      "detail": "Saisissez les notes d'au moins un étudiant."
+    },
+    "reports": {
+      "title": "Générez votre premier relevé",
+      "why": "À quoi ressemblent vos relevés."
+    },
+    "profile": {
+      "title": "Complétez votre profil",
+      "why": "Votre établissement et votre département figurent sur les relevés."
+    }
+  },
+  "ui": {
+    "savedMore": "Enregistré. Vous pouvez en ajouter ici ou continuer.",
+    "addAnother": "Ajouter un autre",
+    "continueTo": "Continuer vers : {title}",
+    "savedOptional": "Enregistré. Votre configuration obligatoire est terminée. Prochaine étape facultative : {title}",
+    "savedComplete": "Enregistré. Votre configuration est terminée.",
+    "savedNext": "Enregistré. Suivant : {title}",
+    "savedNextPart": "Enregistré. Partie suivante de cette étape : {detail}",
+    "notFinished": "Pas encore terminé : {detail}",
+    "stepNeedsMore": "cette étape demande encore quelque chose.",
+    "couldNotSave": "Enregistrement impossible.",
+    "optional": "Facultatif",
+    "next": "Suivant",
+    "minimisedLine": "{label} : {percent} % terminé. {kind} : {title}",
+    "showGuide": "Afficher le guide",
+    "guideLabel": "Guide de configuration",
+    "headline": "{label} - {percent} % terminé",
+    "optionalPrefix": "Facultatif :",
+    "stepOf": "Étape {n} sur {total} :",
+    "finishHere": "Terminez cette étape et enregistrez. Nous vous mènerons automatiquement à la suivante.",
+    "stillNeeded": "Il manque encore :",
+    "seeAll": "Voir toutes les étapes",
+    "groupEssential": "Configuration essentielle",
+    "groupOptional": "Configuration facultative",
+    "groupFeature": "Seulement si vous utilisez la fonction",
+    "saveContinue": "J’ai enregistré, continuer",
+    "open": "Ouvrir",
+    "continueSetup": "Poursuivre la configuration",
+    "doLater": "Plus tard",
+    "hide": "Masquer le guide",
+    "minimise": "Réduire",
+    "stayHere": "Rester ici",
+    "statusDone": "Terminé",
+    "statusSkipped": "Reporté pour l’instant",
+    "statusRequired": "Obligatoire",
+    "statusFeature": "Facultatif : seulement si vous utilisez cette fonction",
+    "statusOptional": "Facultatif"
+  }
+}

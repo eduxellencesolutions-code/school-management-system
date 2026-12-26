@@ -751,12 +751,7 @@
   },
   "founding": {
     "title": "You're eligible for Founding 500",
-    "price": "{price} for full Premium access this term.",
-    "slots": "Only {slots} of 500 slots left.",
-    "payPaystack": "Pay {price} with Paystack",
-    "payFlutterwave": "Pay with Flutterwave",
-    "starting": "Starting…",
-    "couldNot": "Could not start checkout"
+    "payLater": "Pay later"
   },
   "bell": {
     "title": "Notifications",
@@ -1461,7 +1456,9 @@
     "errSelectTerm": "Please select a term",
     "generated": "Report generated!",
     "genFail": "Failed to generate report",
-    "loadFail": "Failed to load class data"
+    "loadFail": "Failed to load class data",
+    "payChoose": "Choose a plan",
+    "payDismiss": "Dismiss"
   },
   "lockPage": {
     "title": "Academic Control Center",
@@ -3006,7 +3003,7 @@
     "statePh": "Select your state",
     "repInfo": "You'll get a referral code and a dashboard to track referrals and commission.",
     "nextSchool": "Next: Set up your school →",
-    "individualInfo": "Individual teachers get <b>1 class, up to 30 students</b>, and Excel/CSV exports free.",
+    "individualInfo": "",
     "creating": "Creating account…",
     "createAndApply": "Create account & apply",
     "createFree": "Create free account",
@@ -3051,7 +3048,8 @@
     "toastWelcomeSchool": "Welcome! Your school \"{school}\" has been set up.",
     "toastWelcome": "Account created! Welcome to Eduxellence.",
     "toastFail": "Signup failed — please try again",
-    "toastFailGeneric": "Signup failed"
+    "toastFailGeneric": "Signup failed",
+    "errReferralInvalid": "This referral code is invalid"
   },
   "repProfile": {
     "back": "← Back to My Schools",
@@ -3662,6 +3660,493 @@
     "noAccess": {
       "title": "Website",
       "text": "Only your school administrator can manage the website."
+    }
+  },
+  "courseReports": {
+    "title": "Course attendance reports",
+    "sessionsHeld": "{count, plural, one {# session} other {# sessions}} held",
+    "exportCsv": "Export CSV",
+    "student": "Student",
+    "policyNote": "Policy",
+    "below75Tooltip": "Below 75%"
+  },
+  "parentsPage": {
+    "title": "Parent Management",
+    "subtitle": "View, search, and manage parent portal access for your school."
+  },
+  "promotionPage": {
+    "title": "Promotion Center",
+    "helpText": "Review and confirm student promotions.",
+    "reviewingTerm": "Reviewing promotion for {term}",
+    "noTermSet": "No current academic term is set. Please set your current term in Settings first.",
+    "noClasses": "No classes found."
+  },
+  "promotionRulesPage": {
+    "title": "Promotion Rules",
+    "subtitle": "Set the criteria used to recommend which students are promoted or repeat a class."
+  },
+  "feeLedgerPage": {
+    "title": "Fee Ledger",
+    "subtitle": "Record charges, payments, and view balances per student.",
+    "noClasses": "No classes found."
+  },
+  "feeStructuresPage": {
+    "title": "Fee Structures",
+    "helpText": "Set up fee structures and start recording payments.",
+    "subtitle": "Define what is charged per class per term. Once a structure has been issued to students, it is locked.",
+    "noTerms": "No academic terms found. Set up a term before creating fee structures."
+  },
+  "feeIssueInvoicesPage": {
+    "title": "Issue Invoices",
+    "subtitle": "Issue a fee structure to an entire class at once.",
+    "noTerms": "No academic terms found.",
+    "noClasses": "No classes found."
+  },
+  "feePaymentsPage": {
+    "title": "Record Payments",
+    "subtitle": "Record payments and view balances per student.",
+    "noClasses": "No classes found."
+  },
+  "executiveNotificationsPage": {
+    "title": "Notification Preferences",
+    "subtitle": "Choose what you want to be alerted about, and how often."
+  },
+  "messagingSendPage": {
+    "title": "Send message",
+    "subtitle": "Send an SMS to whole classes or chosen contacts. Each message is charged to your messaging wallet."
+  },
+  "workspacesPage": {
+    "title": "Choose a workspace",
+    "subtitle": "Your account has access to more than one area"
+  },
+  "mfaSetupPage": {
+    "title": "Secure your account",
+    "subtitle": "Your role has access to sensitive school records, so it needs a second step at sign-in. Scan the code with an authenticator app, then enter the 6-digit code it shows.",
+    "continueBtn": "I have finished, continue"
+  },
+  "logoutPage": {
+    "loggingOut": "Logging you out...",
+    "failed": "Failed to logout. Please try again."
+  },
+  "accessLayout": {
+    "poweredBy": "Powered by Eduxellence Results"
+  },
+  "activateLearnerPage": {
+    "title": "Activate your student account",
+    "subtitle": "Enter the admission number and activation code from your slip, then choose the email and password you will sign in with.",
+    "admissionNumber": "Admission number",
+    "activationCode": "Activation code",
+    "email": "Email address",
+    "password": "Password",
+    "confirmPassword": "Confirm password",
+    "submit": "Activate account",
+    "activating": "Activating…",
+    "errPassword": "Your password must be at least 8 characters.",
+    "errMismatch": "The two passwords do not match.",
+    "errFailed": "Activation failed. Please try again."
+  },
+  "setupGuidePage": {
+    "loading": "Loading your setup guide…",
+    "loadFailed": "Could not load your setup progress.",
+    "title": "Welcome to Eduxellence Results 👋",
+    "subtitleSolo": "Let’s get your classroom ready. Follow these steps to get started.",
+    "subtitleSchool": "Let’s get your school ready. Follow these steps and you’ll be ready to start managing results.",
+    "currentPlan": "Current plan:",
+    "typeVerificationBanner": "Institution type awaiting verification",
+    "typeVerificationBody": "We are confirming your institution type ({type}). You can keep setting up and enrolling students. Result generation unlocks once it is verified.",
+    "schoolSetup": "School Setup",
+    "classroomSetup": "Classroom Setup",
+    "percentComplete": "{percent}% Complete",
+    "stepsDone": "{completed} of {total} steps",
+    "estimatedTime": "Estimated setup time: 15–30 minutes",
+    "schoolReady": "🎉 Your School Is Ready!",
+    "classroomReady": "🎉 Your Classroom Is Ready!",
+    "congrats": "Congratulations! Your Eduxellence Results account is fully configured.",
+    "hideGuide": "Hide this guide",
+    "first10Minutes": "⚡ First 10 Minutes",
+    "first10MinutesSub": "Let’s get your account ready for real work.",
+    "first10MinutesDone": "{done} of {total} done",
+    "viewPlans": "View Plans →",
+    "setUpNow": "Set Up Now →",
+    "generatePreviewReport": "Generate / Preview a Report",
+    "tryIt": "Try It →",
+    "availableOn": "Available on {plan}",
+    "steps": {
+      "profile": {
+        "title": "School Profile",
+        "description": "Logo, motto, address, and contact information.",
+        "action": "Set Up Now"
+      },
+      "academicTerm": {
+        "title": "Academic Session & Term",
+        "description": "Set your active session and term.",
+        "action": "Set Up Now"
+      },
+      "classes": {
+        "title": "Classes",
+        "description": "Create your classes and arms/sections.",
+        "action": "Create Class"
+      },
+      "subjects": {
+        "title": "Subjects",
+        "description": "Create subjects and assign them to classes.",
+        "action": "Add Subject"
+      },
+      "students": {
+        "title": "Students",
+        "description": "Add students individually or bulk-import via Excel/CSV.",
+        "action": "Add / Import Students"
+      },
+      "grading": {
+        "title": "Grading",
+        "description": "Configure your grading system — scale, boundaries, and remarks.",
+        "action": "Configure Grading System"
+      },
+      "staff": {
+        "title": "Staff & Permissions",
+        "description": "Add teachers and staff, then assign the right roles.",
+        "actionAdd": "Add Staff",
+        "actionRoles": "Manage Roles"
+      },
+      "resultsEntered": {
+        "title": "Enter Results",
+        "description": "Enter scores for your students.",
+        "action": "Enter Scores"
+      },
+      "resultsLocked": {
+        "title": "Publish / Lock Results",
+        "description": "Finalize results so they can be viewed or printed.",
+        "action": "Lock or Publish"
+      },
+      "parentAccess": {
+        "title": "Parent Portal",
+        "description": "Link parents to their children so they can view results.",
+        "action": "Set Up Parent Access"
+      },
+      "attendance": {
+        "title": "Attendance",
+        "description": "Start marking daily attendance.",
+        "action": "Open Attendance"
+      },
+      "homework": {
+        "title": "Homework",
+        "description": "Create and assign homework to your classes.",
+        "action": "Set Up Homework"
+      },
+      "fees": {
+        "title": "Fees",
+        "description": "Set up fee structures and start recording payments.",
+        "action": "Set Up Fee Structures"
+      }
+    },
+    "soloSteps": {
+      "profile": {
+        "title": "Teacher Profile",
+        "description": "Add your signature, phone number, and photo.",
+        "action": "Set Up Now"
+      },
+      "classes": {
+        "title": "Classes",
+        "description": "Create your first class.",
+        "action": "Create Class"
+      },
+      "subjects": {
+        "title": "Subjects",
+        "description": "Create subjects for your class.",
+        "action": "Add Subject"
+      },
+      "students": {
+        "title": "Students",
+        "description": "Add students individually or bulk-import via Excel/CSV.",
+        "action": "Add / Import Students"
+      },
+      "resultsEntered": {
+        "title": "Results",
+        "description": "Enter scores for your students.",
+        "action": "Enter Scores"
+      },
+      "reportsGenerated": {
+        "title": "Reports",
+        "description": "Generate report cards for your students.",
+        "action": "Generate Report"
+      }
+    }
+  },
+  "centreSetupPage": {
+    "checking": "Checking your centre setup...",
+    "title": "Training centre setup",
+    "statusActive": "Your centre is set up and its plan is active.",
+    "statusConfigComplete": "Your configuration is complete. A paid plan is needed to unlock scores and completions.",
+    "statusIncomplete": "Work through these steps to get your centre ready to train learners.",
+    "requiredProgress": "{complete} of {total} required steps complete. Optional steps never block you.",
+    "required": "Required",
+    "optionalLater": "Optional, can be done later",
+    "open": "Open",
+    "labels": {
+      "complete": "Complete",
+      "incomplete": "Incomplete",
+      "needsAttention": "Needs attention",
+      "optional": "Optional",
+      "locked": "Locked pending subscription"
+    },
+    "guides": {
+      "programmes": "A training programme is the course of study a learner completes, such as a trade or certificate.",
+      "modules": "Modules are the units inside a programme. Each is taught and assessed separately.",
+      "trainers": "Every module needs a trainer who can enter its assessment scores.",
+      "batches": "A batch is a group of learners starting a programme together.",
+      "enrolments": "Enrol learners into a programme and place them in a batch.",
+      "assessment": "Record practical and module scores. Marking a score final locks it for completion.",
+      "completions": "Confirm completion when a learner meets the programme requirements, then issue the completion record.",
+      "staff": "Invite trainers and staff with a code, then assign their roles.",
+      "billing": "Setup is free. Scores, completions and certificates need an active paid plan."
+    }
+  },
+  "readinessPage": {
+    "checking": "Checking your configuration...",
+    "title": "Configuration readiness",
+    "headlineOperational": "Your institution is configured and its plan is active.",
+    "headlineConfigComplete": "Your academic configuration is complete. A paid plan is needed before results, attendance, review and portals unlock.",
+    "headlineNotReady": "Your institution is not ready for operational use yet.",
+    "requiredProgress": "{complete} of {total} required checks are complete. Optional checks never block readiness.",
+    "required": "Required",
+    "optional": "Optional",
+    "open": "Open",
+    "labels": {
+      "complete": "Complete",
+      "incomplete": "Incomplete",
+      "needsAttention": "Needs attention",
+      "optional": "Optional",
+      "locked": "Locked pending subscription"
+    }
+  },
+  "verifyClient": {
+    "missingRef": "Missing payment reference — please contact support.",
+    "verifying": "Confirming your payment…",
+    "verifyingSub": "This usually takes a few seconds.",
+    "successTitle": "✅ Payment confirmed",
+    "successWithPlan": "Your {plan} plan is now active.",
+    "successGeneric": "Your payment was successful.",
+    "goDashboard": "Go to your dashboard →",
+    "pendingTitle": "Payment still processing",
+    "pendingBody": "This can take a minute. You’ll be notified once it’s confirmed — no need to pay again.",
+    "returnDashboard": "Return to dashboard →",
+    "reviewTitle": "Payment received, under review",
+    "reviewBody": "Your payment was received but needs a quick review before it can be applied.",
+    "failedTitle": "⚠️ Payment not successful",
+    "errorTitle": "⚠️ Something went wrong",
+    "failedBody": "Your payment could not be confirmed. No charge should have been made — please try again.",
+    "tryAgain": "← Try again",
+    "verifyError": "Something went wrong verifying your payment.",
+    "unreachable": "Could not reach the server to verify your payment."
+  },
+  "hr": {
+    "nav": {
+      "staff": "Staff",
+      "career": "My career",
+      "directory": "Directory",
+      "establishment": "Establishment",
+      "promotions": "Promotions"
+    },
+    "common": {
+      "search": "Search",
+      "clear": "Clear",
+      "add": "Add",
+      "save": "Save",
+      "deactivate": "Deactivate",
+      "inactive": "Inactive",
+      "noAccess": "You do not have access to this page.",
+      "noResults": "No staff found.",
+      "dash": "-"
+    },
+    "home": {
+      "title": "Staff and career records",
+      "subtitle": "Every staff member's rank, designation, department and full career history.",
+      "searchPlaceholder": "Search by name or email",
+      "requestsBanner": "{count} correction request(s) from staff are waiting.",
+      "reviewThem": "Review them",
+      "colName": "Name",
+      "colStaffNo": "Staff no.",
+      "colGrade": "Rank or grade",
+      "colDesignation": "Designation",
+      "colDepartment": "Department or unit",
+      "colStatus": "Status",
+      "colSince": "Since",
+      "noCareerRecord": "No career record yet",
+      "upcoming": "Upcoming: {grade} from {date}",
+      "denied": "You can see your own career record under My career. Viewing everyone's records needs the staff career role."
+    },
+    "myCareer": {
+      "title": "My career",
+      "subtitle": "Your appointment and progression record. You can ask HR for a correction; you cannot edit approved records yourself.",
+      "currentAppointment": "Current appointment",
+      "designation": "Designation",
+      "department": "Department",
+      "unit": "Unit",
+      "status": "Status",
+      "since": "Since",
+      "progression": "Career progression",
+      "noCareerRecords": "No career records yet.",
+      "upcomingSuffix": " (upcoming)",
+      "appointmentsTitle": "Appointments and promotion status",
+      "acting": "Acting",
+      "to": "to",
+      "open": "open",
+      "promotionTo": "Promotion to {grade}",
+      "nothingToShow": "Nothing to show.",
+      "correctionTitle": "Ask HR to correct something",
+      "correctionSubject": "What needs correcting?",
+      "correctionDetails": "Details (optional)",
+      "sendRequest": "Send request"
+    },
+    "directory": {
+      "title": "Personnel directory",
+      "subtitle": "What students see under My institutional team. Nothing is shown until a listing is published.",
+      "previewAsStudent": "Preview as a student",
+      "searchPlaceholder": "Search staff",
+      "colStaff": "Staff",
+      "colRankDesignation": "Rank and designation",
+      "colListing": "Listing",
+      "colShownTo": "Shown to",
+      "colPublished": "Published",
+      "noListing": "No listing",
+      "changesPending": "changes pending",
+      "leftInstitution": "Left the institution: not shown to students",
+      "createListing": "Create listing",
+      "edit": "Edit",
+      "nameDesignationOnly": "name and designation only",
+      "previewTitle": "Preview",
+      "previewSubtitle": "Drafts and pending listings are included here so you can check them before publishing. Students only ever see published listings.",
+      "backToDirectory": "Directory",
+      "allFaculties": "All faculties",
+      "allDepartments": "All departments",
+      "previewButton": "Preview",
+      "notPublishedYet": "Not published yet ({status})",
+      "nothingToPreview": "Nothing to preview yet."
+    },
+    "establishment": {
+      "title": "Staff establishment and career structure",
+      "subtitle": "Define your own categories, ranks, grades, designations, units, promotion rules and approval steps. Nothing here is fixed.",
+      "quickStart": "Quick start",
+      "quickStartHint": "Optional. Adds a common academic ladder (Graduate Assistant to Professor) and a non-academic category that you can edit freely.",
+      "seedAcademic": "Start from the common academic ladder",
+      "seedPosts": "Add common leadership posts",
+      "categories": "Staff categories",
+      "categoriesHint": "For example academic, administrative, technical, professional, research or clinical.",
+      "categoryName": "Category name",
+      "addCategory": "Add category",
+      "grades": "Ranks, grades and cadres",
+      "gradesHint": "Order each category from lowest to highest. A higher order number is a higher grade.",
+      "gradeName": "Rank or grade name",
+      "academicRank": "Academic rank",
+      "grade": "Grade",
+      "cadre": "Cadre",
+      "order": "Order",
+      "steps": "Steps",
+      "addGrade": "Add",
+      "designations": "Designations and job titles",
+      "designationPlaceholder": "e.g. Librarian, Accountant, Systems Analyst",
+      "anyCategory": "Any category",
+      "addDesignation": "Add designation",
+      "units": "Units and offices",
+      "unitsHint": "Non-academic groupings such as Registry, Bursary, Library, Student Affairs, ICT or Health Services. Also used to group the student directory.",
+      "unitName": "Unit name",
+      "unitKind": "Kind (e.g. library)",
+      "addUnit": "Add unit",
+      "rules": "Progression rules",
+      "rulesHint": "Optional guidance for HR. A rule never promotes anyone: it shows eligibility, and the approval steps decide.",
+      "noRules": "No rules yet.",
+      "fromGrade": "From grade",
+      "toGrade": "To grade",
+      "minYears": "Minimum years in grade",
+      "minYearsSuffix": "year(s) in grade",
+      "documentsPlaceholder": "Required documents (comma separated)",
+      "documentsPrefix": ", documents: ",
+      "requirementsPlaceholder": "Requirements to confirm (comma separated)",
+      "requirementsPrefix": ", to confirm: ",
+      "notesPlaceholder": "Notes",
+      "saveRule": "Save rule",
+      "approvalSteps": "Promotion approval steps",
+      "approvalStepsHint": "One step per line as: Step name | permission key. For example: Faculty review | staff.promotion.recommend. If you leave this empty, a single Final approval step is used.",
+      "stepsPlaceholder": "HR review | staff.career.manage\nAppointments and Promotions Committee | staff.promotion.approve",
+      "availablePermissions": "Available permission keys: {keys}",
+      "saveSteps": "Save steps",
+      "posts": "Leadership and administrative posts",
+      "postsHint": "Posts such as Vice-Chancellor, Registrar, Dean or Head of Department. A post is separate from a person's rank.",
+      "postName": "Post name",
+      "institution": "Institution",
+      "faculty": "Faculty",
+      "departmentLevel": "Department",
+      "unitLevel": "Unit",
+      "noLinkedField": "No linked field",
+      "facultyDean": "Faculty Dean",
+      "headOfDepartment": "Head of Department",
+      "addPost": "Add post",
+      "syncsTo": ", keeps the {field} field up to date",
+      "levelSuffix": " level"
+    },
+    "promotions": {
+      "title": "Promotions board",
+      "subtitle": "Cases move through your configured approval steps. Nobody is promoted automatically.",
+      "all": "All",
+      "eligible": "Eligible",
+      "recommended": "Recommended",
+      "inReview": "In review",
+      "approved": "Approved",
+      "deferred": "Deferred",
+      "rejected": "Rejected",
+      "withdrawn": "Withdrawn",
+      "effective": "Effective {date}",
+      "waitingAt": "Waiting at: {step}",
+      "yearsInGrade": "{years} year(s) in grade when opened",
+      "yearsInGradeRule": " (minimum {min})",
+      "noCases": "No promotion cases here.",
+      "recommendNotes": "Recommendation notes",
+      "recommend": "Recommend",
+      "decideNotes": "Notes (required to reject or defer)",
+      "approve": "Approve",
+      "defer": "Defer",
+      "reject": "Reject",
+      "withdrawNotes": "Reason for withdrawing",
+      "withdraw": "Withdraw case",
+      "recommendation": "Recommendation",
+      "recommendationNotes": "Recommendation notes",
+      "approveButton": "Approve",
+      "deferButton": "Defer",
+      "rejectButton": "Reject"
+    },
+    "requests": {
+      "title": "Correction requests",
+      "subtitle": "Staff ask HR to correct their record. Approved ranks and history can only be changed by HR.",
+      "noteToStaff": "Note to the staff member",
+      "markResolved": "Mark resolved",
+      "decline": "Decline",
+      "noOpenRequests": "No open requests."
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive",
+      "on_leave": "On leave",
+      "left": "Left",
+      "draft": "Draft",
+      "published": "Published",
+      "archived": "Archived",
+      "pending": "Pending",
+      "eligible": "Eligible",
+      "recommended": "Recommended",
+      "in_review": "In review",
+      "approved": "Approved",
+      "deferred": "Deferred",
+      "rejected": "Rejected",
+      "withdrawn": "Withdrawn",
+      "open": "Open",
+      "resolved": "Resolved",
+      "declined": "Declined"
+    },
+    "types": {
+      "promotion": "Promotion",
+      "appointment": "Appointment",
+      "confirmation": "Confirmation",
+      "acting": "Acting"
     }
   }
 }

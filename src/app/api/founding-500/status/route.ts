@@ -23,6 +23,12 @@ export async function GET() {
     { auth: { autoRefreshToken: false, persistSession: false } }
   )
 
+  // Founding 500 is only for nursery, primary and secondary schools.
+  const { data: org } = await admin.from('organizations').select('type').eq('id', orgId).maybeSingle()
+  if (!org || String(org.type) !== 'school') {
+    return NextResponse.json({ eligible: false })
+  }
+
   const { data: referral } = await admin
     .from('referrals')
     .select('referral_code, status, representative_id')
@@ -59,6 +65,5 @@ export async function GET() {
     eligible: true,
     referral_code: referral.referral_code,
     qualifying_price: campaign.qualifying_price,
-    slots_remaining: campaign.slots_max - campaign.slots_claimed,
   })
 }

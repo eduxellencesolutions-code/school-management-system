@@ -147,14 +147,14 @@ export default async function SettingsPage() {
             )}
           </div>
 
-          {canUploadSignature && (
+          {canUploadSignature && isInstitution && (
             <div className="mt-4 pt-4 border-t border-surface-200">
               <div className="flex items-center gap-2 mb-3">
                 <Signature size={16} className="text-brand-500" />
                 <h3 className="font-medium text-sm text-ink">{t('sigTitle')}</h3>
               </div>
-              <p className="text-xs text-ink-muted mb-3">{t('sigHelp')}</p>
-              <MySignatureUpload currentSignatureUrl={profile?.signature_url} />
+              <p className="text-xs text-ink-muted mb-3"><Link href="/settings/account" className="text-sm text-brand-500 hover:underline">Your signature is managed under Settings, then Account</Link></p>
+              
             </div>
           )}
 
@@ -203,7 +203,7 @@ export default async function SettingsPage() {
 
             {isAdmin && (
               <div className="mt-2">
-                <Link href="/settings/institution" className="btn-secondary btn-sm btn inline-flex items-center gap-2">
+                <Link href="/settings/school-profile" className="btn-secondary btn-sm btn inline-flex items-center gap-2">
                   <Building size={14} /> {t('manageBranding')}
                 </Link>
               </div>

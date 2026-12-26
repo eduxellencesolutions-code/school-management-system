@@ -12,7 +12,7 @@ import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile'
 import { CountrySelect, StateSelect, CitySelect } from 'react-country-state-city'
 import 'react-country-state-city/dist/react-country-state-city.css'
 import { createClient } from '@/lib/supabase/client'
-import { Eye, EyeOff } from 'lucide-react'
+import { Eye, EyeOff, School, Building2, User, BookOpen, GraduationCap, Users } from 'lucide-react'
 
 const NIGERIAN_STATES = [
   'Abia', 'Adamawa', 'Akwa Ibom', 'Anambra', 'Bauchi', 'Bayelsa', 'Benue',
@@ -20,6 +20,29 @@ const NIGERIAN_STATES = [
   'FCT', 'Gombe', 'Imo', 'Jigawa', 'Kaduna', 'Kano', 'Katsina', 'Kebbi',
   'Kogi', 'Kwara', 'Lagos', 'Nasarawa', 'Niger', 'Ogun', 'Ondo', 'Osun',
   'Oyo', 'Plateau', 'Rivers', 'Sokoto', 'Taraba', 'Yobe', 'Zamfara',
+]
+
+type AccountType = 'individual' | 'organization' | 'representative' | 'solo_lecturer' | 'student'
+
+const TILES: { key: string; account_type: AccountType; org_type?: 'school' | 'university'; icon: typeof School; title: string; text: string }[] = [
+  { key: 'k12', account_type: 'organization', org_type: 'school', icon: School, title: 'K-12 School', text: 'Nursery, primary and secondary schools.' },
+  { key: 'higher', account_type: 'organization', org_type: 'university', icon: Building2, title: 'Higher Institution', text: 'Universities, polytechnics, colleges and institutes.' },
+  { key: 'teacher', account_type: 'individual', icon: User, title: 'Solo Teacher', text: 'For an independent teacher. Manage your own classes, enter scores and generate report cards.' },
+  { key: 'lecturer', account_type: 'solo_lecturer', icon: BookOpen, title: 'Solo Lecturer', text: 'Manage your courses, enter student scores, calculate grades and generate result reports.' },
+  { key: 'student', account_type: 'student', icon: GraduationCap, title: 'Student', text: 'Record your grades, calculate GPA and CGPA and track your academic progress.' },
+  { key: 'rep', account_type: 'representative', icon: Users, title: 'Representative', text: 'Introduce institutions to Eduxellence and earn commission.' },
+]
+
+const INSTITUTION_TYPES: [string, string][] = [
+  ['university', 'University'], ['polytechnic', 'Polytechnic'], ['college_of_education', 'College of Education'],
+  ['monotechnic', 'Monotechnic'], ['institute', 'Institute'], ['other', 'Other'],
+]
+const EMPLOYMENT: [string, string][] = [
+  ['full_time', 'Full-time'], ['part_time', 'Part-time'], ['adjunct', 'Adjunct'], ['visiting', 'Visiting'],
+  ['contract', 'Contract'], ['independent', 'Independent or private tutor at tertiary level'],
+]
+const LEVELS: [string, string][] = [
+  ['undergraduate', 'Undergraduate'], ['pgd', 'Postgraduate diploma'], ['masters', "Master's"], ['mphil', 'MPhil'], ['phd', 'PhD'], ['other', 'Other'],
 ]
 
 export default function SignupPage() {
@@ -32,15 +55,19 @@ export default function SignupPage() {
 
 function SignupForm() {
   const t = useTranslations('signupPage')
+  const tx = (key: string, fallback: string) => (t.has(key) ? t(key) : fallback)
   const router = useRouter()
   const searchParams = useSearchParams()
   const referralCode = searchParams.get('ref')
+  const preType = searchParams.get('type')
+  const preTile = preType === 'solo-lecturer' ? 'lecturer' : preType === 'student' ? 'student' : null
   const [loading, setLoading] = useState(false)
   const [step, setStep] = useState<1 | 2>(1)
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [captchaToken, setCaptchaToken] = useState<string | undefined>()
   const captcha = useRef<TurnstileInstance>(null)
+  const [tile, setTile] = useState<string>(preTile ?? 'teacher')
 
   const [countryId, setCountryId] = useState<number>(0)
   const [stateId, setStateId] = useState<number>(0)
@@ -49,18 +76,27 @@ function SignupForm() {
   const [regionName, setRegionName] = useState<string>('')
   const [cityName, setCityName] = useState<string>('')
 
-  // schema defined inside function so t() is available
   const schema = z.object({
     name: z.string().min(2, t('errName')),
     email: z.string().email(t('errEmail')),
     password: z.string().min(8, t('errPassword')),
     confirmPassword: z.string().min(8, t('errConfirm')),
-    account_type: z.enum(['individual', 'organization', 'representative']),
+    account_type: z.enum(['individual', 'organization', 'representative', 'solo_lecturer', 'student']),
     org_name: z.string().optional(),
     org_type: z.enum(['school', 'university', 'centre']).optional(),
     rep_phone: z.string().optional(),
     rep_state: z.string().optional(),
     referral_code: z.string().optional(),
+    title: z.string().optional(),
+    institution_name: z.string().optional(),
+    institution_type: z.string().optional(),
+    faculty: z.string().optional(),
+    department: z.string().optional(),
+    designation: z.string().optional(),
+    employment_type: z.string().optional(),
+    level_of_study: z.string().optional(),
+    programme: z.string().optional(),
+    phone: z.string().optional(),
   }).refine(data => data.password === data.confirmPassword, {
     message: t('errMismatch'),
     path: ['confirmPassword'],
@@ -80,23 +116,47 @@ function SignupForm() {
 
   type FormData = z.infer<typeof schema>
 
-  const { register, handleSubmit, watch, trigger, formState: { errors } } = useForm<FormData>({
+  const { register, handleSubmit, watch, trigger, setValue, formState: { errors } } = useForm<FormData>({
     resolver: zodResolver(schema),
-    defaultValues: { account_type: 'individual', org_type: 'school', referral_code: referralCode ?? '' },
+    defaultValues: { account_type: (preTile === 'lecturer' ? 'solo_lecturer' : preTile === 'student' ? 'student' : 'individual') as 'individual' | 'solo_lecturer' | 'student', org_type: 'school', referral_code: referralCode ?? '' },
   })
 
   const accountType = watch('account_type')
   const orgType = watch('org_type')
   const password = watch('password')
   const confirmPassword = watch('confirmPassword')
+  const isPersonal = accountType === 'solo_lecturer' || accountType === 'student'
+
+  function chooseTile(key: string) {
+    const tl = TILES.find(x => x.key === key)
+    if (!tl) return
+    setTile(key)
+    setValue('account_type', tl.account_type)
+    if (tl.org_type) setValue('org_type', tl.org_type)
+  }
 
   async function onSubmit(data: FormData) {
     setLoading(true)
     try {
+      const personal = data.account_type === 'solo_lecturer' || data.account_type === 'student'
+      if (personal && !countryCode) {
+        throw new Error(tx('errCountry', 'Please select your country. It sets your payment currency.'))
+      }
       const supabase = createClient()
       const metadata: Record<string, string> = {
         name: data.name.trim(),
         role: data.account_type === 'organization' ? 'admin' : data.account_type === 'representative' ? 'representative' : 'teacher',
+      }
+
+      if (personal) {
+        metadata.personal_type = data.account_type
+        metadata.country_code = countryCode
+        const optional: Record<string, string | undefined> = {
+          title: data.title, institution_name: data.institution_name, institution_type: data.institution_type,
+          faculty: data.faculty, department: data.department, designation: data.designation,
+          employment_type: data.employment_type, level_of_study: data.level_of_study, programme: data.programme, phone: data.phone,
+        }
+        for (const [k, v] of Object.entries(optional)) if (v && v.trim()) metadata[k] = v.trim()
       }
 
       if (data.account_type === 'organization' && data.org_name) {
@@ -108,6 +168,14 @@ function SignupForm() {
         metadata.organization_city = cityName
       }
 
+      const refInput = data.account_type === 'representative' ? '' : (data.referral_code ?? '').trim()
+      if (refInput) {
+        const { data: chk } = await supabase.rpc('validate_referral_code', { p_code: refInput })
+        if (!(chk as { valid?: boolean } | null)?.valid) {
+          throw new Error(t.has('errReferralInvalid') ? t('errReferralInvalid') : 'That referral code is not valid. Check it, or leave the field blank.')
+        }
+        metadata.referral_code = refInput
+      }
       const { data: authData, error: authError } = await supabase.auth.signUp({
         email: data.email.trim(),
         password: data.password,
@@ -168,6 +236,12 @@ function SignupForm() {
         return
       }
 
+      if (personal) {
+        toast.success(t('toastWelcome'))
+        router.push(data.account_type === 'student' ? '/my-academics' : '/solo-lecturer')
+        return
+      }
+
       toast.success(
         data.account_type === 'organization'
           ? t('toastWelcomeSchool', { school: data.org_name ?? '' })
@@ -185,7 +259,7 @@ function SignupForm() {
   }
 
   return (
-    <div className="card p-8 max-w-md mx-auto">
+    <div className="card p-8 max-w-xl mx-auto">
       <h2 className="text-lg font-semibold text-ink mb-1">{t('title')}</h2>
       <p className="text-sm text-ink-muted mb-6">
         {t('haveAccount')}{' '}
@@ -197,18 +271,24 @@ function SignupForm() {
           <>
             <div>
               <label className="block text-sm font-medium text-ink mb-2">{t('signUpAs')}</label>
-              <div className="grid grid-cols-3 gap-2">
-                {[
-                  { value: 'individual', label: `ðŸ‘¤ ${t('individual')}` },
-                  { value: 'organization', label: `ðŸ« ${t('organization')}` },
-                  { value: 'representative', label: `ðŸ¤ ${t('representative')}` },
-                ].map(opt => (
-                  <label key={opt.value} className={`flex items-center justify-center gap-2 p-3 border rounded cursor-pointer text-xs font-medium text-center transition-colors ${accountType === opt.value ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-surface-200 text-ink-muted hover:border-brand-300'}`}>
-                    <input type="radio" value={opt.value} {...register('account_type')} className="sr-only" />
-                    {opt.label}
-                  </label>
-                ))}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {TILES.map(opt => {
+                  const Icon = opt.icon
+                  const selected = tile === opt.key
+                  return (
+                    <button
+                      type="button"
+                      key={opt.key}
+                      onClick={() => chooseTile(opt.key)}
+                      className={`flex flex-col items-start gap-1 p-3 border rounded text-left transition-colors ${selected ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-surface-200 text-ink-muted hover:border-brand-300'}`}
+                    >
+                      <span className="flex items-center gap-2 text-sm font-medium"><Icon size={16} /> {opt.title}</span>
+                      <span className="text-xs leading-snug">{opt.text}</span>
+                    </button>
+                  )
+                })}
               </div>
+              <input type="hidden" {...register('account_type')} />
             </div>
 
             <div>
@@ -247,6 +327,80 @@ function SignupForm() {
               {password && confirmPassword && password === confirmPassword && <p className="text-xs text-green-500 mt-1">{t('passwordsMatch')}</p>}
             </div>
 
+            {isPersonal && (
+              <>
+                <div>
+                  <label className="block text-sm font-medium text-ink mb-1">{tx('country', 'Country')}</label>
+                  <CountrySelect
+                    onChange={(e: any) => setCountryCode(e?.iso2?.toUpperCase() ?? '')}
+                    placeHolder={t('selectCountry')}
+                  />
+                  <p className="text-xs text-ink-faint mt-1">{tx('countryHelp', 'Your country sets your payment currency.')}</p>
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {accountType === 'solo_lecturer' && (
+                    <div>
+                      <label className="block text-sm font-medium text-ink mb-1">{tx('acTitle', 'Academic title')}</label>
+                      <input type="text" placeholder="Dr, Prof, Mr" className="input" {...register('title')} />
+                    </div>
+                  )}
+                  <div>
+                    <label className="block text-sm font-medium text-ink mb-1">{tx('institution', 'Institution')} <span className="text-ink-faint font-normal">{t('referralOptional')}</span></label>
+                    <input type="text" className="input" {...register('institution_name')} />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-ink mb-1">{tx('institutionKind', 'Institution type')}</label>
+                    <select className="input" defaultValue="" {...register('institution_type')}>
+                      <option value="">Not stated</option>
+                      {INSTITUTION_TYPES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-ink mb-1">{tx('facultyLabel', 'Faculty or school')}</label>
+                    <input type="text" className="input" {...register('faculty')} />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-ink mb-1">{tx('departmentLabel', 'Department')}</label>
+                    <input type="text" className="input" {...register('department')} />
+                  </div>
+                  {accountType === 'solo_lecturer' && (
+                    <>
+                      <div>
+                        <label className="block text-sm font-medium text-ink mb-1">{tx('designationLabel', 'Academic designation or rank')}</label>
+                        <input type="text" placeholder="Lecturer I, Senior Lecturer" className="input" {...register('designation')} />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-ink mb-1">{tx('employmentLabel', 'Employment type')}</label>
+                        <select className="input" defaultValue="" {...register('employment_type')}>
+                          <option value="">Not stated</option>
+                          {EMPLOYMENT.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                        </select>
+                      </div>
+                    </>
+                  )}
+                  {accountType === 'student' && (
+                    <>
+                      <div>
+                        <label className="block text-sm font-medium text-ink mb-1">{tx('programmeLabel', 'Programme')}</label>
+                        <input type="text" placeholder="BSc Computer Science" className="input" {...register('programme')} />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-ink mb-1">{tx('levelLabel', 'Level of study')}</label>
+                        <select className="input" defaultValue="" {...register('level_of_study')}>
+                          <option value="">Not stated</option>
+                          {LEVELS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                        </select>
+                      </div>
+                    </>
+                  )}
+                  <div>
+                    <label className="block text-sm font-medium text-ink mb-1">{t('phone')}</label>
+                    <input type="tel" placeholder="08012345678" className="input" {...register('phone')} />
+                  </div>
+                </div>
+              </>
+            )}
+
             {accountType !== 'representative' && (
               <div>
                 <label className="block text-sm font-medium text-ink mb-1">
@@ -284,13 +438,15 @@ function SignupForm() {
               </button>
             ) : (
               <>
-                {accountType === 'individual' && (
+                {isPersonal && (
                   <div className="bg-surface-50 border border-surface-200 rounded p-3 text-xs text-ink-muted">
-                    {t('individualInfo')}
+                    {accountType === 'solo_lecturer'
+                      ? tx('lecturerInfo', 'Solo Lecturer is an independent personal workspace. It does not need your institution to subscribe, and it is not an officially authorised institutional result-processing account.')
+                      : tx('studentInfo', 'Your personal academic record works on its own. You do not need your institution to use Eduxellence. Grades you enter yourself are labelled as self-recorded.')}
                   </div>
                 )}
                 <button type="submit" disabled={loading} className="btn-primary btn mt-2">
-                  {loading ? t('creating') : accountType === 'representative' ? t('createAndApply') : t('createFree')}
+                  {loading ? t('creating') : accountType === 'representative' ? t('createAndApply') : isPersonal ? tx('createAccount', 'Create account') : t('createFree')}
                 </button>
               </>
             )}

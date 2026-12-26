@@ -55,7 +55,7 @@ export default async function GettingStartedPage() {
   const orgType = org?.type as string | undefined
   const unverified = !!orgId && org?.type_verification_status !== 'verified'
   const noun = orgType === 'university' ? 'institution' : orgType === 'centre' ? 'training centre' : 'school'
-  const setupHref = orgType === 'university' ? '/settings/setup-wizard' : orgType === 'centre' ? '/training/programmes' : '/setup-guide'
+  const setupHref = orgType === 'centre' ? '/training/programmes' : '/setup/next'
   const schoolName = org?.name ?? null
 
   return (
@@ -78,7 +78,7 @@ export default async function GettingStartedPage() {
               and start entering results.
             </p>
             <Link
-              href="/setup-guide"
+              href="/setup/next"
               className="inline-flex items-center gap-2 mt-6 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-5 py-2.5 rounded-lg"
             >
               Set Up My Teaching Account <ArrowRight size={16} />

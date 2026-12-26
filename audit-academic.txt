@@ -1,0 +1,677 @@
+﻿Academic modules audit
+
+=== Page routes ===
+src\app\page.tsx
+src\app\(auth)\apply-representative\page.tsx
+src\app\(auth)\forgot-password\page.tsx
+src\app\(auth)\login\page.tsx
+src\app\(auth)\reset-password\page.tsx
+src\app\(auth)\set-password\page.tsx
+src\app\(auth)\signup\page.tsx
+src\app\(dashboard)\admissions\page.tsx
+src\app\(dashboard)\alumni\page.tsx
+src\app\(dashboard)\alumni\certificates\page.tsx
+src\app\(dashboard)\alumni\certificates\bulk\page.tsx
+src\app\(dashboard)\alumni\certificates\print\page.tsx
+src\app\(dashboard)\alumni\certificates\signatories\page.tsx
+src\app\(dashboard)\alumni\documents\page.tsx
+src\app\(dashboard)\alumni\templates\page.tsx
+src\app\(dashboard)\alumni\templates\editor\page.tsx
+src\app\(dashboard)\alumni\templates\transcripts\page.tsx
+src\app\(dashboard)\alumni\templates\transcripts\editor\page.tsx
+src\app\(dashboard)\alumni\transcripts\page.tsx
+src\app\(dashboard)\announcements\page.tsx
+src\app\(dashboard)\archive\page.tsx
+src\app\(dashboard)\archive\alumni\page.tsx
+src\app\(dashboard)\archive\new-session\page.tsx
+src\app\(dashboard)\archive\session\[id]\close\page.tsx
+src\app\(dashboard)\archive\student\[id]\page.tsx
+src\app\(dashboard)\archive\student\[id]\print\page.tsx
+src\app\(dashboard)\archive\term\[id]\page.tsx
+src\app\(dashboard)\archive\term\[id]\close\page.tsx
+src\app\(dashboard)\archive\term\[id]\correct\page.tsx
+src\app\(dashboard)\archive\term\[id]\print\page.tsx
+src\app\(dashboard)\attendance\page.tsx
+src\app\(dashboard)\attendance\course-reports\page.tsx
+src\app\(dashboard)\attendance\reports\page.tsx
+src\app\(dashboard)\classes\page.tsx
+src\app\(dashboard)\classes\new\page.tsx
+src\app\(dashboard)\classes\order\page.tsx
+src\app\(dashboard)\classes\[id]\page.tsx
+src\app\(dashboard)\cohorts\page.tsx
+src\app\(dashboard)\cohorts\new\page.tsx
+src\app\(dashboard)\cohorts\[groupId]\bulk-register\page.tsx
+src\app\(dashboard)\cohorts\[groupId]\register\page.tsx
+src\app\(dashboard)\cohorts\[groupId]\upload-students\page.tsx
+src\app\(dashboard)\courses\page.tsx
+src\app\(dashboard)\courses\import\page.tsx
+src\app\(dashboard)\courses\new\page.tsx
+src\app\(dashboard)\dashboard\page.tsx
+src\app\(dashboard)\departments\page.tsx
+src\app\(dashboard)\departments\new\page.tsx
+src\app\(dashboard)\executive\page.tsx
+src\app\(dashboard)\executive\notifications\page.tsx
+src\app\(dashboard)\faculties\page.tsx
+src\app\(dashboard)\faculties\new\page.tsx
+src\app\(dashboard)\fees\page.tsx
+src\app\(dashboard)\fees\issue-invoices\page.tsx
+src\app\(dashboard)\fees\ledger\page.tsx
+src\app\(dashboard)\fees\payments\page.tsx
+src\app\(dashboard)\fees\structures\page.tsx
+src\app\(dashboard)\finance-analytics\page.tsx
+src\app\(dashboard)\getting-started\page.tsx
+src\app\(dashboard)\homework\page.tsx
+src\app\(dashboard)\hr\page.tsx
+src\app\(dashboard)\hr\directory\page.tsx
+src\app\(dashboard)\hr\directory\preview\page.tsx
+src\app\(dashboard)\hr\directory\[id]\page.tsx
+src\app\(dashboard)\hr\establishment\page.tsx
+src\app\(dashboard)\hr\my-career\page.tsx
+src\app\(dashboard)\hr\promotions\page.tsx
+src\app\(dashboard)\hr\requests\page.tsx
+src\app\(dashboard)\hr\staff\[id]\page.tsx
+src\app\(dashboard)\lecturer\attendance\page.tsx
+src\app\(dashboard)\lecturer\courses\page.tsx
+src\app\(dashboard)\lecturer\courses\[subjectId]\scores\page.tsx
+src\app\(dashboard)\messaging\automations\page.tsx
+src\app\(dashboard)\messaging\contacts\page.tsx
+src\app\(dashboard)\messaging\history\page.tsx
+src\app\(dashboard)\messaging\send\page.tsx
+src\app\(dashboard)\messaging\wallet\page.tsx
+src\app\(dashboard)\my-directory-profile\page.tsx
+src\app\(dashboard)\notifications\page.tsx
+src\app\(dashboard)\parents\page.tsx
+src\app\(dashboard)\programmes\page.tsx
+src\app\(dashboard)\programmes\new\page.tsx
+src\app\(dashboard)\promotion\page.tsx
+src\app\(dashboard)\promotion\rules\page.tsx
+src\app\(dashboard)\psychomotor\page.tsx
+src\app\(dashboard)\registration\page.tsx
+src\app\(dashboard)\registration\requests\page.tsx
+src\app\(dashboard)\registration\settings\page.tsx
+src\app\(dashboard)\registration\student\page.tsx
+src\app\(dashboard)\reports\page.tsx
+src\app\(dashboard)\reports\archive\page.tsx
+src\app\(dashboard)\reports\generate\page.tsx
+src\app\(dashboard)\reports\lock\page.tsx
+src\app\(dashboard)\reports\requests\page.tsx
+src\app\(dashboard)\reports\trash\page.tsx
+src\app\(dashboard)\reports\[id]\page.tsx
+src\app\(dashboard)\results\review\page.tsx
+src\app\(dashboard)\roles\page.tsx
+src\app\(dashboard)\school-support\page.tsx
+src\app\(dashboard)\scores\page.tsx
+src\app\(dashboard)\settings\page.tsx
+src\app\(dashboard)\settings\academic\page.tsx
+src\app\(dashboard)\settings\academic-periods\page.tsx
+src\app\(dashboard)\settings\account\page.tsx
+src\app\(dashboard)\settings\billing\page.tsx
+src\app\(dashboard)\settings\billing\addons\page.tsx
+src\app\(dashboard)\settings\billing\receipts\page.tsx
+src\app\(dashboard)\settings\billing\solo\page.tsx
+src\app\(dashboard)\settings\billing\upgrade\page.tsx
+src\app\(dashboard)\settings\billing\wizard\page.tsx
+src\app\(dashboard)\settings\branding\page.tsx
+src\app\(dashboard)\settings\centre-setup\page.tsx
+src\app\(dashboard)\settings\domains\page.tsx
+src\app\(dashboard)\settings\grading-simulator\page.tsx
+src\app\(dashboard)\settings\institution\page.tsx
+src\app\(dashboard)\settings\institutional-roles\page.tsx
+src\app\(dashboard)\settings\notifications\page.tsx
+src\app\(dashboard)\settings\portals-communication\page.tsx
+src\app\(dashboard)\settings\profile\page.tsx
+src\app\(dashboard)\settings\readiness\page.tsx
+src\app\(dashboard)\settings\remarks\page.tsx
+src\app\(dashboard)\settings\remarks\new\page.tsx
+src\app\(dashboard)\settings\remarks\[id]\page.tsx
+src\app\(dashboard)\settings\result-approval\page.tsx
+src\app\(dashboard)\settings\school-levels\page.tsx
+src\app\(dashboard)\settings\school-levels\assign\page.tsx
+src\app\(dashboard)\settings\school-levels\classes\page.tsx
+src\app\(dashboard)\settings\school-profile\page.tsx
+src\app\(dashboard)\settings\setup-wizard\page.tsx
+src\app\(dashboard)\settings\staff-directory\page.tsx
+src\app\(dashboard)\settings\staff-invitations\page.tsx
+src\app\(dashboard)\settings\structure\page.tsx
+src\app\(dashboard)\settings\subjects\page.tsx
+src\app\(dashboard)\settings\subjects\new\page.tsx
+src\app\(dashboard)\settings\subjects\[id]\page.tsx
+src\app\(dashboard)\settings\teachers\page.tsx
+src\app\(dashboard)\settings\teachers\new\page.tsx
+src\app\(dashboard)\settings\templates\page.tsx
+src\app\(dashboard)\settings\templates\new\page.tsx
+src\app\(dashboard)\settings\templates\[id]\page.tsx
+src\app\(dashboard)\settings\tertiary-grading\page.tsx
+src\app\(dashboard)\settings\wallet\page.tsx
+src\app\(dashboard)\settings\website\page.tsx
+src\app\(dashboard)\setup-guide\page.tsx
+src\app\(dashboard)\students\page.tsx
+src\app\(dashboard)\students\import\page.tsx
+src\app\(dashboard)\students\import\finalise\page.tsx
+src\app\(dashboard)\students\import\university\page.tsx
+src\app\(dashboard)\students\new\page.tsx
+src\app\(dashboard)\students\[id]\page.tsx
+src\app\(dashboard)\teacher\page.tsx
+src\app\(dashboard)\term-closure\page.tsx
+src\app\(dashboard)\term-overview\page.tsx
+src\app\(dashboard)\tertiary\admissions\page.tsx
+src\app\(dashboard)\tertiary\catalogue\page.tsx
+src\app\(dashboard)\tertiary\catalogue\import\page.tsx
+src\app\(dashboard)\tertiary\certificates\page.tsx
+src\app\(dashboard)\tertiary\certificates\bulk\page.tsx
+src\app\(dashboard)\tertiary\graduation\page.tsx
+src\app\(dashboard)\tertiary\registry-setup\page.tsx
+src\app\(dashboard)\tertiary\research\page.tsx
+src\app\(dashboard)\tertiary\students\activation-slips\page.tsx
+src\app\(dashboard)\tertiary\students\[learnerId]\attempts\page.tsx
+src\app\(dashboard)\tertiary\students\[learnerId]\results\page.tsx
+src\app\(dashboard)\tertiary\transcripts\page.tsx
+src\app\(dashboard)\training\batches\page.tsx
+src\app\(dashboard)\training\batches\new\page.tsx
+src\app\(dashboard)\training\completions\page.tsx
+src\app\(dashboard)\training\enrolments\page.tsx
+src\app\(dashboard)\training\enrolments\new\page.tsx
+src\app\(dashboard)\training\learners\new\page.tsx
+src\app\(dashboard)\training\modules\page.tsx
+src\app\(dashboard)\training\modules\new\page.tsx
+src\app\(dashboard)\training\modules\[id]\edit\page.tsx
+src\app\(dashboard)\training\my-modules\page.tsx
+src\app\(dashboard)\training\my-modules\[moduleId]\page.tsx
+src\app\(dashboard)\training\programmes\page.tsx
+src\app\(dashboard)\training\programmes\new\page.tsx
+src\app\(student-portal)\portal\page.tsx
+src\app\(super-admin)\addons\page.tsx
+src\app\(super-admin)\analytics\page.tsx
+src\app\(super-admin)\audit\page.tsx
+src\app\(super-admin)\billing-disputes\page.tsx
+src\app\(super-admin)\billing-ops\page.tsx
+src\app\(super-admin)\class-billing\page.tsx
+src\app\(super-admin)\commissions\page.tsx
+src\app\(super-admin)\domain-health\page.tsx
+src\app\(super-admin)\domains-ssl\page.tsx
+src\app\(super-admin)\founding-500-admin\page.tsx
+src\app\(super-admin)\founding-500-admin\campaign\page.tsx
+src\app\(super-admin)\founding-institutions\page.tsx
+src\app\(super-admin)\gateway-tests\page.tsx
+src\app\(super-admin)\overview\page.tsx
+src\app\(super-admin)\payment-disputes\page.tsx
+src\app\(super-admin)\personal-admin\page.tsx
+src\app\(super-admin)\platform-announcements\page.tsx
+src\app\(super-admin)\platform-settings\page.tsx
+src\app\(super-admin)\platform-users\page.tsx
+src\app\(super-admin)\representatives\page.tsx
+src\app\(super-admin)\representatives\escalations\page.tsx
+src\app\(super-admin)\representatives\feedback\page.tsx
+src\app\(super-admin)\representatives\follow-ups\page.tsx
+src\app\(super-admin)\representatives\leaderboard\page.tsx
+src\app\(super-admin)\representatives\leaderboard\[id]\page.tsx
+src\app\(super-admin)\representatives\performance\page.tsx
+src\app\(super-admin)\representatives\school-portfolios\page.tsx
+src\app\(super-admin)\representatives\schools\[id]\page.tsx
+src\app\(super-admin)\representatives\[id]\page.tsx
+src\app\(super-admin)\resources\page.tsx
+src\app\(super-admin)\schools\page.tsx
+src\app\(super-admin)\schools\[id]\page.tsx
+src\app\(super-admin)\seat-payment-reviews\page.tsx
+src\app\(super-admin)\security\page.tsx
+src\app\(super-admin)\solo-teachers\page.tsx
+src\app\(super-admin)\solo-teachers\[id]\page.tsx
+src\app\(super-admin)\support\page.tsx
+src\app\(super-admin)\team\page.tsx
+src\app\(super-admin)\welcome\page.tsx
+src\app\(super-admin)\withdrawals\page.tsx
+src\app\access\page.tsx
+src\app\access-denied\page.tsx
+src\app\activate\page.tsx
+src\app\api\reports\[learnerId]\page.tsx
+src\app\billing\verify\page.tsx
+src\app\flyer\page.tsx
+src\app\founding-500\page.tsx
+src\app\founding-500\enroll\page.tsx
+src\app\founding-institutions\apply\page.tsx
+src\app\help\page.tsx
+src\app\join\[code]\page.tsx
+src\app\logout\page.tsx
+src\app\mfa-setup\page.tsx
+src\app\my-academics\page.tsx
+src\app\my-academics\billing\page.tsx
+src\app\my-academics\catalogue\page.tsx
+src\app\my-academics\courses\page.tsx
+src\app\my-academics\gpa\page.tsx
+src\app\my-academics\grading\page.tsx
+src\app\my-academics\planner\page.tsx
+src\app\my-academics\progress\page.tsx
+src\app\my-academics\reports\page.tsx
+src\app\my-academics\reports\[id]\page.tsx
+src\app\my-academics\research\page.tsx
+src\app\my-academics\research\milestones\page.tsx
+src\app\my-academics\research\people\page.tsx
+src\app\my-academics\results\page.tsx
+src\app\my-academics\semesters\page.tsx
+src\app\my-academics\semesters\[id]\page.tsx
+src\app\my-academics\settings\page.tsx
+src\app\my-academics\setup\page.tsx
+src\app\o\[token]\page.tsx
+src\app\parent\page.tsx
+src\app\parent\dashboard\page.tsx
+src\app\parent\documents\page.tsx
+src\app\parent\fees\[learnerId]\page.tsx
+src\app\parent\history\[learnerId]\page.tsx
+src\app\parent\homework\[learnerId]\page.tsx
+src\app\parent\report\[learnerId]\page.tsx
+src\app\parent\results\page.tsx
+src\app\parent\results\[learnerId]\page.tsx
+src\app\pricing\higher-institutions\page.tsx
+src\app\products\postgraduate-tracker\page.tsx
+src\app\products\solo-lecturer\page.tsx
+src\app\products\student-companion\page.tsx
+src\app\reminder-settings\page.tsx
+src\app\rep\page.tsx
+src\app\rep\id-card\page.tsx
+src\app\rep\leaderboard\page.tsx
+src\app\rep\onboarding\page.tsx
+src\app\rep\resources\page.tsx
+src\app\rep\schools\page.tsx
+src\app\rep\schools\[id]\page.tsx
+src\app\representative-program\page.tsx
+src\app\school-team\page.tsx
+src\app\school-team\[id]\page.tsx
+src\app\setup\next\page.tsx
+src\app\site\page.tsx
+src\app\site\our-team\page.tsx
+src\app\site\our-team\[id]\page.tsx
+src\app\site\preview\page.tsx
+src\app\solo-lecturer\page.tsx
+src\app\solo-lecturer\billing\page.tsx
+src\app\solo-lecturer\courses\page.tsx
+src\app\solo-lecturer\courses\[id]\page.tsx
+src\app\solo-lecturer\courses\[id]\connect\page.tsx
+src\app\solo-lecturer\courses\[id]\scores\page.tsx
+src\app\solo-lecturer\grading\page.tsx
+src\app\solo-lecturer\reports\page.tsx
+src\app\solo-lecturer\reports\[id]\page.tsx
+src\app\solo-lecturer\sessions\page.tsx
+src\app\solo-lecturer\settings\page.tsx
+src\app\solo-lecturer\setup\page.tsx
+src\app\solo-lecturer\sms\page.tsx
+src\app\solo-lecturer\students\page.tsx
+src\app\staff\activate\page.tsx
+src\app\student\page.tsx
+src\app\student\documents\page.tsx
+src\app\student\registration\page.tsx
+src\app\student\results\page.tsx
+src\app\student\team\page.tsx
+src\app\student\transcripts\page.tsx
+src\app\verify\page.tsx
+src\app\verify\certificate\page.tsx
+src\app\verify\document\page.tsx
+src\app\verify\[code]\page.tsx
+src\app\workspaces\page.tsx
+
+=== Sidebar and shell links ===
+-- src\components\layout\Sidebar.tsx
+type NavEntry = { key: string; href: string; icon: any; label?: string }
+{ key: 'messagingSend', href: '/messaging/send', icon: Megaphone, label: 'Send message' },
+{ key: 'messagingHistory', href: '/messaging/history', icon: History, label: 'Message history' },
+{ key: 'messagingAutomations', href: '/messaging/automations', icon: Bell, label: 'Automatic messages' },
+{ key: 'contacts', href: '/messaging/contacts', icon: MessageSquare, label: 'Contacts' },
+{ key: 'messagingWallet', href: '/messaging/wallet', icon: Wallet, label: 'Messaging wallet' },
+{ key: 'dashboard', href: '/dashboard', icon: LayoutDashboard },
+...(isSchoolAdmin && !isTertiary && !isCentre && !isSoloTeacher ? [{ key: 'termClosure', href: '/term-closure', icon: Workflow, label: 'Term closure' }] : []),
+...(!isTertiary && !isCentre ? [{ key: 'classes', href: '/classes', icon: BookOpen }] : []),
+...(!isTertiary && !isCentre && (isSoloTeacher || isAdmin || isSchoolAdmin) ? [{ key: 'subjects', href: '/settings/subjects', icon: BookMarked, label: 'Subjects' }] : []),
+...(!isSoloTeacher && !isTertiary && !isCentre && isAdmin ? [{ key: 'schoolLevels', href: '/settings/school-levels', icon: Layers, label: 'School levels' }] : []),
+...(isAdmin && !isSoloTeacher && !isCentre ? [{ key: 'schoolProfile', href: '/settings/school-profile', icon: Building, label: isTertiary ? 'Institution profile' : 'School profile' }] : []),
+{ key: 'students', href: '/students', icon: Users },
+...(!isTertiary && !isCentre ? [{ key: 'scores', href: '/scores', icon: ClipboardList }] : []),
+...(!isTertiary ? [{ key: 'reports', href: '/reports', icon: FileText }] : []),
+...(!isSoloTeacher && !isTertiary && !isCentre && MESSAGING_ROLES.includes(String(user?.role)) ? [{ key: 'resultRequests', href: '/reports/requests', icon: ClipboardCheck, label: 'Results ready' }] : []),
+...(isAdmin ? [{ key: 'announcements', href: '/announcements', icon: Megaphone }] : []),
+...(!isSoloTeacher && !isTertiary && !isCentre && (isAdmin || canDo('directory.manage')) ? [{ key: 'schoolStaffDirectory', href: '/settings/staff-directory', icon: Users, label: 'Staff directory' }] : []),
+...(!isSoloTeacher && !isTertiary && !isCentre ? [{ key: 'myDirectoryProfile', href: '/my-directory-profile', icon: UserCog, label: 'My directory profile' }] : []),
+...(isSoloTeacher ? [{ key: 'archive', href: '/archive', icon: Archive, label: 'Academic Records Archive' }, { key: 'archiveAlumni', href: '/archive/alumni', icon: GraduationCap, label: 'Alumni' }, { key: 'archiveCertificates', href: '/alumni/certificates', icon: Award, label: 'Certificates' }, { key: 'k12TranscriptsSolo', href: '/alumni/transcripts', icon: FileText, label: 'Transcripts' }, { key: 'templatesSolo', href: '/alumni/templates', icon: Layers, label: 'Templates' }] : []),
+{ key: 'faculties', href: '/faculties', icon: Building2 },
+{ key: 'departments', href: '/departments', icon: Building },
+{ key: 'programmes', href: '/programmes', icon: GraduationCap },
+{ key: 'cohorts', href: '/cohorts', icon: Layers },
+{ key: 'courses', href: '/courses', icon: BookMarked },
+{ key: 'catalogue', href: '/tertiary/catalogue', icon: BookMarked },
+{ key: 'transcripts', href: '/tertiary/transcripts', icon: GraduationCap },
+{ key: 'graduation', href: '/tertiary/graduation', icon: GraduationCap },
+{ key: 'tertiaryCertificates', href: '/tertiary/certificates', icon: Award, label: 'Certificates' },
+{ key: 'templatesTertiary', href: '/alumni/templates', icon: Layers, label: 'Certificate templates' },
+{ key: 'myCourses', href: '/lecturer/courses', icon: UserCog },
+{ key: 'resultReview', href: '/results/review', icon: CheckSquare },
+...(isAdmin || canDo('students.manage') ? [{ key: 'admissions', href: '/tertiary/admissions', icon: ClipboardList, label: 'Admissions' }] : []),
+...(isAdmin || canDo('students.manage') ? [{ key: 'courseRegistration', href: '/registration', icon: ClipboardCheck, label: 'Course registration' }] : []),
+{ key: 'registrationRequests', href: '/registration/requests', icon: CheckSquare, label: 'Registration requests' },
+...(isAdmin || canDo('academic.registry_review') ? [{ key: 'registrationSettings', href: '/registration/settings', icon: Settings, label: 'Registration settings' }] : []),
+...(isAdmin || canDo('academic.registry_review') ? [{ key: 'registrySetup', href: '/tertiary/registry-setup', icon: Settings, label: 'Registry setup' }] : []),
+...(isAdmin || canDo('academic.registry_review') ? [{ key: 'readiness', href: '/settings/readiness', icon: Settings, label: 'Readiness report' }] : []),
+...(isAdmin || canDo('academic.registry_review') ? [{ key: 'resultApproval', href: '/settings/result-approval', icon: Settings, label: 'Result approval' }] : []),
+...(isAdmin || canDo('academic.registry_review') || canDo('research.supervise') ? [{ key: 'research', href: '/tertiary/research', icon: Settings, label: 'Postgraduate research' }] : []),
+...(isAdmin || canDo('academic.registry_review') ? [{ key: 'courseImport', href: '/tertiary/catalogue/import', icon: Settings, label: 'Import courses' }] : []),
+...(isAdmin || canDo('academic.registry_review') ? [{ key: 'offeringImport', href: '/courses/import', icon: Settings, label: 'Import course offerings' }] : []),
+...(isAdmin || canDo('academic.registry_review') ? [{ key: 'importFollowup', href: '/students/import/finalise', icon: Settings, label: 'Import follow-up' }] : []),
+...(isAdmin || canDo('academic.registry_review') ? [{ key: 'gradingSim', href: '/settings/grading-simulator', icon: Settings, label: 'Grading simulator' }] : []),
+...(isAdmin || canDo('staff.career.view') || canDo('staff.career.manage') ? [{ key: 'hrStaff', href: '/hr', icon: UserCog, label: 'Staff and career records' }] : []),
+...(isAdmin || canDo('staff.career.manage') || canDo('staff.promotion.recommend') || canDo('staff.promotion.approve') ? [{ key: 'hrPromotions', href: '/hr/promotions', icon: Award, label: 'Promotions' }] : []),
+...(isAdmin || canDo('directory.manage') || canDo('directory.publish') ? [{ key: 'hrDirectory', href: '/hr/directory', icon: Users, label: 'Personnel directory' }] : []),
+{ key: 'hrMyCareer', href: '/hr/my-career', icon: Award, label: 'My career' },
+...(canDo('training.manage_programmes') ? [{ key: 'centreSetup', href: '/settings/centre-setup', icon: Settings, label: 'Centre setup' }] : []),
+...(canDo('training.manage_programmes') ? [{ key: 'trainingProgrammes', href: '/training/programmes', icon: Workflow }] : []),
+...(canDo('training.manage_programmes') ? [{ key: 'trainingModules', href: '/training/modules', icon: BookMarked }] : []),
+...(canDo('training.manage_programmes') ? [{ key: 'batches', href: '/training/batches', icon: Layers }] : []),
+...(canDo('training.manage_enrolments') ? [{ key: 'learners', href: '/training/learners/new', icon: Users }] : []),
+...(canDo('training.manage_enrolments') ? [{ key: 'enrolments', href: '/training/enrolments', icon: Users }] : []),
+{ key: 'myModules', href: '/training/my-modules', icon: UserCog },
+...(canDo('training.confirm_completion') ? [{ key: 'completionsReview', href: '/training/completions', icon: Award }] : []),
+...(isTertiary || (has('basic_attendance') && (isAdmin || canDo('attendance.view'))) ? [{ key: 'attendance', href: isTertiary ? '/lecturer/attendance' : '/attendance', icon: CalendarCheck }] : []),
+...(isTertiary || has('basic_attendance') ? [{ key: 'attendanceReports', href: isTertiary ? '/attendance/course-reports' : '/attendance/reports', icon: FileText }] : []),
+...(!isTertiary && has('affective_psychomotor') ? [{ key: 'psychomotor', href: '/psychomotor', icon: Smile }] : []),
+...(!isTertiary && has('homework') && (isAdmin || canDo('homework.view')) ? [{ key: 'homework', href: '/homework', icon: ClipboardCheck }] : []),
+...(has('fees') && (isAdmin || canDo('fees.view')) ? [{ key: 'fees', href: '/fees', icon: Wallet }] : []),
+...(has('fees') && canDo('fees.manage_structures') ? [{ key: 'feeStructures', href: '/fees/structures', icon: Receipt }] : []),
+...(has('fees') && canDo('finance.issue_invoices') ? [{ key: 'issueInvoices', href: '/fees/issue-invoices', icon: FilePlus2 }] : []),
+...(has('fees') && canDo('fees.record_payment') ? [{ key: 'recordPayments', href: '/fees/payments', icon: CreditCard }] : []),
+...(isAdmin && has('advanced_finance_analytics') ? [{ key: 'financialAnalytics', href: '/finance-analytics', icon: LineChart }] : []),
+...(isAdmin || canDo('executive.view_overview') ? [{ key: 'executive', href: '/executive', icon: TrendingUp }] : []),
+...(isAdmin || canDo('executive.view_overview') ? [{ key: 'executiveNotifications', href: '/executive/notifications', icon: Megaphone }] : []),
+...(isAdmin && !isTertiary && !isCentre ? [{ key: 'lockResults', href: '/reports/lock', icon: Lock }] : []),
+...(isAdmin && !isTertiary ? [{ key: 'parentManagement', href: '/parents', icon: Users }] : []),
+...(isAdmin && !isTertiary && !isCentre && has('promotion_wizard') ? [{ key: 'promotionCenter', href: '/promotion', icon: TrendingUp }] : []),
+...(isAdmin && !isTertiary && !isCentre && has('promotion_wizard') ? [{ key: 'promotionRules', href: '/promotion/rules', icon: Settings }] : []),
+...(isAdmin ? [{ key: 'roles', href: '/roles', icon: ShieldCheck }] : []),
+...((isAdmin || isSchoolAdmin) && !isSoloTeacher && !isTertiary && !isCentre ? [{ key: 'alumni', href: '/alumni', icon: GraduationCap, label: 'Alumni' }, { key: 'alumniCertificates', href: '/alumni/certificates', icon: Award, label: 'Certificates' }, { key: 'k12TranscriptsSchool', href: '/alumni/transcripts', icon: FileText, label: 'Transcripts' }, { key: 'templatesSchool', href: '/alumni/templates', icon: Layers, label: 'Templates' }] : []),
+...(isAdmin && isTertiary ? [{ key: 'setupStatus', href: '/settings/setup-wizard', icon: AlertCircle }] : []),
+{ key: 'support', href: '/school-support', icon: TicketIcon },
+const renderLink = ({ key, href, icon: Icon, label }: NavEntry) => {
+const active = pathname === href || pathname.startsWith(href + '/')
+key={href}
+href={href}
+{canManageAddons && renderLink({ key: 'addons', href: '/settings/billing/addons', icon: CreditCard, label: 'Add-ons' })}
+{renderLink({ key: 'settings', href: '/settings', icon: Settings })}
+-- src\components\personal\PersonalShell.tsx
+links: { href: string; label: string }[]
+{links.map(l => <Link key={l.href} href={l.href} className="px-3 py-1.5 rounded text-ink-muted hover:bg-surface-50 hover:text-ink">{l.label}</Link>)}
+<Link href="/logout" className="hover:underline">{signOutLabel}</Link>
+-- src\components\student\StudentPortalShell.tsx
+{ label: 'My results', href: '/student', icon: GraduationCap },
+{ label: 'Transcripts', href: '/student/transcripts', icon: FileText },
+{ label: 'My documents', href: '/student/documents', icon: FileText },
+{ label: 'Course registration', href: '/student/registration', icon: ClipboardCheck },
+{ label: 'My institutional team', href: '/student/team', icon: Users },
+{NAV_ITEMS.map(({ label, href, icon: Icon }) => {
+const active = pathname === href || pathname.startsWith(href + '/')
+key={href}
+href={href}
+
+=== Files mentioning: level_coordinator ===
+
+=== Files mentioning: coordinator ===
+src\components\staff\StaffDirectoryAdmin.tsx
+src\lib\personal\research.ts
+
+=== Files mentioning: cgpa ===
+src\app\(auth)\signup\page.tsx
+src\app\(dashboard)\settings\grading-simulator\page.tsx
+src\app\(dashboard)\settings\setup-wizard\page.tsx
+src\app\(dashboard)\tertiary\graduation\page.tsx
+src\app\api\my-academics\reports\[id]\csv\route.ts
+src\app\my-academics\gpa\page.tsx
+src\app\my-academics\planner\page.tsx
+src\app\my-academics\progress\page.tsx
+src\app\my-academics\reports\page.tsx
+src\app\my-academics\research\page.tsx
+src\app\my-academics\semesters\[id]\page.tsx
+src\app\my-academics\semesters\page.tsx
+src\app\my-academics\setup\page.tsx
+src\app\my-academics\actions.ts
+src\app\my-academics\catalogue-actions.ts
+src\app\my-academics\layout.tsx
+src\app\my-academics\page.tsx
+src\app\parent\results\page.tsx
+src\app\products\postgraduate-tracker\page.tsx
+src\app\products\student-companion\page.tsx
+src\app\page.tsx
+src\components\alumni\AlumniDirectory.tsx
+src\components\dashboard\GradingManager.tsx
+src\components\personal\BillingPanel.tsx
+src\components\personal\StudentReportView.tsx
+src\components\results\JourneyLine.tsx
+src\components\results\ResultsExperience.tsx
+src\components\results\ShareCardDialog.tsx
+src\components\results\Views.tsx
+src\lib\billing\labels.ts
+src\lib\personal\presets.ts
+src\lib\personal\reportPdf.tsx
+src\lib\results\bundleTypes.ts
+src\lib\results\officialTranscriptPdf.tsx
+src\lib\results\statementExports.tsx
+src\lib\results\statementPdf.tsx
+src\lib\setup-flow\resolve.ts
+src\types\database.ts
+src\types\index.ts
+
+=== Files mentioning: gpa ===
+src\app\(auth)\signup\page.tsx
+src\app\(dashboard)\hr\directory\[id]\page.tsx
+src\app\(dashboard)\messaging\send\ComposeForm.tsx
+src\app\(dashboard)\settings\billing\solo\page.tsx
+src\app\(dashboard)\settings\billing\upgrade\page.tsx
+src\app\(dashboard)\settings\billing\page.tsx
+src\app\(dashboard)\settings\grading-simulator\page.tsx
+src\app\(dashboard)\settings\setup-wizard\page.tsx
+src\app\(dashboard)\tertiary\graduation\page.tsx
+src\app\(super-admin)\audit\page.tsx
+src\app\(super-admin)\class-billing\page.tsx
+src\app\(super-admin)\overview\page.tsx
+src\app\api\my-academics\reports\[id]\csv\route.ts
+src\app\api\parents\link\route.ts
+src\app\my-academics\billing\page.tsx
+src\app\my-academics\gpa\page.tsx
+src\app\my-academics\grading\page.tsx
+src\app\my-academics\planner\page.tsx
+src\app\my-academics\progress\page.tsx
+src\app\my-academics\reports\page.tsx
+src\app\my-academics\research\page.tsx
+src\app\my-academics\semesters\[id]\page.tsx
+src\app\my-academics\semesters\page.tsx
+src\app\my-academics\setup\page.tsx
+src\app\my-academics\actions.ts
+src\app\my-academics\catalogue-actions.ts
+src\app\my-academics\layout.tsx
+src\app\my-academics\page.tsx
+src\app\parent\results\page.tsx
+src\app\pricing\higher-institutions\page.tsx
+src\app\products\postgraduate-tracker\page.tsx
+src\app\products\student-companion\page.tsx
+src\app\rep\onboarding\page.tsx
+src\app\solo-lecturer\billing\page.tsx
+src\app\solo-lecturer\grading\page.tsx
+src\app\page.tsx
+src\components\alumni\AlumniDirectory.tsx
+src\components\alumni\TemplateEditor.tsx
+src\components\alumni\TranscriptTemplateEditor.tsx
+src\components\billing\K12BillingPanel.tsx
+src\components\dashboard\GradingManager.tsx
+src\components\personal\BillingPanel.tsx
+src\components\personal\StudentReportView.tsx
+src\components\results\JourneyLine.tsx
+src\components\results\ResultsExperience.tsx
+
+=== Files mentioning: transcript ===
+src\app\(dashboard)\alumni\certificates\page.tsx
+src\app\(dashboard)\alumni\templates\transcripts\editor\page.tsx
+src\app\(dashboard)\alumni\templates\transcripts\page.tsx
+src\app\(dashboard)\alumni\transcripts\page.tsx
+src\app\(dashboard)\settings\setup-wizard\page.tsx
+src\app\(dashboard)\tertiary\certificates\page.tsx
+src\app\(dashboard)\tertiary\transcripts\page.tsx
+src\app\parent\documents\page.tsx
+src\app\student\documents\page.tsx
+src\app\student\transcripts\page.tsx
+src\app\verify\document\page.tsx
+src\app\verify\page.tsx
+src\components\alumni\AlumniDirectory.tsx
+src\components\alumni\LearnerDocuments.tsx
+src\components\alumni\TranscriptCentre.tsx
+src\components\alumni\TranscriptTemplateEditor.tsx
+src\components\alumni\TranscriptTemplateList.tsx
+src\components\layout\Sidebar.tsx
+src\components\parents\ParentDocuments.tsx
+src\components\personal\ProductPage.tsx
+src\components\personal\StudentReportView.tsx
+src\components\student\StudentPortalShell.tsx
+src\components\tertiary\StudentActivationSlipsPDF.tsx
+src\lib\documents\certificateFiles.tsx
+src\lib\documents\TemplatePdfTranscript.tsx
+src\lib\documents\transcriptFields.ts
+src\lib\documents\TranscriptPdf.tsx
+src\lib\documents\transcriptTemplateRender.tsx
+src\lib\personal\reportPdf.tsx
+src\lib\results\officialTranscriptPdf.tsx
+src\lib\results\statementExports.tsx
+src\lib\results\statementPdf.tsx
+src\lib\results\transcriptFiles.tsx
+src\lib\setup-flow\resolve.ts
+src\types\database.ts
+
+=== Files mentioning: certificate ===
+src\app\(dashboard)\alumni\certificates\bulk\page.tsx
+src\app\(dashboard)\alumni\certificates\print\page.tsx
+src\app\(dashboard)\alumni\certificates\signatories\page.tsx
+src\app\(dashboard)\alumni\certificates\page.tsx
+src\app\(dashboard)\alumni\documents\page.tsx
+src\app\(dashboard)\alumni\templates\editor\page.tsx
+src\app\(dashboard)\alumni\templates\transcripts\page.tsx
+src\app\(dashboard)\alumni\templates\page.tsx
+src\app\(dashboard)\alumni\transcripts\page.tsx
+src\app\(dashboard)\settings\structure\page.tsx
+src\app\(dashboard)\tertiary\certificates\bulk\page.tsx
+src\app\(dashboard)\tertiary\certificates\page.tsx
+src\app\(super-admin)\domain-health\page.tsx
+src\app\(super-admin)\domains-ssl\page.tsx
+src\app\api\cron\domain-health\route.ts
+src\app\parent\dashboard\page.tsx
+src\app\parent\documents\page.tsx
+src\app\student\documents\page.tsx
+src\app\student\transcripts\page.tsx
+src\app\verify\certificate\page.tsx
+src\app\verify\document\page.tsx
+src\components\alumni\AlumniDirectory.tsx
+src\components\alumni\BulkCertificates.tsx
+src\components\alumni\CertificateManager.tsx
+src\components\alumni\DocumentCentre.tsx
+src\components\alumni\LearnerDocuments.tsx
+src\components\alumni\PrintCertificateButton.tsx
+src\components\alumni\SignatoryManager.tsx
+src\components\alumni\TemplateEditor.tsx
+src\components\alumni\TemplateList.tsx
+src\components\alumni\TertiaryCertificateCentre.tsx
+src\components\alumni\TranscriptCentre.tsx
+src\components\alumni\TranscriptTemplateEditor.tsx
+src\components\layout\Sidebar.tsx
+src\components\parents\ParentDocuments.tsx
+src\lib\documents\certificateDesigns.ts
+src\lib\documents\certificateFields.ts
+src\lib\documents\certificateFiles.tsx
+src\lib\documents\CertificatePdf.tsx
+src\lib\documents\TemplatePdf.tsx
+src\lib\documents\TemplatePdfTranscript.tsx
+src\lib\documents\templateRender.tsx
+src\lib\documents\transcriptFields.ts
+src\lib\documents\TranscriptPdf.tsx
+src\lib\documents\transcriptTemplateRender.tsx
+
+=== Files mentioning: head_of_department ===
+
+=== Files mentioning: consolidated ===
+
+=== Files mentioning: course_result ===
+src\app\(dashboard)\lecturer\courses\[subjectId]\scores\page.tsx
+src\app\(dashboard)\lecturer\courses\page.tsx
+src\app\(dashboard)\results\review\page.tsx
+src\components\dashboard\UniversityDashboard.tsx
+src\types\database.ts
+
+=== Files mentioning: repeat ===
+src\app\(dashboard)\archive\new-session\page.tsx
+src\app\(dashboard)\getting-started\page.tsx
+src\app\(dashboard)\settings\grading-simulator\page.tsx
+src\app\(dashboard)\students\import\finalise\page.tsx
+src\app\(dashboard)\tertiary\catalogue\page.tsx
+src\app\(dashboard)\tertiary\students\[learnerId]\attempts\page.tsx
+src\app\api\admin\staff-invitations\route.ts
+src\app\api\executive\needs-attention\route.ts
+src\app\api\parents\children\route.ts
+src\app\api\promotion\batch\route.ts
+src\app\api\promotion\confirm\route.ts
+src\app\api\promotion\correct\route.ts
+src\app\api\promotion\preview\route.ts
+src\app\my-academics\gpa\page.tsx
+src\app\my-academics\planner\page.tsx
+src\app\my-academics\setup\page.tsx
+src\app\products\student-companion\page.tsx
+src\app\staff\activate\page.tsx
+src\components\alumni\TranscriptTemplateEditor.tsx
+src\components\executive\AttendanceIntelligence.tsx
+src\components\parents\AcademicHistory.tsx
+src\components\promotion\PromotionBatchPanel.tsx
+src\components\promotion\PromotionCenter.tsx
+src\components\promotion\PromotionRulesForm.tsx
+src\components\results\ResultsExperience.tsx
+src\components\results\Views.tsx
+src\lib\messaging\sms.ts
+src\lib\personal\presets.ts
+src\lib\results\bundleTypes.ts
+src\lib\results\officialTranscriptPdf.tsx
+src\lib\results\statementPdf.tsx
+
+=== Permission checks used in the app ===
+import { getStaffAccess, hasPermission } from '@/lib/auth/getStaffAccess'
+const isPlatformAdmin = access.isSuperAdmin || hasPermission(access, 'announcements.manage')
+? await supabase.rpc('has_permission', {
+(await supabase.rpc('has_permission', { p_user_id: authUser.id, p_permission_key: 'training.confirm_completion' })).data === true
+const { data: hasAccess } = await supabase.rpc('has_permission', {
+const { data: canIssue } = await supabase.rpc('has_permission', {
+const { data: canOverride } = await supabase.rpc('has_permission', {
+const { data: canViewFees } = await supabase.rpc('has_permission', {
+const { data: canRecord } = await supabase.rpc('has_permission', {
+const { data: canVoid } = await supabase.rpc('has_permission', {
+const { data: canManage } = await supabase.rpc('has_permission', {
+const { data: canConfigureRules } = await supabase.rpc('has_permission', {
+const { data: canViewPromotion } = await supabase.rpc('has_permission', {
+const { data: canLockResults } = await supabase.rpc('has_permission', {
+? await supabase.rpc('has_permission', { p_user_id: authUser.id, p_permission_key: 'results.view' })
+const { data } = await supabase.rpc('has_permission', {
+const { data: canManageBranding } = await supabase.rpc('has_permission', {
+? await supabase.rpc('has_permission', { p_user_id: authUser.id, p_permission_key: 'students.view' })
+? await supabase.rpc('has_permission', { p_user_id: authUser.id, p_permission_key: 'fees.view' })
+const allowed = access.isSuperAdmin || hasPermission(access, 'analytics.view')
+const allowed = access.isSuperAdmin || hasPermission(access, 'security.audit')
+const { data: hasPermission } = await supabase.rpc('has_platform_permission', {
+if (!hasPermission) redirect('/dashboard');
+const allowed = access.isSuperAdmin || hasPermission(access, 'schools.view')
+const canOverride = access.isSuperAdmin || hasPermission(access, 'academic.emergency_override')
+canManageStatus={access.isSuperAdmin || hasPermission(access, 'schools.suspend')}
+import { requirePermission } from '@/lib/auth/requirePermission'
+await requirePermission(supabase, user.id, 'security.dashboard.view')
+const { data: hasPerm } = await supabase.rpc('has_permission', {
+const { data: hasPerm } = await supabase.rpc('has_permission', { p_user_id: user.id, p_permission_key: 'fees.manage_structures' })
+const { data: hasPerm } = await supabase.rpc('has_permission', { p_user_id: user.id, p_permission_key: 'finance.issue_invoices' })
+const { data: hasPerm } = await supabase.rpc('has_permission', { p_user_id: user.id, p_permission_key: permissionKey })
+const { data: canManual } = await supabase.rpc('has_permission', { p_user_id: user.id, p_permission_key: 'finance.manual_allocation' })
+const { data: hasPerm } = await supabase.rpc('has_permission', { p_user_id: user.id, p_permission_key: 'fees.void_payment' })
+const { data: hasPerm } = await supabase.rpc('has_permission', { p_user_id: user.id, p_permission_key: 'fees.record_payment' })
+const { data: hasPerm } = await supabase.rpc('has_permission', { p_user_id: user.id, p_permission_key: 'fees.view' })
+if (!hasPermission) {
+const { data: perm } = await supabase.rpc('has_permission', { p_user_id: user.id, p_permission_key: 'promotion.confirm' })
+const { data: hasPerm } = isAdmin ? { data: true } : await supabase.rpc('has_permission', { p_user_id: user.id, p_permission_key: 'students.manage' })
+const { data: hasPerm } = await supabase.rpc('has_permission', { p_user_id: user.id, p_permission_key: 'academic.manage_department_students' })
+* has_permission() SQL function's exact logic (admin = universal bypass,
+* the per-request has_permission() RPC check that every API route and page
+export function hasPermission(access: StaffAccess, key: string): boolean {
+*   await requirePermission(supabase, user.id, 'security.dashboard.view')
+export async function requirePermission(
+has_permission: {

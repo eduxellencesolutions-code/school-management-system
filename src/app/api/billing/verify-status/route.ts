@@ -28,12 +28,14 @@ export async function GET(req: NextRequest) {
     }
 
     const m = verification.metadata
-    const plan = m.type === 'founding_500' ? 'founding_500'
+    const plan = (m as { type: string }).type === 'solo_seats' ? 'solo_seats'
+      : m.type === 'founding_500' ? 'founding_500'
       : m.type === 'tertiary_subscription' ? (m.tierKey ?? 'founding_conversion')
       : m.type === 'k12_subscription' ? m.planKey
       : m.type === 'gateway_test' ? 'gateway_test'
       : m.type === 'centre_subscription' ? m.planKey
       : m.type === 'topup_subscription' ? m.planKey
+      : m.type === 'personal_period' ? m.product
       : m.plan
     return NextResponse.json({ status: 'successful', plan })
   } catch (err) {

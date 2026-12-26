@@ -26,8 +26,8 @@ export async function POST(request: NextRequest) {
 
   if (!profile?.organization_id) return NextResponse.json({ error: "User not linked to organization" }, { status: 400 });
   if (!BILLING_ROLES.includes(profile.role)) return NextResponse.json({ error: "Insufficient role" }, { status: 403 });
-  if ((profile.organization as any)?.type !== "school") {
-    return NextResponse.json({ error: "Add-ons are only available to school accounts" }, { status: 400 });
+  if (!["school", "university"].includes(String((profile.organization as any)?.type))) {
+    return NextResponse.json({ error: "Add-ons are only available to school and higher-institution accounts" }, { status: 400 });
   }
 
   let body: { addon?: string; period?: string; preferredGateway?: Gateway } = {};
@@ -38,11 +38,12 @@ export async function POST(request: NextRequest) {
 
   const orgId: string = profile.organization_id;
 
-  const { data: billingProfile } = await admin
+  const { data: billingProfile0 } = await admin
     .from("school_billing_profile")
     .select("billing_country, billing_currency, market_tier")
     .eq("organization_id", orgId)
     .single();
+  const billingProfile: any = billingProfile0 ?? ((profile.organization as any)?.type === "university" ? { billing_country: "NG", billing_currency: "NGN", market_tier: "standard_african" } : null);
   if (!billingProfile) return NextResponse.json({ error: "Billing profile not configured" }, { status: 400 });
 
   await ensureFreshFx(orgId).catch((e) => console.error("[fx] refresh failed:", e));

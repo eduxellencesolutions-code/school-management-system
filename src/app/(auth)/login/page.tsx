@@ -42,6 +42,9 @@ export default function LoginPage() {
     await new Promise(resolve => setTimeout(resolve, 500))
     router.refresh()
 
+    const homeRes = await fetch('/api/personal/home').then(r => r.json()).catch(() => ({ href: null }))
+    if (homeRes?.href) { router.push(homeRes.href); return }
+
     const meRes = await fetch('/api/workspaces')
     const { workspaces } = await meRes.json()
 

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import toast from 'react-hot-toast'
@@ -46,9 +46,10 @@ export default function AccountPage() {
   // Signature state
   const [signatureUrl, setSignatureUrl] = useState<string | null>(null)
   const [uploadingSig, setUploadingSig] = useState(false)
+  const [hasOrg, setHasOrg] = useState(false)
 
   // Load user info and signature on mount
-  useState(() => {
+  useEffect(() => {
     async function loadUserInfo() {
       const { user } = await getAuthenticatedUser(supabase)
       if (user) {
@@ -58,12 +59,13 @@ export default function AccountPage() {
         })
 
         const { data: profile } = await supabase
-          .from('users').select('signature_url').eq('id', user.id).single()
+          .from('users').select('signature_url, organization_id').eq('id', user.id).single()
         setSignatureUrl(profile?.signature_url ?? null)
+        setHasOrg(!!profile?.organization_id)
       }
     }
     loadUserInfo()
-  })
+  }, [])
 
   const handlePasswordChange = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -111,7 +113,9 @@ export default function AccountPage() {
       if (!user) throw new Error('Not authenticated')
 
       const ext = file.name.split('.').pop()
-      const path = `signatures/self/${user.id}-${Date.now()}.${ext}`
+      const { data: me } = await supabase.from('users').select('organization_id').eq('id', user.id).single()
+        if (!me?.organization_id) throw new Error('No organisation for this account')
+        const path = `${me.organization_id}/self/${user.id}-${Date.now()}.${ext}`
 
       const { error: uploadError } = await supabase.storage
         .from('signatures')
@@ -213,7 +217,7 @@ export default function AccountPage() {
       </div>
 
       {/* My Signature */}
-      <div className="card">
+      <div className={hasOrg ? 'card' : 'hidden'}>
         <div className="card-header flex items-center gap-2">
           <PenTool size={16} className="text-brand-500" />
           <h2 className="font-semibold text-sm text-ink">My Signature</h2>
@@ -351,7 +355,8 @@ export default function AccountPage() {
         </div>
       </div>
 
-      {/* Two-Factor Authentication (Placeholder) */}
+      {/* Two-factor placeholder hidden until enrolment is available for school accounts */}
+        {false && (
       <div className="card border-brand-200 bg-brand-50">
         <div className="card-header flex items-center gap-2">
           <Key size={16} className="text-brand-500" />
@@ -366,7 +371,9 @@ export default function AccountPage() {
         </div>
       </div>
 
-      {/* Danger Zone */}
+      )}
+
+        {/* Danger Zone */}
       <div className="card border-red-200">
         <div className="card-header flex items-center gap-2">
           <AlertTriangle size={16} className="text-red-500" />

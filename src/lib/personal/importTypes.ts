@@ -1,0 +1,1 @@
+export type ImportResult = { ok: boolean; committed: boolean; message: string; problems: string[] }

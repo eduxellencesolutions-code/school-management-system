@@ -119,16 +119,16 @@ export default function NotificationsPage() {
         const defaultPrefs = getDefaultPreferences(user.id)
         const { data: newPrefs, error: insertError } = await supabase
           .from('notification_preferences')
-          .insert(defaultPrefs.map(({ id, ...rest }) => rest))
+          .upsert(defaultPrefs.map(({ id, ...rest }) => rest), { onConflict: 'user_id,type', ignoreDuplicates: true })
           .select()
 
         if (insertError) throw insertError
-        setPreferences(newPrefs || [])
+        { const { data: again } = await supabase.from('notification_preferences').select('*').eq('user_id', user.id); setPreferences(again && again.length > 0 ? again : (newPrefs || [])) }
       } else {
         setPreferences(prefs)
       }
     } catch (error) {
-      console.error('Error loading preferences:', error)
+      console.error('Error loading preferences:', (error as any)?.message ?? error)
       toast.error('Failed to load notification settings')
       const { user } = await getAuthenticatedUser(supabase)
       if (user) {

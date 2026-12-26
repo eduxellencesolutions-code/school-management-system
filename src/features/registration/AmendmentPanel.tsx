@@ -1,0 +1,95 @@
+'use client'
+
+import { useState } from 'react';
+import * as api from './api';
+
+type Props = {
+  learnerId: string;
+  status: api.RegStatus | null;
+  courses: { id: string; code: string; name: string }[];
+  onChanged: () => void | Promise<void>;
+};
+
+const LABEL: Record<string, string> = {
+  late_registration: 'Late registration or add/drop after the deadline',
+  prerequisite_waiver: 'Prerequisite waiver',
+  extra_units: 'Extra credit units',
+};
+const STATUS: Record<string, string> = {
+  pending_adviser: 'Waiting for adviser', pending_registry: 'Waiting for Registry', approved: 'Approved', rejected: 'Rejected', cancelled: 'Cancelled',
+};
+
+export function AmendmentPanel({ learnerId, status, courses, onChanged }: Props) {
+  const [type, setType] = useState<api.RequestRow['type']>('late_registration');
+  const [courseId, setCourseId] = useState('');
+  const [units, setUnits] = useState(2);
+  const [reason, setReason] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function submit() {
+    setBusy(true); setError(null);
+    try {
+      await api.requestAmendment({
+        learnerId, type, reason,
+        courseId: type === 'prerequisite_waiver' ? courseId : undefined,
+        extraUnits: type === 'extra_units' ? units : undefined,
+      });
+      setReason(''); await onChanged();
+    } catch (e: any) { setError(e.message); } finally { setBusy(false); }
+  }
+  async function cancel(id: string) {
+    setBusy(true); setError(null);
+    try { await api.cancelAmendment(id); await onChanged(); } catch (e: any) { setError(e.message); } finally { setBusy(false); }
+  }
+
+  return (
+    <section className="reg-amend">
+      <h3>Amendment requests</h3>
+      {!!status?.exceptions.length && (
+        <ul className="reg-exceptions">
+          {status.exceptions.map((e) => (
+            <li key={e.id}>
+              {e.kind === 'window' && 'Registration window extended'}
+              {e.kind === 'prerequisite_waiver' && `Prerequisite waived for ${e.course_code}`}
+              {e.kind === 'extra_units' && `${e.extra_units} extra credit units allowed`}
+              {' '}until {new Date(e.expires_at).toLocaleString()}
+            </li>
+          ))}
+        </ul>
+      )}
+      <table className="reg-table">
+        <thead><tr><th>Request</th><th>Reason</th><th>Status</th><th>Notes</th><th></th></tr></thead>
+        <tbody>
+          {(status?.requests ?? []).map((r) => (
+            <tr key={r.id}>
+              <td>{LABEL[r.type]}{r.course_code ? ` (${r.course_code})` : ''}{r.extra_units ? ` (+${r.extra_units})` : ''}</td>
+              <td>{r.reason}</td>
+              <td>{STATUS[r.status] ?? r.status}</td>
+              <td>{[r.adviser_note, r.registry_note].filter(Boolean).join(' / ')}</td>
+              <td>{r.status.startsWith('pending') && <button disabled={busy} onClick={() => cancel(r.id)}>Cancel</button>}</td>
+            </tr>
+          ))}
+          {!status?.requests.length && <tr><td colSpan={5}>No requests this term.</td></tr>}
+        </tbody>
+      </table>
+
+      <h4>New request</h4>
+      <div className="reg-form">
+        <select value={type} onChange={(e) => setType(e.target.value as api.RequestRow['type'])}>
+          {Object.entries(LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+        </select>
+        {type === 'prerequisite_waiver' && (
+          <select value={courseId} onChange={(e) => setCourseId(e.target.value)}>
+            <option value="">Choose the course…</option>
+            {courses.map((c) => <option key={c.id} value={c.id}>{c.code} · {c.name}</option>)}
+          </select>
+        )}
+        {type === 'extra_units' && <input type="number" min={1} value={units} onChange={(e) => setUnits(Number(e.target.value))} />}
+        <textarea placeholder="Reason (at least 5 characters)" value={reason} onChange={(e) => setReason(e.target.value)} />
+        <button disabled={busy || reason.trim().length < 5 || (type === 'prerequisite_waiver' && !courseId)} onClick={submit}>Submit request</button>
+      </div>
+      {error && <div className="reg-banner bad">{error}</div>}
+    </section>
+  );
+}

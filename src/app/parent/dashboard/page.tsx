@@ -52,6 +52,7 @@ export default async function ParentDashboardPage() {
             <LogoutButton redirectTo="/access" />
           </div>
         </div>
+        <p className="mb-4 text-sm"><a href="/parent/documents" className="text-brand-600 underline">Certificates and documents</a></p>
         <ParentAnnouncements />
         <ParentDashboard />
       </div>

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import toast from 'react-hot-toast'
 import { User, Upload, Send, ArrowLeft } from 'lucide-react'
@@ -25,6 +25,8 @@ export default function TeacherForm({ classes, subjects, orgId, roleOptions }: P
   const [sendEmail, setSendEmail] = useState(true)
   const [sendSms, setSendSms] = useState(false)
   const [result, setResult] = useState<{ created: Created; delivery: Delivery[] } | null>(null)
+  const resultRef = useRef<HTMLDivElement | null>(null)
+  useEffect(() => { if (result) resultRef.current?.scrollIntoView({ block: 'start' }) }, [result])
 
   const defaultRoleOptions = [
     { value: 'teacher', label: 'Teacher' },
@@ -75,7 +77,7 @@ export default function TeacherForm({ classes, subjects, orgId, roleOptions }: P
     setUploadingSig(true)
     try {
       const ext = file.name.split('.').pop()
-      const path = `signatures/${orgId}/${Date.now()}.${ext}`
+      const path = `${orgId}/teacher_${Date.now()}.${ext}`
       const { error } = await supabase.storage.from('signatures').upload(path, file, { upsert: true })
       if (error) throw error
       setSigPath(path)
@@ -115,7 +117,7 @@ export default function TeacherForm({ classes, subjects, orgId, roleOptions }: P
             phone: formData.phone.trim(),
             role,
             autoStaffNumber: true,
-            signatureUrl: sigPath ?? undefined,
+            signatureUrl: undefined,
             assignments: isPrincipal ? undefined : {
               classTeacherOf: classTeacher ? formData.classTeacherOf || undefined : undefined,
               subjectIds: formData.selectedSubjects,
@@ -160,7 +162,7 @@ export default function TeacherForm({ classes, subjects, orgId, roleOptions }: P
   if (result) {
     const exp = new Date(result.created.expiresAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
     return (
-      <div className="card p-6 flex flex-col gap-4 max-w-2xl" data-testid="teacher-invite-result">
+      <div ref={resultRef} className="card p-6 flex flex-col gap-4 max-w-2xl scroll-mt-4" data-testid="teacher-invite-result">
         <h2 className="font-semibold text-ink">Invitation created for {result.created.name}</h2>
         <p className="text-sm text-ink-muted">
           They activate at /staff/activate with the Staff ID and code below, then choose their own password.
@@ -239,27 +241,7 @@ export default function TeacherForm({ classes, subjects, orgId, roleOptions }: P
         </div>
       </div>
 
-      <div className="card p-6 flex flex-col gap-3">
-        <h2 className="font-semibold text-sm text-ink flex items-center gap-2">
-          <Upload size={15} className="text-brand-500" /> Signature <span className="text-ink-faint font-normal text-xs">(optional)</span>
-        </h2>
-        <div className="flex items-center gap-4">
-          <div className="w-32 h-20 rounded border border-surface-200 flex items-center justify-center overflow-hidden bg-surface-50">
-            {sigPreview
-              ? <img src={sigPreview} alt="Signature" className="w-full h-full object-contain" />
-              : <span className="text-xs text-ink-faint">No signature</span>}
-          </div>
-          <div>
-            <label className="btn-secondary btn-sm btn cursor-pointer">
-              {uploadingSig ? 'Uploading...' : 'Upload signature'}
-              <input type="file" accept="image/*" className="hidden"
-                onChange={e => { const f = e.target.files?.[0]; if (f) handleSignatureUpload(f) }}
-                disabled={uploadingSig} />
-            </label>
-            <p className="text-xs text-ink-muted mt-1">PNG or JPG, transparent background preferred</p>
-          </div>
-        </div>
-      </div>
+      <p className="text-xs text-ink-faint">The teacher uploads their own signature after signing in, under Settings and then Account.</p>
 
       <div className="card p-6 flex flex-col gap-3">
         <h2 className="font-semibold text-sm text-ink">Class Assignment</h2>
@@ -292,7 +274,7 @@ export default function TeacherForm({ classes, subjects, orgId, roleOptions }: P
           <label className="block text-xs font-medium text-ink mb-2">Classes this teacher has access to</label>
           <div className="flex flex-wrap gap-2">
             {classes.map(c => (
-              <label key={c.id} className={`flex items-center gap-1.5 px-3 py-1.5 rounded border text-xs cursor-pointer transition-colors
+              <label key={c.id} style={{ position: 'relative' }} className={`flex items-center gap-1.5 px-3 py-1.5 rounded border text-xs cursor-pointer transition-colors
                 ${formData.selectedClasses.includes(c.id)
                   ? 'border-brand-500 bg-brand-50 text-brand-700'
                   : 'border-surface-200 text-ink-muted hover:border-brand-300'}`}>
@@ -318,7 +300,7 @@ export default function TeacherForm({ classes, subjects, orgId, roleOptions }: P
             </p>
             <div className="flex flex-wrap gap-2">
               {availableSubjects.map(s => (
-                <label key={s.id} className={`flex items-center gap-1.5 px-3 py-1.5 rounded border text-xs cursor-pointer transition-colors
+                <label key={s.id} style={{ position: 'relative' }} className={`flex items-center gap-1.5 px-3 py-1.5 rounded border text-xs cursor-pointer transition-colors
                   ${formData.selectedSubjects.includes(s.id)
                     ? 'border-green-500 bg-green-50 text-green-700'
                     : 'border-surface-200 text-ink-muted hover:border-green-300'}`}>

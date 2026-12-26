@@ -1,0 +1,60 @@
+'use client'
+
+import { useCallback, useEffect, useState } from 'react';
+import * as api from './api';
+import './registration.css';
+
+const LABEL: Record<string, string> = {
+  late_registration: 'Late registration / add-drop', prerequisite_waiver: 'Prerequisite waiver', extra_units: 'Extra credit units',
+};
+
+// role="adviser": requests waiting for the adviser. role="registry": requests the adviser has already approved.
+export function AmendmentQueue({ role }: { role: 'adviser' | 'registry' }) {
+  const [rows, setRows] = useState<api.QueueRow[]>([]);
+  const [notes, setNotes] = useState<Record<string, string>>({});
+  const [days, setDays] = useState<Record<string, number>>({});
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    try { setError(null); setRows(await api.listQueue(role === 'adviser' ? 'pending_adviser' : 'pending_registry')); }
+    catch (e: any) { setError(e.message); }
+  }, [role]);
+  useEffect(() => { void load(); }, [load]);
+
+  async function decide(id: string, approve: boolean) {
+    setBusyId(id); setError(null);
+    try {
+      if (role === 'adviser') await api.adviserDecide(id, approve, notes[id]);
+      else await api.registryDecide(id, approve, notes[id], days[id]);
+      await load();
+    } catch (e: any) { setError(e.message); } finally { setBusyId(null); }
+  }
+
+  return (
+    <div className="reg">
+      <h3>{role === 'adviser' ? 'Requests waiting for adviser approval' : 'Requests waiting for Registry decision'}</h3>
+      {error && <div className="reg-banner bad">{error}</div>}
+      <table className="reg-table">
+        <thead><tr><th>Student</th><th>Request</th><th>Reason</th>{role === 'registry' && <th>Adviser note</th>}<th>Note</th>{role === 'registry' && <th>Valid days</th>}<th></th></tr></thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.id}>
+              <td>{r.learners ? `${r.learners.first_name} ${r.learners.last_name}` : 'Student'}</td>
+              <td>{LABEL[r.request_type] ?? r.request_type}{r.tertiary_courses ? ` (${r.tertiary_courses.code})` : ''}{r.extra_units ? ` (+${r.extra_units})` : ''}</td>
+              <td>{r.reason}</td>
+              {role === 'registry' && <td>{r.adviser_note}</td>}
+              <td><input value={notes[r.id] ?? ''} onChange={(e) => setNotes({ ...notes, [r.id]: e.target.value })} placeholder="Required to reject" /></td>
+              {role === 'registry' && <td><input type="number" min={1} max={90} value={days[r.id] ?? ''} onChange={(e) => setDays({ ...days, [r.id]: Number(e.target.value) })} placeholder="default" style={{ width: 70 }} /></td>}
+              <td>
+                <button disabled={busyId === r.id} onClick={() => decide(r.id, true)}>Approve</button>{' '}
+                <button disabled={busyId === r.id} onClick={() => decide(r.id, false)}>Reject</button>
+              </td>
+            </tr>
+          ))}
+          {!rows.length && <tr><td colSpan={7}>Nothing waiting.</td></tr>}
+        </tbody>
+      </table>
+    </div>
+  );
+}

@@ -61,7 +61,8 @@ export default async function SuperAdminOverview() {
     admin.from('users')
       .select('*', { count: 'exact', head: true })
       .is('organization_id', null)
-      .not('id', 'in', `(${nonSoloUserIdList})`),
+      .not('id', 'in', `(${nonSoloUserIdList})`)
+        .not('role', 'in', '(admin,representative)'),
     admin.from('users').select('id, organization_id, role'),
     admin.from('learners').select('*', { count: 'exact', head: true }),
     admin.from('reports').select('*', { count: 'exact', head: true }),
@@ -79,6 +80,7 @@ export default async function SuperAdminOverview() {
       .select('id')
       .is('organization_id', null)
       .not('id', 'in', `(${nonSoloUserIdList})`)
+        .not('role', 'in', '(admin,representative)')
       .gte('created_at', new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString()),
     admin.from('representatives').select('*', { count: 'exact', head: true }),
     admin.from('platform_staff').select('*', { count: 'exact', head: true }).eq('status', 'active'),
@@ -107,6 +109,7 @@ export default async function SuperAdminOverview() {
     .select('subscription_plan, subscription_status')
     .is('organization_id', null)
     .not('id', 'in', `(${nonSoloUserIdList})`)
+        .not('role', 'in', '(admin,representative)')
     .eq('subscription_status', 'active')
     .eq('subscription_plan', 'solo_teacher_pro')
 

@@ -52,7 +52,7 @@ export default function RepLeaderboardDetail({ representativeId }: { representat
 
       <div className="grid md:grid-cols-2 gap-4">
         <div className="card p-5">
-          <h2 className="font-semibold text-sm text-ink mb-2">Qualifying Schools ({qualifying_schools.length})</h2>
+          <h2 className="font-semibold text-sm text-ink mb-2">Qualified Customers ({qualifying_schools.length})</h2>
           {qualifying_schools.map((s: any) => <p key={s.organization_id} className="text-xs text-ink-muted py-1">{s.name} · {s.subscription_status}</p>)}
         </div>
         <div className="card p-5">

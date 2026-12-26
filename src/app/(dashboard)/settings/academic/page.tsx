@@ -11,7 +11,8 @@ import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
 
-export default async function AcademicPeriodsPage() {
+export default async function AcademicPeriodsPage({ searchParams }: { searchParams: Promise<{ err?: string }> }) {
+  const sp = await searchParams
   const t = await getTranslations('acad')
   const tn = await getTranslations('setNav')
   const supabase = await createClient()
@@ -57,6 +58,8 @@ export default async function AcademicPeriodsPage() {
       <div>
         <h1 className="page-title">{t('title')}</h1>
         <p className="page-subtitle">{orgId ? t('subOrg') : t('subSolo')}</p>
+        {sp.err && <p className="mt-2 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{sp.err}</p>}
+        {!orgId && (<Link href="/archive" className="text-xs text-brand-600 hover:underline">Open Academic Records Archive</Link>)}
       </div>
 
       <div className="card p-5">
@@ -85,11 +88,11 @@ export default async function AcademicPeriodsPage() {
             <div className="card-header flex items-center justify-between">
               <h3 className="font-semibold text-sm text-ink flex items-center gap-2"><Calendar size={14} className="text-ink-muted" /> {session.name}</h3>
               <div className="flex items-center gap-3">
-                <CloseSessionButton sessionId={session.id} />
-                <form action={deleteSession}>
+                {orgId ? <CloseSessionButton sessionId={session.id} /> : <Link href={`/archive/session/${session.id}/close`} className="text-xs text-brand-600 hover:underline">Close session</Link>}
+                {orgId && (<form action={deleteSession}>
                   <input type="hidden" name="id" value={session.id} />
                   <button type="submit" className="text-xs text-red-600 hover:underline">{t('archiveSession')}</button>
-                </form>
+                </form>)}
               </div>
             </div>
             <div className="px-5 py-3 flex flex-col gap-2">
@@ -100,11 +103,11 @@ export default async function AcademicPeriodsPage() {
                     {term.id === currentTermId && <span className="badge badge-green text-[10px]">{t('current')}</span>}
                   </span>
                   <div className="flex items-center gap-3">
-                    <CloseTermButton termId={term.id} />
-                    <form action={deleteTerm}>
+                    {orgId ? <CloseTermButton termId={term.id} /> : <Link href={`/archive/term/${term.id}/close`} className="text-xs text-brand-600 hover:underline">Close and archive</Link>}
+                    {orgId && (<form action={deleteTerm}>
                       <input type="hidden" name="id" value={term.id} />
                       <button type="submit" className="text-xs text-red-600 hover:underline">{t('archive')}</button>
-                    </form>
+                    </form>)}
                   </div>
                 </div>
               ))}

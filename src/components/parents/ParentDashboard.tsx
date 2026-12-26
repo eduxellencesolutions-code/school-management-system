@@ -56,6 +56,7 @@ export default function ParentDashboard() {
 
   return (
     <div className="grid gap-4">
+      <div className="flex justify-end"><Link href="/school-team" className="btn-secondary btn-sm btn">School team</Link></div>
       {children.map((child) => (
         <div key={child.id} className="card p-5">
           <div className="flex items-center justify-between">

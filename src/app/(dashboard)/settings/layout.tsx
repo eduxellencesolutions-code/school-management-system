@@ -29,6 +29,7 @@ export default async function SettingsLayout({
       <SettingsSidebar
         isInstitution={isInstitution}
         isAdmin={isAdmin}
+        isTertiary={profile?.organization?.type === 'university'}
       />
       <div className="flex-1 min-w-0">
         {children}

@@ -9,8 +9,10 @@ export const maxDuration = 60
 
 type SearchParams = Promise<Record<string, string | undefined>>
 
-const TRIGGER_LABEL: Record<string, string> = { result_published: 'Results', absence: 'Absence', fee_reminder: 'Fee reminder' }
+const TRIGGER_LABEL: Record<string, string> = { result_published: 'Results', absence: 'Absence', fee_reminder: 'Fee reminder', homework: 'Homework', invoice: 'Invoice issued' }
 const GROUPS: { title: string; flag: string; help: string; keys: TemplateKey[] }[] = [
+  { title: 'Invoice issued', flag: 'invoice_enabled', help: 'Parents get a text when a fee invoice is issued for their child, with the amount and due date.', keys: ['invoice_issued'] },
+  { title: 'New homework', flag: 'homework_enabled', help: 'Parents are told when a teacher sets homework for their child\u2019s class: subject, title and due date.', keys: ['homework'] },
   { title: 'Results published', flag: 'results_enabled', help: 'Parents are told when their child\u2019s results are released. The message gives a link, never the scores.', keys: ['result'] },
   { title: 'Absence alerts to parents', flag: 'absence_parent_enabled', help: 'Sent in the afternoon for learners marked absent that day.', keys: ['absence_parent'] },
   { title: 'Daily absence summary', flag: 'absence_staff_enabled', help: 'One message a day to the people chosen below, with the number of absent learners.', keys: ['absence_staff'] },

@@ -145,7 +145,7 @@ function drawCard(canvas: HTMLCanvasElement, b: ResultsBundle, o: CardOptions, t
   }
   if (o.showMatric) {
     ctx.font = `400 30px ${SANS}`
-    ctx.fillText(t('matric', { value: b.profile.admission_number }), left, y)
+    ctx.fillText(t('matric', { value: (b.profile.matriculation_number ?? b.profile.admission_number) }), left, y)
   }
 
   ctx.fillStyle = 'rgba(255,255,255,0.75)'

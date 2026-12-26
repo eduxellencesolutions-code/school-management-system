@@ -751,12 +751,7 @@
   },
   "founding": {
     "title": "Es elegible para Founding 500",
-    "price": "{price} por acceso Premium completo este trimestre.",
-    "slots": "Solo quedan {slots} de 500 plazas.",
-    "payPaystack": "Pagar {price} con Paystack",
-    "payFlutterwave": "Pagar con Flutterwave",
-    "starting": "Iniciando…",
-    "couldNot": "No se pudo iniciar el pago"
+    "payLater": "Pagar más tarde"
   },
   "bell": {
     "title": "Notificaciones",
@@ -1461,7 +1456,9 @@
     "errSelectTerm": "Seleccione un trimestre",
     "generated": "¡Boletín generado!",
     "genFail": "No se pudo generar el boletín",
-    "loadFail": "No se pudieron cargar los datos de la clase"
+    "loadFail": "No se pudieron cargar los datos de la clase",
+    "payChoose": "Elegir un plan",
+    "payDismiss": "Cerrar"
   },
   "lockPage": {
     "title": "Centro de control académico",
@@ -2803,7 +2800,7 @@
     "search": "Buscar",
     "none": "No se encontraron estudiantes.",
     "level": "Nivel {level}",
-    "cgpa": "CGPA {value}",
+    "cgpa": "Promedio acumulado {value}",
     "credits": "créditos {earned}",
     "creditsOf": "créditos {earned} de {required}",
     "approved": "Aprobado el {date}",
@@ -2949,7 +2946,7 @@
     "gradeSystem": "Sistema de calificación",
     "gradePercentage": "Porcentaje (0-100)",
     "gradeLetter": "Calificaciones con letras (A-F)",
-    "gradeGpa": "GPA (0.0-5.0)",
+    "gradeGpa": "Promedio (0.0-5.0)",
     "passMark": "Nota de aprobado",
     "reportLangLabel": "Idioma del boletín",
     "reportLangEn": "Inglés",
@@ -3051,7 +3048,8 @@
     "toastWelcomeSchool": "¡Bienvenido! Tu escuela \"{school}\" ha sido configurada.",
     "toastWelcome": "¡Cuenta creada! Bienvenido a Eduxellence.",
     "toastFail": "Error en el registro — por favor inténtalo de nuevo",
-    "toastFailGeneric": "Error en el registro"
+    "toastFailGeneric": "Error en el registro",
+    "errReferralInvalid": "Este código de referencia no es válido"
   },
   "repProfile": {
     "back": "← Volver a Mis Escuelas",
@@ -3662,6 +3660,493 @@
     "noAccess": {
       "title": "Sitio web",
       "text": "Solo el administrador de su escuela puede gestionar el sitio web."
+    }
+  },
+  "courseReports": {
+    "title": "Informes de asistencia por curso",
+    "sessionsHeld": "{count, plural, one {# sesión realizada} other {# sesiones realizadas}}",
+    "exportCsv": "Exportar CSV",
+    "student": "Estudiante",
+    "policyNote": "Política",
+    "below75Tooltip": "Bajo 75 %"
+  },
+  "parentsPage": {
+    "title": "Gestión de padres",
+    "subtitle": "Vea, busque y gestione el acceso al portal de padres de su escuela."
+  },
+  "promotionPage": {
+    "title": "Centro de promoción",
+    "helpText": "Revise y confirme las promociones de los estudiantes.",
+    "reviewingTerm": "Revisando la promoción de {term}",
+    "noTermSet": "No hay un trimestre académico actual establecido. Establezca primero su trimestre actual en Configuración.",
+    "noClasses": "No se encontraron clases."
+  },
+  "promotionRulesPage": {
+    "title": "Reglas de promoción",
+    "subtitle": "Establezca los criterios utilizados para recomendar qué estudiantes son promovidos o repiten un curso."
+  },
+  "feeLedgerPage": {
+    "title": "Libro mayor de tarifas",
+    "subtitle": "Registre cargos, pagos y vea los saldos por estudiante.",
+    "noClasses": "No se encontraron clases."
+  },
+  "feeStructuresPage": {
+    "title": "Estructuras de tarifas",
+    "helpText": "Configure las estructuras de tarifas y comience a registrar pagos.",
+    "subtitle": "Defina lo que se cobra por clase por trimestre. Una vez que una estructura se ha emitido a los estudiantes, queda bloqueada.",
+    "noTerms": "No se encontraron trimestres académicos. Configure un trimestre antes de crear estructuras de tarifas."
+  },
+  "feeIssueInvoicesPage": {
+    "title": "Emitir facturas",
+    "subtitle": "Emita una estructura de tarifas a toda una clase a la vez.",
+    "noTerms": "No se encontraron trimestres académicos.",
+    "noClasses": "No se encontraron clases."
+  },
+  "feePaymentsPage": {
+    "title": "Registrar pagos",
+    "subtitle": "Registre pagos y vea los saldos por estudiante.",
+    "noClasses": "No se encontraron clases."
+  },
+  "executiveNotificationsPage": {
+    "title": "Preferencias de notificación",
+    "subtitle": "Elija sobre qué desea recibir alertas y con qué frecuencia."
+  },
+  "messagingSendPage": {
+    "title": "Enviar mensaje",
+    "subtitle": "Envíe un SMS a clases enteras o contactos seleccionados. Cada mensaje se cobra a su billetera de mensajería."
+  },
+  "workspacesPage": {
+    "title": "Elegir un espacio de trabajo",
+    "subtitle": "Su cuenta tiene acceso a más de un área"
+  },
+  "mfaSetupPage": {
+    "title": "Asegure su cuenta",
+    "subtitle": "Su rol tiene acceso a registros escolares sensibles, por lo que necesita un segundo paso al iniciar sesión. Escanee el código con una aplicación de autenticación, luego ingrese el código de 6 dígitos que muestra.",
+    "continueBtn": "He terminado, continuar"
+  },
+  "logoutPage": {
+    "loggingOut": "Cerrando sesión...",
+    "failed": "Error al cerrar sesión. Por favor, inténtelo de nuevo."
+  },
+  "accessLayout": {
+    "poweredBy": "Desarrollado por Eduxellence Results"
+  },
+  "activateLearnerPage": {
+    "title": "Active su cuenta de estudiante",
+    "subtitle": "Ingrese el número de admisión y el código de activación de su boleta, luego elija el correo electrónico y la contraseña con los que iniciará sesión.",
+    "admissionNumber": "Número de admisión",
+    "activationCode": "Código de activación",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "confirmPassword": "Confirmar contraseña",
+    "submit": "Activar cuenta",
+    "activating": "Activando…",
+    "errPassword": "Su contraseña debe tener al menos 8 caracteres.",
+    "errMismatch": "Las dos contraseñas no coinciden.",
+    "errFailed": "La activación falló. Por favor, inténtelo de nuevo."
+  },
+  "setupGuidePage": {
+    "loading": "Cargando su guía de configuración…",
+    "loadFailed": "No se pudo cargar su progreso de configuración.",
+    "title": "Bienvenido a Eduxellence Results 👋",
+    "subtitleSolo": "Preparemos su aula. Siga estos pasos para comenzar.",
+    "subtitleSchool": "Preparemos su escuela. Siga estos pasos y estará listo para gestionar resultados.",
+    "currentPlan": "Plan actual:",
+    "typeVerificationBanner": "Tipo de institución pendiente de verificación",
+    "typeVerificationBody": "Estamos confirmando el tipo de su institución ({type}). Puede continuar configurando e inscribiendo estudiantes. La generación de resultados se desbloquea una vez verificado.",
+    "schoolSetup": "Configuración de la escuela",
+    "classroomSetup": "Configuración del aula",
+    "percentComplete": "{percent}% completado",
+    "stepsDone": "{completed} de {total} pasos",
+    "estimatedTime": "Tiempo estimado: 15 a 30 minutos",
+    "schoolReady": "🎉 ¡Su escuela está lista!",
+    "classroomReady": "🎉 ¡Su aula está lista!",
+    "congrats": "¡Felicitaciones! Su cuenta de Eduxellence Results está completamente configurada.",
+    "hideGuide": "Ocultar esta guía",
+    "first10Minutes": "⚡ Primeros 10 minutos",
+    "first10MinutesSub": "Preparemos su cuenta para trabajo real.",
+    "first10MinutesDone": "{done} de {total} hechos",
+    "viewPlans": "Ver planes →",
+    "setUpNow": "Configurar ahora →",
+    "generatePreviewReport": "Generar / Vista previa de boletín",
+    "tryIt": "Probarlo →",
+    "availableOn": "Disponible en {plan}",
+    "steps": {
+      "profile": {
+        "title": "Perfil de la escuela",
+        "description": "Logo, lema, dirección y datos de contacto.",
+        "action": "Configurar ahora"
+      },
+      "academicTerm": {
+        "title": "Sesión académica y trimestre",
+        "description": "Configure su sesión y trimestre activos.",
+        "action": "Configurar ahora"
+      },
+      "classes": {
+        "title": "Clases",
+        "description": "Cree sus clases y secciones.",
+        "action": "Crear clase"
+      },
+      "subjects": {
+        "title": "Materias",
+        "description": "Cree materias y asígnelas a las clases.",
+        "action": "Agregar materia"
+      },
+      "students": {
+        "title": "Estudiantes",
+        "description": "Agregue estudiantes individualmente o importe en masa vía Excel/CSV.",
+        "action": "Agregar / Importar estudiantes"
+      },
+      "grading": {
+        "title": "Calificación",
+        "description": "Configure su sistema de calificación — escala, límites y observaciones.",
+        "action": "Configurar calificación"
+      },
+      "staff": {
+        "title": "Personal y permisos",
+        "description": "Agregue profesores y personal, luego asigne los roles correctos.",
+        "actionAdd": "Agregar personal",
+        "actionRoles": "Gestionar roles"
+      },
+      "resultsEntered": {
+        "title": "Ingresar resultados",
+        "description": "Ingrese las calificaciones de sus estudiantes.",
+        "action": "Ingresar calificaciones"
+      },
+      "resultsLocked": {
+        "title": "Publicar / Bloquear resultados",
+        "description": "Finalice los resultados para que puedan consultarse o imprimirse.",
+        "action": "Bloquear o publicar"
+      },
+      "parentAccess": {
+        "title": "Portal de padres",
+        "description": "Vincule a los padres con sus hijos para que puedan ver los resultados.",
+        "action": "Configurar acceso de padres"
+      },
+      "attendance": {
+        "title": "Asistencia",
+        "description": "Comience a marcar la asistencia diaria.",
+        "action": "Abrir asistencia"
+      },
+      "homework": {
+        "title": "Tareas",
+        "description": "Cree y asigne tareas a sus clases.",
+        "action": "Configurar tareas"
+      },
+      "fees": {
+        "title": "Tarifas",
+        "description": "Configure las estructuras de tarifas y comience a registrar pagos.",
+        "action": "Configurar estructuras de tarifas"
+      }
+    },
+    "soloSteps": {
+      "profile": {
+        "title": "Perfil del profesor",
+        "description": "Agregue su firma, número de teléfono y foto.",
+        "action": "Configurar ahora"
+      },
+      "classes": {
+        "title": "Clases",
+        "description": "Cree su primera clase.",
+        "action": "Crear clase"
+      },
+      "subjects": {
+        "title": "Materias",
+        "description": "Cree materias para su clase.",
+        "action": "Agregar materia"
+      },
+      "students": {
+        "title": "Estudiantes",
+        "description": "Agregue estudiantes individualmente o importe en masa vía Excel/CSV.",
+        "action": "Agregar / Importar estudiantes"
+      },
+      "resultsEntered": {
+        "title": "Resultados",
+        "description": "Ingrese las calificaciones de sus estudiantes.",
+        "action": "Ingresar calificaciones"
+      },
+      "reportsGenerated": {
+        "title": "Boletines",
+        "description": "Genere boletines para sus estudiantes.",
+        "action": "Generar boletín"
+      }
+    }
+  },
+  "centreSetupPage": {
+    "checking": "Verificando la configuración de su centro...",
+    "title": "Configuración del centro de capacitación",
+    "statusActive": "Su centro está configurado y su plan está activo.",
+    "statusConfigComplete": "Su configuración está completa. Se necesita un plan de pago para desbloquear calificaciones y certificados.",
+    "statusIncomplete": "Siga estos pasos para preparar su centro para capacitar estudiantes.",
+    "requiredProgress": "{complete} de {total} pasos requeridos completados. Los pasos opcionales nunca lo bloquean.",
+    "required": "Requerido",
+    "optionalLater": "Opcional, puede hacerse más tarde",
+    "open": "Abrir",
+    "labels": {
+      "complete": "Completo",
+      "incomplete": "Incompleto",
+      "needsAttention": "Requiere atención",
+      "optional": "Opcional",
+      "locked": "Bloqueado pendiente de suscripción"
+    },
+    "guides": {
+      "programmes": "Un programa de capacitación es el recorrido de estudio que completa un estudiante, como un oficio o certificado.",
+      "modules": "Los módulos son las unidades dentro de un programa. Cada uno se enseña y evalúa por separado.",
+      "trainers": "Cada módulo necesita un instructor que pueda ingresar sus calificaciones de evaluación.",
+      "batches": "Un grupo es un conjunto de estudiantes que comienzan un programa juntos.",
+      "enrolments": "Inscriba estudiantes en un programa y colóquelos en un grupo.",
+      "assessment": "Registre las calificaciones prácticas y de módulo. Marcar una calificación como final la bloquea para la certificación.",
+      "completions": "Confirme la finalización cuando un estudiante cumpla los requisitos del programa, luego emita el certificado.",
+      "staff": "Invite instructores y personal con un código, luego asigne sus roles.",
+      "billing": "La configuración es gratuita. Las calificaciones, certificados y diplomas necesitan un plan de pago activo."
+    }
+  },
+  "readinessPage": {
+    "checking": "Verificando su configuración...",
+    "title": "Estado de preparación de la configuración",
+    "headlineOperational": "Su institución está configurada y su plan está activo.",
+    "headlineConfigComplete": "Su configuración académica está completa. Se necesita un plan de pago antes de desbloquear resultados, asistencia, revisiones y portales.",
+    "headlineNotReady": "Su institución aún no está lista para uso operativo.",
+    "requiredProgress": "{complete} de {total} verificaciones requeridas están completas. Las verificaciones opcionales nunca bloquean la preparación.",
+    "required": "Requerido",
+    "optional": "Opcional",
+    "open": "Abrir",
+    "labels": {
+      "complete": "Completo",
+      "incomplete": "Incompleto",
+      "needsAttention": "Requiere atención",
+      "optional": "Opcional",
+      "locked": "Bloqueado pendiente de suscripción"
+    }
+  },
+  "verifyClient": {
+    "missingRef": "Falta la referencia de pago — por favor contacte al soporte.",
+    "verifying": "Confirmando su pago…",
+    "verifyingSub": "Esto suele tardar unos segundos.",
+    "successTitle": "✅ Pago confirmado",
+    "successWithPlan": "Su plan {plan} ahora está activo.",
+    "successGeneric": "Su pago fue exitoso.",
+    "goDashboard": "Ir a su panel →",
+    "pendingTitle": "Pago aún en proceso",
+    "pendingBody": "Esto puede tardar un minuto. Se le notificará una vez confirmado — no es necesario pagar nuevamente.",
+    "returnDashboard": "Volver al panel →",
+    "reviewTitle": "Pago recibido, en revisión",
+    "reviewBody": "Su pago fue recibido pero requiere una breve revisión antes de aplicarse.",
+    "failedTitle": "⚠️ Pago no exitoso",
+    "errorTitle": "⚠️ Algo salió mal",
+    "failedBody": "Su pago no pudo confirmarse. No debería haberse realizado ningún cargo — por favor, inténtelo de nuevo.",
+    "tryAgain": "← Intentar de nuevo",
+    "verifyError": "Algo salió mal al verificar su pago.",
+    "unreachable": "No se pudo contactar al servidor para verificar su pago."
+  },
+  "hr": {
+    "nav": {
+      "staff": "Personal",
+      "career": "Mi carrera",
+      "directory": "Directorio",
+      "establishment": "Plantilla",
+      "promotions": "Promociones"
+    },
+    "common": {
+      "search": "Buscar",
+      "clear": "Limpiar",
+      "add": "Añadir",
+      "save": "Guardar",
+      "deactivate": "Desactivar",
+      "inactive": "Inactivo",
+      "noAccess": "No tiene acceso a esta página.",
+      "noResults": "No se encontró personal.",
+      "dash": "-"
+    },
+    "home": {
+      "title": "Registros del personal y de carrera",
+      "subtitle": "El rango, cargo, departamento y todo el historial de carrera de cada miembro del personal.",
+      "searchPlaceholder": "Buscar por nombre o correo",
+      "requestsBanner": "{count} solicitud(es) de corrección del personal están esperando.",
+      "reviewThem": "Revisarlas",
+      "colName": "Nombre",
+      "colStaffNo": "N.º personal",
+      "colGrade": "Rango o grado",
+      "colDesignation": "Cargo",
+      "colDepartment": "Departamento o unidad",
+      "colStatus": "Estado",
+      "colSince": "Desde",
+      "noCareerRecord": "Aún no hay registro de carrera",
+      "upcoming": "Próximo: {grade} desde el {date}",
+      "denied": "Puede ver su propio registro de carrera en Mi carrera. Ver los registros de todos requiere el rol de carrera del personal."
+    },
+    "myCareer": {
+      "title": "Mi carrera",
+      "subtitle": "Su registro de nombramiento y progresión. Puede pedir una corrección a RRHH; no puede editar usted mismo los registros aprobados.",
+      "currentAppointment": "Nombramiento actual",
+      "designation": "Cargo",
+      "department": "Departamento",
+      "unit": "Unidad",
+      "status": "Estado",
+      "since": "Desde",
+      "progression": "Progresión de carrera",
+      "noCareerRecords": "Aún no hay registros de carrera.",
+      "upcomingSuffix": " (próximo)",
+      "appointmentsTitle": "Nombramientos y estado de promoción",
+      "acting": "Interino",
+      "to": "a",
+      "open": "abierto",
+      "promotionTo": "Promoción a {grade}",
+      "nothingToShow": "Nada que mostrar.",
+      "correctionTitle": "Pedir a RRHH que corrija algo",
+      "correctionSubject": "¿Qué hay que corregir?",
+      "correctionDetails": "Detalles (opcional)",
+      "sendRequest": "Enviar solicitud"
+    },
+    "directory": {
+      "title": "Directorio del personal",
+      "subtitle": "Lo que los estudiantes ven en Mi equipo institucional. Nada se muestra hasta que una ficha se publica.",
+      "previewAsStudent": "Vista previa como estudiante",
+      "searchPlaceholder": "Buscar personal",
+      "colStaff": "Personal",
+      "colRankDesignation": "Rango y cargo",
+      "colListing": "Ficha",
+      "colShownTo": "Visible para",
+      "colPublished": "Publicado",
+      "noListing": "Sin ficha",
+      "changesPending": "cambios pendientes",
+      "leftInstitution": "Dejó la institución: no se muestra a los estudiantes",
+      "createListing": "Crear ficha",
+      "edit": "Editar",
+      "nameDesignationOnly": "solo nombre y cargo",
+      "previewTitle": "Vista previa",
+      "previewSubtitle": "Los borradores y las fichas pendientes se incluyen aquí para que pueda revisarlos antes de publicar. Los estudiantes solo ven fichas publicadas.",
+      "backToDirectory": "Directorio",
+      "allFaculties": "Todas las facultades",
+      "allDepartments": "Todos los departamentos",
+      "previewButton": "Vista previa",
+      "notPublishedYet": "Aún no publicado ({status})",
+      "nothingToPreview": "Aún no hay nada que previsualizar."
+    },
+    "establishment": {
+      "title": "Plantilla del personal y estructura de carrera",
+      "subtitle": "Defina sus propias categorías, rangos, grados, cargos, unidades, reglas de promoción y pasos de aprobación. Nada aquí es fijo.",
+      "quickStart": "Inicio rápido",
+      "quickStartHint": "Opcional. Añade una escala académica común (Asistente graduado a Profesor) y una categoría no académica que puede editar libremente.",
+      "seedAcademic": "Partir de la escala académica común",
+      "seedPosts": "Añadir puestos de liderazgo comunes",
+      "categories": "Categorías de personal",
+      "categoriesHint": "Por ejemplo académico, administrativo, técnico, profesional, investigación o clínico.",
+      "categoryName": "Nombre de la categoría",
+      "addCategory": "Añadir categoría",
+      "grades": "Rangos, grados y cuadros",
+      "gradesHint": "Ordene cada categoría de menor a mayor. Un número de orden mayor es un grado mayor.",
+      "gradeName": "Nombre del rango o grado",
+      "academicRank": "Rango académico",
+      "grade": "Grado",
+      "cadre": "Cuadro",
+      "order": "Orden",
+      "steps": "Pasos",
+      "addGrade": "Añadir",
+      "designations": "Cargos y títulos de puesto",
+      "designationPlaceholder": "p. ej. Bibliotecario, Contador, Analista de sistemas",
+      "anyCategory": "Cualquier categoría",
+      "addDesignation": "Añadir cargo",
+      "units": "Unidades y oficinas",
+      "unitsHint": "Agrupaciones no académicas como Secretaría, Tesorería, Biblioteca, Asuntos Estudiantiles, TIC o Servicios de Salud. También se usa para agrupar el directorio estudiantil.",
+      "unitName": "Nombre de la unidad",
+      "unitKind": "Tipo (p. ej. biblioteca)",
+      "addUnit": "Añadir unidad",
+      "rules": "Reglas de progresión",
+      "rulesHint": "Orientación opcional para RRHH. Una regla nunca promueve a nadie: muestra la elegibilidad y los pasos de aprobación deciden.",
+      "noRules": "Aún no hay reglas.",
+      "fromGrade": "Del grado",
+      "toGrade": "Al grado",
+      "minYears": "Años mínimos en el grado",
+      "minYearsSuffix": "año(s) en el grado",
+      "documentsPlaceholder": "Documentos requeridos (separados por comas)",
+      "documentsPrefix": ", documentos: ",
+      "requirementsPlaceholder": "Requisitos a confirmar (separados por comas)",
+      "requirementsPrefix": ", a confirmar: ",
+      "notesPlaceholder": "Notas",
+      "saveRule": "Guardar regla",
+      "approvalSteps": "Pasos de aprobación de promociones",
+      "approvalStepsHint": "Un paso por línea como: Nombre del paso | clave de permiso. Por ejemplo: Revisión de facultad | staff.promotion.recommend. Si lo deja vacío, se usa un solo paso Aprobación final.",
+      "stepsPlaceholder": "Revisión de RRHH | staff.career.manage\nComité de Nombramientos y Promociones | staff.promotion.approve",
+      "availablePermissions": "Claves de permiso disponibles: {keys}",
+      "saveSteps": "Guardar pasos",
+      "posts": "Puestos de liderazgo y administrativos",
+      "postsHint": "Puestos como Vicerrector, Secretario General, Decano o Jefe de Departamento. Un puesto es distinto del rango de una persona.",
+      "postName": "Nombre del puesto",
+      "institution": "Institución",
+      "faculty": "Facultad",
+      "departmentLevel": "Departamento",
+      "unitLevel": "Unidad",
+      "noLinkedField": "Sin campo vinculado",
+      "facultyDean": "Decano de facultad",
+      "headOfDepartment": "Jefe de departamento",
+      "addPost": "Añadir puesto",
+      "syncsTo": ", mantiene actualizado el campo {field}",
+      "levelSuffix": " nivel"
+    },
+    "promotions": {
+      "title": "Junta de promociones",
+      "subtitle": "Los casos siguen sus pasos de aprobación configurados. Nadie es promovido automáticamente.",
+      "all": "Todos",
+      "eligible": "Elegible",
+      "recommended": "Recomendado",
+      "inReview": "En revisión",
+      "approved": "Aprobado",
+      "deferred": "Aplazado",
+      "rejected": "Rechazado",
+      "withdrawn": "Retirado",
+      "effective": "Efectivo el {date}",
+      "waitingAt": "Esperando en: {step}",
+      "yearsInGrade": "{years} año(s) en el grado al abrirse",
+      "yearsInGradeRule": " (mínimo {min})",
+      "noCases": "No hay casos de promoción aquí.",
+      "recommendNotes": "Notas de recomendación",
+      "recommend": "Recomendar",
+      "decideNotes": "Notas (obligatorias para rechazar o aplazar)",
+      "approve": "Aprobar",
+      "defer": "Aplazar",
+      "reject": "Rechazar",
+      "withdrawNotes": "Motivo del retiro",
+      "withdraw": "Retirar caso",
+      "recommendation": "Recomendación",
+      "recommendationNotes": "Notas de recomendación",
+      "approveButton": "Aprobar",
+      "deferButton": "Aplazar",
+      "rejectButton": "Rechazar"
+    },
+    "requests": {
+      "title": "Solicitudes de corrección",
+      "subtitle": "El personal pide a RRHH que corrija su registro. Los rangos e historial aprobados solo pueden ser cambiados por RRHH.",
+      "noteToStaff": "Nota para el miembro del personal",
+      "markResolved": "Marcar como resuelta",
+      "decline": "Rechazar",
+      "noOpenRequests": "No hay solicitudes abiertas."
+    },
+    "status": {
+      "active": "Activo",
+      "inactive": "Inactivo",
+      "on_leave": "De permiso",
+      "left": "Cesado",
+      "draft": "Borrador",
+      "published": "Publicado",
+      "archived": "Archivado",
+      "pending": "Pendiente",
+      "eligible": "Elegible",
+      "recommended": "Recomendado",
+      "in_review": "En revisión",
+      "approved": "Aprobado",
+      "deferred": "Aplazado",
+      "rejected": "Rechazado",
+      "withdrawn": "Retirado",
+      "open": "Abierta",
+      "resolved": "Resuelta",
+      "declined": "Rechazada"
+    },
+    "types": {
+      "promotion": "Promoción",
+      "appointment": "Nombramiento",
+      "confirmation": "Confirmación",
+      "acting": "Interino"
     }
   }
 }

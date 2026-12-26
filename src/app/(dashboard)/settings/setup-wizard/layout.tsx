@@ -10,6 +10,7 @@ export default async function SetupWizardLayout({ children }: { children: React.
   const { data: o } = p?.organization_id
     ? await supabase.from('organizations').select('type').eq('id', p.organization_id).single()
     : { data: null }
+  if (o?.type === 'centre') redirect('/settings/centre-setup')
   if (o?.type !== 'university') redirect('/setup-guide')
   return <>{children}</>
 }

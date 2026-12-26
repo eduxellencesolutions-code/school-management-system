@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { Loader2, Search, RefreshCw, Copy, Printer, ShieldOff, ShieldCheck, ChevronDown, ChevronUp } from 'lucide-react'
+import GuardianSync from './GuardianSync'
 
 interface Child {
   id: string
@@ -93,8 +94,12 @@ export default function ParentsTable() {
     setTimeout(() => setCopiedId(null), 1500)
   }
 
+  function esc(s: string): string {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+}
+
   function printSheet(parent: Parent) {
-    const childrenList = parent.children.map((c) => `${c.name}${c.className ? ` (${c.className})` : ''}`).join(', ')
+    const childrenList = parent.children.map((c) => esc(`${c.name}${c.className ? ` (${c.className})` : ''}`)).join(', ')
     const win = window.open('', '_blank', 'width=500,height=600')
     if (!win) return
     win.document.write(`
@@ -102,11 +107,11 @@ export default function ParentsTable() {
         <head><title>Parent Access Instructions</title></head>
         <body style="font-family: sans-serif; padding: 32px; text-align: center;">
           <h2>Eduxellence Results — Parent Access</h2>
-          <p><strong>Parent:</strong> ${parent.fullName}</p>
+          <p><strong>Parent:</strong> ${esc(parent.fullName)}</p>
           <p><strong>Children:</strong> ${childrenList || '—'}</p>
           <div style="margin: 24px 0; padding: 16px; border: 2px solid #C8960C; border-radius: 8px; display: inline-block;">
             <p style="margin: 0; font-size: 12px; color: #666;">Your Access Code</p>
-            <p style="margin: 8px 0 0; font-size: 28px; font-weight: bold; letter-spacing: 4px;">${parent.accessCode}</p>
+            <p style="margin: 8px 0 0; font-size: 28px; font-weight: bold; letter-spacing: 4px;">${esc(parent.accessCode ?? '')}</p>
           </div>
           <p>Visit <strong>results.eduxellence.org/access</strong> and enter this code to view your child's results.</p>
           <p style="font-size: 11px; color: #999;">Keep this code private. Contact the school if you need it regenerated.</p>
@@ -127,6 +132,7 @@ export default function ParentsTable() {
 
   return (
     <div className="flex flex-col gap-4">
+      <GuardianSync onDone={() => load(search)} />
       <div className="relative max-w-sm">
         <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-faint" />
         <input

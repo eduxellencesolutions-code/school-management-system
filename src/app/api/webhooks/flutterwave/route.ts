@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { applyWebhookPayment } from "@/lib/billing/engine";
 import { verifyFlutterwaveSignature } from "@/lib/billing/flutterwave";
 import { isWalletTopupReference, confirmWalletTopup } from "@/lib/messaging/topup";
+import { recordUnmatchedRefundEvent } from "@/lib/billing/refunds";
 
 export const runtime = "nodejs";
 
@@ -45,6 +46,15 @@ export async function POST(request: NextRequest) {
   }
 
   try {
+    {
+      const raw = event as unknown as Record<string, unknown>;
+      const evName = typeof raw.event === "string" ? raw.event : "";
+      const body = ((raw.data as Record<string, unknown> | undefined) ?? raw) as Record<string, unknown>;
+      if (evName.startsWith("chargeback") || evName.includes("refund") || "AmountRefunded" in raw || "amount_refunded" in raw) {
+        await recordUnmatchedRefundEvent("flutterwave", evName || "refund", String(body.id ?? body.flw_ref ?? body.FlwRef ?? ""), raw);
+        return NextResponse.json({ received: true });
+      }
+    }
     if (event.event === "charge.completed" && event.data.status === "successful") {
       if (isWalletTopupReference(event.data.tx_ref)) {
         const topup = await confirmWalletTopup({

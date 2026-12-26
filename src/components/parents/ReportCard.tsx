@@ -276,7 +276,7 @@ export default function ReportCard({ learnerId }: { learnerId: string }) {
             )}
 
             {/* Signatures */}
-            <div className="flex justify-between pt-4" style={{ borderTop: `1px solid ${BORDER}` }}>
+            <div className={'flex pt-4 ' + (signatories?.isSolo ? 'justify-center' : 'justify-between')} style={{ borderTop: `1px solid ${BORDER}` }}>
               <div className="flex flex-col items-center w-[45%]">
                 <p className="text-[10px] mb-1" style={{ color: MUTED }}>{t('classTeacherSig')}</p>
                 {signatories?.teacherSignatureUrl ? (
@@ -292,7 +292,7 @@ export default function ReportCard({ learnerId }: { learnerId: string }) {
                 <p className="text-[9px] italic" style={{ color: MUTED }}>{t('classTeacher')}</p>
               </div>
 
-              <div className="flex flex-col items-center w-[45%]">
+              <div className={'flex flex-col items-center w-[45%]' + (signatories?.isSolo ? ' hidden' : '')}>
                 <p className="text-[10px] mb-1" style={{ color: MUTED }}>{t('titleSig', { title: signatories?.principalTitle ?? t('headTeacher') })}</p>
                 {signatories?.principalSignatureUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element

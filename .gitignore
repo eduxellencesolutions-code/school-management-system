@@ -53,3 +53,25 @@ _audit_*/
 .score
 .env.local.backup
 mobile/node_modules/
+
+# Local audit exports
+audit_migrations.txt
+audit_routes.txt
+audit_screens.csv
+
+audit-code*.txt
+
+catalogue-extract.txt
+*-extract.txt
+phase1-code-audit.txt
+*.bak
+*.bak2
+install-*.ps1
+fix-*.ps1
+phase1-code-audit.ps1
+*.bak
+
+# Local scratch and backup files
+domain-files.txt
+domain-search.txt
+*.bak

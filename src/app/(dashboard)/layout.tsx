@@ -16,6 +16,7 @@ import LocaleSwitcher from '@/components/i18n/LocaleSwitcher'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 import { getPortalContext, comparePortalToSession } from '@/lib/domains/portalContext'
 import WrongPortalNotice from '@/components/domains/WrongPortalNotice'
+import SetupFlowGuide from '@/components/setup-flow/SetupFlowGuide'
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient()
@@ -34,6 +35,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
     const { data: learnerId } = await supabase.rpc('get_my_learner_id')
     if (learnerId) redirect('/student')
   }
+
+  if (String(user?.role) === 'solo_lecturer') redirect('/solo-lecturer')
+  if (String(user?.role) === 'student') redirect('/my-academics')
 
   if (!user?.organization_id) {
     if (user?.role !== 'teacher') {
@@ -106,6 +110,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
         <div className="max-w-7xl mx-auto px-6 py-6">
           <div className="mb-4">
+            <SetupFlowGuide />
             {!existingRep && <RepresentativeBanner />}
             {org?.type !== 'school' && <FoundingBanner />}
             {subState.isGracePeriod && subState.daysRemaining !== null && (
@@ -115,7 +120,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
             {subState.isExpiringSoon && subState.daysUntilExpiry !== null && (
               <ExpiringSoonBanner daysUntilExpiry={subState.daysUntilExpiry} />
             )}
-            {org?.type === 'school' && <AddonExpiryBanner />}
+            {(org?.type === 'school' || org?.type === 'university') && <AddonExpiryBanner />}
           </div>
           {children}
         </div>

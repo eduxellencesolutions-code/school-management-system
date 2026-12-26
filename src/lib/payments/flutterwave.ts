@@ -21,7 +21,7 @@ export async function initiateFlutterwaveCheckout(input: InitiateCheckoutInput):
     } else if (input.metadata.type === 'topup_subscription') {
       description = `Top-up to ${input.metadata.planKey}`
     } else {
-      description = `${input.metadata.plan} (${input.metadata.cycle})`
+      description = input.metadata.type === 'personal_period' ? 'Eduxellence Results report access' : `${input.metadata.plan} (${input.metadata.cycle})`
     }
 
     const response = await fetch(`${FLW_BASE}/payments`, {

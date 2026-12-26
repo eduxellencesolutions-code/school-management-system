@@ -43,6 +43,8 @@ interface Props {
 
 const KNOWN_TITLES = ['Principal', 'Head Teacher', 'Headmaster', 'Headmistress', 'Proprietor', 'Proprietress']
 
+import SignatoryPicker from '@/components/settings/SignatoryPicker'
+
 export default function InstitutionSettings({ organization, userId }: Props) {
   const t = useTranslations('instSettings')
   const router = useRouter()
@@ -139,7 +141,7 @@ export default function InstitutionSettings({ organization, userId }: Props) {
     }
     const column = columnMap[type]
 
-    const { error } = await supabase.from('organizations').update({ [column]: null }).eq('id', organization.id)
+    const { error } = await (supabase as any).rpc('update_organization_profile', { p_patch: { [column]: null } })
     if (error) { toast.error(t('removeFail')); return }
 
     if (type === 'logo') setLogoPreview(null)
@@ -190,7 +192,7 @@ export default function InstitutionSettings({ organization, userId }: Props) {
       else if (type === 'principal_sig') { updateData.principal_signature_url = storeValue; setPrincipalSigPreview(previewUrl); setPrincipalSigSignedUrl(previewUrl) }
       else if (type === 'teacher_sig') { updateData.teacher_signature_url = storeValue; setTeacherSigPreview(previewUrl); setTeacherSigSignedUrl(previewUrl) }
 
-      const { error: updateError } = await supabase.from('organizations').update(updateData).eq('id', organization.id)
+      const { error: updateError } = await (supabase as any).rpc('update_organization_profile', { p_patch: updateData })
       if (updateError) {
         toast.dismiss(loadingToast)
         toast.error(t('saveFail', { msg: updateError.message }))
@@ -235,7 +237,7 @@ export default function InstitutionSettings({ organization, userId }: Props) {
           pass_mark: parseInt(formData.pass_mark as unknown as string) || 40
         }
       }
-      const { error } = await supabase.from('organizations').update(updateData).eq('id', organization.id)
+      const { error } = await (supabase as any).rpc('update_organization_profile', { p_patch: updateData })
       if (error) throw error
       toast.success(t('saveSuccess'))
       router.refresh()
@@ -345,7 +347,8 @@ export default function InstitutionSettings({ organization, userId }: Props) {
           <PenTool size={16} className="text-brand-500" />
           {t('signatures')}
         </h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <SignatoryPicker organizationId={organization.id} />
+          <div className="hidden">
           <div>
             <label className="block text-xs font-medium text-ink mb-2">{t('principalSig')}</label>
             <div className="flex items-center gap-4">

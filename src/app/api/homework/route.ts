@@ -45,7 +45,20 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Group not found' }, { status: 404 });
   }
 
-  const isSolo = group.organization_id === null;
+  const isSolo = group.organization_id === null
+
+  if (userRow?.role === 'teacher' && group.organization_id) {
+    const { data: mine } = await supabase
+      .from('teacher_assignments')
+      .select('role, subject_id')
+      .eq('teacher_id', user.id)
+      .eq('class_id', groupId)
+      .eq('is_active', true)
+    const allowed = (mine ?? []).some((a: any) => a.role === 'class_teacher' || a.subject_id === subjectId)
+    if (!allowed) {
+      return NextResponse.json({ error: 'You can only set homework for your own classes and subjects' }, { status: 403 })
+    }
+  };
 
   if (!isSolo) {
     const { data: hasFeature, error: featureError } = await supabase
