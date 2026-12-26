@@ -1,3 +1,4 @@
+import { Fragment } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 
@@ -43,10 +44,10 @@ export default async function DashboardScoreGrid({ groupId, termId, title, enter
             </tr>
             <tr className="border-b border-surface-200">
               {subjects.map(s => (
-                <>
+                <Fragment key={s.id}>
                   {compsOf(s.template_id).map((c, i) => <th key={c.id} className={`${th} font-normal ${i === 0 ? 'border-l border-surface-200' : ''}`}>{c.name} <span className="text-ink-faint">/{Number(c.max_score)}</span></th>)}
                   <th key={`${s.id}-t`} className={`${th} ${compsOf(s.template_id).length === 0 ? 'border-l border-surface-200' : ''}`}>Total</th>
-                </>
+                </Fragment>
               ))}
             </tr>
           </thead>

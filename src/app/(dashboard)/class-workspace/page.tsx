@@ -121,7 +121,7 @@ export default async function ClassWorkspacePage({ searchParams }: { searchParam
                           {imp && (imp.warnings ?? []).length > 0 && <span className="ml-2 text-amber-700">{(imp.warnings as any[]).map(w => `${w.count ?? ''} ${WARN[w.code] ?? w.code}`.trim()).join(', ')}</span>}
                         </td>
                         <td className="px-4 py-2 text-right">
-                          {s.source === 'import' && <TemplateButtons groupId={groupId} termId={termId} ctSubjectId={s.id} />}
+                          {s.source === 'import' && <TemplateButtons groupId={groupId} termId={termId} ctSubjectId={s.id} />}{s.source === 'import' && <a href={`/class-workspace/enter?class=${groupId}&term=${termId}&subject=${s.id}`} className="btn-secondary btn-sm btn">Enter scores</a>}
                           <form action={removeSubject}>
                             <input type="hidden" name="id" value={s.id} /><input type="hidden" name="group_id" value={groupId} /><input type="hidden" name="term_id" value={termId} />
                             <button type="submit" className="text-xs text-red-600 hover:underline">Remove</button>
@@ -152,7 +152,7 @@ export default async function ClassWorkspacePage({ searchParams }: { searchParam
             </div>
           </div>
 
-          <Link href={"/class-workspace/broadsheet?class=${groupId}&term=${termId}"} className="btn-primary btn btn-sm self-start">View broadsheet</Link>
+          <Link href={`/class-workspace/broadsheet?class=${groupId}&term=${termId}`} className="btn-primary btn btn-sm self-start">View broadsheet</Link>
           <ImportPanel groupId={groupId} termId={termId} />
         </>
       )}

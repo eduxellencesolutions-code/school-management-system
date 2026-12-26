@@ -20,7 +20,7 @@ export default async function BroadsheetPage({ searchParams }: { searchParams: P
   const supabase = await createClient()
   const { user } = await getAuthenticatedUser(supabase)
   if (!user) redirect('/login')
-  if (!groupId || !termId) redirect('/class-workspace')
+  if (!groupId || !termId) return <p className="rounded bg-amber-50 px-3 py-2 text-sm text-amber-800">The broadsheet link is missing the class or the term (class: {groupId || 'none'}, term: {termId || 'none'}). Go back to the workspace and open the broadsheet from there.</p>
   const { data: profile } = await supabase.from('users').select('organization_id').eq('id', user.id).single()
   if (profile?.organization_id) redirect('/dashboard')
 
@@ -29,7 +29,7 @@ export default async function BroadsheetPage({ searchParams }: { searchParams: P
     supabase.from('terms').select('id, name, session_id').eq('id', termId).maybeSingle(),
     supabase.rpc('ct_broadsheet', { p_group: groupId, p_term: termId }),
   ])
-  if (!group || !term) redirect('/class-workspace')
+  if (!group || !term) return <p className="rounded bg-amber-50 px-3 py-2 text-sm text-amber-800">This class or term could not be found for your account. Class found: {String(!!group)}. Term found: {String(!!term)}. (class: {groupId}, term: {termId})</p>
   const { data: session } = await supabase.from('academic_sessions').select('name').eq('id', term.session_id).maybeSingle()
 
   if (boardRes.error) {
@@ -41,6 +41,20 @@ export default async function BroadsheetPage({ searchParams }: { searchParams: P
   const summary: any = board.summary ?? {}
   const complete = !!summary.complete
   const sessionName = session?.name ?? ''
+  const { data: impRows } = await supabase.from('ct_imports')
+    .select('ct_subject_id, file_name, row_count, matched_count, unmatched_count, missing_count')
+    .eq('group_id', groupId).eq('term_id', termId).eq('status', 'active')
+  const importNotes: string[] = []
+  for (const s of subjects) {
+    if (s.source === 'own') continue
+    const i: any = (impRows ?? []).find((x: any) => x.ct_subject_id === s.id)
+    if (!i) { importNotes.push(`${s.name}: no scores yet.`); continue }
+    if (Number(i.matched_count) === 0) importNotes.push(`${s.name}: none of the ${i.row_count} rows in "${i.file_name}" matched a student on this class list, so no scores can appear. The admission numbers must match the class list.`)
+    else {
+      if (Number(i.unmatched_count) > 0) importNotes.push(`${s.name}: ${i.unmatched_count} row(s) in "${i.file_name}" did not match any student and were left out.`)
+      if (Number(i.missing_count) > 0) importNotes.push(`${s.name}: ${i.missing_count} student(s) have no score.`)
+    }
+  }
 
   const defsOf = (s: any): Def[] => (Array.isArray(s.components) ? (s.components as Def[]) : [])
   const subjectMax = (s: any) => { const sum = defsOf(s).reduce((a, d) => a + Number(d.max ?? 0), 0); return sum > 0 ? sum : 100 }
@@ -126,7 +140,11 @@ export default async function BroadsheetPage({ searchParams }: { searchParams: P
           Draft: {summary.subjects_uploaded ?? 0} of {summary.subjects_required ?? 0} subjects are ready. Students are ranked on the subjects available so far.
         </p>
       )}
-      {oddMax.length > 0 && (
+      {importNotes.length > 0 && (
+        <ul className="rounded border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800 list-disc pl-6">
+          {importNotes.map((n, i) => <li key={i}>{n}</li>)}
+        </ul>
+      )}{oddMax.length > 0 && (
         <p className="rounded border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
           {oddMax.map(s => `${s.name} is out of ${subjectMax(s)}`).join(', ')}. Averages and grades assume every subject is out of 100.
         </p>

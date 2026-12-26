@@ -122,3 +122,18 @@ export async function getTemplateData(groupId: string, termId: string, ctSubject
     rows: (learners ?? []).map(l => ({ admission_no: (l.admission_number ?? '') as string, name: [l.last_name, l.first_name, l.other_names].filter(Boolean).join(' ') })),
   }
 }
+export async function saveManualScores(input: {
+  ctSubjectId: string
+  components: { name: string; max: number }[]
+  rows: { learner_id: string; components: Record<string, number | null> }[]
+}) {
+  const { supabase } = await ctx()
+  const { data, error } = await supabase.rpc('ct_save_manual', {
+    p_ct_subject: input.ctSubjectId, p_components: input.components, p_rows: input.rows,
+  })
+  if (error) {
+    console.error('saveManualScores failed:', error.code, error.message)
+    return { ok: false, error: 'rpc_failed', message: error.message } as Record<string, any>
+  }
+  return (data ?? { ok: false, error: 'no_response' }) as Record<string, any>
+}
