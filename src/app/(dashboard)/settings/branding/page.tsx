@@ -69,7 +69,7 @@ export default function BrandingSettingsPage() {
     setAllowed(true)
 
     const { data: orgType } = await supabase.from('organizations').select('type').eq('id', profile.organization_id).single()
-    if (orgType?.type === 'school') {
+    if (orgType?.type === 'school' || orgType?.type === 'university') {
       const { data: addonRows } = await (supabase as any).rpc('get_my_addons')
       setWlStatus((addonRows ?? []).find((a: any) => a.addon === 'white_label')?.status ?? 'unknown')
     }

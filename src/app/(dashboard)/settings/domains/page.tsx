@@ -69,7 +69,7 @@ export default function DomainsSettingsPage() {
     }
 
     const { data: orgRow } = await supabase.from('organizations').select('type').eq('id', profile.organization_id).single()
-    const school = orgRow?.type === 'school'
+    const school = orgRow?.type === 'school' || orgRow?.type === 'university'
     setIsSchool(school)
     if (school) {
       const { data: addonRows } = await (supabase as any).rpc('get_my_addons')
