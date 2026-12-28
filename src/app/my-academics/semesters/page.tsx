@@ -19,13 +19,15 @@ export default async function SemestersPage({ searchParams }: { searchParams: Pr
       <Flash ok={pickParam(sp, 'ok')} err={pickParam(sp, 'err')} />
       <Section title="Add a semester">
         {scaleList.length === 0 ? <p className="text-sm text-ink-muted">Choose a grading scale first in the <Link href="/my-academics/setup" className="text-brand-600 hover:underline">setup guide</Link>.</p> : (
-          <form action={saveTermAction} className="grid gap-2 md:grid-cols-6 items-end">
+          <form action={saveTermAction} className="grid gap-2 md:grid-cols-4 items-end">
             <input type="hidden" name="back" value="/my-academics/semesters" /><input type="hidden" name="go" value="semester" />
             <input name="session" required defaultValue={suggestedSession()} placeholder="2025/2026" className="input input-sm" />
             <input name="name" required defaultValue="First semester" className="input input-sm" />
             <select name="semester_no" className="input input-sm"><option value="">No.</option>{[1, 2, 3, 4].map(x => <option key={x} value={x}>{x}</option>)}</select>
             <input name="level" placeholder="Level" className="input input-sm" />
             <select name="scale_id" className="input input-sm"><option value="">Default scale</option>{scaleList.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
+            <div className="flex flex-col gap-1"><label className="text-xs text-ink-faint">Start date</label><input name="start_date" type="date" required className="input input-sm" /></div>
+            <div className="flex flex-col gap-1"><label className="text-xs text-ink-faint">End date</label><input name="end_date" type="date" required className="input input-sm" /></div>
             <button type="submit" className="btn-primary btn-sm btn">Add</button>
           </form>
         )}

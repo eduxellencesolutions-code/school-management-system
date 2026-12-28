@@ -1,0 +1,262 @@
+'use client'
+
+import { useCallback, useEffect, useRef, useState } from 'react'
+import Link from 'next/link'
+import UniDraftPanel from './UniDraftPanel'
+import SetupProgressPanel from './SetupProgressPanel'
+import SetupTasksPanel from '@/components/ai-setup/SetupTasksPanel'
+
+type Msg = { role: 'user' | 'assistant'; content: string }
+type Gap = { stage: string; kind: 'missing' | 'conflict'; question: string }
+type Draft = Record<string, any>
+type Session = { id: string; flow?: string; reviewUrl?: string | null; status: string; planId: string | null; messages: Msg[]; draft: Draft; gaps: Gap[] }
+
+const COPY = {
+  k12: {
+    title: 'Set up your school with AI',
+    lead: 'Tell the assistant about your school in your own words. It will ask for anything missing, then prepare a plan for you to review. Nothing is saved to your school until you approve it.',
+    describe: 'Describe your school. Do not enter student names, passwords or keys. Nothing is saved until you approve the plan.',
+    example: 'For example: "We run junior secondary only. Our session is 2027/2028 and JSS 1 has arms A and B."',
+    confirm: 'Close this setup conversation and start a new one? Nothing already applied to your school is affected.',
+  },
+  university: {
+    title: 'Set up your institution with AI',
+    lead: 'Tell the assistant about your faculties, departments, programmes and academic calendar in your own words. It will ask for anything missing, then prepare a plan for you to review. Nothing is saved to your institution until you approve it.',
+    describe: 'Describe your institution. Do not enter student names, passwords or keys. Nothing is saved until you approve the plan.',
+    example: 'For example: "We have a Faculty of Science with a Department of Chemistry that offers B.Sc. Chemistry, a four-year programme. Our 2027/2028 session has a first and a second semester, and we run levels 100 to 400."',
+    confirm: 'Close this setup conversation and start a new one? Nothing already applied to your institution is affected.',
+  },
+} as const
+
+const btn = 'rounded bg-brand-500 text-white text-sm font-medium px-3 py-1.5 disabled:opacity-60'
+const btn2 = 'rounded border border-surface-200 text-sm px-3 py-1.5 disabled:opacity-60'
+
+async function post(url: string, body: unknown) {
+  try {
+    const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+    const j = await res.json().catch(() => ({}))
+    return { status: res.status, j: j as any }
+  } catch {
+    return { status: 0, j: { ok: false, error: 'Could not reach the server. Check your connection.' } as any }
+  }
+}
+
+function DraftPanel({ draft, gaps }: { draft: Draft; gaps: Gap[] }) {
+  const classes: any[] = draft.classes ?? []
+  const terms: any[] = draft.calendar?.terms ?? []
+  const comps: any[] = draft.assessment?.components ?? []
+  const subjects: any[] = draft.subjects ?? []
+  const empty = !draft.levels?.length && !draft.calendar && !classes.length && !draft.assessment && !subjects.length
+  return (
+    <div className="flex flex-col gap-4 text-sm">
+      <div className="card p-4 flex flex-col gap-3">
+        <h2 className="font-semibold text-ink">What I have so far</h2>
+        {empty && <p className="text-ink-muted text-xs">Nothing recorded yet.</p>}
+        {draft.levels?.length > 0 && <p><span className="font-medium">Levels:</span> {draft.levels.map((l: string) => l.toUpperCase()).join(', ')}</p>}
+        {draft.calendar && (
+          <div>
+            <p><span className="font-medium">Session:</span> {draft.calendar.session_name ?? 'not given'}</p>
+            {terms.map((t, i) => (
+              <p key={i} className="text-xs text-ink-muted">{t.name ?? `Term ${i + 1}`}: {t.start_date ?? '?'} to {t.end_date ?? '?'}</p>
+            ))}
+          </div>
+        )}
+        {classes.length > 0 && (
+          <div>
+            <p className="font-medium">Classes</p>
+            {classes.map((c, i) => (
+              <p key={i} className="text-xs text-ink-muted">
+                {c.name}: {c.arms === undefined ? 'arms not stated' : c.arms.length ? `arms ${c.arms.join(', ')}` : 'no arms'}
+              </p>
+            ))}
+          </div>
+        )}
+        {draft.assessment && (
+          <div>
+            <p><span className="font-medium">Scoring:</span> {draft.assessment.name ?? 'unnamed'}</p>
+            {comps.map((c, i) => <p key={i} className="text-xs text-ink-muted">{c.name ?? '?'}: {c.max_score ?? '?'}</p>)}
+          </div>
+        )}
+        {subjects.length > 0 && (
+          <div>
+            <p className="font-medium">Subjects</p>
+            {subjects.map((s, i) => (
+              <p key={i} className="text-xs text-ink-muted">
+                {s.name}{s.levels?.length ? ` (${s.levels.map((l: string) => l.toUpperCase()).join(', ')})` : ''}
+              </p>
+            ))}
+          </div>
+        )}
+      </div>
+      <div className="card p-4 flex flex-col gap-2">
+        <h2 className="font-semibold text-ink">Still needed</h2>
+        {gaps.length === 0 ? (
+          <p className="text-xs text-green-700">Nothing is missing. You can create the plan for review.</p>
+        ) : (
+          gaps.map((g, i) => (
+            <p key={i} className={`text-xs ${g.kind === 'conflict' ? 'text-amber-700' : 'text-ink-muted'}`}>
+              {g.kind === 'conflict' ? 'Check: ' : ''}{g.question}
+            </p>
+          ))
+        )}
+      </div>
+    </div>
+  )
+}
+
+export default function AiSetupChatPage() {
+  const [loading, setLoading] = useState(true)
+  const [disabled, setDisabled] = useState(false)
+  const [flow, setFlow] = useState<'k12' | 'university'>('k12')
+  const [state, setState] = useState<Session | null>(null)
+  const [input, setInput] = useState('')
+  const [sending, setSending] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [reviewUrl, setReviewUrl] = useState<string | null>(null)
+  const endRef = useRef<HTMLDivElement>(null)
+
+  const isUni = (state?.flow ?? flow) === 'university'
+  const copy = isUni ? COPY.university : COPY.k12
+
+  const load = useCallback(async () => {
+    setLoading(true)
+    setError(null)
+    try {
+      const res = await fetch('/api/ai-setup/session', { cache: 'no-store' })
+      if (res.status === 404) { setDisabled(true); return }
+      const j = await res.json()
+      if ((j.session?.flow ?? j.flow) === 'solo_teacher') { window.location.replace('/settings/ai-setup/solo'); return }
+      if (!j.ok) { setError(j.error ?? 'Could not load your setup.'); return }
+      setFlow((j.session?.flow ?? j.flow) === 'university' ? 'university' : 'k12')
+      setState(j.session)
+      setReviewUrl(j.session?.reviewUrl ?? null)
+    } catch {
+      setError('Could not reach the server.')
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
+  useEffect(() => { void load() }, [load])
+  useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth' }) }, [state?.messages.length])
+
+  async function start() {
+    setError(null)
+    const { j } = await post('/api/ai-setup/session', { action: 'start' })
+    if (!j.ok) { setError(j.error ?? 'Could not start a new setup.'); return }
+    setState(j.session)
+    setReviewUrl(null)
+  }
+
+  async function startOver() {
+    if (!state) return
+    if (!window.confirm(copy.confirm)) return
+    const { j } = await post('/api/ai-setup/session', { action: 'abandon', sessionId: state.id })
+    if (!j.ok) { setError(j.error ?? 'Could not close this setup.'); return }
+    await start()
+  }
+
+  async function send() {
+    const text = input.trim()
+    if (!text || sending || !state) return
+    setSending(true)
+    setError(null)
+    setInput('')
+    setState((s) => (s ? { ...s, messages: [...s.messages, { role: 'user', content: text }] } : s))
+    const { j } = await post('/api/ai-setup/chat', { sessionId: state.id, message: text })
+    if (!j.ok) {
+      setState((s) => (s ? { ...s, messages: s.messages.slice(0, -1) } : s))
+      setInput(text)
+      setError(j.error ?? 'Something went wrong.')
+    } else {
+      setState((s) => (s ? { ...s, messages: [...s.messages, { role: 'assistant', content: j.reply }], draft: j.draft, gaps: j.gaps } : s))
+    }
+    setSending(false)
+  }
+
+  async function createPlan() {
+    if (!state || sending) return
+    setSending(true)
+    setError(null)
+    const { j } = await post('/api/ai-setup/chat', { sessionId: state.id, finalize: true })
+    if (!j.ok) {
+      setError(j.error ?? 'Could not create the plan.')
+      if (Array.isArray(j.gaps) && j.gaps.length) setState((s) => (s ? { ...s, gaps: j.gaps } : s))
+    } else {
+      setReviewUrl(j.reviewUrl)
+      setState((s) => (s ? { ...s, status: 'plan_ready', planId: j.planId, reviewUrl: j.reviewUrl } : s))
+    }
+    setSending(false)
+  }
+
+  if (disabled) return <p className="text-sm text-ink-muted">Setup assistance is not available for your account yet.</p>
+  if (loading) return <p className="text-sm text-ink-muted">Loading...</p>
+
+  if (!state) {
+    return (
+      <div className="max-w-xl flex flex-col gap-4">
+        <h1 className="page-title">{copy.title}</h1>
+        <p className="page-subtitle">{copy.lead}</p>
+        {error && <p role="alert" className="text-sm rounded px-3 py-2 bg-red-50 text-red-700">{error}</p>}
+        <div><button type="button" className={btn} onClick={start}>Start setup</button></div>
+        <SetupTasksPanel />
+      </div>
+    )
+  }
+
+  const ready = state.gaps.length === 0 && Object.keys(state.draft).length > 0
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h1 className="page-title">{copy.title}</h1>
+          <p className="page-subtitle">{copy.describe}</p>
+        </div>
+        <button type="button" className={btn2} onClick={startOver} disabled={sending}>Start over</button>
+      </div>
+
+      {error && <p role="alert" className="text-sm rounded px-3 py-2 bg-red-50 text-red-700">{error}</p>}
+
+      <div className="grid lg:grid-cols-3 gap-4">
+        <div className="lg:col-span-2 card flex flex-col" style={{ minHeight: 480 }}>
+          <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-3" style={{ maxHeight: 520 }}>
+            {state.messages.length === 0 && <p className="text-sm text-ink-muted">{copy.example}</p>}
+            {state.messages.map((m, i) => (
+              <div key={i} className={`max-w-[85%] rounded-lg px-3 py-2 text-sm whitespace-pre-wrap ${m.role === 'user' ? 'self-end bg-brand-50 text-ink' : 'self-start bg-surface-100 text-ink'}`}>
+                {m.content}
+              </div>
+            ))}
+            {sending && <div className="self-start text-xs text-ink-muted">Thinking...</div>}
+            <div ref={endRef} />
+          </div>
+          <div className="border-t border-surface-200 p-3 flex flex-col gap-2">
+            <textarea
+              className="w-full border border-surface-200 rounded px-2.5 py-2 text-sm bg-white"
+              rows={3}
+              maxLength={4000}
+              placeholder="Type your answer. Press Enter to send, Shift+Enter for a new line."
+              value={input}
+              disabled={sending}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void send() }
+              }}
+            />
+            <div className="flex items-center gap-2">
+              <button type="button" className={btn} disabled={sending || !input.trim()} onClick={send}>Send</button>
+              <button type="button" className={btn2} disabled={sending || !ready} onClick={createPlan}>Create plan for review</button>
+              {reviewUrl && <Link href={reviewUrl} className="text-sm text-brand-500 hover:underline">Open the plan for review</Link>}
+            </div>
+          </div>
+        </div>
+        <div className="flex flex-col gap-4">
+          {isUni ? <UniDraftPanel draft={state.draft} gaps={state.gaps} /> : <DraftPanel draft={state.draft} gaps={state.gaps} />}
+          <SetupProgressPanel />
+        </div>
+      </div>
+
+      <SetupTasksPanel />
+    </div>
+  )
+}

@@ -15,6 +15,7 @@ export type FlowStep = {
   group: 'essential' | 'optional' | 'feature'
   skippedLabel: string | null
   collection: boolean
+  area: string
 }
 
 export type FlowState = {
@@ -30,6 +31,7 @@ export type FlowState = {
   essentialsDone: boolean
   complete: boolean
   home: string
+  areas: { key: string; label: string; done: number; total: number; percent: number }[]
 }
 
 type Def = {
@@ -50,7 +52,27 @@ type Def = {
 
 const NONE: FlowState = {
   applicable: false, flow: null, label: '', steps: [], next: null, position: 0, total: 0,
-  doneCount: 0, percent: 0, essentialsDone: true, complete: true, home: '/dashboard',
+  doneCount: 0, percent: 0, essentialsDone: true, complete: true, home: '/dashboard', areas: [],
+}
+
+const AREAS: { key: string; label: string }[] = [
+  { key: 'core', label: 'Core academic readiness' },
+  { key: 'admin', label: 'Institutional administration' },
+  { key: 'access', label: 'Staff and access' },
+  { key: 'comms', label: 'Communication' },
+  { key: 'brand', label: 'Website and branding' },
+  { key: 'optional', label: 'Optional features' },
+]
+
+const AREA_OF: Record<string, string> = {
+  academic_term: 'core', school_levels: 'core', classes: 'core', subjects: 'core', grading: 'core',
+  results_entered: 'core', results_locked_or_published: 'core', calendar: 'core', structure: 'core',
+  programmes: 'core', curriculum: 'core',
+  institution_type: 'admin', profile: 'admin', identity: 'admin', admissions: 'admin', approval: 'admin', students: 'admin',
+  staff: 'access', roles: 'access', staff_directory: 'access',
+  parent_access: 'comms', wallet: 'comms',
+  domain: 'brand', branding: 'brand', website: 'brand',
+  attendance: 'optional', homework: 'optional', fees: 'optional', addons: 'optional',
 }
 
 function build(flow: string, label: string, home: string, defs: Def[], skips: Set<string>): FlowState {
@@ -64,6 +86,7 @@ function build(flow: string, label: string, home: string, defs: Def[], skips: Se
       group: d.group ?? (required ? 'essential' : 'optional'),
       skippedLabel: d.skippedLabel ?? null,
       collection: d.collection === true,
+      area: AREA_OF[d.key] ?? 'core',
     }
   })
   const live = all.filter((_, i) => defs[i].locked !== true)
@@ -72,11 +95,16 @@ function build(flow: string, label: string, home: string, defs: Def[], skips: Se
   const doneCount = live.filter((s) => s.done).length
   const essentialsDone = live.filter((s) => s.required).every((s) => s.done || s.skipped)
   const dismissed = skips.has('__dismissed__') && essentialsDone
+  const areas = AREAS.map((a) => {
+    const items = live.filter((s) => s.area === a.key)
+    const done = items.filter((s) => s.done).length
+    return { key: a.key, label: a.label, done, total: items.length, percent: items.length ? Math.round((done * 100) / items.length) : 0 }
+  }).filter((a) => a.total > 0)
   return {
     applicable: !dismissed, flow, label, steps: live, next,
     position: next ? live.indexOf(next) + 1 : live.length, total: live.length, doneCount,
     percent: live.length ? Math.round((doneCount * 100) / live.length) : 100,
-    essentialsDone, complete: next === null, home,
+    essentialsDone, complete: next === null, home, areas,
   }
 }
 
@@ -102,7 +130,32 @@ function calendarHelp(has: boolean, hasEnd: boolean) {
   return { route: '/settings/academic', detail: 'Create a session and a term with an end date, then press "Set current term".' }
 }
 
-async function k12(supabase: any, orgId: string): Promise<FlowState> {
+async function ownerSteps(supabase: any, orgId: string, flow: 'k12' | 'university', isOwner: boolean): Promise<Def[]> {
+  const uni = flow === 'university'
+  const [domains, site, funded, addons, marks, staffDir, org] = await Promise.all([
+    countOf(supabase.from('organization_domains').select('id', { count: 'exact', head: true }).eq('organization_id', orgId).not('activated_at', 'is', null).is('deactivated_at', null)),
+    supabase.from('school_sites').select('is_published').eq('organization_id', orgId).maybeSingle(),
+    countOf(supabase.from('wallets').select('id', { count: 'exact', head: true }).eq('organization_id', orgId).gt('balance', 0)),
+    countOf(supabase.from('organization_addons').select('id', { count: 'exact', head: true }).eq('organization_id', orgId)),
+    readSkips(supabase, 'org'),
+    countOf(supabase.from('school_staff_profiles').select('*', { count: 'exact', head: true })),
+    supabase.from('organizations').select('logo_url, colors').eq('id', orgId).maybeSingle(),
+  ])
+  const o = org.data ?? {}
+  const defs: Def[] = []
+  if (isOwner) {
+    defs.push({ key: 'domain', title: 'Get your free Eduxellence web address', why: 'Your institution gets its own address, such as yourname.eduxellence.org, for its portal and website.', route: '/settings/domains', routes: ['/settings/domains'], done: domains > 0, detail: 'Add your free Eduxellence address and activate it.' })
+    defs.push({ key: 'roles', title: 'Review roles and permissions', why: 'Roles decide who can see and change fees, results, students and settings. Check the recommended roles before you invite staff.', route: uni ? '/settings/institutional-roles' : '/roles', routes: ['/roles', '/settings/institutional-roles'], skippable: true, done: marks.has('roles_reviewed'), detail: 'Review the roles, then press Mark as reviewed.' })
+  }
+  defs.push({ key: 'branding', title: 'Set your branding', why: 'Your logo and colours appear on documents, the portal and the website.', route: '/settings/branding', routes: ['/settings/branding'], required: uni, skippable: true, group: uni ? 'essential' : 'optional', done: !!o.logo_url && !!o.colors?.primary, detail: 'Add your logo and choose your colours.' })
+  defs.push({ key: 'website', title: 'Set up your website', why: 'A simple public website with your information, admissions details and contacts. It is only published when you approve it.', route: '/settings/website', routes: ['/settings/website'], required: uni, skippable: true, group: uni ? 'essential' : 'optional', done: !!site.data?.is_published, detail: 'Complete the draft and publish it.' })
+  if (!uni) defs.push({ key: 'staff_directory', title: 'Build your staff directory', why: 'A public list of your staff. Directory records are separate from login accounts.', route: '/settings/staff-directory', routes: ['/settings/staff-directory'], required: false, group: 'optional', done: staffDir > 0 })
+  defs.push({ key: 'addons', title: 'Review add-ons', why: 'See the optional extras available for your plan. Nothing is activated or charged unless you choose it.', route: '/settings/billing/addons', routes: ['/settings/billing/addons'], required: false, group: 'feature', done: addons > 0 || marks.has('addons_reviewed') })
+  defs.push({ key: 'wallet', title: 'Review the communication wallet', why: 'Fund the wallet if you want to send SMS or WhatsApp messages. You can skip this.', route: '/settings/wallet', routes: ['/settings/wallet'], required: false, group: 'feature', done: funded > 0 || marks.has('wallet_reviewed') })
+  return defs
+}
+
+async function k12(supabase: any, orgId: string, role: string): Promise<FlowState> {
   const [dashRes, orgRes, skips, orgMarks] = await Promise.all([
     supabase.rpc('get_onboarding_dashboard'),
     supabase.from('organizations').select('current_term_id, type_verification_status').eq('id', orgId).maybeSingle(),
@@ -133,6 +186,7 @@ async function k12(supabase: any, orgId: string): Promise<FlowState> {
     { key: 'homework', title: 'Set your first homework', why: 'Homework keeps students and parents informed.', route: '/homework', routes: ['/homework'], required: false, group: 'feature', done: done('homework'), locked: locked('homework') },
     { key: 'fees', title: 'Set up school fees', why: 'Fee structures let you track what each student owes.', route: '/fees/structures', routes: ['/fees'], required: false, group: 'feature', done: done('fees'), locked: locked('fees') },
   ]
+  defs.push(...(await ownerSteps(supabase, orgId, 'k12', role === 'admin')))
   return build('k12', 'School setup', '/dashboard', defs, skips)
 }
 
@@ -155,7 +209,7 @@ async function soloTeacher(supabase: any, userId: string, currentTermId: string 
   return build('solo_teacher', 'Teaching account setup', '/dashboard', defs, skips)
 }
 
-async function university(supabase: any, orgId: string): Promise<FlowState> {
+async function university(supabase: any, orgId: string, role: string): Promise<FlowState> {
   const [instRes, orgRes, sessions, invites, skips, orgMarks] = await Promise.all([
     supabase.rpc('get_institution_setup'),
     supabase.from('organizations').select('name, address, logo_url, contact_email, email, current_term_id, type_verification_status').eq('id', orgId).maybeSingle(),
@@ -190,6 +244,7 @@ async function university(supabase: any, orgId: string): Promise<FlowState> {
     { key: 'students', title: 'Add your students', why: 'Import existing students or admit new ones.', route: '/tertiary/students', routes: ['/tertiary/students'], required: false, collection: true, done: ok('students', n('tertiary_student_records') > 0) },
     { key: 'fees', title: 'Set up fees', why: 'Set tuition and other charges, or leave fees to another system.', route: '/fees/structures', routes: ['/fees'], required: false, done: ok('fees', n('fee_structures') > 0) },
   ]
+  defs.push(...(await ownerSteps(supabase, orgId, 'university', role === 'admin')))
   return build('university', 'Institution setup', '/dashboard', defs, skips)
 }
 
@@ -253,8 +308,8 @@ async function resolveSetupFlowEnglish(supabase: any): Promise<FlowState> {
     if (role !== 'admin' && role !== 'school_admin') return NONE
     const { data: org } = await supabase.from('organizations').select('type').eq('id', u.organization_id).maybeSingle()
     const type = String(org?.type ?? '')
-    if (type === 'university') return await university(supabase, u.organization_id)
-    if (type === 'school' || type === '') return await k12(supabase, u.organization_id)
+    if (type === 'university') return await university(supabase, u.organization_id, role)
+    if (type === 'school' || type === '') return await k12(supabase, u.organization_id, role)
     return NONE
   } catch {
     return NONE

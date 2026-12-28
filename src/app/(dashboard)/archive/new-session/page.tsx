@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic'
 type SP = Record<string, string | string[] | undefined>
 
 const ERRORS: Record<string, string> = {
-  terms: 'Give the session a name and every term a name and an end date.',
+  terms: 'Give the session a name. Every term you keep needs a name, a start date and an end date, and terms cannot overlap.',
   target: 'Choose where each class moves to, or mark its students as repeating, leaving or graduating.',
   plan: 'Starting another academic session needs Solo Teacher Pro. All your records stay available.',
   failed: 'The new session could not be started. Please try again.',
@@ -63,7 +63,7 @@ export default async function NewSessionPage({ searchParams }: { searchParams: P
                 <input name={`term_end_${i}`} type="date" className="input input-sm" />
               </div>
             ))}
-            <p className="text-xs text-ink-faint">Columns: term name, start date, end date (the end date is required for each term you keep).</p>
+            <p className="text-xs text-ink-faint">Columns: term name, start date, end date (both dates are required for each term you keep).</p>
           </div>
 
           <div className="card p-5 flex flex-col gap-4">

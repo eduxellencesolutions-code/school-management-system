@@ -17,6 +17,7 @@ export default async function SemesterPage({ params, searchParams }: { params: P
   const sems = ((sum as any)?.semesters ?? []) as any[]
   const sem = sems.find(x => x.term.id === id)
   if (!sem) notFound()
+  const { data: td } = await c.from('personal_student_terms').select('start_date, end_date').eq('id', id).maybeSingle()
   const { data: scales } = await c.from('personal_grading_scales').select('id, name').is('archived_at', null).order('name')
   const courseIds = (sem.courses as any[]).map(x => x.id)
   const { data: ev } = courseIds.length ? await c.from('personal_evidence').select('id, course_id, file_name').in('course_id', courseIds) : { data: [] }
@@ -64,13 +65,16 @@ export default async function SemesterPage({ params, searchParams }: { params: P
       </Section>
 
       <Section title="Semester settings">
-        <form action={saveTermAction} className="grid gap-2 md:grid-cols-6 items-end">
+        <form action={saveTermAction} className="grid gap-2 md:grid-cols-4 items-end">
           <input type="hidden" name="back" value={B} /><input type="hidden" name="id" value={id} />
-          <input name="session" defaultValue={sem.term.session} className="input input-sm" /><input name="name" defaultValue={sem.term.name} className="input input-sm" />
-          <input name="semester_no" type="number" min="1" max="6" defaultValue={sem.term.semester_no ?? ''} className="input input-sm" /><input name="level" defaultValue={sem.term.level ?? ''} className="input input-sm" />
-          <select name="scale_id" defaultValue={sem.term.scale?.id ?? ''} className="input input-sm">{((scales ?? []) as any[]).map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
+          <input name="session" defaultValue={sem.term.session} className="input input-sm" aria-label="Session" /><input name="name" defaultValue={sem.term.name} className="input input-sm" aria-label="Semester name" />
+          <input name="semester_no" type="number" min="1" max="6" defaultValue={sem.term.semester_no ?? ''} className="input input-sm" aria-label="Semester number" /><input name="level" defaultValue={sem.term.level ?? ''} className="input input-sm" aria-label="Level" />
+          <select name="scale_id" defaultValue={sem.term.scale?.id ?? ''} className="input input-sm" aria-label="Grading scale">{((scales ?? []) as any[]).map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
+          <div className="flex flex-col gap-1"><label className="text-xs text-ink-faint">Start date</label><input name="start_date" type="date" required defaultValue={td?.start_date ?? ''} className="input input-sm" /></div>
+          <div className="flex flex-col gap-1"><label className="text-xs text-ink-faint">End date</label><input name="end_date" type="date" required defaultValue={td?.end_date ?? ''} className="input input-sm" /></div>
           <button type="submit" className="btn-secondary btn-sm btn">Save</button>
         </form>
+        <p className="text-xs text-ink-faint">Dates move sometimes, for example after a strike or a postponed exam. Change them here whenever your school's calendar changes.</p>
         <form action={deleteTermAction} className="pt-2"><input type="hidden" name="back" value={B} /><input type="hidden" name="id" value={id} /><button type="submit" className="text-xs text-red-600 hover:underline">Delete this semester and its courses</button></form>
       </Section>
     </div>

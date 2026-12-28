@@ -42,6 +42,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
       <div>
         <h1 className="page-title">Set up in four short steps</h1>
         <p className="page-subtitle">You can change everything later. Nothing here costs anything.</p>
+        <Link href="/solo-lecturer/ai-setup" className="btn-secondary btn-sm btn w-fit">Set up with AI</Link>
       </div>
       <Flash ok={pickParam(sp, 'ok')} err={pickParam(sp, 'err')} />
 
@@ -82,10 +83,13 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
       <Section title={`2. Create your session and term ${hasTerm ? '(done)' : ''}`} hint="A session is the academic year. A term (or semester) is the period you will later pay for when you generate reports.">
         {hasTerm && <p className="text-sm text-ink-muted">You have: {termList.slice(0, 3).map(t => `${sessionName.get(t.session_id) ?? ''} ${t.name}`).join(', ')}. Manage them under <Link href="/solo-lecturer/sessions" className="text-brand-600 hover:underline">Sessions</Link>.</p>}
         {hasScale && (current === 2 || !hasTerm) && (
-          <form action={setupTermAction} className="grid gap-2 md:grid-cols-4 items-end">
+          <form action={setupTermAction} className="grid gap-2 md:grid-cols-3 items-end">
             <div className="flex flex-col gap-1"><label className="text-xs text-ink-faint">Academic session</label><input name="session_name" required defaultValue={suggestedSession()} className="input input-sm" /></div>
+            <div className="flex flex-col gap-1"><label className="text-xs text-ink-faint">Semesters in one session</label><select name="expected" required defaultValue="" className="input input-sm"><option value="" disabled>Choose</option>{[1, 2, 3, 4, 5, 6].map(x => <option key={x} value={x}>{x}</option>)}</select></div>
             <div className="flex flex-col gap-1"><label className="text-xs text-ink-faint">Term or semester</label><input name="term_name" required defaultValue="First semester" className="input input-sm" /></div>
             <div className="flex flex-col gap-1"><label className="text-xs text-ink-faint">Semester number</label><select name="semester_no" defaultValue="1" className="input input-sm"><option value="">Not applicable</option>{[1, 2, 3, 4].map(x => <option key={x} value={x}>{x}</option>)}</select></div>
+            <div className="flex flex-col gap-1"><label className="text-xs text-ink-faint">Start date</label><input name="term_start" type="date" required className="input input-sm" /></div>
+            <div className="flex flex-col gap-1"><label className="text-xs text-ink-faint">End date</label><input name="term_end" type="date" required className="input input-sm" /></div>
             <button type="submit" className="btn-primary btn-sm btn">Create</button>
           </form>
         )}

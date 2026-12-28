@@ -74,6 +74,7 @@ export async function setPolicyAction(f: FormData) {
 export async function saveTermAction(f: FormData) {
   await run(f, c => c.rpc('personal_student_save_term', {
     p_id: n(f, 'id'), p_session: s(f, 'session'), p_name: s(f, 'name'), p_semester_no: num(f, 'semester_no'), p_level: n(f, 'level'), p_scale_id: n(f, 'scale_id'),
+    p_start: n(f, 'start_date'), p_end: n(f, 'end_date'),
   }) as Promise<Res>, 'Semester saved.', d => (f.get('go') === 'semester' && d ? `/my-academics/semesters/${d}` : backOf(f)))
 }
 export async function deleteTermAction(f: FormData) {

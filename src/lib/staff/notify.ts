@@ -58,8 +58,10 @@ export async function emailInvitations(
         results.push({ name: i.name, channel: 'email', ok: true, note: 'Sent' })
         sentIds.push(i.id)
       }
-    } catch {
-      results.push({ name: i.name, channel: 'email', ok: false, note: 'Sending failed. Try New code and send again.' })
+    } catch (e) {
+      console.error('[staff-invite-email]', e)
+      const why = e instanceof Error ? e.message.replace(/\s+/g, ' ').slice(0, 160) : 'unknown error'
+      results.push({ name: i.name, channel: 'email', ok: false, note: `Sending failed: ${why}` })
     }
   }
 

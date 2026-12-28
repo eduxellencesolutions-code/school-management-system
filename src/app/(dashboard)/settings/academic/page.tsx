@@ -3,8 +3,7 @@ import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 import { ArrowLeft, Plus, Calendar, Star } from 'lucide-react'
-import { createSession, createTerm, deleteSession, deleteTerm, setCurrentTerm } from './actions'
-import CloseTermButton from '@/components/settings/CloseTermButton'
+import { createSession, createTerm, deleteSession, deleteTerm, setCurrentTerm, setExpectedPeriods } from './actions'
 import CloseSessionButton from '@/components/settings/CloseSessionButton'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 
@@ -28,10 +27,10 @@ export default async function AcademicPeriodsPage({ searchParams }: { searchPara
   if (isAssigned) redirect('/settings')
 
   const { data: sessions } = orgId
-    ? await supabase.from('academic_sessions').select('id, name').eq('organization_id', orgId).order('name', { ascending: false })
-    : await supabase.from('academic_sessions').select('id, name').eq('instructor_id', user.id).order('name', { ascending: false })
+    ? await (supabase as any).from('academic_sessions').select('id, name, expected_periods').eq('organization_id', orgId).order('name', { ascending: false })
+    : await (supabase as any).from('academic_sessions').select('id, name, expected_periods').eq('instructor_id', user.id).order('name', { ascending: false })
 
-  const sessionIds = (sessions ?? []).map(s => s.id)
+  const sessionIds = (sessions ?? []).map((s: any) => s.id)
   const { data: terms } = sessionIds.length > 0
     ? await supabase.from('terms').select('id, name, session_id').in('session_id', sessionIds).order('name')
     : { data: [] }
@@ -50,7 +49,7 @@ export default async function AcademicPeriodsPage({ searchParams }: { searchPara
     if (!termsBySession[tm.session_id]) termsBySession[tm.session_id] = []
     termsBySession[tm.session_id]!.push(tm)
   }
-  const allTerms = (terms ?? []).map(tm => ({ ...tm, sessionName: sessions?.find(s => s.id === tm.session_id)?.name }))
+  const allTerms = (terms ?? []).map(tm => ({ ...tm, sessionName: sessions?.find((s: any) => s.id === tm.session_id)?.name }))
 
   return (
     <div className="flex flex-col gap-6 max-w-3xl">
@@ -74,6 +73,7 @@ export default async function AcademicPeriodsPage({ searchParams }: { searchPara
             <option value="">{t('none')}</option>
             {allTerms.map(tm => <option key={tm.id} value={tm.id}>{tm.sessionName} {'\u2014'} {tm.name}</option>)}
           </select>
+          <input name="reason" placeholder="Reason (exceptional correction only)" className="input max-w-xs" />
           <button type="submit" className="btn-primary btn-sm btn">{t('setCurrent')}</button>
         </form>
         {orgId && <p className="text-xs text-amber-600 mt-2">{t('warnOrg')}</p>}
@@ -82,17 +82,29 @@ export default async function AcademicPeriodsPage({ searchParams }: { searchPara
       <div className="card p-5">
         <h2 className="font-semibold text-sm text-ink mb-3">{t('addSession')}</h2>
         <form action={createSession} className="flex gap-2">
+          <select name="expected_periods" required defaultValue="" className="input max-w-[12rem]" aria-label="Periods in this session">
+            <option value="" disabled>{isUni ? 'Semesters in session' : 'Terms in session'}</option>
+            {[1, 2, 3, 4, 5, 6].map((n) => <option key={n} value={n}>{n} {isUni ? (n === 1 ? 'semester' : 'semesters') : (n === 1 ? 'term' : 'terms')}</option>)}
+          </select>
           <input name="name" required placeholder={t('sessionPh')} className="input max-w-xs" />
           <button type="submit" className="btn-primary btn-sm btn"><Plus size={13} /> {t('addSessionBtn')}</button>
         </form>
       </div>
 
       <div className="flex flex-col gap-3">
-        {(sessions ?? []).map(session => (
+        {(sessions ?? []).map((session: any) => (
           <div key={session.id} className="card overflow-hidden">
             <div className="card-header flex items-center justify-between">
               <h3 className="font-semibold text-sm text-ink flex items-center gap-2"><Calendar size={14} className="text-ink-muted" /> {session.name}</h3>
               <div className="flex items-center gap-3">
+                <form action={setExpectedPeriods} className="flex items-center gap-1">
+                  <input type="hidden" name="session_id" value={session.id} />
+                  <select name="expected_periods" defaultValue={String((session as any).expected_periods ?? '')} className="input input-sm" aria-label="Periods in this session">
+                    <option value="" disabled>Set periods</option>
+                    {[1, 2, 3, 4, 5, 6].map((n) => <option key={n} value={n}>{n}</option>)}
+                  </select>
+                  <button type="submit" className="text-xs text-brand-600 hover:underline">Save</button>
+                </form>
                 {orgId ? <CloseSessionButton sessionId={session.id} /> : <Link href={`/archive/session/${session.id}/close`} className="text-xs text-brand-600 hover:underline">Close session</Link>}
                 {orgId && (<form action={deleteSession}>
                   <input type="hidden" name="id" value={session.id} />
@@ -108,7 +120,9 @@ export default async function AcademicPeriodsPage({ searchParams }: { searchPara
                     {term.id === currentTermId && <span className="badge badge-green text-[10px]">{t('current')}</span>}
                   </span>
                   <div className="flex items-center gap-3">
-                    {orgId ? <CloseTermButton termId={term.id} /> : <Link href={`/archive/term/${term.id}/close`} className="text-xs text-brand-600 hover:underline">Close and archive</Link>}
+                    {orgId
+                      ? (term.id === currentTermId ? <Link href="/term-closure" className="text-xs text-brand-600 hover:underline">Close term (guided)</Link> : null)
+                      : <Link href={`/archive/term/${term.id}/close`} className="text-xs text-brand-600 hover:underline">Close and archive</Link>}
                     {orgId && (<form action={deleteTerm}>
                       <input type="hidden" name="id" value={term.id} />
                       <button type="submit" className="text-xs text-red-600 hover:underline">{t('archive')}</button>

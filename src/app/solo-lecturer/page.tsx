@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { requirePersonal } from '@/lib/personal/ctx'
 import { fmtNum } from '@/components/personal/ui'
+import AttentionBanner from '@/components/personal/AttentionBanner'
 
 export const dynamic = 'force-dynamic'
 
@@ -26,10 +27,14 @@ export default async function OverviewPage() {
         <h1 className="page-title">Welcome, {name}</h1>
         <p className="page-subtitle">Set up, enter scores and preview grades for free. You pay only when you generate result reports.</p>
       </div>
+      <AttentionBanner c={c} kind="solo_lecturer" />
       {(Number(ov.scales) === 0 || Number(ov.terms) === 0 || Number(ov.courses) === 0) && (
         <div className="rounded border border-brand-200 bg-brand-50 p-4 text-sm text-brand-800 flex flex-wrap items-center justify-between gap-2">
           <span>New here? The setup guide takes about three minutes: pick your grading scale, create your term, add your first course.</span>
-          <Link href="/solo-lecturer/setup" className="btn-primary btn-sm btn">Start the setup guide</Link>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link href="/solo-lecturer/setup" className="btn-primary btn-sm btn">Start the setup guide</Link>
+            <Link href="/solo-lecturer/ai-setup" className="btn-secondary btn-sm btn">Set up with AI</Link>
+          </div>
         </div>
       )}
       <div className="grid grid-cols-2 md:grid-cols-3 gap-3">

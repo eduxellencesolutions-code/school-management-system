@@ -79,10 +79,19 @@ export async function saveScaleAction(f: FormData) {
 
 // ---- sessions, terms, courses -------------------------------------------------------------------------------------------
 export async function createSessionAction(f: FormData) {
-  await run(f, c => c.rpc('personal_create_session', { p_name: s(f, 'name'), p_start: n(f, 'start'), p_end: n(f, 'end') }) as Promise<Res>, 'Session created.')
+  await run(f, c => c.rpc('personal_create_session', { p_name: s(f, 'name'), p_start: n(f, 'start'), p_end: n(f, 'end'), p_expected: num(f, 'expected') }) as Promise<Res>, 'Session created.')
 }
 export async function createTermAction(f: FormData) {
-  await run(f, c => c.rpc('personal_create_term', { p_session_id: n(f, 'session_id'), p_name: s(f, 'name'), p_semester_no: num(f, 'semester_no'), p_scale_id: n(f, 'scale_id') }) as Promise<Res>, 'Term created.')
+  await run(f, c => c.rpc('personal_create_term', {
+    p_session_id: n(f, 'session_id'), p_name: s(f, 'name'), p_semester_no: num(f, 'semester_no'), p_scale_id: n(f, 'scale_id'),
+    p_start: n(f, 'term_start'), p_end: n(f, 'term_end'),
+  }) as Promise<Res>, 'Term created.')
+}
+export async function setTermDatesAction(f: FormData) {
+  await run(f, c => c.rpc('personal_set_term_dates', { p_term_id: n(f, 'term_id'), p_start: n(f, 'term_start'), p_end: n(f, 'term_end'), p_reason: n(f, 'reason') }) as Promise<Res>, 'Semester dates saved.')
+}
+export async function setSessionExpectedAction(f: FormData) {
+  await run(f, c => c.rpc('personal_set_session_expected', { p_session_id: n(f, 'session_id'), p_expected: num(f, 'expected') }) as Promise<Res>, 'Saved.')
 }
 export async function saveCourseAction(f: FormData) {
   await run(f, c => c.rpc('personal_save_course', {

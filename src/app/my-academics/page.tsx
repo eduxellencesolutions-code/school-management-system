@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { requirePersonal } from '@/lib/personal/ctx'
 import { fmtNum } from '@/components/personal/ui'
 import { trustLabel } from '@/components/personal/TrustBadge'
+import AttentionBanner from '@/components/personal/AttentionBanner'
 
 export const dynamic = 'force-dynamic'
 
@@ -20,10 +21,14 @@ export default async function OverviewPage() {
   return (
     <div className="flex flex-col gap-5 max-w-4xl">
       <div><h1 className="page-title">Welcome, {name}</h1><p className="page-subtitle">Your personal academic record. Entering grades and seeing your GPA is free. You pay only when you generate a semester report.</p></div>
+      <AttentionBanner c={c} kind="student" />
       {sems.length === 0 && (
         <div className="rounded border border-brand-200 bg-brand-50 p-4 text-sm text-brand-800 flex flex-wrap items-center justify-between gap-2">
           <span>New here? The setup guide takes about three minutes and explains GPA and CGPA in plain words.</span>
-          <Link href="/my-academics/setup" className="btn-primary btn-sm btn">Start the setup guide</Link>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link href="/my-academics/setup" className="btn-primary btn-sm btn">Start the setup guide</Link>
+            <Link href="/my-academics/ai-setup" className="btn-secondary btn-sm btn">Set up with AI</Link>
+          </div>
         </div>
       )}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">

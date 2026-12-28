@@ -71,7 +71,11 @@ export async function startNewSessionAction(formData: FormData) {
     if (!tname) continue
     terms.push({ name: tname, start_date: String(formData.get(`term_start_${i}`) ?? ''), end_date: String(formData.get(`term_end_${i}`) ?? '') })
   }
-  if (!name || terms.length === 0 || terms.some(t => !t.end_date)) redirect(`${back}&error=terms`)
+  if (!name || terms.length === 0 || terms.some(t => !t.start_date || !t.end_date || t.start_date > t.end_date)) redirect(`${back}&error=terms`)
+  const ordered = [...terms].sort((a, b) => (a.start_date < b.start_date ? -1 : 1))
+  for (let i = 1; i < ordered.length; i++) {
+    if (ordered[i - 1].end_date >= ordered[i].start_date) redirect(`${back}&error=terms`)
+  }
 
   const moves: Record<string, unknown>[] = []
   const learnerIds = String(formData.get('learner_ids') ?? '').split(',').filter(Boolean)

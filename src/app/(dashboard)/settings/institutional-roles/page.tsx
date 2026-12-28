@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
+import MarkReviewedButton from '@/components/setup-flow/MarkReviewedButton'
 
 type Row = Record<string, any>
 type Planned = { roleId: string; scopeType: string; facultyId?: string | null; departmentId?: string | null }
@@ -13,7 +14,7 @@ const ghost = 'rounded border border-surface-200 text-xs px-2 py-1 text-ink-mute
 export default function InstitutionalRolesPage() {
   const [supabase] = useState(() => createClient())
   const [d, setD] = useState<Row | null>(null)
-  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
+  const [msg, setMsg] = useState<{ ok: boolean; text: string; link?: boolean } | null>(null)
   const [busy, setBusy] = useState(false)
   const [plans, setPlans] = useState<Record<string, Planned[]>>({})
   const [draft, setDraft] = useState<Record<string, Planned>>({})
@@ -33,7 +34,7 @@ export default function InstitutionalRolesPage() {
     const { data, error } = await supabase.rpc('seed_tertiary_roles')
     setBusy(false)
     if (error) { setMsg({ ok: false, text: error.message }); return }
-    setMsg({ ok: true, text: data === 0 ? 'All standard roles already exist.' : `${data} standard role(s) added. Review their permissions on the Roles page.` })
+    setMsg({ ok: true, link: true, text: data === 0 ? 'All standard roles already exist.' : `${data} standard role(s) added. Review their permissions on the Roles page.` })
     load()
   }
   async function save(id: string) {
@@ -58,13 +59,18 @@ export default function InstitutionalRolesPage() {
         <h1 className="page-title mb-1">Institutional staff roles</h1>
         <p className="page-subtitle">Create invitations on the <Link href="/settings/staff-invitations" className="underline">Staff invitations</Link> page as usual, then choose here which roles each invited person receives and for which faculty or department. Roles are applied when they use their code.</p>
       </div>
-      {msg && <p role="status" className={`text-sm rounded px-3 py-2 ${msg.ok ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}>{msg.text}</p>}
+      {msg && (
+        <p role="status" className={`text-sm rounded px-3 py-2 ${msg.ok ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}>
+          {msg.text}{msg.ok && msg.link && <>{' '}<Link href="/roles" className="font-medium underline">Open the Roles page</Link></>}
+        </p>
+      )}
 
       <section className="card p-5 flex flex-col gap-3">
         <h2 className="text-sm font-semibold text-ink">Standard roles</h2>
         <p className="text-sm text-ink-muted">Registrar, Registry Officer, Dean, Head of Department, Examination Officer, Academic Adviser, Senate Approving Authority, Bursar, ICT Administrator, Faculty Officer and Department Officer. Each uses permissions from your existing permission list and can be edited on the <Link href="/roles" className="underline">Roles</Link> page.</p>
         <div><button className={btn} disabled={busy} onClick={seed}>Add standard roles</button> <span className="text-xs text-ink-muted ml-2">{roles.length} role(s) in your institution</span></div>
         <p className="text-xs text-ink-muted">Faculty-scoped and department-scoped roles apply only inside that faculty or department. A Dean or Head of Department needs a scoped assignment, not an institution-wide one.</p>
+        <MarkReviewedButton stepKey="roles" />
       </section>
 
       <section className="card p-5 flex flex-col gap-4">

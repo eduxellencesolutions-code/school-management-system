@@ -16,6 +16,8 @@ import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 import TrainingCentreDashboard from '@/components/dashboard/TrainingCentreDashboard'
 import UniversityDashboard from '@/components/dashboard/UniversityDashboard'
 import DashboardScoreGrid from '@/components/dashboard/DashboardScoreGrid'
+import SoloTeacherAttention from '@/components/dashboard/SoloTeacherAttention'
+import OrgAttention from '@/components/dashboard/OrgAttention'
 
 function pickOne<T>(v: T | T[] | null | undefined): T | null { return Array.isArray(v) ? (v[0] ?? null) : (v ?? null) }
 import { getTranslations, getLocale } from 'next-intl/server'
@@ -61,12 +63,15 @@ export default async function DashboardPage() {
   // school-specific queries run.
   if (orgType === 'university' && orgId) {
     return (
-      <UniversityDashboard
-        organizationId={orgId}
-        userId={authUser.id}
-        isAdmin={userRole === 'admin'}
-        userName={user?.name ?? authUser.email ?? 'User'}
-      />
+      <div className="flex flex-col gap-6">
+        {(userRole === 'admin' || userRole === 'school_admin') && <OrgAttention />}
+        <UniversityDashboard
+          organizationId={orgId}
+          userId={authUser.id}
+          isAdmin={userRole === 'admin'}
+          userName={user?.name ?? authUser.email ?? 'User'}
+        />
+      </div>
     )
   }
 
@@ -443,6 +448,8 @@ export default async function DashboardPage() {
   return (
     <div className="flex flex-col gap-6">
       <AnnouncementBanner />
+      {isSoloTeacher && <SoloTeacherAttention />}
+      {isInstitutionAdmin && <OrgAttention />}
 
       {/* Setup progress is shown by the setup guide in the dashboard layout. */}
 

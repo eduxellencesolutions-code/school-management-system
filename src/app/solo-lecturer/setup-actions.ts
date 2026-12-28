@@ -30,7 +30,8 @@ export async function makeDefaultScaleAction(f: FormData) {
 }
 export async function setupTermAction(f: FormData) {
   await run(f, c => c.rpc('personal_setup_term', {
-    p_session_name: s(f, 'session_name'), p_start: n(f, 'start'), p_end: n(f, 'end'), p_term_name: s(f, 'term_name'), p_semester_no: num(f, 'semester_no'), p_scale_id: null,
+    p_session_name: s(f, 'session_name'), p_expected: num(f, 'expected'), p_term_name: s(f, 'term_name'), p_semester_no: num(f, 'semester_no'),
+    p_start: n(f, 'term_start'), p_end: n(f, 'term_end'), p_scale_id: null,
   }) as Promise<Res>, 'Your session and term are ready.')
 }
 

@@ -165,10 +165,12 @@ export default function Sidebar({ user, org, features, isSchoolAdmin, permission
     ...(isAdmin ? [{ key: 'roles', href: '/roles', icon: ShieldCheck }] : []),
     ...((isAdmin || isSchoolAdmin) && !isSoloTeacher && !isTertiary && !isCentre ? [{ key: 'alumni', href: '/alumni', icon: GraduationCap, label: 'Alumni' }, { key: 'alumniCertificates', href: '/alumni/certificates', icon: Award, label: 'Certificates' }, { key: 'k12TranscriptsSchool', href: '/alumni/transcripts', icon: FileText, label: 'Transcripts' }, { key: 'templatesSchool', href: '/alumni/templates', icon: Layers, label: 'Templates' }] : []),
     ...(isTertiary && (isAdmin || canDo('academic.level_view')) ? [{ key: 'levelResults', href: '/level-results', icon: ClipboardList, label: 'Level results' }] : []),
-  ...(isTertiary && (isAdmin || canDo('academic.level_submit') || canDo('academic.registry_review') || canDo('academic.department_review')) ? [{ key: 'levelSubmissions', href: '/level-results/submissions', icon: ClipboardCheck, label: 'Level sheet submissions' }] : []),
-  ...(isAdmin && isTertiary ? [{ key: 'levelCoordinators', href: '/settings/level-coordinators', icon: Settings, label: 'Level coordinators' }] : []),
-  ...(!isSoloTeacher && (isAdmin || canDo('students.manage')) ? [{ key: 'parentLinks', href: '/settings/parent-links', icon: Users, label: 'Parent links' }] : []),
-  ...(isAdmin && isTertiary ? [{ key: 'setupStatus', href: '/settings/setup-wizard', icon: AlertCircle }] : []),
+    ...(isTertiary && (isAdmin || canDo('academic.level_submit') || canDo('academic.registry_review') || canDo('academic.department_review')) ? [{ key: 'levelSubmissions', href: '/level-results/submissions', icon: ClipboardCheck, label: 'Level sheet submissions' }] : []),
+    ...(isAdmin && isTertiary ? [{ key: 'levelCoordinators', href: '/settings/level-coordinators', icon: Settings, label: 'Level coordinators' }] : []),
+    ...(!isSoloTeacher && (isAdmin || canDo('students.manage')) ? [{ key: 'parentLinks', href: '/settings/parent-links', icon: Users, label: 'Parent links' }] : []),
+    ...(isAdmin && isTertiary ? [{ key: 'setupStatus', href: '/settings/setup-wizard', icon: AlertCircle }] : []),
+    ...((isAdmin || isSchoolAdmin) && !isSoloTeacher && !isCentre ? [{ key: 'aiSetup', href: '/settings/ai-setup', icon: Workflow, label: 'AI setup' }] : []),
+    ...(isSoloTeacher ? [{ key: 'aiSetup', href: '/settings/ai-setup/solo', icon: Workflow, label: 'AI setup' }] : []),
     { key: 'support', href: '/school-support', icon: TicketIcon },
   ]
 

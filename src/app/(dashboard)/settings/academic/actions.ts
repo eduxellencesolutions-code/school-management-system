@@ -33,6 +33,27 @@ async function getActingPlan(userId: string, orgId: string | null): Promise<{ pl
   return { plan: data?.subscription_plan ?? 'free', ref: { type: 'solo', userId } }
 }
 
+const enc = encodeURIComponent
+const CLOSED = ['closed', 'archived']
+
+async function archiveGate(supabase: any, orgId: string | null, userId: string, termId: string): Promise<{ ok: true } | { ok: false; to: string }> {
+  const { data: term } = await supabase.from('terms').select('status').eq('id', termId).maybeSingle()
+  if (!term) return { ok: false, to: '/settings/academic?err=' + enc('Period not found.') }
+  if (CLOSED.includes(String(term.status ?? ''))) return { ok: true }
+  const currentId = orgId
+    ? (await supabase.from('organizations').select('current_term_id').eq('id', orgId).single()).data?.current_term_id
+    : (await supabase.from('users').select('current_term_id').eq('id', userId).single()).data?.current_term_id
+  if (termId === currentId) return { ok: false, to: orgId ? '/term-closure' : `/archive/term/${termId}/close` }
+  const [{ count: sc }, { count: rp }] = await Promise.all([
+    supabase.from('scores').select('id', { count: 'exact', head: true }).eq('term_id', termId),
+    supabase.from('reports').select('id', { count: 'exact', head: true }).eq('term_id', termId),
+  ])
+  if ((sc ?? 0) > 0 || (rp ?? 0) > 0) {
+    return { ok: false, to: '/settings/academic?err=' + enc('This period has academic records. It can only be archived after it is closed through the academic lifecycle wizard.') }
+  }
+  return { ok: true }
+}
+
 export async function createSession(formData: FormData): Promise<void> {
   try {
     const { user, orgId } = await getContext()
@@ -41,6 +62,11 @@ export async function createSession(formData: FormData): Promise<void> {
     const name = (formData.get('name') as string)?.trim()
     if (!name) {
       redirect('/settings/academic?err=' + encodeURIComponent('Enter a session name.'))
+      return
+    }
+    const expected = Number(formData.get('expected_periods'))
+    if (!Number.isInteger(expected) || expected < 1 || expected > 12) {
+      redirect('/settings/academic?err=' + enc('Choose how many terms or semesters this session has.'))
       return
     }
 
@@ -57,7 +83,8 @@ export async function createSession(formData: FormData): Promise<void> {
       instructor_id: orgId ? null : user.id,
       name,
       is_active: true,
-    })
+      expected_periods: expected,
+    } as any)
 
     if (error) {
       console.error('Error creating session:', error)
@@ -94,6 +121,15 @@ export async function createTerm(formData: FormData): Promise<void> {
     if (!endDate) {
       redirect('/settings/academic?err=' + encodeURIComponent('Enter the term end date.'))
       return
+    }
+
+    const { data: sess } = await (supabase as any).from('academic_sessions').select('expected_periods').eq('id', sessionId).maybeSingle()
+    if (sess?.expected_periods != null) {
+      const { count } = await supabase.from('terms').select('id', { count: 'exact', head: true }).eq('session_id', sessionId).or('status.is.null,status.neq.archived')
+      if ((count ?? 0) >= sess.expected_periods) {
+        redirect('/settings/academic?err=' + enc(`This session is set to ${sess.expected_periods} period(s). Increase that number first.`))
+        return
+      }
     }
 
     const { error } = await supabase.from('terms').insert({
@@ -139,6 +175,12 @@ export async function deleteSession(formData: FormData): Promise<void> {
       return
     }
 
+    const { count: open } = await supabase.from('terms').select('id', { count: 'exact', head: true }).eq('session_id', id).or('status.is.null,status.not.in.(closed,archived)')
+    if ((open ?? 0) > 0) {
+      redirect('/settings/academic?err=' + enc('Close every period in this session through the lifecycle wizard before archiving the session.'))
+      return
+    }
+
     // Soft-archive every term under this session, then the session itself.
     // Nothing is deleted — this replaces the previous hard-delete cascade,
     // which destroyed every term (and everything under it) permanently.
@@ -163,19 +205,23 @@ export async function deleteSession(formData: FormData): Promise<void> {
 
     revalidatePath('/settings/academic')
   } catch (error: any) {
+    if (isRedirectError(error)) throw error
     console.error('Delete session error:', error)
   }
 }
 
 export async function deleteTerm(formData: FormData): Promise<void> {
   try {
-    const { user } = await getContext()
+    const { user, orgId } = await getContext()
     const supabase = await createClient()
     const id = formData.get('id') as string
     if (!id) {
       console.error('Term ID is required')
       return
     }
+
+    const gate = await archiveGate(supabase, orgId, user.id, id)
+    if (!gate.ok) { redirect(gate.to); return }
 
     const { error } = await supabase
       .from('terms')
@@ -193,6 +239,7 @@ export async function deleteTerm(formData: FormData): Promise<void> {
 
     revalidatePath('/settings/academic')
   } catch (error: any) {
+    if (isRedirectError(error)) throw error
     console.error('Delete term error:', error)
   }
 }
@@ -230,32 +277,42 @@ export async function setCurrentTerm(formData: FormData): Promise<void> {
   try {
     const { user, orgId } = await getContext()
     const supabase = await createClient()
-    const termId = formData.get('term_id') as string
-
-    console.log('Setting current term:', { userId: user.id, orgId, termId })
+    const termId = (formData.get('term_id') as string) || null
+    const reason = String(formData.get('reason') ?? '').trim() || null
 
     if (orgId) {
-      const { error } = await supabase.rpc('set_current_term', { p_term_id: termId || null })
-
-      if (error) {
-        console.error('Error updating organization term:', error)
-        return
-      }
+      const { error } = await (supabase as any).rpc('set_current_term', { p_term_id: termId, p_reason: reason })
+      if (error) redirect('/settings/academic?err=' + enc(error.message))
     } else {
-      const { error } = await supabase
-        .from('users')
-        .update({ current_term_id: termId || null })
-        .eq('id', user.id)
-      
-      if (error) {
-        console.error('Error updating user term:', error)
-        return
+      const { data: u } = await supabase.from('users').select('current_term_id').eq('id', user.id).single()
+      const curId = u?.current_term_id as string | null
+      if (curId && curId !== termId) {
+        const { data: cur } = await supabase.from('terms').select('status').eq('id', curId).maybeSingle()
+        if (!CLOSED.includes(String(cur?.status ?? ''))) redirect(`/archive/term/${curId}/close`)
       }
+      const { error } = await supabase.from('users').update({ current_term_id: termId }).eq('id', user.id)
+      if (error) redirect('/settings/academic?err=' + enc(error.message))
     }
-
     revalidatePath('/settings/academic')
     revalidatePath('/reports/generate')
   } catch (error: any) {
+    if (isRedirectError(error)) throw error
     console.error('Set current term error:', error)
+  }
+}
+
+export async function setExpectedPeriods(formData: FormData): Promise<void> {
+  try {
+    await getContext()
+    const supabase = await createClient()
+    const { error } = await (supabase as any).rpc('set_session_expected_periods', {
+      p_session_id: String(formData.get('session_id') ?? ''),
+      p_expected: Number(formData.get('expected_periods')),
+    })
+    if (error) redirect('/settings/academic?err=' + enc(error.message))
+    revalidatePath('/settings/academic')
+  } catch (e) {
+    if (isRedirectError(e)) throw e
+    console.error('Set expected periods error:', e)
   }
 }

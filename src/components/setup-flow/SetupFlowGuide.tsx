@@ -5,8 +5,8 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 
-type Step = { key: string; title: string; why: string; route: string; routes: string[]; required: boolean; skippable: boolean; done: boolean; skipped: boolean; detail: string | null; group: 'essential' | 'optional' | 'feature'; skippedLabel: string | null; collection: boolean }
-type State = { applicable: boolean; flow: string | null; label: string; steps: Step[]; next: Step | null; position: number; total: number; doneCount: number; percent: number; essentialsDone: boolean; complete: boolean; home: string }
+type Step = { key: string; title: string; why: string; route: string; routes: string[]; required: boolean; skippable: boolean; done: boolean; skipped: boolean; detail: string | null; group: 'essential' | 'optional' | 'feature'; skippedLabel: string | null; collection: boolean; area?: string }
+type State = { applicable: boolean; flow: string | null; label: string; steps: Step[]; next: Step | null; position: number; total: number; doneCount: number; percent: number; essentialsDone: boolean; complete: boolean; home: string; areas?: { key: string; label: string; done: number; total: number; percent: number }[] }
 type Notice = { tone: 'ok' | 'info'; text: string; cancellable?: boolean; go?: { label: string; route: string }; choices?: { label: string; route: string }[] }
 
 declare global {
@@ -178,6 +178,17 @@ export default function SetupFlowGuide() {
     } finally { setBusy(false) }
   }
 
+  async function confirmReviewed(stepKey: string) {
+    setBusy(true)
+    try {
+      const res = await fetch('/api/setup-flow', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'confirm', stepKey }) })
+      const json = await res.json()
+      if (!res.ok) { setNotice({ tone: 'info', text: json?.error ?? uiRef.current('couldNotSave', 'Could not save that.') }); return }
+      stateRef.current = json
+      setState(json)
+    } finally { setBusy(false) }
+  }
+
   function toggleMin(v: boolean) {
     setMinimised(v)
     try { sessionStorage.setItem('setupflow:min', v ? '1' : '0') } catch {}
@@ -223,6 +234,16 @@ export default function SetupFlowGuide() {
           <div className="mt-2 h-1.5 w-full max-w-md rounded bg-blue-100"><div className="h-1.5 rounded bg-blue-600" style={{ width: state.percent + '%' }} /></div>
           <details className="mt-3 text-xs text-blue-900">
             <summary className="cursor-pointer font-medium">{ui('seeAll', 'See all steps')}</summary>
+            {state.areas && state.areas.length > 0 && (
+              <div className="mt-2 space-y-1">
+                {state.areas.map((a) => (
+                  <div key={a.key}>
+                    <div className="flex justify-between"><span>{a.label}</span><span>{a.done}/{a.total}</span></div>
+                    <div className="h-1 w-full rounded bg-blue-100"><div className="h-1 rounded bg-blue-600" style={{ width: a.percent + '%' }} /></div>
+                  </div>
+                ))}
+              </div>
+            )}
             {(['essential', 'optional', 'feature'] as const).map((g) => {
               const items = state.steps.filter((s) => s.group === g)
               if (items.length === 0) return null
@@ -245,6 +266,12 @@ export default function SetupFlowGuide() {
           )}
           {!here && (
             <Link href={next.route} className="rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700">{optionalPhase ? ui('open', 'Open') : ui('continueSetup', 'Continue setup')}</Link>
+          )}
+          {(state.flow === 'k12' || state.flow === 'university') && (
+            <Link href="/settings/ai-setup" className="rounded-md border border-blue-300 bg-white px-3 py-1.5 text-sm font-medium text-blue-800 hover:bg-blue-100">{ui('aiSetup', 'Set up with AI')}</Link>
+          )}
+          {['roles', 'addons', 'wallet'].includes(next.key) && (
+            <button type="button" disabled={busy} onClick={() => void confirmReviewed(next.key)} className="rounded-md border border-blue-300 px-3 py-1.5 text-sm text-blue-800 hover:bg-blue-100 disabled:opacity-60">{ui('markReviewed', 'Mark as reviewed')}</button>
           )}
           {next.skippable && (
             <button type="button" disabled={busy} onClick={() => void act('skip', next.key)} className="rounded-md border border-blue-300 px-3 py-1.5 text-sm text-blue-800 hover:bg-blue-100 disabled:opacity-60">{ui('doLater', 'Do this later')}</button>

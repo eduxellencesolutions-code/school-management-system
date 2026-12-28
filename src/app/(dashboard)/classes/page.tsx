@@ -5,6 +5,7 @@ import { getTranslations } from 'next-intl/server'
 import { BookOpen, Plus, Users, ClipboardList, Settings } from 'lucide-react'
 import DeleteGroupButton from '@/components/classes/DeleteGroupButton'
 import { sortClasses } from '@/lib/classes/order'
+import { classLabel } from '@/lib/classes/label'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 
 // Force dynamic rendering to fix searchParams error
@@ -48,6 +49,7 @@ export default async function ClassesPage({ searchParams }: PageProps) {
         id, 
         name, 
         code, 
+        arm,
         type, 
         is_active, 
         created_at,
@@ -172,7 +174,7 @@ export default async function ClassesPage({ searchParams }: PageProps) {
                       {g.name.slice(0, 2).toUpperCase()}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="font-semibold text-ink text-sm truncate">{g.name}</p>
+                      <p className="font-bold text-ink text-sm truncate">{classLabel(g)}</p>
                       {g.code && <p className="text-xs text-ink-muted">{g.code}</p>}
                     </div>
                     <span className={`badge ${g.is_active ? 'badge-green' : 'badge-gray'}`}>
@@ -213,7 +215,7 @@ export default async function ClassesPage({ searchParams }: PageProps) {
                       </Link>
                       {/* Hide Delete button for assigned teachers */}
                       {userType !== 'assigned' && (
-                        <DeleteGroupButton groupId={g.id} groupName={g.name} />
+                        <DeleteGroupButton groupId={g.id} groupName={classLabel(g)} />
                       )}
                     </div>
                   </div>

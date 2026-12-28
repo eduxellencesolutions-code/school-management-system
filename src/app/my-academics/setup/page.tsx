@@ -19,7 +19,11 @@ export default async function StudentSetupPage({ searchParams }: { searchParams:
   const rule = String(profile?.attempt_rule ?? 'all_attempts')
   return (
     <div className="flex flex-col gap-5 max-w-4xl">
-      <div><h1 className="page-title">Set up in four short steps</h1><p className="page-subtitle">Nothing here costs anything, and you can change every answer later.</p></div>
+      <div>
+        <h1 className="page-title">Set up in four short steps</h1>
+        <p className="page-subtitle">Nothing here costs anything, and you can change every answer later.</p>
+        <Link href="/my-academics/ai-setup" className="btn-secondary btn-sm btn w-fit">Set up with AI</Link>
+      </div>
       <Flash ok={pickParam(sp, 'ok')} err={pickParam(sp, 'err')} />
 
       <div className="card p-5 text-sm text-ink-muted flex flex-col gap-1">
@@ -74,12 +78,14 @@ export default async function StudentSetupPage({ searchParams }: { searchParams:
       <Section title={`3. Add your first semester ${hasTerm ? '(done)' : ''}`} hint="Write the session like 2025/2026. Add one semester at a time, starting with any you have already finished.">
         {hasTerm && <p className="text-sm text-ink-muted">You have: {termList.slice(0, 3).map(t => `${t.session_name} ${t.name}`).join(', ')}. Manage them under <Link href="/my-academics/semesters" className="text-brand-600 hover:underline">Semesters</Link>.</p>}
         {hasScale ? (
-          <form action={saveTermAction} className="grid gap-2 md:grid-cols-5 items-end">
+          <form action={saveTermAction} className="grid gap-2 md:grid-cols-4 items-end">
             <input type="hidden" name="back" value="/my-academics/setup" /><input type="hidden" name="go" value="semester" />
             <div className="flex flex-col gap-1"><label className="text-xs text-ink-faint">Session</label><input name="session" required defaultValue={suggestedSession()} className="input input-sm" /></div>
             <div className="flex flex-col gap-1"><label className="text-xs text-ink-faint">Semester</label><input name="name" required defaultValue="First semester" className="input input-sm" /></div>
             <div className="flex flex-col gap-1"><label className="text-xs text-ink-faint">Semester number</label><select name="semester_no" defaultValue="1" className="input input-sm"><option value="">Not applicable</option>{[1, 2, 3, 4].map(x => <option key={x} value={x}>{x}</option>)}</select></div>
             <div className="flex flex-col gap-1"><label className="text-xs text-ink-faint">Level</label><input name="level" placeholder="e.g. 100" className="input input-sm" /></div>
+            <div className="flex flex-col gap-1"><label className="text-xs text-ink-faint">Start date</label><input name="start_date" type="date" required className="input input-sm" /></div>
+            <div className="flex flex-col gap-1"><label className="text-xs text-ink-faint">End date</label><input name="end_date" type="date" required className="input input-sm" /></div>
             <button type="submit" className="btn-primary btn-sm btn">Add and open</button>
           </form>
         ) : <p className="text-xs text-ink-faint">Choose a grading scale first.</p>}

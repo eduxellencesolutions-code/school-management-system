@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 import RolesManager from '@/components/roles/RolesManager'
+import MarkReviewedButton from '@/components/setup-flow/MarkReviewedButton'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 
 export default async function RolesPage() {
@@ -25,6 +26,7 @@ export default async function RolesPage() {
         <h1 className="page-title">{t('title')}</h1>
         <p className="page-subtitle">{t('sub')}</p>
       </div>
+      <MarkReviewedButton stepKey="roles" />
       <RolesManager />
     </div>
   )
