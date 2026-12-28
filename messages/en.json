@@ -2902,7 +2902,7 @@
     "note": "You are viewing this student's published results exactly as the student sees them."
   },
   "instSettings": {
-    "schoolInfo": "School Information",
+    "schoolInfo": "School Information", "uni_schoolInfo": "Institution information", "uni_schoolNameLabel": "Institution name *", "uni_schoolNamePh": "e.g. University of Maiduguri", "uni_emailPh": "e.g. registrar@university.edu.ng", "uni_websitePh": "e.g. https://university.edu.ng", "uni_logoTitle": "Institution logo", "uni_signatures": "Authorised signatory",
     "schoolNameLabel": "School Name *",
     "schoolNamePh": "e.g. Sunshine International School",
     "mottoLabel": "Motto",

@@ -36,6 +36,11 @@ export default async function AcademicPeriodsPage({ searchParams }: { searchPara
     ? await supabase.from('terms').select('id, name, session_id').in('session_id', sessionIds).order('name')
     : { data: [] }
 
+  const { data: orgRow } = orgId ? await supabase.from('organizations').select('type').eq('id', orgId).maybeSingle() : { data: null }
+  const isUni = (orgRow as any)?.type === 'university'
+  const { data: setupProf } = isUni && orgId ? await (supabase as any).from('institution_setup_profile').select('calendar_type').eq('organization_id', orgId).maybeSingle() : { data: null }
+  const cal = (setupProf as any)?.calendar_type as string | undefined
+  const termPh = !isUni ? t('termPh') : cal === 'trimester' ? 'e.g. First Trimester' : cal === 'modular' ? 'e.g. Module 1' : cal === 'term' ? 'e.g. First Term' : 'e.g. First Semester'
   const currentTermId = orgId
     ? (await supabase.from('organizations').select('current_term_id').eq('id', orgId).single()).data?.current_term_id
     : (await supabase.from('users').select('current_term_id').eq('id', user.id).single()).data?.current_term_id
@@ -113,7 +118,7 @@ export default async function AcademicPeriodsPage({ searchParams }: { searchPara
               ))}
               <form action={createTerm} className="flex flex-col gap-2 mt-1 pt-2 border-t border-surface-100">
                 <input type="hidden" name="session_id" value={session.id} />
-                <div className="flex gap-2"><input name="name" required placeholder={t('termPh')} className="input input-sm flex-1" /></div>
+                <div className="flex gap-2"><input name="name" required placeholder={termPh} className="input input-sm flex-1" /></div>
                 <div className="flex gap-2 items-end">
                   <div className="flex flex-col gap-1 flex-1">
                     <label className="text-xs text-ink-faint">{t('start')}</label>

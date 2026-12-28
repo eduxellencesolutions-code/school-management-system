@@ -21,6 +21,12 @@ export async function isK12School(ref: AccountRef): Promise<boolean> {
   return data?.type === 'school'
 }
 
+export async function isUniversity(ref: AccountRef): Promise<boolean> {
+  if (ref.type !== 'org') return false
+  const { data } = await serviceClient().from('organizations').select('type').eq('id', ref.orgId).maybeSingle()
+  return data?.type === 'university'
+}
+
 interface UsageCounts {
   students: number
   teachers: number
@@ -127,7 +133,7 @@ export async function canAddStudent(
 }
 
 export async function canAddTeacher(plan: string, ref: AccountRef): Promise<GateResult> {
-  if (await isK12School(ref)) return { allowed: true }
+  if (await isK12School(ref) || await isUniversity(ref)) return { allowed: true }
   const config = getPlanConfig(plan)
   if (!config.features.teacherManagement) {
     return { allowed: false, reason: `Teacher management is not available on the ${config.label} plan.` }

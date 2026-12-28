@@ -9,6 +9,7 @@ import GracePeriodBanner from '@/components/billing/GracePeriodBanner'
 import ExpiredBanner from '@/components/billing/ExpiredBanner'
 import ExpiringSoonBanner from '@/components/billing/ExpiringSoonBanner'
 import AddonExpiryBanner from '@/components/billing/AddonExpiryBanner'
+import AutoPlanSync from '@/components/billing/AutoPlanSync'
 import NotificationBell from '@/components/notifications/NotificationBell'
 import RepresentativeBanner from '@/components/dashboard/RepresentativeBanner'
 import FoundingBanner from '@/components/founding-500/FoundingBanner'
@@ -121,6 +122,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
               <ExpiringSoonBanner daysUntilExpiry={subState.daysUntilExpiry} />
             )}
             {(org?.type === 'school' || org?.type === 'university') && <AddonExpiryBanner />}
+        {org?.type === 'university' && <AutoPlanSync />}
           </div>
           {children}
         </div>

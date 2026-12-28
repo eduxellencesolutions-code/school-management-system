@@ -121,7 +121,7 @@ export default function SetupFlowGuide() {
     if (reason === 'manual' && now && !now.done) {
       const idx = after.steps.findIndex((s) => s.key === now.key)
       const alt = now.skippable ? after.steps.find((s, i) => i > idx && !s.done && !s.skipped && s.required) : undefined
-      setNotice({ tone: 'info', text: uiRef.current('notFinished', 'Not finished yet: {detail}', { detail: now.detail ?? uiRef.current('stepNeedsMore', 'this step still needs more.') }), go: alt ? { label: uiRef.current('continueTo', 'Continue to: {title}', { title: alt.title }), route: alt.route } : undefined })
+      setNotice({ tone: 'info', text: uiRef.current('notFinished', 'Not finished yet: {detail}', { detail: now.detail ?? uiRef.current('stepNeedsMore', 'this step still needs more.') }), go: now.route ? { label: uiRef.current('openStep', 'Open this step: {title}', { title: now.title }), route: now.route } : alt ? { label: uiRef.current('continueTo', 'Continue to: {title}', { title: alt.title }), route: alt.route } : undefined })
       if (moveTimer.current) clearTimeout(moveTimer.current)
       moveTimer.current = setTimeout(() => setNotice(null), alt ? 20000 : 8000)
     }

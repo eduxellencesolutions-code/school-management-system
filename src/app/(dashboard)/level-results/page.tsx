@@ -17,6 +17,7 @@ export default function LevelResultsPage() {
   const [sheet, setSheet] = useState<LevelSheet | null>(null)
   const [paid, setPaid] = useState(true)
   const [totalStudents, setTotalStudents] = useState(0)
+  const [billInfo, setBillInfo] = useState<any>(null)
   const [loaded, setLoaded] = useState(false)
   const [busy, setBusy] = useState(false)
   const [open, setOpen] = useState<string | null>(null)
@@ -45,7 +46,11 @@ export default function LevelResultsPage() {
       const { data: me } = await supabase.from('users').select('organization_id').eq('id', auth?.user?.id ?? '').maybeSingle()
       if (me?.organization_id) {
         const { data: ent } = await supabase.rpc('get_tertiary_entitlement', { p_org_id: me.organization_id })
-        if (ent && ent.entitled === false) unlocked = false
+        if (ent && ent.entitled === false) {
+          unlocked = false
+          const { data: bn } = await supabase.rpc('get_tertiary_billing_notice', { p_org_id: me.organization_id })
+          setBillInfo(bn ?? null)
+        }
       }
     } catch { /* keep the sheet available if the check cannot run */ }
     setPaid(unlocked)
@@ -92,8 +97,8 @@ export default function LevelResultsPage() {
           <div className="card p-4 flex flex-col gap-2">
             {!paid && totalStudents > sheet.students.length && (
               <div className="rounded border border-brand-200 bg-brand-50 px-3 py-2 text-sm flex flex-wrap items-center justify-between gap-2">
-                <span>Preview: showing the first {sheet.students.length} of {totalStudents} students. Subscribe to view and export the whole level.</span>
-                <a href="/settings/billing" className="btn-primary btn btn-sm">View all {totalStudents} students</a>
+                <span>Preview: showing the first {sheet.students.length} of {totalStudents} students. {billInfo ? (billInfo.is_custom ? `Your institution has ${Number(billInfo.billable_count).toLocaleString()} billable students, which needs custom pricing. Contact support.` : `Your institution has ${Number(billInfo.billable_count).toLocaleString()} billable students, which places you on ${billInfo.tier_name} (${billInfo.currency} ${Number(billInfo.price_per_student_per_term).toLocaleString()} per student per term).`) : ''} Pay to view and export the whole level.</span>
+                <a href="/settings/billing/wizard" className="btn-primary btn btn-sm">See plan and pay</a>
               </div>
             )}
             <p className="text-sm font-medium">{String(sheet.meta.label)}</p>

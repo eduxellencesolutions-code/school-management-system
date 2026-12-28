@@ -14,7 +14,19 @@ type Invite = {
 type Rec = { name: string; email: string; phone: string; staffNumber: string; role: string }
 
 const ROLES = ['teacher', 'lecturer', 'assistant', 'principal']
+const HEAD_TITLES: Record<string, string> = { university: 'Vice-Chancellor', polytechnic: 'Rector', college_of_education: 'Provost', monotechnic: 'Rector / Provost', institute: 'Director', other: 'Head of institution' }
+const ROLE_ALIASES: Record<string, string> = { 'vice-chancellor': 'principal', 'vice chancellor': 'principal', vc: 'principal', rector: 'principal', provost: 'principal', director: 'principal', 'assistant lecturer': 'assistant', 'graduate assistant': 'assistant', 'teaching assistant': 'assistant', 'senior lecturer': 'lecturer', professor: 'lecturer', reader: 'lecturer', instructor: 'teacher' }
+function normaliseRole(v: string): string { const k = v.trim().toLowerCase(); return ROLE_ALIASES[k] ?? k }
+function roleLabel(role: string, higher: boolean, category: string): string {
+  if (!higher) return role
+  if (role === 'principal') return HEAD_TITLES[category] ?? 'Head of institution'
+  if (role === 'lecturer') return 'Lecturer'
+  if (role === 'assistant') return 'Assistant lecturer'
+  if (role === 'teacher') return 'Teaching staff'
+  return role
+}
 const TEMPLATE = 'name,staff_id,role,email,phone\nAmina Yusuf,T-001,teacher,amina@example.com,+2348012345678\nJohn Okoro,T-002,lecturer,,\n'
+const HIGHER_TEMPLATE = 'name,staff_id,role,email,phone\nAmina Yusuf,S-001,lecturer,amina@example.com,+2348012345678\nJohn Okoro,S-002,assistant lecturer,,\nGrace Bello,S-003,senior lecturer,grace@example.com,\n'
 
 function parseCsv(input: string): string[][] {
   const t = input.replace(/^\uFEFF/, '')
@@ -55,13 +67,17 @@ function toRecords(text: string, defaultRole: string): { records: Rec[]; error?:
   const get = (r: string[], k: string) => (idx[k] === undefined ? '' : (r[idx[k]] ?? '').trim())
   const records = rows.slice(1).map(r => ({
     name: get(r, 'name'), staffNumber: get(r, 'staffNumber'),
-    role: (get(r, 'role') || defaultRole).toLowerCase(), email: get(r, 'email'), phone: get(r, 'phone'),
+    role: normaliseRole(get(r, 'role') || defaultRole), email: get(r, 'email'), phone: get(r, 'phone'),
   }))
+  const bad = records.findIndex(r => /^\d(\.\d+)?e\+?\d+$/i.test(r.phone.trim()))
+  if (bad >= 0) return { records: [], error: `Row ${bad + 2}: the phone number "${records[bad].phone}" was changed by Excel. Format the phone column as Text, type the numbers again, and save as CSV.` }
   return { records }
 }
 
 export default function StaffInvitationsPage() {
   const [orgName, setOrgName] = useState('')
+  const [higher, setHigher] = useState(false)
+  const [category, setCategory] = useState('')
   const [logo, setLogo] = useState<string | null>(null)
   const [invites, setInvites] = useState<Invite[]>([])
   const [loading, setLoading] = useState(true)
@@ -97,6 +113,11 @@ export default function StaffInvitationsPage() {
       const { data: org } = await supabase.from('organizations').select('*').eq('id', me.organization_id).maybeSingle()
       const o = (org ?? {}) as Record<string, unknown>
       setOrgName(String(o.name ?? ''))
+      const { data: setup, error: setupErr } = await supabase.rpc('get_institution_setup')
+      if (!setupErr && setup) {
+        setHigher(true); setCategory(String((setup as any).profile?.category ?? ''))
+        setDefaultRole('lecturer'); setSingle(s => ({ ...s, role: 'lecturer' }))
+      }
       const l = o.logo_url ?? o.logo
       setLogo(typeof l === 'string' && l ? l : null)
     })()
@@ -143,7 +164,7 @@ export default function StaffInvitationsPage() {
   }
 
   function downloadTemplate() {
-    const url = URL.createObjectURL(new Blob([TEMPLATE], { type: 'text/csv' }))
+    const url = URL.createObjectURL(new Blob([higher ? HIGHER_TEMPLATE : TEMPLATE], { type: 'text/csv' }))
     const a = document.createElement('a'); a.href = url; a.download = 'staff-invitation-template.csv'; a.click()
     URL.revokeObjectURL(url)
   }
@@ -182,7 +203,7 @@ export default function StaffInvitationsPage() {
           <button type="button" onClick={downloadTemplate} className="rounded border px-3 py-2">Download CSV template</button>
           <label className="flex flex-col gap-1">Role when the file leaves it blank
             <select value={defaultRole} onChange={e => setDefaultRole(e.target.value)} className="rounded border px-2 py-2">
-              {ROLES.map(r => <option key={r} value={r}>{r}</option>)}
+              {ROLES.map(r => <option key={r} value={r}>{roleLabel(r, higher, category)}</option>)}
             </select>
           </label>
           <label className="flex flex-col gap-1">Valid for (days)
@@ -198,6 +219,11 @@ export default function StaffInvitationsPage() {
           </label>
           <label className="flex flex-col gap-1">Staff file (CSV)
             <input data-testid="staff-file" type="file" accept=".csv,text/csv" onChange={e => onFile(e.target.files?.[0])} />
+            <span className="max-w-md text-xs text-gray-600">
+              Columns: name, staff_id, role, email, phone. Only name and staff_id are required.
+              {' '}Role can be {higher ? 'lecturer, assistant lecturer, senior lecturer, professor, vice-chancellor, rector or provost' : 'teacher, lecturer, assistant or principal'}.
+              {' '}<button type="button" onClick={downloadTemplate} className="underline">Download the template</button>
+            </span>
           </label>
         </div>
         {parsed.length > 0 && (
@@ -216,7 +242,7 @@ export default function StaffInvitationsPage() {
           <input placeholder="Full name" value={single.name} onChange={e => setSingle({ ...single, name: e.target.value })} className="rounded border px-2 py-2" />
           <input placeholder="Staff ID" value={single.staffNumber} onChange={e => setSingle({ ...single, staffNumber: e.target.value })} className="rounded border px-2 py-2" />
           <select value={single.role} onChange={e => setSingle({ ...single, role: e.target.value })} className="rounded border px-2 py-2">
-            {ROLES.map(r => <option key={r} value={r}>{r}</option>)}
+            {ROLES.map(r => <option key={r} value={r}>{roleLabel(r, higher, category)}</option>)}
           </select>
           <input placeholder="Email (optional)" value={single.email} onChange={e => setSingle({ ...single, email: e.target.value })} className="rounded border px-2 py-2" />
           <input placeholder="Phone (optional)" value={single.phone} onChange={e => setSingle({ ...single, phone: e.target.value })} className="rounded border px-2 py-2" />
@@ -271,7 +297,7 @@ export default function StaffInvitationsPage() {
             <tbody>
               {invites.map(i => (
                 <tr key={i.id} className="border-t">
-                  <td className="py-2">{i.full_name}</td><td>{i.staff_number}</td><td>{i.intended_role}</td>
+                  <td className="py-2">{i.full_name}</td><td>{i.staff_number}</td><td>{roleLabel(i.intended_role, higher, category)}</td>
                   <td>{i.effective_status}</td><td>{i.effective_status === 'redeemed' ? '' : fmt(i.expires_at)}</td>
                   <td className="space-x-2 text-right">
                     {i.effective_status !== 'redeemed' && (
@@ -295,11 +321,11 @@ export default function StaffInvitationsPage() {
           <div key={g.id || g.code} className="slip rounded border-2 border-dashed p-4 text-sm">
             <div className="mb-2 flex items-center gap-3">
               {logo && /* eslint-disable-next-line @next/next/no-img-element */ <img src={logo} alt="" className="h-10 w-10 object-contain" />}
-              <div className="font-semibold">{orgName || 'Your school'}</div>
+              <div className="font-semibold">{orgName || (higher ? 'Your institution' : 'Your school')}</div>
             </div>
             <div className="text-xs uppercase tracking-wide text-gray-500">Staff account invitation</div>
             <div className="mt-1 text-lg font-semibold">{g.name}</div>
-            <div>Staff ID: <b>{g.staffNumber}</b> &nbsp; Role: {g.role}</div>
+            <div>Staff ID: <b>{g.staffNumber}</b> &nbsp; Role: {roleLabel(g.role, higher, category)}</div>
             <div className="mt-2">Go to: <b>{link}</b></div>
             <div className="my-2 rounded bg-gray-100 p-2 text-center font-mono text-2xl tracking-widest">{g.code}</div>
             <div>Valid until {fmt(g.expiresAt)}. The code works once.</div>

@@ -312,7 +312,8 @@ export default function InstitutionSettingsPage() {
             </>
           )}
 
-          <form action={setTertiaryPlan} className="flex flex-col gap-3">
+          <p className="text-sm text-ink-muted">Your plan is set automatically from your verified student count. <a href="/settings/billing/wizard" className="underline">See the plans and pay</a>.</p>
+              <form action={setTertiaryPlan} className="hidden">
             <label className="block text-sm font-medium text-ink mb-1">{t('selectPlan')}</label>
             <div className="flex flex-col gap-2">
               {tiers.map(tier => (

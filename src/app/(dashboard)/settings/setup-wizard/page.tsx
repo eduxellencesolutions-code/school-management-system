@@ -91,7 +91,7 @@ const STAGES: Stage[] = [
     links: [{ href: '/fees/structures', label: 'Fee structures' }, { href: '/fees', label: 'Fees' }],
     counts: [{ key: 'fee_structures', label: 'fee structures' }] },
   { key: 'billing', title: 'Plan and billing', required: false,
-    why: 'Pick a plan from your verified student count. Operational features unlock when payment is confirmed.',
+    why: 'Your plan is set automatically from your verified student count. Review it and pay in the billing wizard. Operational features unlock when payment is confirmed.',
     how: 'Prices come from the server, never from this page.',
     links: [{ href: '/settings/billing/wizard', label: 'Billing wizard' }] },
   { key: 'notifications', title: 'Notifications', required: false,
@@ -99,6 +99,16 @@ const STAGES: Stage[] = [
     how: 'Messaging that carries provider charges uses your wallet balance.',
     links: [{ href: '/settings/notifications', label: 'Notifications' }] },
 ]
+
+function autoStatus(s: Stage, counts: Row): string | null {
+  if (s.key === 'identity') { const m = Number(counts.identity_missing ?? 4); return m === 0 ? 'complete' : m < 4 ? 'in_progress' : 'not_started' }
+  if (s.key === 'billing') return Number(counts.plan_paid ?? 0) > 0 ? 'complete' : Number(counts.plan_set ?? 0) > 0 ? 'in_progress' : 'not_started'
+  if (s.counts && s.counts.length > 0) {
+    const v = s.counts.map((c) => Number(counts[c.key] ?? 0))
+    return v.every((x) => x > 0) ? 'complete' : v.some((x) => x > 0) ? 'in_progress' : 'not_started'
+  }
+  return null
+}
 
 const field = 'w-full border border-surface-200 rounded px-2.5 py-1.5 text-sm bg-white'
 const btn = 'rounded bg-brand-500 text-white text-sm font-medium px-3 py-1.5 disabled:opacity-60'
@@ -152,7 +162,7 @@ export default function SetupWizardPage() {
   const stageRow = (k: string): Row => (data.stages ?? []).find((s: Row) => s.stage_key === k) ?? {}
   const visible = STAGES.filter((s) => !s.pg || data.profile?.offers_postgraduate)
   const required = visible.filter((s) => s.required)
-  const doneRequired = required.filter((s) => ['complete', 'not_applicable'].includes(stageRow(s.key).status)).length
+  const doneRequired = required.filter((s) => { const st = stageRow(s.key).status; const a = autoStatus(s, counts); const eff = (st === 'deferred' || st === 'not_applicable' || a === null) ? st : a; return ['complete', 'not_applicable'].includes(eff) }).length
   const cat = CATEGORIES[prof.category] ?? CATEGORIES.university
   const icons = { blocking: AlertCircle, warning: AlertTriangle, info: Info }
   const colors = { blocking: 'bg-red-50 border-red-200 text-red-700', warning: 'bg-amber-50 border-amber-200 text-amber-700', info: 'bg-blue-50 border-blue-200 text-blue-700' }
@@ -199,7 +209,11 @@ export default function SetupWizardPage() {
       <ol className="flex flex-col gap-3">
         {visible.map((s, i) => {
           const row = stageRow(s.key)
-          const status: string = row.status ?? 'not_started'
+          const stored: string = row.status ?? 'not_started'
+          const auto = autoStatus(s, counts)
+          const isAuto = auto !== null
+          const override = stored === 'deferred' || stored === 'not_applicable'
+          const status: string = isAuto && !override ? (auto as string) : stored
           const canEdit = isAdmin || row.assigned_to === data.me
           const empty = (s.counts ?? []).some((c) => (counts[c.key] ?? 0) === 0)
           const attention = status === 'complete' && empty
@@ -219,9 +233,9 @@ export default function SetupWizardPage() {
                 <span className="text-xs rounded-full bg-surface-100 px-2 py-0.5 text-ink-muted">{STATUS[status]}</span>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-                <select aria-label={`Status for ${s.title}`} className={field} disabled={!canEdit || busy} value={status}
-                  onChange={(e) => call('save_setup_stage', { p_stage_key: s.key, p_status: e.target.value, p_notes: null }, 'Stage updated.')}>
-                  {Object.entries(STATUS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                <select aria-label={`Status for ${s.title}`} className={field} disabled={!canEdit || busy} value={isAuto ? (override ? status : 'auto') : status}
+                  onChange={(e) => call('save_setup_stage', { p_stage_key: s.key, p_status: e.target.value === 'auto' ? 'not_started' : e.target.value, p_notes: null }, 'Stage updated.')}>
+                  {isAuto ? (<><option value="auto">Automatic: {STATUS[auto as string]}</option><option value="deferred">{STATUS.deferred}</option><option value="not_applicable">{STATUS.not_applicable}</option></>) : Object.entries(STATUS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                 </select>
                 {isAdmin && (
                   <select aria-label={`Assign ${s.title}`} className={field} disabled={busy} value={row.assigned_to ?? ''}
