@@ -113,6 +113,7 @@ export default async function ScoresPage({ searchParams }: Props) {
   }
 
   const current = await getCurrentTerm(supabase)
+  const selectedGroupName = groups.find((g) => g.id === selectedGroupId)?.name ?? ''
 
   let learners = null
   let components = null
@@ -208,6 +209,9 @@ export default async function ScoresPage({ searchParams }: Props) {
             canImport={canImport}
             termId={current.termId as string}
             readOnly={current.readOnly}
+            groupName={selectedGroupName}
+            termName={current.termName ?? ''}
+            sessionName={current.sessionName ?? ''}
           />
         )
       ) : selectedGroupId && selectedSubjectId && selectedSubject && (!components || components.length === 0) ? (

@@ -27,8 +27,8 @@ export default async function AcademicPeriodsPage({ searchParams }: { searchPara
   if (isAssigned) redirect('/settings')
 
   const { data: sessions } = orgId
-    ? await (supabase as any).from('academic_sessions').select('id, name, expected_periods').eq('organization_id', orgId).order('name', { ascending: false })
-    : await (supabase as any).from('academic_sessions').select('id, name, expected_periods').eq('instructor_id', user.id).order('name', { ascending: false })
+    ? await (supabase as any).from('academic_sessions').select('id, name, expected_periods, campus_id').eq('organization_id', orgId).order('name', { ascending: false })
+    : await (supabase as any).from('academic_sessions').select('id, name, expected_periods, campus_id').eq('instructor_id', user.id).order('name', { ascending: false })
 
   const sessionIds = (sessions ?? []).map((s: any) => s.id)
   const { data: terms } = sessionIds.length > 0
@@ -40,6 +40,10 @@ export default async function AcademicPeriodsPage({ searchParams }: { searchPara
   const { data: setupProf } = isUni && orgId ? await (supabase as any).from('institution_setup_profile').select('calendar_type').eq('organization_id', orgId).maybeSingle() : { data: null }
   const cal = (setupProf as any)?.calendar_type as string | undefined
   const termPh = !isUni ? t('termPh') : cal === 'trimester' ? 'e.g. First Trimester' : cal === 'modular' ? 'e.g. Module 1' : cal === 'term' ? 'e.g. First Term' : 'e.g. First Semester'
+  const campusList: any[] = orgId ? ((await (supabase as any).from('campuses').select('id, name').eq('organization_id', orgId).eq('is_active', true).is('archived_at', null).order('name')).data ?? []) : []
+  const { data: modeRow } = orgId ? await (supabase as any).from('organizations').select('campus_mode').eq('id', orgId).maybeSingle() : { data: null }
+  const { data: calPol } = orgId ? await (supabase as any).from('campus_policies').select('policy_value').eq('organization_id', orgId).eq('policy_key', 'calendar').maybeSingle() : { data: null }
+  const campusCalendars = modeRow?.campus_mode === 'multi' && calPol?.policy_value === 'campus'
   const currentTermId = orgId
     ? (await supabase.from('organizations').select('current_term_id').eq('id', orgId).single()).data?.current_term_id
     : (await supabase.from('users').select('current_term_id').eq('id', user.id).single()).data?.current_term_id
@@ -86,6 +90,12 @@ export default async function AcademicPeriodsPage({ searchParams }: { searchPara
             <option value="" disabled>{isUni ? 'Semesters in session' : 'Terms in session'}</option>
             {[1, 2, 3, 4, 5, 6].map((n) => <option key={n} value={n}>{n} {isUni ? (n === 1 ? 'semester' : 'semesters') : (n === 1 ? 'term' : 'terms')}</option>)}
           </select>
+          {campusCalendars && (
+            <select name="campus_id" defaultValue="" className="input max-w-[12rem]" aria-label="Campus">
+              <option value="">Whole institution</option>
+              {campusList.map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </select>
+          )}
           <input name="name" required placeholder={t('sessionPh')} className="input max-w-xs" />
           <button type="submit" className="btn-primary btn-sm btn"><Plus size={13} /> {t('addSessionBtn')}</button>
         </form>
@@ -95,7 +105,7 @@ export default async function AcademicPeriodsPage({ searchParams }: { searchPara
         {(sessions ?? []).map((session: any) => (
           <div key={session.id} className="card overflow-hidden">
             <div className="card-header flex items-center justify-between">
-              <h3 className="font-semibold text-sm text-ink flex items-center gap-2"><Calendar size={14} className="text-ink-muted" /> {session.name}</h3>
+              <h3 className="font-semibold text-sm text-ink flex items-center gap-2"><Calendar size={14} className="text-ink-muted" /> {session.name}{session.campus_id && <span className="badge text-[10px] ml-2">{campusList.find((c: any) => c.id === session.campus_id)?.name ?? 'Campus'}</span>}</h3>
               <div className="flex items-center gap-3">
                 <form action={setExpectedPeriods} className="flex items-center gap-1">
                   <input type="hidden" name="session_id" value={session.id} />

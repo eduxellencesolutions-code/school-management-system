@@ -65,7 +65,7 @@ const AREAS: { key: string; label: string }[] = [
 ]
 
 const AREA_OF: Record<string, string> = {
-  academic_term: 'core', school_levels: 'core', classes: 'core', subjects: 'core', grading: 'core',
+  academic_term: 'core', school_levels: 'core', classes: 'core', subjects: 'core', templates: 'core', grading: 'core',
   results_entered: 'core', results_locked_or_published: 'core', calendar: 'core', structure: 'core',
   programmes: 'core', curriculum: 'core',
   institution_type: 'admin', profile: 'admin', identity: 'admin', admissions: 'admin', approval: 'admin', students: 'admin',
@@ -156,11 +156,12 @@ async function ownerSteps(supabase: any, orgId: string, flow: 'k12' | 'universit
 }
 
 async function k12(supabase: any, orgId: string, role: string): Promise<FlowState> {
-  const [dashRes, orgRes, skips, orgMarks] = await Promise.all([
+  const [dashRes, orgRes, skips, orgMarks, noTpl] = await Promise.all([
     supabase.rpc('get_onboarding_dashboard'),
     supabase.from('organizations').select('current_term_id, type_verification_status').eq('id', orgId).maybeSingle(),
     readSkips(supabase, 'k12'),
     readSkips(supabase, 'org'),
+    countOf(supabase.from('subjects').select('id', { count: 'exact', head: true }).eq('is_active', true).is('template_id', null)),
   ])
   const byKey = new Map<string, any>(((dashRes.data?.steps ?? []) as any[]).map((s: any) => [String(s.key), s] as [string, any]))
   const done = (k: string) => byKey.get(k)?.status === 'completed'
@@ -175,6 +176,7 @@ async function k12(supabase: any, orgId: string, role: string): Promise<FlowStat
     { key: 'academic_term', title: 'Set your current term and its end date', why: 'Scores, reports and the term countdown all belong to a term.', route: cal.route, routes: ['/settings/academic', '/term-overview'], done: done('academic_term') && ts.hasEnd && ts.hasStart, detail: cal.detail },
     { key: 'classes', title: 'Create your classes', why: 'Students, subjects and scores are organised by class.', route: levelCount > 0 && !done('classes') ? '/settings/school-levels/classes' : '/classes/new', routes: ['/classes', '/settings/school-levels'], collection: true, done: done('classes'), detail: 'Create at least one class.' },
     { key: 'subjects', title: 'Add your subjects', why: 'Scores are entered subject by subject.', route: '/settings/subjects/new', routes: ['/settings/subjects'], collection: true, done: done('subjects'), detail: 'Add at least one subject.' },
+    { key: 'templates', title: 'Choose a scoring template for each subject', why: 'A template sets the CA and exam parts of every mark. Reports cannot be generated for a subject without one.', route: '/settings/subjects', routes: ['/settings/subjects'], done: done('subjects') && noTpl === 0, detail: 'Assign a scoring template to every subject.' },
     { key: 'students', title: 'Add your students', why: 'Add or import the students who will receive results.', route: '/students/new', routes: ['/students'], skippable: true, collection: true, done: done('students'), detail: 'Add at least one student.' },
     { key: 'profile', title: 'Complete your school profile', why: 'Your logo, address, motto and contact details appear on every report card.', route: '/settings/school-profile', routes: ['/settings/school-profile', '/settings/branding'], skippable: true, done: done('profile'), detail: 'Add your logo, address, motto and contact email.' },
     { key: 'grading', title: 'Confirm your grading scale', why: 'The grading scale turns scores into grades on report cards.', route: '/admin', routes: ['/admin'], skippable: true, done: done('grading'), detail: 'Set up your grading scale.' },
@@ -191,17 +193,20 @@ async function k12(supabase: any, orgId: string, role: string): Promise<FlowStat
 }
 
 async function soloTeacher(supabase: any, userId: string, currentTermId: string | null): Promise<FlowState> {
-  const [dashRes, skips, ts] = await Promise.all([
+  const [dashRes, skips, ts, noTpl] = await Promise.all([
     supabase.rpc('get_onboarding_dashboard'),
     readSkips(supabase, 'solo_teacher'),
     termState(supabase, currentTermId),
+    countOf(supabase.from('subjects').select('id', { count: 'exact', head: true }).eq('is_active', true).is('template_id', null)),
   ])
   const st = dashRes.data?.steps ?? {}
+    const subjCount = await countOf(supabase.from('subjects').select('id', { count: 'exact', head: true }).eq('instructor_id', userId))
   const cal = calendarHelp(ts.has, ts.hasEnd, ts.hasStart)
   const defs: Def[] = [
     { key: 'academic_term', title: 'Set your current term', why: 'Scores and reports belong to a term.', route: '/settings/academic', routes: ['/settings/academic'], done: ts.has && ts.hasEnd && ts.hasStart, detail: cal.detail },
     { key: 'classes', title: 'Create your first class', why: 'Students and subjects are organised by class.', route: '/classes/new', routes: ['/classes'], collection: true, done: st.classes === true, detail: 'Create at least one class.' },
-    { key: 'subjects', title: 'Add your subjects', why: 'Scores are entered subject by subject.', route: '/settings/subjects/new', routes: ['/settings/subjects'], collection: true, done: st.subjects === true, detail: 'Add at least one subject.' },
+    { key: 'subjects', title: 'Add your subjects', why: 'Scores are entered subject by subject.', route: '/settings/subjects/new', routes: ['/settings/subjects'], collection: true, done: subjCount > 0, detail: 'Add at least one subject.' },
+    { key: 'templates', title: 'Choose a scoring template for each subject', why: 'A template sets the CA and exam parts of every mark. Reports cannot be generated for a subject without one.', route: '/settings/subjects', routes: ['/settings/subjects'], done: subjCount > 0 && noTpl === 0, detail: 'Assign a scoring template to every subject.' },
     { key: 'students', title: 'Add your students', why: 'Add or import the students you teach.', route: '/students/new', routes: ['/students'], collection: true, done: st.students === true, detail: 'Add at least one student.' },
     { key: 'results_entered', title: 'Enter your first scores', why: 'Scores are what reports are built from.', route: '/scores', routes: ['/scores'], collection: true, done: st.results_entered === true, detail: 'Enter scores for at least one student.' },
     { key: 'reports_generated', title: 'Generate your first report', why: 'See how your reports look before the term ends.', route: '/reports/generate', routes: ['/reports'], required: false, done: st.reports_generated === true },

@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 import RatingGrid from '@/components/psychomotor/RatingGrid'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
+import { getActiveCampusId } from '@/lib/campus/activeCampus'
 
 export default async function PsychomotorPage() {
   const t = await getTranslations('psy')
@@ -18,18 +19,15 @@ export default async function PsychomotorPage() {
 
   const orgId = user?.organization_id
   const isSoloTeacher = !orgId
+  const activeCampusId = isSoloTeacher ? null : await getActiveCampusId(supabase)
 
   let currentTermId: string | null = null
 
   if (isSoloTeacher) {
     currentTermId = user?.current_term_id ?? null
   } else {
-    const { data: org } = await supabase
-      .from('organizations')
-      .select('current_term_id')
-      .eq('id', orgId)
-      .single()
-    currentTermId = org?.current_term_id ?? null
+    const { data: tid } = await (supabase as any).rpc('resolve_current_term', { p_campus: activeCampusId })
+    currentTermId = tid ?? null
   }
 
   let termId: string | null = null
@@ -58,7 +56,9 @@ export default async function PsychomotorPage() {
 
   const { data: classes } = isSoloTeacher
     ? await groupsQuery.eq('instructor_id', authUser.id)
-    : await groupsQuery.eq('organization_id', orgId)
+    : activeCampusId
+      ? await groupsQuery.eq('organization_id', orgId).eq('campus_id', activeCampusId)
+      : await groupsQuery.eq('organization_id', orgId)
 
   return (
     <div className="flex flex-col gap-6">

@@ -9,6 +9,26 @@ import { checkClassGenerationAccess } from '@/lib/billing/classGate'
 import { checkSoloGenerationAccess } from '@/lib/billing/soloGate'
 import { checkTertiaryGenerationAccess } from '@/lib/billing/tertiaryGate'
 
+export async function getReportAccess(groupId: string, termId: string | null = null): Promise<{ allowed: boolean; payUrl: string | null }> {
+  try {
+    const supabase = await createClient()
+    const { user } = await getAuthenticatedUser(supabase)
+    if (!user || !groupId) return { allowed: true, payUrl: null }
+    const { data: profile } = await supabase.from('users').select('organization_id').eq('id', user.id).single()
+    if (profile?.organization_id) {
+      const access: any = await checkClassGenerationAccess(supabase, profile.organization_id, groupId)
+      if (!access.allowed) return { allowed: false, payUrl: access.pay_url ?? '/reports/requests' }
+      const tertiary: any = await checkTertiaryGenerationAccess(supabase)
+      if (!tertiary.allowed) return { allowed: false, payUrl: tertiary.payUrl ?? '/settings/billing' }
+      return { allowed: true, payUrl: null }
+    }
+    const solo: any = await checkSoloGenerationAccess(supabase, user.id, termId)
+    return solo.allowed ? { allowed: true, payUrl: null } : { allowed: false, payUrl: '/settings/billing/solo' }
+  } catch {
+    return { allowed: true, payUrl: null }
+  }
+}
+
 class GenError extends Error {
   constructor(public code: string, public params: Record<string, string> = {}) {
     super(code)
@@ -95,13 +115,13 @@ export async function generateReport(formData: FormData) {
       if (!ownGroup) throw new GenError('own_classes_only')
     }
 
-    // Determine the term: institution uses org's current_term_id (no override),
+    // Determine the term: institution resolves via the class's own campus,
     // solo teacher uses their own current_term_id unless they picked a different one
     let termId: string | null = null
     if (profile.organization_id) {
-      const { data: org } = await supabase
-        .from('organizations').select('current_term_id').eq('id', profile.organization_id).single()
-      termId = org?.current_term_id ?? null
+      const { data: grp } = await supabase.from('groups').select('campus_id').eq('id', groupId).maybeSingle()
+      const { data: tid } = await (supabase as any).rpc('resolve_current_term', { p_campus: (grp as any)?.campus_id ?? null })
+      termId = tid ?? null
       if (!termId) throw new GenError('no_term_inst')
     } else {
       termId = termIdOverride || null

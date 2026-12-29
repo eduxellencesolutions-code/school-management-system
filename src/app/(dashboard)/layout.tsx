@@ -14,6 +14,8 @@ import NotificationBell from '@/components/notifications/NotificationBell'
 import RepresentativeBanner from '@/components/dashboard/RepresentativeBanner'
 import FoundingBanner from '@/components/founding-500/FoundingBanner'
 import LocaleSwitcher from '@/components/i18n/LocaleSwitcher'
+import CampusSwitcher from '@/components/campus/CampusSwitcher'
+import { getCampusSwitcherData } from '@/lib/campus/activeCampus'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 import { getPortalContext, comparePortalToSession } from '@/lib/domains/portalContext'
 import WrongPortalNotice from '@/components/domains/WrongPortalNotice'
@@ -87,6 +89,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
     .eq('user_id', authUser.id)
     .maybeSingle()
 
+  const campusSwitch = (org as any)?.campus_mode === 'multi' ? await getCampusSwitcherData(supabase) : null
+
   return (
     <div className="flex flex-col md:flex-row h-screen overflow-hidden bg-surface-50">
       <Sidebar
@@ -105,6 +109,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       <main className="flex-1 overflow-y-auto">
         {/* Sticky top bar: language selector + notifications, always visible */}
         <div className="sticky top-0 z-30 flex items-center justify-end gap-3 px-6 py-2 bg-surface-50/95 backdrop-blur border-b border-surface-200 print:hidden">
+          {campusSwitch && (campusSwitch.campuses.length > 1 || campusSwitch.canSeeAll) && <CampusSwitcher {...campusSwitch} />}
           <LocaleSwitcher />
           <NotificationBell />
         </div>

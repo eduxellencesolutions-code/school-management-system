@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
+import { readCampusCookie } from '@/lib/campus/activeCampus'
 
 export interface CurrentTerm {
   termId: string | null
@@ -19,8 +20,13 @@ export async function getCurrentTerm(supabase: SupabaseClient): Promise<CurrentT
   const { data: profile } = await supabase.from('users').select('organization_id, current_term_id').eq('id', user.id).single()
   let termId: string | null = null
   if (profile?.organization_id) {
-    const { data: org } = await supabase.from('organizations').select('current_term_id').eq('id', profile.organization_id).single()
-    termId = org?.current_term_id ?? null
+    const { data: tid, error } = await (supabase as any).rpc('resolve_current_term', { p_campus: await readCampusCookie() })
+    if (!error) {
+      termId = tid ?? null
+    } else {
+      const { data: org } = await supabase.from('organizations').select('current_term_id').eq('id', profile.organization_id).single()
+      termId = org?.current_term_id ?? null
+    }
   } else {
     termId = profile?.current_term_id ?? null
   }

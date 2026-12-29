@@ -75,6 +75,17 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
                 <form action={generateReportAction}><input type="hidden" name="kind" value="term_summary" /><input type="hidden" name="term_id" value={t.id} /><button type="submit" className="btn-secondary btn-sm btn">Term summary</button></form>
               </div>
             )}
+            {!canGenerate && fin.length > 0 && (
+              <div className="flex flex-wrap gap-2">
+                {fin.map(x => (
+                  <form key={x.id} action={generateReportAction}>
+                    <input type="hidden" name="kind" value="course_sheet" /><input type="hidden" name="term_id" value={t.id} /><input type="hidden" name="course_id" value={x.id} />
+                    <button type="submit" className="btn-secondary btn-sm btn">Preview: {x.code}</button>
+                  </form>
+                ))}
+                <form action={generateReportAction}><input type="hidden" name="kind" value="term_summary" /><input type="hidden" name="term_id" value={t.id} /><button type="submit" className="btn-secondary btn-sm btn">Preview term summary</button></form>
+              </div>
+            )}
             {canGenerate && fin.length === 0 && <p className="text-sm text-ink-muted">Finalise a course in this term to generate its result sheet.</p>}
             {termRuns.length > 0 && (
               <ul className="text-sm flex flex-col gap-1 border-t border-surface-100 pt-3">

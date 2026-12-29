@@ -5,6 +5,7 @@ import { getTranslations } from 'next-intl/server'
 import FeeStructureBuilder from '@/components/fees/FeeStructureBuilder'
 import NeedHelp from '@/components/support/NeedHelp'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
+import { getActiveCampusId } from '@/lib/campus/activeCampus'
 
 export default async function FeeStructuresPage() {
   const t = await getTranslations('feeStructuresPage')
@@ -26,25 +27,26 @@ export default async function FeeStructuresPage() {
   })
   if (user.role !== 'admin' && !canManage) redirect('/dashboard')
 
-  const { data: org } = await supabase
-    .from('organizations')
-    .select('current_term_id')
-    .eq('id', user.organization_id)
-    .single()
+  const activeCampusId = await getActiveCampusId(supabase)
+  const { data: currentTermId } = await (supabase as any).rpc('resolve_current_term', { p_campus: activeCampusId })
 
-  const { data: terms } = await supabase
+  const termsBase = supabase
     .from('terms')
     .select('id, name, session_id, academic_sessions(name)')
     .eq('organization_id', user.organization_id)
     .order('start_date', { ascending: false })
+  const { data: terms } = activeCampusId
+    ? await (termsBase as any).or(`campus_id.is.null,campus_id.eq.${activeCampusId}`)
+    : await termsBase
 
-  const { data: groups } = await supabase
+  const groupsBase = supabase
     .from('groups')
     .select('id, name')
     .eq('organization_id', user.organization_id)
     .eq('type', 'class')
     .eq('is_active', true)
     .order('name')
+  const { data: groups } = activeCampusId ? await groupsBase.eq('campus_id', activeCampusId) : await groupsBase
 
   const { data: categories } = await supabase
     .from('finance_categories')
@@ -75,7 +77,7 @@ export default async function FeeStructuresPage() {
           terms={formattedTerms}
           groups={groups ?? []}
           categories={categories ?? []}
-          defaultTermId={org?.current_term_id ?? null}
+          defaultTermId={currentTermId ?? null}
         />
       )}
     </div>

@@ -81,6 +81,7 @@ export async function createSession(formData: FormData): Promise<void> {
     const { error } = await supabase.from('academic_sessions').insert({
       organization_id: orgId,
       instructor_id: orgId ? null : user.id,
+      campus_id: String(formData.get('campus_id') ?? '') || null,
       name,
       is_active: true,
       expected_periods: expected,
@@ -137,7 +138,7 @@ export async function createTerm(formData: FormData): Promise<void> {
       return
     }
 
-    const { data: sess } = await (supabase as any).from('academic_sessions').select('expected_periods').eq('id', sessionId).maybeSingle()
+    const { data: sess } = await (supabase as any).from('academic_sessions').select('expected_periods, campus_id').eq('id', sessionId).maybeSingle()
     if (sess?.expected_periods != null) {
       const { count } = await supabase.from('terms').select('id', { count: 'exact', head: true }).eq('session_id', sessionId).or('status.is.null,status.neq.archived')
       if ((count ?? 0) >= sess.expected_periods) {

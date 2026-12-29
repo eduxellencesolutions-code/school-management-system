@@ -5,11 +5,11 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
-import { generateReport } from '@/app/(dashboard)/reports/actions'
+import { generateReport, getReportAccess } from '@/app/(dashboard)/reports/actions'
 import { ArrowLeft, Loader2, FileText, CheckCircle, AlertCircle, Users, BookOpen } from 'lucide-react'
 import toast from 'react-hot-toast'
 
-interface Class { id: string; name: string }
+interface Class { id: string; name: string; campus_id?: string | null }
 interface Subject { id: string; name: string; code?: string; template_id: string | null; score_count: number; learner_count: number; is_complete: boolean }
 interface Term { id: string; name: string; session_name?: string }
 
@@ -33,6 +33,7 @@ export default function GenerateReportPage() {
   const [terms, setTerms] = useState<Term[]>([])
   const [selectedTermId, setSelectedTermId] = useState('')
   const [payNotice, setPayNotice] = useState<string | null>(null)
+  const [access, setAccess] = useState<{ allowed: boolean; payUrl: string | null }>({ allowed: true, payUrl: null })
 
   const supabase = createClient()
 
@@ -48,12 +49,12 @@ export default function GenerateReportPage() {
       const isAdmin = profile?.role === 'admin' || profile?.role === 'school_admin'
       setIsInstitution(!!orgId)
 
-      let classData: { id: string; name: string }[] | null = null
+      let classData: Class[] | null = null
 
       if (orgId && isAdmin) {
         // Admin sees all classes in the organization
-        const res = await supabase.from('groups').select('id, name').eq('organization_id', orgId).eq('is_active', true).order('sort_order', { ascending: true, nullsFirst: false }).order('sort_rank').order('sort_num').order('name')
-        classData = res.data
+        const res = await supabase.from('groups').select('id, name, campus_id').eq('organization_id', orgId).eq('is_active', true).order('sort_order', { ascending: true, nullsFirst: false }).order('sort_rank').order('sort_num').order('name')
+        classData = res.data as any
       } else if (orgId && !isAdmin) {
         // Non-admin teacher: only classes where they are the CLASS TEACHER
         const { data: assignments } = await supabase
@@ -64,8 +65,8 @@ export default function GenerateReportPage() {
 
         const classIds = [...new Set((assignments ?? []).map(a => a.class_id).filter(Boolean))]
         if (classIds.length > 0) {
-          const res = await supabase.from('groups').select('id, name').in('id', classIds).eq('is_active', true).order('sort_order', { ascending: true, nullsFirst: false }).order('sort_rank').order('sort_num').order('name')
-          classData = res.data
+          const res = await supabase.from('groups').select('id, name, campus_id').in('id', classIds).eq('is_active', true).order('sort_order', { ascending: true, nullsFirst: false }).order('sort_rank').order('sort_num').order('name')
+          classData = res.data as any
         } else {
           classData = []
         }
@@ -78,14 +79,7 @@ export default function GenerateReportPage() {
       setClasses(classData || [])
       if (!preSelectedClassId && classData && classData.length > 0) setSelectedClass(classData[0].id)
 
-      if (orgId) {
-        const { data: org } = await supabase.from('organizations').select('current_term_id').eq('id', orgId).single()
-        if (org?.current_term_id) {
-          const { data: term } = await supabase.from('terms').select('id, name, session:academic_sessions(name)').eq('id', org.current_term_id).single()
-          setCurrentTermId(term?.id ?? null)
-          setCurrentTermName(term ? `${(term.session as any)?.name ?? ''} \u2014 ${term.name}` : null)
-        }
-      } else {
+      if (!orgId) {
         const { data: sessionsData } = await supabase
           .from('academic_sessions').select('id, name').eq('instructor_id', userData.user.id).order('name', { ascending: false })
         const sessionIds = (sessionsData ?? []).map(s => s.id)
@@ -106,6 +100,19 @@ export default function GenerateReportPage() {
     init()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  useEffect(() => {
+    if (!isInstitution) return
+    const cid = classes.find(c => c.id === selectedClass)?.campus_id ?? null
+    ;(async () => {
+      const { data: tid } = await (supabase as any).rpc('resolve_current_term', { p_campus: cid })
+      if (!tid) { setCurrentTermId(null); setCurrentTermName(null); return }
+      const { data: term } = await supabase.from('terms').select('id, name, session:academic_sessions(name)').eq('id', tid).single()
+      setCurrentTermId(term?.id ?? null)
+      setCurrentTermName(term ? `${(term.session as any)?.name ?? ''} \u2014 ${term.name}` : null)
+    })()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedClass, classes, isInstitution])
 
   useEffect(() => {
     async function fetchClassData() {
@@ -157,6 +164,11 @@ export default function GenerateReportPage() {
     fetchClassData()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedClass, selectedTermId, currentTermId])
+
+  useEffect(() => {
+    if (!selectedClass) return
+    void getReportAccess(selectedClass, isInstitution ? null : (selectedTermId || null)).then(setAccess)
+  }, [selectedClass, selectedTermId, isInstitution])
 
   const missingTemplates = subjects.filter(s => !s.template_id)
 
@@ -361,6 +373,13 @@ export default function GenerateReportPage() {
             </div>
           )}
 
+          {!access.allowed && (
+            <div className="px-5 py-3 border-t border-amber-200 bg-amber-50 flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs text-amber-900">Free preview: you can generate the first 10 of {learnerCount} students at no charge. Pay to unlock the full broadsheet and downloads.</p>
+              {access.payUrl && <Link href={access.payUrl} className="btn-primary btn btn-sm">Unlock all {learnerCount} students</Link>}
+            </div>
+          )}
+
           <div className="px-5 py-4 border-t border-surface-100 flex items-center justify-between">
             <span className={`text-xs font-medium flex items-center gap-1 ${hasScores ? 'text-green-600' : 'text-amber-600'}`}>
               {hasScores ? <><CheckCircle size={14} /> {t('scoresFound')}</> : <><AlertCircle size={14} /> {t('noScoresFound')}</>}
@@ -370,7 +389,7 @@ export default function GenerateReportPage() {
               disabled={generating || !hasScores || subjects.length === 0 || missingTemplates.length > 0 || (isInstitution && !currentTermName) || (!isInstitution && !selectedTermId)}
               className="btn-primary btn flex items-center gap-2"
             >
-              {generating ? <><Loader2 size={16} className="animate-spin" /> {t('generating')}</> : <><FileText size={16} /> {t('generateNow')}</>}
+              {generating ? <><Loader2 size={16} className="animate-spin" /> {t('generating')}</> : <><FileText size={16} /> {access.allowed ? t('generateNow') : 'Generate free preview'}</>}
             </button>
           </div>
         </div>

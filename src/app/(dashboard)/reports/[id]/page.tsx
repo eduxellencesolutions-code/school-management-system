@@ -11,6 +11,7 @@ import RemarksEditor from '@/components/reports/RemarksEditor'
 import { hasFeature } from '@/lib/plans/gating'
 import { getPlanConfig, effectivePlanFor } from '@/lib/plans/config'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
+import { getReportAccess } from '@/app/(dashboard)/reports/actions'
 
 interface Props { params: Promise<{ id: string }> }
 
@@ -130,9 +131,9 @@ export default async function ReportDetailPage({ params }: Props) {
   }
 
   const principalSig = await getPrincipalSignatory(orgFull?.id)
-    const teacherSigUrl = await signSignaturePath(profile?.organization_id ? classTeacher?.signature_url : null)
+  const teacherSigUrl = await signSignaturePath(profile?.organization_id ? classTeacher?.signature_url : null)
 
-    let remarkTemplates: any[] = []
+  let remarkTemplates: any[] = []
   if (canEditRemarks) {
     const { data } = profile?.organization_id
       ? await supabase.from('remark_templates').select('*').eq('organization_id', profile.organization_id)
@@ -172,7 +173,7 @@ export default async function ReportDetailPage({ params }: Props) {
   // Build component list for each subject
   const subjectComponentsMap: Record<string, string[]> = {}
   subjects.forEach((subject: Subject) => {
-    const firstLearner = learners.find((learner: Learner) => 
+    const firstLearner = learners.find((learner: Learner) =>
       learner.subject_details?.some((detail: SubjectDetail) => detail.subject_id === subject.id)
     )
     const comps = firstLearner?.subject_details?.find((detail: SubjectDetail) => detail.subject_id === subject.id)?.component_scores || []
@@ -188,6 +189,9 @@ export default async function ReportDetailPage({ params }: Props) {
   }
 
   const statusKey = `reportStatus.${report.report_status ?? 'draft'}`
+
+  const unlock = data.preview ? await getReportAccess(report.group_id, report.term_id ?? null) : null
+  const unlockUrl = unlock?.payUrl ?? (isSolo ? '/settings/billing/solo' : '/reports/requests')
 
   return (
     <div className="flex flex-col gap-6 max-w-[95vw]">
@@ -225,12 +229,15 @@ export default async function ReportDetailPage({ params }: Props) {
             isSolo={isSolo}
           />
           {data.preview && (
-        <div className="rounded border border-brand-200 bg-brand-50 px-3 py-2 text-sm flex flex-wrap items-center justify-between gap-2">
-          <span>Preview: showing the first {learners.length} of {data.summary?.total_learners ?? learners.length} students, ranked against the whole class. Subscribe to generate and download the full broadsheet.</span>
-          <a href={isSolo ? '/settings/billing/solo' : '/reports/requests'} className="btn-primary btn btn-sm">View all {data.summary?.total_learners ?? learners.length} students</a>
-        </div>
-      )}
-      <ReportDownloadButtons
+            <div className="rounded border border-brand-200 bg-brand-50 px-3 py-2 text-sm flex flex-wrap items-center justify-between gap-2">
+              <span>Free preview: showing the first {learners.length} of {data.summary?.total_learners ?? learners.length} students, ranked against the whole class. Pay to unlock all students and downloads.</span>
+              <span className="flex gap-2">
+                <a href={unlockUrl} className="btn-primary btn btn-sm">Unlock all {data.summary?.total_learners ?? learners.length} students</a>
+                <a href={`/reports/generate?class=${report.group_id}`} className="btn btn-sm">Already paid? Regenerate</a>
+              </span>
+            </div>
+          )}
+          <ReportDownloadButtons
             reportId={id}
             groupName={group?.name ?? 'Report'}
             termName={data.term_name ?? ''}

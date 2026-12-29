@@ -134,20 +134,15 @@ export async function GET(request: NextRequest) {
 
   const requestedTermId = request.nextUrl.searchParams.get('termId')
 
-  const { data: currentOrg } = await supabase
-    .from('organizations')
-    .select('current_term_id')
-    .eq('id', orgId)
-    .single()
-
-  const activeTermId = requestedTermId ?? currentOrg?.current_term_id
+  const { data: resolvedTerm } = await (supabase as any).rpc('resolve_current_term', { p_campus: null })
+  const activeTermId = requestedTermId ?? resolvedTerm
   if (!activeTermId) {
     return NextResponse.json({ error: 'No current term is set for this organization' }, { status: 400 })
   }
 
   const { data: currentTerm } = await supabase
     .from('terms')
-    .select('id, name, session_id, start_date')
+    .select('id, name, session_id, start_date, campus_id')
     .eq('id', activeTermId)
     .single()
 
@@ -155,48 +150,60 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'Term not found' }, { status: 404 })
   }
 
+  const calCampus: string | null = (currentTerm as any).campus_id ?? null
+  const inScope = (q: any) => (calCampus ? q.eq('campus_id', calCampus) : q.is('campus_id', null))
+
   const { data: currentSession } = await supabase
     .from('academic_sessions')
-    .select('id, name, start_date')
+    .select('id, name, start_date, campus_id')
     .eq('id', currentTerm.session_id)
     .single()
 
-  const { data: previousTerm } = await supabase
-    .from('terms')
-    .select('id, name, session_id')
-    .eq('organization_id', orgId)
-    .lt('start_date', currentTerm.start_date)
+  const { data: previousTerm } = await inScope(
+    supabase
+      .from('terms')
+      .select('id, name, session_id')
+      .eq('organization_id', orgId)
+      .lt('start_date', currentTerm.start_date)
+  )
     .order('start_date', { ascending: false })
     .limit(1)
     .maybeSingle()
 
   const { data: previousSession } = currentSession
-    ? await supabase
-        .from('academic_sessions')
-        .select('id, name, start_date')
-        .eq('organization_id', orgId)
-        .lt('start_date', currentSession.start_date)
+    ? await inScope(
+        supabase
+          .from('academic_sessions')
+          .select('id, name, start_date')
+          .eq('organization_id', orgId)
+          .lt('start_date', currentSession.start_date)
+      )
         .order('start_date', { ascending: false })
         .limit(1)
         .maybeSingle()
     : { data: null }
 
   const { data: sameTermPreviousSession } = previousSession
-    ? await supabase
-        .from('terms')
-        .select('id, name')
-        .eq('organization_id', orgId)
-        .eq('session_id', previousSession.id)
-        .eq('name', currentTerm.name)
-        .maybeSingle()
+    ? await inScope(
+        supabase
+          .from('terms')
+          .select('id, name')
+          .eq('organization_id', orgId)
+          .eq('session_id', previousSession.id)
+          .eq('name', currentTerm.name)
+      ).maybeSingle()
     : { data: null }
 
   const { data: currentSessionTerms } = currentSession
-    ? await supabase.from('terms').select('id').eq('organization_id', orgId).eq('session_id', currentSession.id)
+    ? await inScope(
+        supabase.from('terms').select('id').eq('organization_id', orgId).eq('session_id', currentSession.id)
+      )
     : { data: [] }
 
   const { data: previousSessionTerms } = previousSession
-    ? await supabase.from('terms').select('id').eq('organization_id', orgId).eq('session_id', previousSession.id)
+    ? await inScope(
+        supabase.from('terms').select('id').eq('organization_id', orgId).eq('session_id', previousSession.id)
+      )
     : { data: [] }
 
   const [
@@ -208,8 +215,8 @@ export async function GET(request: NextRequest) {
   ] = await Promise.all([
     snapshotForTerms(supabase, orgId, [currentTerm.id]),
     previousTerm ? snapshotForTerms(supabase, orgId, [previousTerm.id]) : Promise.resolve(null),
-    snapshotForTerms(supabase, orgId, (currentSessionTerms ?? []).map(t => t.id)),
-    previousSession ? snapshotForTerms(supabase, orgId, (previousSessionTerms ?? []).map(t => t.id)) : Promise.resolve(null),
+    snapshotForTerms(supabase, orgId, (currentSessionTerms ?? []).map((t: any) => t.id)),
+    previousSession ? snapshotForTerms(supabase, orgId, (previousSessionTerms ?? []).map((t: any) => t.id)) : Promise.resolve(null),
     sameTermPreviousSession ? snapshotForTerms(supabase, orgId, [sameTermPreviousSession.id]) : Promise.resolve(null),
   ])
 

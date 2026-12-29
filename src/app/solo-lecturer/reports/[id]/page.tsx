@@ -25,6 +25,12 @@ export default async function ReportPage({ params, searchParams }: { params: Pro
         </div>
       </div>
       <div className="print:hidden"><Flash ok={pickParam(sp, 'ok')} err={pickParam(sp, 'err')} /></div>
+      {(data as any)?.snapshot?.preview && (
+        <div className="print:hidden rounded border border-brand-200 bg-brand-50 px-3 py-2 text-sm flex flex-wrap items-center justify-between gap-2">
+          <span>Free preview: this report shows only part of your results. Unlock the full report and the CSV.</span>
+          <Link href="/solo-lecturer/reports" className="btn-primary btn btn-sm">Unlock full report</Link>
+        </div>
+      )}
       <ReportView report={data} />
     </div>
   )

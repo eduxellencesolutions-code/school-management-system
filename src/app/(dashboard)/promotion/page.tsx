@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server'
 import PromotionCenter from '@/components/promotion/PromotionCenter'
 import NeedHelp from '@/components/support/NeedHelp'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
+import { getActiveCampusId } from '@/lib/campus/activeCampus'
 
 export default async function PromotionPage() {
   const t = await getTranslations('promotionPage')
@@ -30,21 +31,18 @@ export default async function PromotionPage() {
   })
   if (user?.role !== 'admin' && !canViewPromotion) redirect('/dashboard')
 
-  const { data: org } = await supabase
-    .from('organizations')
-    .select('current_term_id')
-    .eq('id', orgId)
-    .single()
+  const activeCampusId = await getActiveCampusId(supabase)
+  const { data: currentTermId } = await (supabase as any).rpc('resolve_current_term', { p_campus: activeCampusId })
 
   let termId: string | null = null
   let sessionId: string | null = null
   let termLabel: string | null = null
 
-  if (org?.current_term_id) {
+  if (currentTermId) {
     const { data: term } = await supabase
       .from('terms')
       .select('id, name, session_id, session:academic_sessions(name)')
-      .eq('id', org.current_term_id)
+      .eq('id', currentTermId)
       .single()
 
     if (term) {
@@ -55,7 +53,7 @@ export default async function PromotionPage() {
     }
   }
 
-  const { data: classes } = await supabase
+  const classesBase = supabase
     .from('groups')
     .select('id, name, arm, school_level')
     .eq('organization_id', orgId)
@@ -65,6 +63,7 @@ export default async function PromotionPage() {
     .order('sort_rank')
     .order('sort_num')
     .order('name')
+  const { data: classes } = activeCampusId ? await classesBase.eq('campus_id', activeCampusId) : await classesBase
 
   return (
     <div className="flex flex-col gap-6">

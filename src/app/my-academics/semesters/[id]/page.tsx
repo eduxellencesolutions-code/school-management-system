@@ -18,6 +18,8 @@ export default async function SemesterPage({ params, searchParams }: { params: P
   const sem = sems.find(x => x.term.id === id)
   if (!sem) notFound()
   const { data: td } = await c.from('personal_student_terms').select('start_date, end_date').eq('id', id).maybeSingle()
+  const { data: ent } = await c.rpc('personal_entitlement_status', { p_product: 'student_semester', p_period: id })
+  const unlocked = (ent as any)?.entitled === true
   const { data: scales } = await c.from('personal_grading_scales').select('id, name').is('archived_at', null).order('name')
   const courseIds = (sem.courses as any[]).map(x => x.id)
   const { data: ev } = courseIds.length ? await c.from('personal_evidence').select('id, course_id, file_name').in('course_id', courseIds) : { data: [] }
@@ -29,6 +31,18 @@ export default async function SemesterPage({ params, searchParams }: { params: P
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div><h1 className="page-title">{sem.term.session} {sem.term.name}</h1><p className="page-subtitle">{sem.term.level ? `Level ${sem.term.level} \u00b7 ` : ''}Grading: {sem.term.scale?.name ?? 'none chosen'}</p></div>
         <div className="flex gap-4 text-sm"><span>GPA <strong>{sem.gpa != null ? fmtNum(sem.gpa) : '-'}</strong></span><span>CGPA to date <strong>{sem.cgpa_to_date != null ? fmtNum(sem.cgpa_to_date) : '-'}</strong></span><span>Credits {sem.credits != null ? fmtNum(sem.credits, 1) : '-'}</span></div>
+        {(sem.courses as any[]).length > 0 && (
+          <div className="flex flex-wrap gap-2">
+            {unlocked ? (
+              <Link href="/my-academics/reports" className="btn-primary btn-sm btn">Open full report</Link>
+            ) : (
+              <>
+                <a href={`/api/my-academics/semesters/${id}/preview-pdf`} target="_blank" rel="noreferrer" className="btn-secondary btn-sm btn">Preview report (free)</a>
+                <Link href="/my-academics/reports" className="btn-primary btn-sm btn">Unlock full report</Link>
+              </>
+            )}
+          </div>
+        )}
       </div>
       <Flash ok={pickParam(sp, 'ok')} err={pickParam(sp, 'err')} />
 

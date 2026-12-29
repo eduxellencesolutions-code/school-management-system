@@ -41,12 +41,12 @@ export default async function BroadsheetPage({ searchParams }: { searchParams: P
   const students: any[] = board.students ?? []
   const summary: any = board.summary ?? {}
   const complete = !!summary.complete
-const FREE_ROWS = 10
-const { data: hasPro } = await supabase.rpc('solo_has_pro')
+  const FREE_ROWS = 10
+  const { data: hasPro } = await supabase.rpc('solo_has_pro')
   const upgrade = hasPro === true ? '' : (await checkSoloGenerationAccess(supabase, user.id, termId)).message
-const full = hasPro === true
-const visible = full ? students : students.slice(0, FREE_ROWS)
-const hiddenCount = students.length - visible.length
+  const full = hasPro === true
+  const visible = full ? students : students.slice(0, FREE_ROWS)
+  const hiddenCount = students.length - visible.length
   const sessionName = session?.name ?? ''
   const { data: impRows } = await supabase.from('ct_imports')
     .select('ct_subject_id, file_name, row_count, matched_count, unmatched_count, missing_count')
@@ -147,6 +147,12 @@ const hiddenCount = students.length - visible.length
           Draft: {summary.subjects_uploaded ?? 0} of {summary.subjects_required ?? 0} subjects are ready. Students are ranked on the subjects available so far.
         </p>
       )}
+      {hiddenCount > 0 && (
+        <div className="rounded border border-brand-200 bg-brand-50 px-3 py-2 text-sm flex flex-wrap items-center justify-between gap-2">
+          <span>Free preview: showing the first {visible.length} of {students.length} students. Exports include the same {visible.length}.</span>
+          <Link href="/settings/billing/solo" className="btn-primary btn btn-sm">Unlock all {students.length} students</Link>
+        </div>
+      )}
       {importNotes.length > 0 && (
         <ul className="rounded border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800 list-disc pl-6">
           {importNotes.map((n, i) => <li key={i}>{n}</li>)}
@@ -203,13 +209,13 @@ const hiddenCount = students.length - visible.length
       )}
 
       {hiddenCount > 0 && (
-<div className="card p-4 flex flex-wrap items-center justify-between gap-3 border border-brand-200">
-<p className="text-sm text-ink">Showing the first {visible.length} of {students.length} students on the free plan. {upgrade || 'Subscribe to Solo Teacher Pro to view and export the whole class.'}</p>
-<Link href="/settings#billing" className="btn-primary btn btn-sm">View all {students.length} students</Link>
-</div>
-)}
+        <div className="card p-4 flex flex-wrap items-center justify-between gap-3 border border-brand-200">
+          <p className="text-sm text-ink">Showing the first {visible.length} of {students.length} students on the free plan. {upgrade || 'Subscribe to Solo Teacher Pro to view and export the whole class.'}</p>
+          <Link href="/settings/billing/solo" className="btn-primary btn btn-sm">View all {students.length} students</Link>
+        </div>
+      )}
 
-{subjects.length > 0 && students.length > 0 && (
+      {subjects.length > 0 && students.length > 0 && (
         <form action={setEligibility} className="card p-4 flex flex-wrap items-end gap-3">
           <input type="hidden" name="group_id" value={groupId} /><input type="hidden" name="term_id" value={termId} />
           <div className="w-full"><h2 className="font-semibold text-sm text-ink">Mark a student for a subject</h2><p className="text-xs text-ink-muted">Absent, exempt, withdrawn and new students are left out of that subject, so their average is calculated on the subjects they actually took.</p></div>
