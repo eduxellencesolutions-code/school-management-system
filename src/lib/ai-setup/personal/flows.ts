@@ -209,7 +209,7 @@ function studentGaps(d: any): PGap[] {
     add('scale', 'missing', `Which grading scale does your school use? ${(STUDENT_PRESETS as any[]).map((p) => p.title).join('; ')}. If yours is different, tell me and I will skip this so you can build it yourself.`)
   }
   if (!skip.has('policy') && !d.policy?.rule) {
-    add('policy', 'missing', `If you have repeated a course, how does your school count it? ${(REPEAT_RULES as any[]).map((r) => r.title).join('; ')}. If you are not sure, say so and I will use the common option.`)
+    add('policy', 'missing', `If you have repeated a course, how does your school count it? ${(REPEAT_RULES as any[]).map((r) => r.title).join('; ')}. If you are not sure, or you have not repeated any course, say so and I will skip this step for now. You can set it later in My Academics.`)
   }
   const sems: any[] = d.semesters ?? []
   if (!skip.has('semesters')) {
@@ -304,6 +304,7 @@ export function personalSystem(flow: PersonalFlow, draft: any): string {
     ...common,
     `- "scale.preset" must be one of: ${(STUDENT_PRESETS as any[]).map((p) => `${p.key} (${p.title})`).join('; ')}. If the student says their scale is different, add "scale" to "skip".`,
     `- "policy.rule" must be one of: ${(REPEAT_RULES as any[]).map((r) => `${r.value} (${r.title})`).join('; ')}.`,
+    '- If the student says they are not sure how repeated courses count, or that they have not repeated any course, add "policy" to "skip". Never choose a repeated-course rule for them.',
     '- Sessions are written like 2025/2026. Use the semester names exactly as the student wrote them.',
     '- For each course, record a "score" when the student gives a mark, or a "grade" when they give only a letter. Leave both out when unknown.',
     '',

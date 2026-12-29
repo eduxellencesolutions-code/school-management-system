@@ -72,6 +72,7 @@ function draftLines(flow: Flow, d: any): { title: string; rows: string[] }[] {
     if (d.classes?.length) out.push({ title: 'Classes', rows: d.classes.map((c: any) => c.name) })
     if (d.assessment?.name) out.push({ title: 'Scoring', rows: [d.assessment.name] })
     if (d.subjects?.length) out.push({ title: 'Subjects', rows: d.subjects.map((s: any) => s.name) })
+    if (d.skip?.length) out.push({ title: 'Skipped for now', rows: (d.skip as string[]).map((k) => ({ scale: 'Grading scale', policy: 'Repeated-course rule', semesters: 'Semesters', courses: 'Courses', calendar: 'Session and semesters', classes: 'Classes', assessment: 'Scoring template', subjects: 'Subjects' } as Record<string, string>)[k] ?? k) })
     return out
   }
   if (flow === 'solo_lecturer') {
@@ -84,6 +85,7 @@ function draftLines(flow: Flow, d: any): { title: string; rows: string[] }[] {
     if (d.semesters?.length) out.push({ title: 'Semesters', rows: d.semesters.map((s: any) => `${s.session ?? '?'} ${s.name}: ${s.start_date ?? '?'} to ${s.end_date ?? '?'}`) })
     if (d.courses?.length) out.push({ title: 'Courses', rows: d.courses.map((c: any) => `${c.code}${c.semester ? `, ${c.semester}` : ''}`) })
   }
+  if (d.skip?.length) out.push({ title: 'Skipped for now', rows: (d.skip as string[]).map((k) => ({ scale: 'Grading scale', policy: 'Repeated-course rule', semesters: 'Semesters', courses: 'Courses', calendar: 'Session and semesters', classes: 'Classes', assessment: 'Scoring template', subjects: 'Subjects' } as Record<string, string>)[k] ?? k) })
   return out
 }
 
