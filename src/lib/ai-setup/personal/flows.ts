@@ -7,7 +7,7 @@ export const isPersonalFlow = (f: unknown): f is PersonalFlow => f === 'solo_lec
 export function personalFlowFor(role: string, orgId: string | null): PersonalFlow | null {
   if (role === 'solo_lecturer') return 'solo_lecturer'
   if (role === 'student') return 'student'
-  if (!orgId && role !== 'representative') return 'solo_teacher'
+  if (!orgId && role === 'teacher') return 'solo_teacher'
   return null
 }
 export type PGap = { stage: string; kind: 'missing' | 'conflict'; question: string }

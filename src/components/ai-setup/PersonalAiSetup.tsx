@@ -46,6 +46,8 @@ async function post(url: string, body: unknown) {
   }
 }
 
+const PATTERN: Record<string, string> = { '30_70': 'CA 30, exam 70', '40_60': 'CA 40, exam 60', '100': 'one score out of 100', none: 'mark split set later' }
+
 function planLines(stage: string, p: any): string[] {
   switch (stage) {
     case 'scale': return [`Scale: ${p.preset}`]
@@ -57,7 +59,7 @@ function planLines(stage: string, p: any): string[] {
     case 'semesters': return p.semesters.map((s: any) => `${s.session} ${s.name}: ${s.start_date} to ${s.end_date}`)
     case 'courses':
       return p.courses.map((c: any) =>
-        `${c.code}${c.title ? ' ' + c.title : ''} (${c.credit_unit} units)${c.term ? `, ${c.term}` : ''}${c.semester ? `, ${c.session} ${c.semester}` : ''}${c.score != null ? `, score ${c.score}` : ''}${c.grade ? `, grade ${c.grade}` : ''}`)
+        `${c.code}${c.title ? ' ' + c.title : ''} (${c.credit_unit} units)${c.term ? `, ${c.term}` : ''}${c.semester ? `, ${c.session} ${c.semester}` : ''}${c.pattern ? `, ${PATTERN[c.pattern] ?? c.pattern}` : ''}${c.score != null ? `, score ${c.score}` : ''}${c.grade ? `, grade ${c.grade}` : ''}`)
     default: return []
   }
 }

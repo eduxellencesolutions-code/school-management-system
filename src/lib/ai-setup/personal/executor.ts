@@ -48,10 +48,14 @@ async function lecturerApply(db: Db, stage: string, p: any, dryRun: boolean) {
     return { result: { created: missing.map((t) => t.name) }, verified: (p.terms as any[]).every((t) => ((after ?? []) as any[]).some((a) => same(a.name, t.name))) }
   }
   if (stage === 'courses') {
-    const { data: terms } = await db.from('personal_terms').select('id, name').order('created_at', { ascending: false })
+    const { data: terms } = await db.from('personal_terms').select('id, name, status').order('created_at', { ascending: false })
     const created: string[] = [], skipped: string[] = [], errors: string[] = []
     for (const c of p.courses as any[]) {
-      const term = ((terms ?? []) as any[]).find((t) => same(t.name, c.term))
+      const matches = ((terms ?? []) as any[]).filter((t) => same(t.name, c.term))
+      const open = matches.filter((t) => !['closed', 'archived', 'finalised'].includes(String(t.status ?? '')))
+      const pool = open.length ? open : matches
+      if (pool.length > 1) { errors.push(`${c.code}: more than one semester is called "${c.term}". Rename one so they differ, then try again.`); continue }
+      const term = pool[0]
       if (!term) { errors.push(`${c.code}: semester "${c.term}" was not found`); continue }
       const { data: ex } = await db.from('personal_courses').select('id').eq('term_id', term.id).eq('code', c.code).limit(1)
       if (ex?.length) { skipped.push(c.code); continue }
@@ -97,6 +101,8 @@ async function studentApply(db: Db, stage: string, p: any, dryRun: boolean) {
     for (const c of p.courses as any[]) {
       const term = ((terms ?? []) as any[]).find((t) => same(t.session_name, c.session) && same(t.name, c.semester))
       if (!term) { errors.push(`${c.code}: semester ${c.session} ${c.semester} was not found`); continue }
+      const { data: ex } = await db.from('personal_student_courses').select('id').eq('term_id', term.id).ilike('code', c.code.replace(/[%_]/g, '\\$&')).limit(1)
+      if (ex?.length) { skipped.push(c.code); continue }
       if (dryRun) { created.push(c.code); continue }
       const mode = c.score != null ? 'score' : c.grade ? 'grade' : 'score'
       const { error } = await db.rpc('personal_student_save_course', { p_id: null, p_term_id: term.id, p_code: c.code, p_title: c.title ?? null, p_credit_unit: c.credit_unit, p_mode: mode, p_score: mode === 'score' ? (c.score ?? null) : null, p_grade: mode === 'grade' ? c.grade : null, p_special: null })

@@ -254,7 +254,7 @@ async function lecturer(supabase: any, userId: string): Promise<FlowState> {
     countOf(supabase.from('personal_grading_scales').select('id', { count: 'exact', head: true }).is('archived_at', null)),
     countOf(supabase.from('personal_terms').select('id', { count: 'exact', head: true })),
     countOf(supabase.from('personal_terms').select('id', { count: 'exact', head: true }).not('start_date', 'is', null).not('end_date', 'is', null)),
-    countOf(supabase.from('personal_sessions').select('id', { count: 'exact', head: true }).is('expected_periods', null)),
+    countOf(supabase.from('personal_sessions').select('id', { count: 'exact', head: true }).is('expected_periods', null).or('status.is.null,status.not.in.(closed,archived)')),
     countOf(supabase.from('personal_courses').select('id', { count: 'exact', head: true })),
     countOf(supabase.from('personal_students').select('id', { count: 'exact', head: true })),
     countOf(supabase.from('personal_scores').select('id', { count: 'exact', head: true })),

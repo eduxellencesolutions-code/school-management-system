@@ -16,8 +16,12 @@ export async function POST(req: Request) {
   const planId = String(body.planId ?? '')
 
   const { data: pl } = planId ? await supabase.from('ai_setup_plans').select('session_id').eq('id', planId).maybeSingle() : { data: null }
-  const { data: se } = pl?.session_id ? await supabase.from('ai_setup_sessions').select('flow').eq('id', pl.session_id).maybeSingle() : { data: null }
+  const { data: se } = pl?.session_id ? await supabase.from('ai_setup_sessions').select('flow, owner_user_id').eq('id', pl.session_id).maybeSingle() : { data: null }
   const flow = se?.flow
+  if (isPersonalFlow(flow)) {
+    if (se?.owner_user_id !== user.id) return NextResponse.json({ ok: false, error: 'Plan not found.' }, { status: 404 })
+    if (body.dryRun === false) return NextResponse.json({ ok: false, error: 'Use the plan apply step to save changes.' }, { status: 400 })
+  }
   const run = isPersonalFlow(flow)
     ? (db: any, u: string, p: string, s: string, pay: unknown, d: boolean) => runPersonalStage(db, u, p, s, pay, d, flow)
     : flow === 'university' ? runUniversityStage : runK12Stage

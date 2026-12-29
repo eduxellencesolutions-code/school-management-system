@@ -7,16 +7,18 @@ import { PERSONAL, isPersonalFlow } from '@/lib/ai-setup/personal/flows'
 export const dynamic = 'force-dynamic'
 
 export async function POST(req: Request) {
+  if (process.env.AI_SETUP_CHAT_ENABLED !== 'true') return new NextResponse('Not found', { status: 404 })
   const supabase = await createClient()
   const { user } = await getAuthenticatedUser(supabase)
   if (!user) return NextResponse.json({ ok: false, error: 'Sign in first.' }, { status: 401 })
   const body: any = await req.json().catch(() => ({}))
   const planId = String(body.planId ?? '')
-  const { data: plan } = planId ? await supabase.from('ai_setup_plans').select('id, session_id').eq('id', planId).maybeSingle() : { data: null }
+  const { data: plan } = planId ? await supabase.from('ai_setup_plans').select('id, session_id, status').eq('id', planId).maybeSingle() : { data: null }
   const { data: session } = plan ? await supabase.from('ai_setup_sessions').select('id, flow, owner_user_id').eq('id', plan.session_id).maybeSingle() : { data: null }
   if (!plan || !session || session.owner_user_id !== user.id || !isPersonalFlow(session.flow)) {
     return NextResponse.json({ ok: false, error: 'Plan not found.' }, { status: 404 })
   }
+  if (plan.status === 'applied') return NextResponse.json({ ok: true, allOk: true, results: [], already: true })
   const flow = session.flow
   const { data: items } = await supabase.from('ai_setup_plan_items').select('stage_key, payload').eq('plan_id', plan.id)
 

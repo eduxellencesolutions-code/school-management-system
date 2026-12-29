@@ -268,7 +268,7 @@ export default function SetupFlowGuide() {
             <Link href={next.route} className="rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700">{optionalPhase ? ui('open', 'Open') : ui('continueSetup', 'Continue setup')}</Link>
           )}
           {(() => {
-            const aiHref = ({ k12: '/settings/ai-setup', university: '/settings/ai-setup', solo_teacher: '/settings/ai-setup/solo', solo_lecturer: '/solo-lecturer/ai-setup', student: '/my-academics/ai-setup' } as Record<string, string>)[state.flow ?? '']
+            const aiHref = ({ k12: '/settings/ai-setup', university: '/settings/ai-setup', solo_teacher: '/settings/ai-setup', solo_lecturer: '/solo-lecturer/ai-setup', student: '/my-academics/ai-setup' } as Record<string, string>)[state.flow ?? '']
             return aiHref ? <Link href={aiHref} className="rounded-md border border-blue-300 bg-white px-3 py-1.5 text-sm font-medium text-blue-800 hover:bg-blue-100">{ui('aiSetup', 'Set up with AI')}</Link> : null
           })()}
           {['roles', 'addons', 'wallet'].includes(next.key) && (
