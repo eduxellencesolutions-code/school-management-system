@@ -1,6 +1,9 @@
-export type StageKey = 'levels' | 'calendar' | 'classes' | 'assessment' | 'subjects'
+import { type CampusDraft, mergeCampus, campusGate, campusGaps, campusPayload } from '@/lib/ai-setup/campus/campus'
+
+export type StageKey = 'campuses' | 'levels' | 'calendar' | 'classes' | 'assessment' | 'subjects'
 
 export type Draft = {
+  campuses?: CampusDraft
   levels?: string[]
   calendar?: {
     session_name?: string
@@ -110,12 +113,17 @@ export function mergeUpdates(draft: Draft, u: Draft): Draft {
     d.subjects = list
   }
 
+  if ((u as any).campuses) d.campuses = mergeCampus(d.campuses, (u as any).campuses)
+
   return d
 }
 
 export function findGaps(d: Draft): Gap[] {
   const gaps: Gap[] = []
   const add = (stage: StageKey, kind: Gap['kind'], question: string) => gaps.push({ stage, kind, question })
+  const gate = campusGate(d.campuses)
+  if (gate) return gate as Gap[]
+  gaps.push(...(campusGaps(d.campuses) as Gap[]))
 
   if (!d.levels?.length) {
     add('levels', 'missing', 'Which levels does your school run: nursery, primary, junior secondary (JSS) or senior secondary (SSS)?')
@@ -206,6 +214,7 @@ export function findGaps(d: Draft): Gap[] {
 
 export function toPayloads(d: Draft): Partial<Record<StageKey, any>> {
   const out: Partial<Record<StageKey, any>> = {}
+  const cp = campusPayload(d.campuses); if (cp) out.campuses = cp
   if (d.levels?.length) out.levels = { levels: d.levels }
   if (d.calendar?.session_name && d.calendar.terms?.length) {
     out.calendar = {

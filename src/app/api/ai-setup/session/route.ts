@@ -87,13 +87,25 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true })
   }
   if (body?.action === 'start') {
+    let progress: any = {}
+    let gated = false
+    if (!isPersonalFlow(flow)) {
+      const { data: gate } = await (supabase as any).rpc('campus_gate_status')
+      if (gate && gate.confirmed === false) { progress = { conversation: { draft: { campuses: { required: true } } } }; gated = true }
+    }
     const { data, error } = await supabase
       .from('ai_setup_sessions')
-      .insert({ organization_id: orgId, owner_user_id: user.id, flow, status: 'interviewing', progress: {} })
+      .insert({ organization_id: orgId, owner_user_id: user.id, flow, status: 'interviewing', progress })
       .select('id, status, progress')
       .single()
     if (error || !data) return NextResponse.json({ ok: false, error: 'Could not start a new setup.' }, { status: 500 })
-    return NextResponse.json({ ok: true, session: shape(data, [], flow) })
+    const opening = [] as { role: string; content: string }[]
+    if (gated) {
+      const content = 'Before we set anything up: does your institution operate from one campus or multiple campuses?'
+      await supabase.from('ai_setup_messages').insert({ session_id: data.id, role: 'assistant', content })
+      opening.push({ role: 'assistant', content })
+    }
+    return NextResponse.json({ ok: true, session: shape(data, opening, flow) })
   }
   return NextResponse.json({ ok: false, error: 'Unknown action.' }, { status: 400 })
 }

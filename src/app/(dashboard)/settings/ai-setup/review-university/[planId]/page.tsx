@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation'
 import { CheckCircle2, AlertCircle } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { UNI_STAGE_SCHEMAS, UNI_STAGE_ORDER, UNI_TITLES } from '@/lib/ai-setup/university/plan'
+import CampusEditor, { campusToDraft, campusPrep } from '@/components/ai-setup/CampusEditor'
 import SetupProgressPanel from '../../SetupProgressPanel'
 
 type Row = Record<string, any>
@@ -30,6 +31,7 @@ function toDraft(stage: string, p: Row): Row {
     programmes: (d.programmes ?? []).map((x: Row) => ({ department: s(x.department), name: s(x.name), code: s(x.code), degree_type: s(x.degree_type), duration_years: s(x.duration_years), min_credit_units: s(x.min_credit_units) })),
   }
   if (stage === 'calendar') return { session_name: s(d.session_name), set_current: d.set_current !== false, terms: (d.terms ?? []).map((t: Row) => ({ name: s(t.name), start_date: s(t.start_date), end_date: s(t.end_date) })) }
+  if (stage === 'campuses') return campusToDraft(d) as Row
   return { cohorts: (d.cohorts ?? []).map((c: Row) => ({ name: s(c.name), programme: s(c.programme), level: s(c.level), session: s(c.session), term: s(c.term) })) }
 }
 
@@ -40,6 +42,7 @@ function prep(stage: string, d: Row): Row {
     programmes: d.programmes.map((x: Row) => ({ department: x.department.trim(), name: x.name.trim(), code: o(x.code), degree_type: o(x.degree_type), duration_years: n(x.duration_years), min_credit_units: n(x.min_credit_units) })),
   }
   if (stage === 'calendar') return { session_name: d.session_name, set_current: !!d.set_current, terms: d.terms.map((t: Row) => ({ name: t.name, start_date: t.start_date || undefined, end_date: t.end_date })) }
+  if (stage === 'campuses') return campusPrep(d) as Row
   return { cohorts: d.cohorts.map((c: Row) => ({ name: c.name.trim(), programme: c.programme.trim(), level: c.level.trim(), session: c.session.trim(), term: c.term.trim() })) }
 }
 
@@ -165,6 +168,7 @@ export default function UniReviewPage() {
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" disabled={lock} checked={d.set_current} onChange={(e) => setD(stage, { ...d, set_current: e.target.checked })} /> Make the first semester current if none is set</label>
       </div>
     )
+    if (stage === 'campuses') return <CampusEditor d={d} lock={lock} onChange={(v) => setD(stage, v)} />
     return (
       <div className="flex flex-col gap-2">
         <p className="text-xs text-ink-muted">Programme, session and semester must already exist or be created by the sections above. Existing cohorts are skipped.</p>

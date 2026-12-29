@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { aiGenerateJson } from '@/lib/ai'
 import { ChatError, ExtrasSchema, mergeExtras } from '@/lib/ai-setup/conversation/engine'
+import { campusTurn, CAMPUS_RULES, CAMPUS_SHAPE } from '@/lib/ai-setup/campus/campus'
 import { UNI_STAGE_SCHEMAS } from './plan'
 import { findUniGaps, mergeUniUpdates, toUniPayloads, type UniDraft, type UniGap, type UniStageKey } from './gaps'
 
@@ -9,6 +10,7 @@ const IsoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
 const TurnSchema = z.object({
   reply: z.string().max(700),
   updates: z.object({
+    campuses: campusTurn.optional(),
     faculties: z.array(z.object({ name: z.string().min(1), code: z.string().optional() })).optional(),
     departments: z.array(z.object({ name: z.string().min(1), code: z.string().optional(), faculty: z.string().optional() })).optional(),
     programmes: z
@@ -59,10 +61,12 @@ function buildSystem(draft: UniDraft): string {
     '- You cannot create or change anything. A person reviews and approves every plan before anything is saved.',
     '- Never ask for or repeat student records, passwords or keys.',
     '- When you update the levels, semesters or programmes of the cohort plan, send the complete new list, not only the change.',
+    ...CAMPUS_RULES,
     '- "reply" is one or two short sentences confirming what you recorded or answering briefly. Do not ask follow-up questions; the application asks them.',
     '',
     'Reply with JSON only, in this shape:',
     '{"reply": string, "updates": {"faculties"?: [{"name": string, "code"?: string}], "departments"?: [{"name": string, "code"?: string, "faculty"?: string}], "programmes"?: [{"name": string, "code"?: string, "department"?: string, "degree_type"?: string, "duration_years"?: number, "min_credit_units"?: number}], "calendar"?: {"session_name"?: string, "expected_periods"?: number, "terms"?: [{"name": string, "start_date"?: "YYYY-MM-DD", "end_date"?: "YYYY-MM-DD"}]}, "cohorts"?: {"levels"?: string[], "terms"?: string[], "programmes"?: string[], "session"?: string}, "skip"?: ("structure"|"calendar"|"cohorts")[]}}',
+    CAMPUS_SHAPE,
     'You may also add an optional "extras" object next to "updates". Use it only for details the administrator states about the institution: {"motto"?: string, "address"?: string, "phone"?: string, "email"?: string, "website"?: string, "principal_name"?: string, "primary_color"?: "#RRGGBB", "secondary_color"?: "#RRGGBB", "established_year"?: number, "welcome_body"?: string, "welcome_author"?: string, "welcome_role"?: string}.',
     'Copy extras exactly as stated and never guess them. They are only saved as suggestions that the administrator confirms later.',
     '',

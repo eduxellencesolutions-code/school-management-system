@@ -5,11 +5,12 @@ import { useParams } from 'next/navigation'
 import { CheckCircle2, AlertCircle } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { K12_STAGE_SCHEMAS, K12_STAGE_ORDER } from '@/lib/ai-setup/k12/plan'
+import CampusEditor, { campusToDraft, campusPrep } from '@/components/ai-setup/CampusEditor'
 import SetupProgressPanel from '../../SetupProgressPanel'
 
 type Row = Record<string, any>
 
-const TITLES: Record<string, string> = { levels: 'School levels', calendar: 'Academic calendar', classes: 'Classes and arms', assessment: 'Assessment and grading', subjects: 'Subjects' }
+const TITLES: Record<string, string> = { campuses: 'Campuses', levels: 'School levels', calendar: 'Academic calendar', classes: 'Classes and arms', assessment: 'Assessment and grading', subjects: 'Subjects' }
 const LEVELS: [string, string][] = [['nursery', 'Nursery'], ['primary', 'Primary'], ['jss', 'Junior Secondary (JSS)'], ['sss', 'Senior Secondary (SSS)']]
 const SOURCE: Record<string, { label: string; cls: string }> = {
   confirmed: { label: 'Confirmed by you', cls: 'bg-green-50 text-green-700' },
@@ -26,6 +27,7 @@ const clone = (v: any) => JSON.parse(JSON.stringify(v ?? {}))
 
 function toDraft(stage: string, p: Row): Row {
   const d = clone(p)
+  if (stage === 'campuses') return campusToDraft(d) as Row
   if (stage === 'levels') return { levels: d.levels ?? [] }
   if (stage === 'calendar') return { session_name: d.session_name ?? '', set_current: d.set_current !== false, terms: (d.terms ?? []).map((t: Row) => ({ name: t.name ?? '', start_date: t.start_date ?? '', end_date: t.end_date ?? '' })) }
   if (stage === 'classes') return { classes: (d.classes ?? []).map((c: Row) => ({ level: c.level ?? 'primary', name: c.name ?? '', armsText: (c.arms ?? []).join(', ') })) }
@@ -38,6 +40,7 @@ function toDraft(stage: string, p: Row): Row {
 }
 
 function prep(stage: string, d: Row): Row {
+  if (stage === 'campuses') return campusPrep(d) as Row
   if (stage === 'levels') return { levels: d.levels }
   if (stage === 'calendar') return { session_name: d.session_name, set_current: !!d.set_current, terms: d.terms.map((t: Row) => ({ name: t.name, start_date: t.start_date || undefined, end_date: t.end_date })) }
   if (stage === 'classes') return { classes: d.classes.map((c: Row) => ({ level: c.level, name: c.name.trim(), arms: split(c.armsText) })) }
@@ -158,6 +161,7 @@ export default function AiSetupReviewPage() {
   function editor(stage: string, lock: boolean) {
     const d = drafts[stage]
     if (!d) return null
+    if (stage === 'campuses') return <CampusEditor d={d} lock={lock} onChange={(v) => setD(stage, v)} />
     if (stage === 'levels') return (
       <div className="flex flex-wrap gap-4 text-sm">
         {LEVELS.map(([k, l]) => (

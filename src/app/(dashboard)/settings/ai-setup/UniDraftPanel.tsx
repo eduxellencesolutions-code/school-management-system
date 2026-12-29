@@ -1,5 +1,7 @@
 'use client'
 
+import { CampusSummary } from '@/components/ai-setup/CampusEditor'
+
 type Gap = { stage: string; kind: 'missing' | 'conflict'; question: string }
 
 export default function UniDraftPanel({ draft, gaps }: { draft: Record<string, any>; gaps: Gap[] }) {
@@ -9,13 +11,14 @@ export default function UniDraftPanel({ draft, gaps }: { draft: Record<string, a
   const terms: any[] = draft.calendar?.terms ?? []
   const c = draft.cohorts
   const skip: string[] = draft.skip ?? []
-  const empty = !fac.length && !dep.length && !prog.length && !draft.calendar && !c
+  const empty = !fac.length && !dep.length && !prog.length && !draft.calendar && !c && !draft.campuses?.mode
   return (
     <div className="flex flex-col gap-4 text-sm">
       <div className="card p-4 flex flex-col gap-3">
         <h2 className="font-semibold text-ink">What I have so far</h2>
         {empty && skip.length === 0 && <p className="text-ink-muted text-xs">Nothing recorded yet.</p>}
         {skip.length > 0 && <p className="text-xs text-ink-muted">Skipping: {skip.join(', ')}</p>}
+        <CampusSummary c={draft.campuses} />
         {fac.length > 0 && (
           <div>
             <p className="font-medium">Faculties</p>

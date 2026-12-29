@@ -1,6 +1,9 @@
-export type UniStageKey = 'structure' | 'calendar' | 'cohorts'
+import { type CampusDraft, mergeCampus, campusGate, campusGaps, campusPayload } from '@/lib/ai-setup/campus/campus'
+
+export type UniStageKey = 'campuses' | 'structure' | 'calendar' | 'cohorts'
 
 export type UniDraft = {
+  campuses?: CampusDraft
   faculties?: { name: string; code?: string }[]
   departments?: { name: string; code?: string; faculty?: string }[]
   programmes?: { name: string; code?: string; department?: string; degree_type?: string; duration_years?: number; min_credit_units?: number }[]
@@ -78,12 +81,16 @@ export function mergeUniUpdates(draft: UniDraft, u: UniDraft): UniDraft {
   if (u.calendar) skip.delete('calendar')
   if (u.cohorts) skip.delete('cohorts')
   d.skip = Array.from(skip)
+  if ((u as any).campuses) d.campuses = mergeCampus(d.campuses, (u as any).campuses)
   return d
 }
 
 export function findUniGaps(d: UniDraft): UniGap[] {
   const gaps: UniGap[] = []
   const add = (stage: UniStageKey, kind: UniGap['kind'], question: string) => gaps.push({ stage, kind, question })
+  const gate = campusGate(d.campuses)
+  if (gate) return gate as UniGap[]
+  gaps.push(...(campusGaps(d.campuses) as UniGap[]))
   const skip = new Set(d.skip ?? [])
   const fac = d.faculties ?? []
   const dep = d.departments ?? []
@@ -176,6 +183,7 @@ function genCohorts(d: UniDraft) {
 
 export function toUniPayloads(d: UniDraft): Partial<Record<UniStageKey, any>> {
   const out: Partial<Record<UniStageKey, any>> = {}
+  const cp = campusPayload(d.campuses); if (cp) out.campuses = cp
   const skip = new Set(d.skip ?? [])
   const fac = d.faculties ?? []
   const dep = d.departments ?? []

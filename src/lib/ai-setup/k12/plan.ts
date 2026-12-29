@@ -1,10 +1,12 @@
 ﻿import { z } from 'zod'
+import { campusStageSchema } from '@/lib/ai-setup/campus/campus'
 
 export const LEVELS = ['nursery', 'primary', 'jss', 'sss'] as const
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD')
 const text = (max: number, min = 1) => z.string().trim().min(min).max(max)
 
 export const K12_STAGE_SCHEMAS = {
+  campuses: campusStageSchema,
   levels: z.object({ levels: z.array(z.enum(LEVELS)).min(1) }),
   calendar: z.object({
     session_name: text(30, 3),
@@ -30,4 +32,4 @@ export const K12_STAGE_SCHEMAS = {
 } as const
 
 export type K12Stage = keyof typeof K12_STAGE_SCHEMAS
-export const K12_STAGE_ORDER: K12Stage[] = ['levels', 'calendar', 'classes', 'assessment', 'subjects']
+export const K12_STAGE_ORDER: K12Stage[] = ['campuses', 'levels', 'calendar', 'classes', 'assessment', 'subjects']

@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { aiGenerateJson } from '@/lib/ai'
 import { K12_STAGE_SCHEMAS } from '@/lib/ai-setup/k12/plan'
+import { campusTurn, CAMPUS_RULES, CAMPUS_SHAPE } from '@/lib/ai-setup/campus/campus'
 import { findGaps, mergeUpdates, toPayloads, type Draft, type Gap, type StageKey } from './gaps'
 
 export class ChatError extends Error {
@@ -36,6 +37,7 @@ export const ExtrasSchema = z.object({
 const TurnSchema = z.object({
   reply: z.string().max(700),
   updates: z.object({
+    campuses: campusTurn.optional(),
     levels: z.array(Level).optional(),
     calendar: z
       .object({
@@ -78,10 +80,12 @@ function buildSystem(draft: Draft): string {
     '- You cannot create or change anything. A person reviews and approves every plan before anything is saved.',
     '- Never ask for or repeat student records, passwords or keys.',
     '- When you update arms or score components, send the complete new list for that item, not only the change.',
+    ...CAMPUS_RULES,
     '- "reply" is one or two short sentences confirming what you recorded or answering briefly. Do not ask follow-up questions; the application asks them.',
     '',
     'Reply with JSON only, in this shape:',
     '{"reply": string, "updates": {"levels"?: ("nursery"|"primary"|"jss"|"sss")[], "calendar"?: {"session_name"?: string, "expected_periods"?: number, "terms"?: [{"name": string, "start_date"?: "YYYY-MM-DD", "end_date"?: "YYYY-MM-DD"}]}, "classes"?: [{"name": string, "level"?: string, "arms"?: string[]}], "assessment"?: {"name"?: string, "components"?: [{"name": string, "max_score": number, "weight"?: number}]}, "subjects"?: [{"name": string, "code"?: string, "levels"?: string[], "classes"?: [{"name": string, "arm"?: string}]}]}}',
+    CAMPUS_SHAPE,
     'You may also add an optional "extras" object next to "updates". Use it only for details the administrator states about the school: {"motto"?: string, "address"?: string, "phone"?: string, "email"?: string, "website"?: string, "principal_name"?: string, "principal_title"?: string, "primary_color"?: "#RRGGBB", "secondary_color"?: "#RRGGBB", "established_year"?: number, "welcome_body"?: string, "welcome_author"?: string, "welcome_role"?: string}.',
     'Copy extras exactly as stated and never guess them. They are only saved as suggestions that the administrator confirms later.',
     '',

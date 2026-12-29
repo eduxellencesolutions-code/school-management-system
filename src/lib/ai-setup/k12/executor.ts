@@ -28,6 +28,15 @@ export async function ensureExpectedPeriods(db: Db, sessionId: string | null | u
 
 async function apply(db: Db, stage: string, p: any, dryRun: boolean): Promise<{ result: any; verified: boolean }> {
   switch (stage) {
+    case 'campuses': {
+      const { data, error } = await db.rpc('ai_apply_campuses', { p_mode: p.mode, p_campuses: p.campuses, p_policies: p.policies ?? {}, p_transfers: p.transfers ?? null, p_dry_run: dryRun })
+      if (error) throw new Error(error.message)
+      if (dryRun) return { result: data, verified: true }
+      const { data: gate } = await db.rpc('campus_gate_status')
+      const { data: rows } = await db.from('campuses').select('name').is('archived_at', null)
+      const have = new Set(((rows ?? []) as any[]).map((r) => String(r.name).trim().toLowerCase()))
+      return { result: data, verified: gate?.mode === p.mode && gate?.confirmed === true && (p.campuses as any[]).every((c) => have.has(String(c.name).trim().toLowerCase())) }
+    }
     case 'levels': {
       const current = await activeLevels(db)
       const merged: string[] = Array.from(new Set<string>([...current, ...p.levels]))

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
+import { CampusSummary } from '@/components/ai-setup/CampusEditor'
 import UniDraftPanel from './UniDraftPanel'
 import SetupProgressPanel from './SetupProgressPanel'
 import SetupTasksPanel from '@/components/ai-setup/SetupTasksPanel'
@@ -46,12 +47,13 @@ function DraftPanel({ draft, gaps }: { draft: Draft; gaps: Gap[] }) {
   const terms: any[] = draft.calendar?.terms ?? []
   const comps: any[] = draft.assessment?.components ?? []
   const subjects: any[] = draft.subjects ?? []
-  const empty = !draft.levels?.length && !draft.calendar && !classes.length && !draft.assessment && !subjects.length
+  const empty = !draft.levels?.length && !draft.calendar && !classes.length && !draft.assessment && !subjects.length && !draft.campuses?.mode
   return (
     <div className="flex flex-col gap-4 text-sm">
       <div className="card p-4 flex flex-col gap-3">
         <h2 className="font-semibold text-ink">What I have so far</h2>
         {empty && <p className="text-ink-muted text-xs">Nothing recorded yet.</p>}
+        <CampusSummary c={draft.campuses} />
         {draft.levels?.length > 0 && <p><span className="font-medium">Levels:</span> {draft.levels.map((l: string) => l.toUpperCase()).join(', ')}</p>}
         {draft.calendar && (
           <div>
@@ -156,8 +158,8 @@ export default function AiSetupChatPage() {
     await start()
   }
 
-  async function send() {
-    const text = input.trim()
+  async function send(override?: string) {
+    const text = (override ?? input).trim()
     if (!text || sending || !state) return
     setSending(true)
     setError(null)
@@ -231,6 +233,12 @@ export default function AiSetupChatPage() {
             <div ref={endRef} />
           </div>
           <div className="border-t border-surface-200 p-3 flex flex-col gap-2">
+            {state.draft?.campuses?.required && !state.draft?.campuses?.mode && !sending && (
+              <div className="flex gap-2">
+                <button type="button" className={btn2} onClick={() => void send('We operate from one campus.')}>One campus</button>
+                <button type="button" className={btn2} onClick={() => void send('We operate from multiple campuses.')}>Multiple campuses</button>
+              </div>
+            )}
             <textarea
               className="w-full border border-surface-200 rounded px-2.5 py-2 text-sm bg-white"
               rows={3}
@@ -244,7 +252,7 @@ export default function AiSetupChatPage() {
               }}
             />
             <div className="flex items-center gap-2">
-              <button type="button" className={btn} disabled={sending || !input.trim()} onClick={send}>Send</button>
+              <button type="button" className={btn} disabled={sending || !input.trim()} onClick={() => void send()}>Send</button>
               <button type="button" className={btn2} disabled={sending || !ready} onClick={createPlan}>Create plan for review</button>
               {reviewUrl && <Link href={reviewUrl} className="text-sm text-brand-500 hover:underline">Open the plan for review</Link>}
             </div>

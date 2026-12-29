@@ -1,9 +1,11 @@
 import { z } from 'zod'
+import { campusStageSchema } from '@/lib/ai-setup/campus/campus'
 
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD')
 const text = (max: number, min = 1) => z.string().trim().min(min).max(max)
 
 export const UNI_STAGE_SCHEMAS = {
+  campuses: campusStageSchema,
   structure: z
     .object({
       faculties: z.array(z.object({ name: text(120, 2), code: text(20).optional() })).max(60).default([]),
@@ -38,8 +40,9 @@ export const UNI_STAGE_SCHEMAS = {
 } as const
 
 export type UniStage = keyof typeof UNI_STAGE_SCHEMAS
-export const UNI_STAGE_ORDER: UniStage[] = ['structure', 'calendar', 'cohorts']
+export const UNI_STAGE_ORDER: UniStage[] = ['campuses', 'structure', 'calendar', 'cohorts']
 export const UNI_TITLES: Record<UniStage, string> = {
+  campuses: 'Campuses',
   structure: 'Faculties, departments and programmes',
   calendar: 'Academic session and semesters',
   cohorts: 'Cohorts',

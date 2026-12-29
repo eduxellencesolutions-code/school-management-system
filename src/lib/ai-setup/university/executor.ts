@@ -11,6 +11,7 @@ function logDb() {
 }
 
 function call(db: Db, stage: string, p: any, dryRun: boolean) {
+  if (stage === 'campuses') return db.rpc('ai_apply_campuses', { p_mode: p.mode, p_campuses: p.campuses, p_policies: p.policies ?? {}, p_transfers: p.transfers ?? null, p_dry_run: dryRun })
   if (stage === 'structure') return db.rpc('ai_apply_structure', { p_faculties: p.faculties, p_departments: p.departments, p_programmes: p.programmes, p_dry_run: dryRun })
   if (stage === 'calendar') return db.rpc('ai_apply_uni_calendar', { p_session_name: p.session_name, p_terms: p.terms, p_set_current: p.set_current, p_dry_run: dryRun })
   if (stage === 'cohorts') return db.rpc('ai_apply_cohorts', { p_cohorts: p.cohorts, p_dry_run: dryRun })
