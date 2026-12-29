@@ -9,7 +9,7 @@ export const K12_STAGE_SCHEMAS = {
   calendar: z.object({
     session_name: text(30, 3),
     expected_periods: z.number().int().min(1).max(12).optional(),
-    terms: z.array(z.object({ name: text(40), start_date: date.optional(), end_date: date })).min(1).max(6),
+    terms: z.array(z.object({ name: text(40), start_date: date, end_date: date })).min(1).max(6),
     set_current: z.boolean().default(true),
   }).refine((v) => v.expected_periods == null || v.terms.length <= v.expected_periods, { message: 'More terms than the session allows' }),
   classes: z.object({

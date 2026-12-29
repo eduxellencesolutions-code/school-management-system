@@ -32,7 +32,7 @@ export default async function AcademicPeriodsPage({ searchParams }: { searchPara
 
   const sessionIds = (sessions ?? []).map((s: any) => s.id)
   const { data: terms } = sessionIds.length > 0
-    ? await supabase.from('terms').select('id, name, session_id').in('session_id', sessionIds).order('name')
+    ? await supabase.from('terms').select('id, name, session_id, start_date, end_date').in('session_id', sessionIds).order('name')
     : { data: [] }
 
   const { data: orgRow } = orgId ? await supabase.from('organizations').select('type').eq('id', orgId).maybeSingle() : { data: null }
@@ -44,7 +44,7 @@ export default async function AcademicPeriodsPage({ searchParams }: { searchPara
     ? (await supabase.from('organizations').select('current_term_id').eq('id', orgId).single()).data?.current_term_id
     : (await supabase.from('users').select('current_term_id').eq('id', user.id).single()).data?.current_term_id
 
-  const termsBySession: Record<string, { id: string; name: string; session_id: string }[]> = {}
+  const termsBySession: Record<string, { id: string; name: string; session_id: string; start_date: string | null; end_date: string | null }[]> = {}
   for (const tm of terms ?? []) {
     if (!termsBySession[tm.session_id]) termsBySession[tm.session_id] = []
     termsBySession[tm.session_id]!.push(tm)
@@ -117,6 +117,9 @@ export default async function AcademicPeriodsPage({ searchParams }: { searchPara
                 <div key={term.id} className="flex items-center justify-between text-sm">
                   <span className="text-ink flex items-center gap-2">
                     {term.name}
+                    <span className={'text-xs ' + (term.start_date && term.end_date ? 'text-ink-faint' : 'text-amber-700')}>
+                      {term.start_date && term.end_date ? `${term.start_date} to ${term.end_date}` : 'Dates missing'}
+                    </span>
                     {term.id === currentTermId && <span className="badge badge-green text-[10px]">{t('current')}</span>}
                   </span>
                   <div className="flex items-center gap-3">

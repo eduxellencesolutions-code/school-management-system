@@ -123,6 +123,7 @@ export function findUniGaps(d: UniDraft): UniGap[] {
       cal.terms.forEach((t, i) => {
         const label = t.name || `semester ${i + 1}`
         if (!t.name) add('calendar', 'missing', `What is the name of semester ${i + 1}?`)
+        if (!t.start_date) add('calendar', 'missing', `What is the start date of ${label}? Please give the full date.`)
         if (!t.end_date) add('calendar', 'missing', `What is the end date of ${label}? Please give the full date.`)
         if (t.start_date && t.end_date && t.start_date > t.end_date) add('calendar', 'conflict', `${label} ends before it starts. Which dates are correct?`)
       })

@@ -1,6 +1,8 @@
 import { createClient as createAdmin } from '@supabase/supabase-js'
 import { PERSONAL, type PersonalFlow } from './flows'
 import type { StageResult } from '@/lib/ai-setup/k12/executor'
+import { getUsageCounts } from '@/lib/plans/gating'
+import { getPlanConfig } from '@/lib/plans/config'
 
 type Db = any
 const same = (a: unknown, b: unknown) => String(a ?? '').trim().toLowerCase() === String(b ?? '').trim().toLowerCase()
@@ -108,18 +110,37 @@ async function studentApply(db: Db, stage: string, p: any, dryRun: boolean) {
   throw new Error('Unknown stage')
 }
 
+async function soloGate(db: Db, userId: string, kind: 'classes' | 'subjects' | 'academicSessions', adding: number) {
+  if (adding <= 0) return
+  const { data: u } = await db.from('users').select('subscription_plan').eq('id', userId).maybeSingle()
+  const limits = getPlanConfig(u?.subscription_plan ?? 'free').limits as any
+  const max = limits[kind === 'classes' ? 'maxClasses' : kind === 'subjects' ? 'maxSubjects' : 'maxAcademicSessions']
+  if (max === 'unlimited' || max == null) return
+  const have = (await getUsageCounts({ type: 'solo', userId }))[kind]
+  if (have + adding > Number(max)) {
+    throw new Error(`Your plan allows ${max} ${kind === 'academicSessions' ? 'academic sessions' : kind}. You have ${have} and this plan would add ${adding}. Upgrade your plan or remove some items from the plan.`)
+  }
+}
+
 async function soloTeacherApply(db: Db, userId: string, stage: string, p: any, dryRun: boolean) {
   if (stage === 'calendar') {
-    const { data, error } = await db.rpc('ai_apply_solo_calendar', { p_session_name: p.session_name, p_expected: p.expected_periods, p_terms: p.terms, p_set_current: p.set_current, p_dry_run: dryRun })
+    const args = { p_session_name: p.session_name, p_expected: p.expected_periods, p_terms: p.terms, p_set_current: p.set_current }
+    const probe = await db.rpc('ai_apply_solo_calendar', { ...args, p_dry_run: true })
+    if (probe.error) throw new Error(probe.error.message)
+    if (dryRun) return { result: probe.data, verified: true }
+    if (probe.data?.session_created) await soloGate(db, userId, 'academicSessions', 1)
+    const { data, error } = await db.rpc('ai_apply_solo_calendar', { ...args, p_dry_run: false })
     if (error) throw new Error(error.message)
-    if (dryRun) return { result: data, verified: true }
     const { data: terms } = await db.from('terms').select('name').eq('session_id', data.session_id)
     return { result: data, verified: (p.terms as any[]).every((t) => ((terms ?? []) as any[]).some((x) => same(x.name, t.name))) }
   }
   if (stage === 'classes') {
-    const { data, error } = await db.rpc('ai_apply_solo_classes', { p_classes: p.classes, p_dry_run: dryRun })
+    const probe = await db.rpc('ai_apply_solo_classes', { p_classes: p.classes, p_dry_run: true })
+    if (probe.error) throw new Error(probe.error.message)
+    if (dryRun) return { result: probe.data, verified: true }
+    await soloGate(db, userId, 'classes', Number(probe.data?.created_count ?? 0))
+    const { data, error } = await db.rpc('ai_apply_solo_classes', { p_classes: p.classes, p_dry_run: false })
     if (error) throw new Error(error.message)
-    if (dryRun) return { result: data, verified: true }
     const { data: rows } = await db.from('groups').select('name, arm').eq('is_active', true).eq('instructor_id', userId).is('organization_id', null)
     const have = new Set(((rows ?? []) as any[]).map((g) => `${String(g.name).toLowerCase()}|${String(g.arm ?? '').toLowerCase()}`))
     const missing = (p.classes as any[]).some((c) => (c.arms.length ? c.arms : ['']).some((a: string) => !have.has(`${c.name.trim().toLowerCase()}|${a.trim().toLowerCase()}`)))
@@ -139,7 +160,11 @@ async function soloTeacherApply(db: Db, userId: string, stage: string, p: any, d
       if (!t?.id) throw new Error(`Scoring template "${p.assessment_template_name}" was not found. Apply the scoring template step first.`)
       templateId = t.id
     }
-    const { data, error } = await db.rpc('ai_apply_solo_subjects', { p_subjects: p.subjects, p_template_id: templateId, p_dry_run: dryRun })
+    const probe = await db.rpc('ai_apply_solo_subjects', { p_subjects: p.subjects, p_template_id: templateId, p_dry_run: true })
+    if (probe.error) throw new Error(probe.error.message)
+    if (dryRun) return { result: probe.data, verified: (probe.data.unresolved ?? []).length === 0 }
+    await soloGate(db, userId, 'subjects', Number(probe.data?.created_count ?? 0))
+    const { data, error } = await db.rpc('ai_apply_solo_subjects', { p_subjects: p.subjects, p_template_id: templateId, p_dry_run: false })
     if (error) throw new Error(error.message)
     return { result: data, verified: (data.unresolved ?? []).length === 0 }
   }

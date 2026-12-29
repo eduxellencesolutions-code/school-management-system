@@ -118,8 +118,22 @@ export async function createTerm(formData: FormData): Promise<void> {
       redirect('/settings/academic?err=' + encodeURIComponent('Enter a term name.'))
       return
     }
+    if (!startDate) {
+      redirect('/settings/academic?err=' + encodeURIComponent('Enter the term start date.'))
+      return
+    }
     if (!endDate) {
       redirect('/settings/academic?err=' + encodeURIComponent('Enter the term end date.'))
+      return
+    }
+    if (endDate < startDate) {
+      redirect('/settings/academic?err=' + encodeURIComponent('The end date is before the start date.'))
+      return
+    }
+    const { data: siblings } = await supabase.from('terms').select('name, start_date, end_date').eq('session_id', sessionId).or('status.is.null,status.neq.archived')
+    const clash = (siblings ?? []).find((x: any) => x.start_date && x.end_date && x.start_date <= endDate && x.end_date >= startDate)
+    if (clash) {
+      redirect('/settings/academic?err=' + encodeURIComponent(`These dates overlap ${clash.name}.`))
       return
     }
 

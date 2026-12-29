@@ -267,9 +267,10 @@ export default function SetupFlowGuide() {
           {!here && (
             <Link href={next.route} className="rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700">{optionalPhase ? ui('open', 'Open') : ui('continueSetup', 'Continue setup')}</Link>
           )}
-          {(state.flow === 'k12' || state.flow === 'university') && (
-            <Link href="/settings/ai-setup" className="rounded-md border border-blue-300 bg-white px-3 py-1.5 text-sm font-medium text-blue-800 hover:bg-blue-100">{ui('aiSetup', 'Set up with AI')}</Link>
-          )}
+          {(() => {
+            const aiHref = ({ k12: '/settings/ai-setup', university: '/settings/ai-setup', solo_teacher: '/settings/ai-setup/solo', solo_lecturer: '/solo-lecturer/ai-setup', student: '/my-academics/ai-setup' } as Record<string, string>)[state.flow ?? '']
+            return aiHref ? <Link href={aiHref} className="rounded-md border border-blue-300 bg-white px-3 py-1.5 text-sm font-medium text-blue-800 hover:bg-blue-100">{ui('aiSetup', 'Set up with AI')}</Link> : null
+          })()}
           {['roles', 'addons', 'wallet'].includes(next.key) && (
             <button type="button" disabled={busy} onClick={() => void confirmReviewed(next.key)} className="rounded-md border border-blue-300 px-3 py-1.5 text-sm text-blue-800 hover:bg-blue-100 disabled:opacity-60">{ui('markReviewed', 'Mark as reviewed')}</button>
           )}

@@ -55,7 +55,7 @@ export default function TermOverviewPage() {
     e.preventDefault()
     if (!cd?.term_id) return
     setBusy(true)
-    const { error: err } = await supabase.rpc('set_term_dates', { p_term_id: cd.term_id, p_start: form.start || null, p_end: form.end, p_reason: form.reason || null })
+    const { error: err } = await supabase.rpc('set_term_dates', { p_term_id: cd.term_id, p_start: form.start, p_end: form.end, p_reason: form.reason || null })
     setBusy(false)
     if (err) { toast.error(err.message); return }
     toast.success('Term dates saved. Your countdown has been updated.')
@@ -89,13 +89,13 @@ export default function TermOverviewPage() {
           <h2 className="text-sm font-semibold text-ink">Term dates</h2>
           <p className="text-xs text-ink-muted">The term end date is what the countdown counts down to. It is separate from payment dates and your results publication date.</p>
           <div className="flex flex-wrap gap-3">
-            <label className="text-sm">Start date<input type="date" className="input mt-1 block" value={form.start} onChange={e => setForm({ ...form, start: e.target.value })} /></label>
+            <label className="text-sm">Start date<input type="date" required className="input mt-1 block" value={form.start} onChange={e => setForm({ ...form, start: e.target.value })} /></label>
             <label className="text-sm">End date<input type="date" required className="input mt-1 block" value={form.end} onChange={e => setForm({ ...form, end: e.target.value })} /></label>
           </div>
           <label className="text-sm">Reason for the change (required when you change an existing end date)
             <textarea className="input mt-1 block w-full" rows={2} value={form.reason} onChange={e => setForm({ ...form, reason: e.target.value })} />
           </label>
-          <div><button className="btn-primary btn btn-sm" disabled={busy || !form.end}>Save term dates</button></div>
+          <div><button className="btn-primary btn btn-sm" disabled={busy || !form.end || !form.start}>Save term dates</button></div>
         </form>
       )}
       {cd?.state === 'not_configured' && cd.can_edit && !cd.term_id && (

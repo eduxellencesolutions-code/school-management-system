@@ -23,7 +23,7 @@ export default async function ReminderSettingsPage({ searchParams }: { searchPar
         <h1 className="text-lg font-semibold text-ink">Email reminders</h1>
         {error ? <p className="text-sm text-ink-muted">{error.message}</p> : (
           <form action={setReminderPrefsAction} className="flex flex-col gap-3">
-            <p className="text-sm text-ink-muted">We email you about things you recorded yourself: research milestones that are due or overdue, supervisor meetings in the next 24 hours, feedback you are waiting for, and for lecturers, students waiting for approval or with open queries about released results.</p>
+            <p className="text-sm text-ink-muted">We email you about things in your records that need attention: academic terms and semesters that are ending or have ended, courses and reports waiting to be finalised, missing dates, research milestones and supervisor meetings, and for lecturers, students waiting for approval or with open queries about released results.</p>
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="email" defaultChecked={enabled} /> Send me email reminders</label>
             <button type="submit" className="btn-primary btn">Save</button>
             {ok && <p className="text-sm text-green-700">{ok}</p>}

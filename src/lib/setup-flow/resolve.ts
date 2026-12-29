@@ -120,14 +120,14 @@ async function countOf(q: any): Promise<number> {
 }
 
 async function termState(supabase: any, termId: string | null | undefined) {
-  if (!termId) return { has: false, hasEnd: false }
-  const { data } = await supabase.from('terms').select('id, end_date').eq('id', termId).maybeSingle()
-  return { has: !!data?.id, hasEnd: !!data?.end_date }
+  if (!termId) return { has: false, hasEnd: false, hasStart: false }
+  const { data } = await supabase.from('terms').select('id, start_date, end_date').eq('id', termId).maybeSingle()
+  return { has: !!data?.id, hasEnd: !!data?.end_date, hasStart: !!data?.start_date }
 }
 
-function calendarHelp(has: boolean, hasEnd: boolean) {
-  if (has && !hasEnd) return { route: '/term-overview', detail: 'Add the end date of your current term so the countdown can start.' }
-  return { route: '/settings/academic', detail: 'Create a session and a term with an end date, then press "Set current term".' }
+function calendarHelp(has: boolean, hasEnd: boolean, hasStart = true) {
+  if (has && (!hasEnd || !hasStart)) return { route: '/term-overview', detail: 'Add the start and end dates of your current term so the countdown can start.' }
+  return { route: '/settings/academic', detail: 'Create a session and a term with start and end dates, then press "Set current term".' }
 }
 
 async function ownerSteps(supabase: any, orgId: string, flow: 'k12' | 'university', isOwner: boolean): Promise<Def[]> {
@@ -168,11 +168,11 @@ async function k12(supabase: any, orgId: string, role: string): Promise<FlowStat
   const ts = await termState(supabase, orgRes.data?.current_term_id)
   const levelCount = await countOf(supabase.from('school_levels').select('level_key', { count: 'exact', head: true }).eq('organization_id', orgId).eq('is_active', true))
   const typeDone = orgRes.data?.type_verification_status === 'verified' || orgMarks.has('institution_type_confirmed')
-  const cal = calendarHelp(ts.has, ts.hasEnd)
+  const cal = calendarHelp(ts.has, ts.hasEnd, ts.hasStart)
   const defs: Def[] = [
     { key: 'institution_type', title: 'Confirm your institution type', why: 'Choose whether you run a school, a higher institution or a training centre. This decides which setup steps and plans apply.', route: '/settings/institution', routes: ['/settings/institution'], skippable: true, done: typeDone, detail: 'Choose your institution type and press save.' },
     { key: 'school_levels', title: 'Choose the levels your school offers', why: 'Pick any mix of Nursery, Primary, JSS and SSS. This decides which classes and options you see. You can skip this and set it up later.', route: '/settings/school-levels', routes: ['/settings/school-levels'], skippable: true, group: 'optional', skippedLabel: 'Pending configuration', done: levelCount > 0, detail: 'Select the levels you offer, or choose Do this later.' },
-    { key: 'academic_term', title: 'Set your current term and its end date', why: 'Scores, reports and the term countdown all belong to a term.', route: cal.route, routes: ['/settings/academic', '/term-overview'], done: done('academic_term') && ts.hasEnd, detail: cal.detail },
+    { key: 'academic_term', title: 'Set your current term and its end date', why: 'Scores, reports and the term countdown all belong to a term.', route: cal.route, routes: ['/settings/academic', '/term-overview'], done: done('academic_term') && ts.hasEnd && ts.hasStart, detail: cal.detail },
     { key: 'classes', title: 'Create your classes', why: 'Students, subjects and scores are organised by class.', route: levelCount > 0 && !done('classes') ? '/settings/school-levels/classes' : '/classes/new', routes: ['/classes', '/settings/school-levels'], collection: true, done: done('classes'), detail: 'Create at least one class.' },
     { key: 'subjects', title: 'Add your subjects', why: 'Scores are entered subject by subject.', route: '/settings/subjects/new', routes: ['/settings/subjects'], collection: true, done: done('subjects'), detail: 'Add at least one subject.' },
     { key: 'students', title: 'Add your students', why: 'Add or import the students who will receive results.', route: '/students/new', routes: ['/students'], skippable: true, collection: true, done: done('students'), detail: 'Add at least one student.' },
@@ -197,9 +197,9 @@ async function soloTeacher(supabase: any, userId: string, currentTermId: string 
     termState(supabase, currentTermId),
   ])
   const st = dashRes.data?.steps ?? {}
-  const cal = calendarHelp(ts.has, ts.hasEnd)
+  const cal = calendarHelp(ts.has, ts.hasEnd, ts.hasStart)
   const defs: Def[] = [
-    { key: 'academic_term', title: 'Set your current term', why: 'Scores and reports belong to a term.', route: '/settings/academic', routes: ['/settings/academic'], done: ts.has && ts.hasEnd, detail: cal.detail },
+    { key: 'academic_term', title: 'Set your current term', why: 'Scores and reports belong to a term.', route: '/settings/academic', routes: ['/settings/academic'], done: ts.has && ts.hasEnd && ts.hasStart, detail: cal.detail },
     { key: 'classes', title: 'Create your first class', why: 'Students and subjects are organised by class.', route: '/classes/new', routes: ['/classes'], collection: true, done: st.classes === true, detail: 'Create at least one class.' },
     { key: 'subjects', title: 'Add your subjects', why: 'Scores are entered subject by subject.', route: '/settings/subjects/new', routes: ['/settings/subjects'], collection: true, done: st.subjects === true, detail: 'Add at least one subject.' },
     { key: 'students', title: 'Add your students', why: 'Add or import the students you teach.', route: '/students/new', routes: ['/students'], collection: true, done: st.students === true, detail: 'Add at least one student.' },
@@ -226,7 +226,7 @@ async function university(supabase: any, orgId: string, role: string): Promise<F
   const ok = (k: string, cond: boolean) => cond || stages.get(k) === 'complete' || stages.get(k) === 'not_applicable'
   const ts = await termState(supabase, o.current_term_id)
   const typeDone = orgRes.data?.type_verification_status === 'verified' || orgMarks.has('institution_type_confirmed')
-  const cal = calendarHelp(ts.has, ts.hasEnd)
+  const cal = calendarHelp(ts.has, ts.hasEnd, ts.hasStart)
   const n = (k: string) => Number(c[k] ?? 0)
   const idMissing = [!o.name && 'name', !o.address && 'address', !o.logo_url && 'logo', !(o.contact_email || o.email) && 'contact email'].filter(Boolean)
   const defs: Def[] = [
@@ -235,7 +235,7 @@ async function university(supabase: any, orgId: string, role: string): Promise<F
     { key: 'identity', title: 'Complete your institution identity', why: 'Your name, address, logo and contact appear on results, transcripts and communications.', route: '/settings/school-profile', routes: ['/settings/school-profile', '/settings/branding', '/settings/institution'], done: ok('identity', idMissing.length === 0), detail: 'Missing: ' + idMissing.join(', ') + '.' },
     { key: 'structure', title: 'Build your academic structure', why: 'Faculties and departments are what programmes, staff and approvals hang from.', route: n('faculties') === 0 ? '/faculties' : '/departments', routes: ['/faculties', '/departments', '/settings/structure'], done: ok('structure', n('faculties') > 0 && n('departments') > 0), detail: n('faculties') === 0 ? 'Add at least one faculty or school.' : 'Add at least one department.' },
     { key: 'programmes', title: 'Add your programmes', why: 'Every student is admitted to a programme at a level.', route: '/programmes', routes: ['/programmes'], collection: true, done: ok('programmes', n('programmes') > 0), detail: 'Add at least one programme.' },
-    { key: 'calendar', title: 'Set up your session and current term', why: 'Sessions and terms control registration, deadlines and which results belong to which period.', route: sessions === 0 ? '/settings/academic' : cal.route, routes: ['/settings/academic', '/term-overview', '/settings/academic-periods'], done: ok('calendar', sessions > 0 && ts.hasEnd), detail: sessions === 0 ? 'Create a session and a term with an end date.' : cal.detail },
+    { key: 'calendar', title: 'Set up your session and current term', why: 'Sessions and terms control registration, deadlines and which results belong to which period.', route: sessions === 0 ? '/settings/academic' : cal.route, routes: ['/settings/academic', '/term-overview', '/settings/academic-periods'], done: ok('calendar', sessions > 0 && ts.hasEnd && ts.hasStart), detail: sessions === 0 ? 'Create a session and a term with start and end dates.' : cal.detail },
     { key: 'curriculum', title: 'Create your curriculum', why: 'A curriculum version lists the courses each cohort must take.', route: '/tertiary/registry-setup', routes: ['/tertiary/registry-setup', '/tertiary/catalogue', '/courses', '/programmes'], done: ok('curriculum', n('approved_versions') > 0), detail: 'Create a curriculum version and approve it.' },
     { key: 'grading', title: 'Set your grading scale', why: 'Grade boundaries and GPA rules decide every published result.', route: '/settings/tertiary-grading', routes: ['/settings/tertiary-grading', '/settings/grading-simulator'], done: ok('grading', n('grading_scale_configs') > 0), detail: 'Create a grading scale.' },
     { key: 'admissions', title: 'Set up admissions and matric numbers', why: 'Intakes and numbering formats keep admission and matriculation numbers separate.', route: '/tertiary/registry-setup', routes: ['/tertiary/registry-setup', '/tertiary/admissions'], done: ok('admissions', n('admission_intakes') > 0 && n('matric_number_formats') > 0), detail: 'Add an admission intake and a matric number format.' },
@@ -249,10 +249,12 @@ async function university(supabase: any, orgId: string, role: string): Promise<F
 }
 
 async function lecturer(supabase: any, userId: string): Promise<FlowState> {
-  const [skips, scales, terms, courses, students, scores, reports, prof, firstCourse] = await Promise.all([
+  const [skips, scales, terms, termsDated, noPeriods, courses, students, scores, reports, prof, firstCourse] = await Promise.all([
     readSkips(supabase, 'solo_lecturer'),
     countOf(supabase.from('personal_grading_scales').select('id', { count: 'exact', head: true }).is('archived_at', null)),
     countOf(supabase.from('personal_terms').select('id', { count: 'exact', head: true })),
+    countOf(supabase.from('personal_terms').select('id', { count: 'exact', head: true }).not('start_date', 'is', null).not('end_date', 'is', null)),
+    countOf(supabase.from('personal_sessions').select('id', { count: 'exact', head: true }).is('expected_periods', null)),
     countOf(supabase.from('personal_courses').select('id', { count: 'exact', head: true })),
     countOf(supabase.from('personal_students').select('id', { count: 'exact', head: true })),
     countOf(supabase.from('personal_scores').select('id', { count: 'exact', head: true })),
@@ -263,9 +265,12 @@ async function lecturer(supabase: any, userId: string): Promise<FlowState> {
   const cid: string | null = firstCourse.data?.id ?? null
   const comps = cid ? await countOf(supabase.from('personal_components').select('id', { count: 'exact', head: true }).eq('course_id', cid)) : 0
   const setupRoutes = ['/solo-lecturer/setup']
+  const termDone = terms > 0 && termsDated === terms && noPeriods === 0
+  const termDetail = terms === 0 ? 'Create a session and a term with start and end dates.'
+    : termsDated < terms ? 'Add the start and end dates of every term under Sessions.' : 'Say how many semesters each session has under Sessions.'
   const defs: Def[] = [
     { key: 'scale', title: 'Choose your grading scale', why: 'The scale turns a total mark into a letter and grade points.', route: '/solo-lecturer/setup', routes: [...setupRoutes, '/solo-lecturer/grading'], done: scales > 0, detail: 'Pick a grading scale.' },
-    { key: 'term', title: 'Create your session and term', why: 'Courses and reports belong to a term or semester.', route: '/solo-lecturer/setup', routes: [...setupRoutes, '/solo-lecturer/sessions'], done: terms > 0, detail: 'Create a session and a term.' },
+    { key: 'term', title: 'Create your session and term', why: 'Courses and reports belong to a term or semester, and its dates drive your reminders.', route: terms === 0 ? '/solo-lecturer/setup' : '/solo-lecturer/sessions', routes: [...setupRoutes, '/solo-lecturer/sessions'], done: termDone, detail: termDetail },
     { key: 'course', title: 'Add your first course', why: 'Students and scores belong to a course.', route: '/solo-lecturer/setup', routes: [...setupRoutes, '/solo-lecturer/courses'], done: courses > 0, detail: 'Add a course.' },
     { key: 'components', title: 'Set how the marks are split', why: 'Scores are entered against components such as CA and exam.', route: cid ? '/solo-lecturer/courses/' + cid : '/solo-lecturer/setup', routes: ['/solo-lecturer/courses', ...setupRoutes], done: comps > 0, detail: 'Add at least one assessment component to the course.' },
     { key: 'students', title: 'Add your students', why: 'Import or add the students in your course.', route: '/solo-lecturer/setup', routes: [...setupRoutes, '/solo-lecturer/students'], collection: true, done: students > 0, detail: 'Add or import your students.' },
@@ -277,10 +282,11 @@ async function lecturer(supabase: any, userId: string): Promise<FlowState> {
 }
 
 async function student(supabase: any, userId: string): Promise<FlowState> {
-  const [skips, scales, terms, courses, plan, firstTerm] = await Promise.all([
+  const [skips, scales, terms, termsDated, courses, plan, firstTerm] = await Promise.all([
     readSkips(supabase, 'student'),
     countOf(supabase.from('personal_grading_scales').select('id', { count: 'exact', head: true }).is('archived_at', null)),
     countOf(supabase.from('personal_student_terms').select('id', { count: 'exact', head: true })),
+    countOf(supabase.from('personal_student_terms').select('id', { count: 'exact', head: true }).not('start_date', 'is', null).not('end_date', 'is', null)),
     countOf(supabase.from('personal_student_courses').select('id', { count: 'exact', head: true })),
     countOf(supabase.from('personal_student_plan').select('owner_id', { count: 'exact', head: true })),
     supabase.from('personal_student_terms').select('id').order('created_at', { ascending: false }).limit(1).maybeSingle(),
@@ -288,7 +294,7 @@ async function student(supabase: any, userId: string): Promise<FlowState> {
   const tid: string | null = firstTerm.data?.id ?? null
   const defs: Def[] = [
     { key: 'scale', title: 'Choose your grading scale', why: 'Your scale turns a score into a grade and points for GPA.', route: '/my-academics/setup', routes: ['/my-academics/setup', '/my-academics/grading'], done: scales > 0, detail: 'Pick a grading scale.' },
-    { key: 'term', title: 'Add your first semester', why: 'Courses and GPA are worked out semester by semester.', route: '/my-academics/setup', routes: ['/my-academics/setup', '/my-academics/semesters'], done: terms > 0, detail: 'Add a semester.' },
+    { key: 'term', title: 'Add your first semester with its dates', why: 'Courses and GPA are worked out semester by semester, and the dates drive your reminders.', route: terms === 0 ? '/my-academics/setup' : '/my-academics/semesters', routes: ['/my-academics/setup', '/my-academics/semesters'], done: terms > 0 && termsDated === terms, detail: terms === 0 ? 'Add a semester with start and end dates.' : 'Add the start and end dates of every semester.' },
     { key: 'courses', title: 'Add your courses and grades', why: 'Your GPA and CGPA are calculated from these.', route: tid ? '/my-academics/semesters/' + tid : '/my-academics/setup', routes: ['/my-academics/semesters'], collection: true, done: courses > 0, detail: 'Add at least one course to a semester.' },
     { key: 'plan', title: 'Set your degree plan', why: 'It lets you see how far you are from graduating.', route: '/my-academics/progress', routes: ['/my-academics/progress'], required: false, done: plan > 0 },
   ]
