@@ -2661,7 +2661,10 @@
     "closeModal": "Cerrar",
     "colAdmNo": "N.º de admisión",
     "colName": "Nombre",
-    "colClass": "Clase"
+    "colClass": "Clase",
+    "paidTitle": "Pago recibido",
+    "paidUntilDate": "Puede generar los resultados hasta el {date}.",
+    "paidGenerate": "Ya puede generar los resultados."
   },
   "tertPay": {
     "status": {
