@@ -1,6 +1,7 @@
 'use client'
 
 import * as XLSX from 'xlsx'
+import { useTranslations as useTx } from 'next-intl'
 
 export interface SheetData {
   fileName: string
@@ -15,6 +16,7 @@ export interface SheetData {
 }
 
 export default function ExportButtons({ data }: { data: SheetData }) {
+  const tx = useTx('auto.dashboardClassWorkspaceBroadsheetExportButtons')
   function excel() {
     const aoa: (string | number)[][] = [[data.title], ...data.lines, [], ...(data.groupHeader ? [data.groupHeader] : []), data.header, ...data.rows, [], ...data.footer, [], ...data.summary.map(([k, v]) => [k, v])]
     const ws = XLSX.utils.aoa_to_sheet(aoa)
@@ -24,8 +26,8 @@ export default function ExportButtons({ data }: { data: SheetData }) {
       ws['!merges'] = data.groupSpans.filter(g => g.len > 1).map(g => ({ s: { r, c: g.start }, e: { r, c: g.start + g.len - 1 } }))
     }
     const wb = XLSX.utils.book_new()
-    XLSX.utils.book_append_sheet(wb, ws, 'Broadsheet')
+    XLSX.utils.book_append_sheet(wb, ws, tx('broadsheetSheet'))
     XLSX.writeFile(wb, `${data.fileName}.xlsx`)
   }
-  return <button onClick={excel} className="btn-secondary btn-sm btn">Export Excel</button>
+  return <button onClick={excel} className="btn-secondary btn-sm btn">{tx('exportExcel')}</button>
 }

@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import { useTranslations as useTx } from 'next-intl'
 
 type Comp = { id?: string | null; name?: string | null; max_score?: number | string | null; weight?: number | string | null }
 type Row = { id: string; name: string; max: string; weight: string }
@@ -23,6 +24,7 @@ export default function ComponentsForm({ action, back, courseId, locked, initial
   locked: boolean
   initial: Comp[]
 }) {
+  const tx = useTx('auto.componentsPersonalComponentsForm')
   const [rows, setRows] = useState<Row[]>(() => {
     const r = initial.map(c => ({ id: str(c.id), name: str(c.name), max: str(c.max_score), weight: str(c.weight) }))
     while (r.length < 5) r.push(blank())
@@ -56,7 +58,7 @@ export default function ComponentsForm({ action, back, courseId, locked, initial
 
       {!locked && (
         <div className="flex flex-col gap-1.5">
-          <span className="text-xs text-ink-faint">Start from a ready-made setup, then change anything you like:</span>
+          <span className="text-xs text-ink-faint">{tx('startFromAReadyMade')}</span>
           <div className="flex flex-wrap gap-2">
             {PRESETS.map((p, i) => (
               <button key={i} type="button" onClick={() => apply(p)} className="btn-secondary btn-sm btn">{label(p)}</button>
@@ -66,14 +68,14 @@ export default function ComponentsForm({ action, back, courseId, locked, initial
       )}
 
       <div className="grid grid-cols-12 gap-2 text-xs text-ink-faint">
-        <span className={advanced ? 'col-span-6' : 'col-span-8'}>Name of the part</span>
+        <span className={advanced ? 'col-span-6' : 'col-span-8'}>{tx('nameOfThePart')}</span>
         {advanced ? (
           <>
-            <span className="col-span-3">Highest mark you enter</span>
-            <span className="col-span-3">Counts toward 100 as</span>
+            <span className="col-span-3">{tx('highestMarkYouEnter')}</span>
+            <span className="col-span-3">{tx('countsToward100As')}</span>
           </>
         ) : (
-          <span className="col-span-4">Marks it carries</span>
+          <span className="col-span-4">{tx('marksItCarries')}</span>
         )}
       </div>
 
@@ -100,21 +102,21 @@ export default function ComponentsForm({ action, back, courseId, locked, initial
 
       <div className="flex items-center justify-between text-xs">
         <span className={ok ? 'text-green-700' : 'text-amber-700'}>
-          {total} of 100 marks used{ok ? '. Ready to finalise.' : total < 100 ? `. ${Math.round((100 - total) * 100) / 100} more needed.` : `. ${Math.round((total - 100) * 100) / 100} too many.`}
+          {total} {tx('of100MarksUsed')}{ok ? '. Ready to finalise.' : total < 100 ? `. ${Math.round((100 - total) * 100) / 100} more needed.` : `. ${Math.round((total - 100) * 100) / 100} too many.`}
         </span>
         {!locked && (
           <button type="button" onClick={() => setAdvanced(a => !a)} className="text-brand-600 hover:underline">
-            {advanced ? 'Back to simple view' : 'Advanced: scored out of a different number'}
+            {advanced ? tx('backToSimpleView') : tx('advancedScoredOutOfA')}
           </button>
         )}
       </div>
       {advanced && (
-        <p className="text-xs text-ink-faint">Use this when a part is marked out of one number but counts as another. For example, a test marked out of 20 that counts as 10 of the 100 marks.</p>
+        <p className="text-xs text-ink-faint">{tx('useThisWhenAPart')}</p>
       )}
       {changed && hadScores && !locked && (
-        <p className="text-xs text-amber-700">Parts you rename keep their scores. Parts you clear or remove are deleted, with their scores, when you save.</p>
+        <p className="text-xs text-amber-700">{tx('partsYouRenameKeepTheir')}</p>
       )}
-      {!locked && <div><button type="submit" className="btn-primary btn-sm btn">Save components</button></div>}
+      {!locked && <div><button type="submit" className="btn-primary btn-sm btn">{tx('saveComponents')}</button></div>}
     </form>
   )
 }

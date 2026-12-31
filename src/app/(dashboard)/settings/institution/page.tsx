@@ -8,6 +8,7 @@ import { setInstitutionType, setGradingScale, setTertiaryPlan } from './actions'
 import { useSearchParams, useRouter } from 'next/navigation'
 import TertiaryPaymentPanel, { formatCurrency, Entitlement, PendingQuote } from '@/components/billing/TertiaryPaymentPanel'
 import FoundingProgrammeCard from '@/components/billing/FoundingProgrammeCard'
+import { useTranslations as useTx } from 'next-intl'
 
 interface Tier {
   tier_key: string
@@ -45,6 +46,7 @@ function displayCountry(code: string | null | undefined, locale: string): string
 }
 
 export default function InstitutionSettingsPage() {
+  const tx = useTx('auto.dashboardSettingsInstitutionPage')
   const t = useTranslations('inst')
   const locale = useLocale()
   const supabase = createClient()
@@ -312,7 +314,7 @@ export default function InstitutionSettingsPage() {
             </>
           )}
 
-          <p className="text-sm text-ink-muted">Your plan is set automatically from your verified student count. <a href="/settings/billing/wizard" className="underline">See the plans and pay</a>.</p>
+          <p className="text-sm text-ink-muted">{t('planAutoNote_pre')}<a href="/settings/billing/wizard" className="underline">{t('planAutoNote_link')}</a>{t('planAutoNote_post')}</p>
               <form action={setTertiaryPlan} className="hidden">
             <label className="block text-sm font-medium text-ink mb-1">{t('selectPlan')}</label>
             <div className="flex flex-col gap-2">
@@ -341,7 +343,7 @@ export default function InstitutionSettingsPage() {
                         <span className="block text-[11px] text-ink-faint">
                           {selectedBillingCycle === 'annual'
                             ? t('usdYear', { price: money(shownRate(usdPriceFor(tier)), 'USD') })
-                            : t('usdTerm', { price: money(usdPriceFor(tier), 'USD') })} for international institutions
+                            : t('usdTerm', { price: money(usdPriceFor(tier), 'USD') })} {tx('forInternationalInstitutions')}
                         </span>
                       )}
                     </span>

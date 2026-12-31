@@ -3,18 +3,21 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 import { saveSchoolLevels, skipSchoolLevels } from './actions'
+import { getTranslations as getTx } from 'next-intl/server'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
 
-const LEVELS = [
-  { key: 'nursery', title: 'Nursery / Early Years', hint: 'Creche, pre-nursery, nursery and kindergarten classes.', example: 'Nursery 1, Nursery 2, Nursery 3' },
-  { key: 'primary', title: 'Primary', hint: 'The primary school years.', example: 'Primary 1 to Primary 6' },
-  { key: 'jss', title: 'Junior Secondary (JSS)', hint: 'The first three secondary years.', example: 'JSS 1 to JSS 3' },
-  { key: 'sss', title: 'Senior Secondary (SSS)', hint: 'The last three secondary years.', example: 'SSS 1 to SSS 3' },
-]
+const buildLEVELS = (tx: (key: any) => string) => ([
+  { key: 'nursery', title: tx('nurseryEarlyYears'), hint: tx('crechePreNurseryNurseryAnd'), example: 'Nursery 1, Nursery 2, Nursery 3' },
+  { key: 'primary', title: tx('primary'), hint: tx('thePrimarySchoolYears'), example: 'Primary 1 to Primary 6' },
+  { key: 'jss', title: tx('juniorSecondaryJss'), hint: tx('theFirstThreeSecondaryYears'), example: 'JSS 1 to JSS 3' },
+  { key: 'sss', title: tx('seniorSecondarySss'), hint: tx('theLastThreeSecondaryYears'), example: 'SSS 1 to SSS 3' },
+])
 
 export default async function SchoolLevelsPage({ searchParams }: { searchParams: Promise<{ ok?: string; err?: string }> }) {
+  const tx = await getTx('auto.dashboardSettingsSchoolLevelsPage')
+  const LEVELS = buildLEVELS(tx)
   const sp = await searchParams
   const supabase = await createClient()
   const { user } = await getAuthenticatedUser(supabase)
@@ -33,18 +36,18 @@ export default async function SchoolLevelsPage({ searchParams }: { searchParams:
   return (
     <div className="flex flex-col gap-5 max-w-3xl">
       <div>
-        <h1 className="page-title">School levels</h1>
-        <p className="page-subtitle">Tell us which levels your school runs. Choose any combination, including just one. You can change this at any time.</p>
+        <h1 className="page-title">{tx('schoolLevels')}</h1>
+        <p className="page-subtitle">{tx('tellUsWhichLevelsYour')}</p>
       </div>
 
       <div className="flex items-center gap-2 text-sm">
         <span className={'rounded px-2 py-0.5 text-xs font-medium ' + (activeCount > 0 ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-900')}>
-          {activeCount > 0 ? 'Completed' : 'Pending configuration'}
+          {activeCount > 0 ? tx('completed') : tx('pendingConfiguration')}
         </span>
-        <span className="text-ink-muted">{activeCount > 0 ? activeCount + ' level(s) in use' : 'Optional. Nothing else is blocked while this is pending.'}</span>
+        <span className="text-ink-muted">{activeCount > 0 ? activeCount + ' level(s) in use' : tx('optionalNothingElseIsBlocked')}</span>
       </div>
 
-      {sp.ok && <p className="rounded border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-900">Your school levels were saved.</p>}
+      {sp.ok && <p className="rounded border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-900">{tx('yourSchoolLevelsWereSaved')}</p>}
       {sp.err && <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{sp.err}</p>}
       {error && <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error.message}</p>}
 
@@ -57,41 +60,41 @@ export default async function SchoolLevelsPage({ searchParams }: { searchParams:
               <input type="checkbox" name="levels" value={l.key} defaultChecked={!!r?.is_active} className="mt-1" />
               <span>
                 <span className="block text-sm font-medium text-ink">{l.title}</span>
-                <span className="block text-xs text-ink-muted">{l.hint} For example: {l.example}.</span>
+                <span className="block text-xs text-ink-muted">{l.hint} {tx('forExample')} {l.example}.</span>
                 {r && (Number(r.classes) > 0 || Number(r.students) > 0) && (
-                  <span className="mt-1 block text-xs text-ink-faint">{r.classes} class(es) and {r.students} active student(s) use this level. Switching it off keeps all of their records.</span>
+                  <span className="mt-1 block text-xs text-ink-faint">{r.classes} {tx('classEsAnd')} {r.students} {tx('activeStudentSUseThis')}</span>
                 )}
-                {r?.configured && !r.is_active && <span className="mt-1 block text-xs text-amber-700">Switched off. Existing classes, students and results are kept.</span>}
+                {r?.configured && !r.is_active && <span className="mt-1 block text-xs text-amber-700">{tx('switchedOffExistingClassesStudents')}</span>}
               </span>
             </label>
           )
         })}
-        {unassigned > 0 && <p className="text-xs text-ink-faint">{unassigned} existing class(es) have no level yet. They are unchanged, and you can assign levels to them later.</p>}
-        <div><button type="submit" className="btn-primary btn btn-sm">{firstTime ? 'Save and continue' : 'Save changes'}</button></div>
+        {unassigned > 0 && <p className="text-xs text-ink-faint">{unassigned} {tx('existingClassEsHaveNo')}</p>}
+        <div><button type="submit" className="btn-primary btn btn-sm">{firstTime ? tx('saveAndContinue') : tx('saveChanges')}</button></div>
       </form>
 
       {activeCount > 0 && (
         <div className="card p-5 flex flex-col gap-2">
-          <p className="text-sm font-medium text-ink">Suggested classes</p>
-          <p className="text-xs text-ink-muted">We can suggest classes for the levels you selected. Nothing is created until you confirm, and you can rename or leave out any class.</p>
-          <div><Link href="/settings/school-levels/classes" className="btn-secondary btn btn-sm">Review suggested classes</Link></div>
+          <p className="text-sm font-medium text-ink">{tx('suggestedClasses')}</p>
+          <p className="text-xs text-ink-muted">{tx('weCanSuggestClassesFor')}</p>
+          <div><Link href="/settings/school-levels/classes" className="btn-secondary btn btn-sm">{tx('reviewSuggestedClasses')}</Link></div>
         </div>
       )}
 
       {(unassigned > 0 || activeCount > 0) && (
         <div className="card p-5 flex flex-col gap-2">
-          <p className="text-sm font-medium text-ink">Your existing classes</p>
+          <p className="text-sm font-medium text-ink">{tx('yourExistingClasses')}</p>
           <div className="flex flex-wrap gap-3 text-sm">
-            {unassigned > 0 && activeCount > 0 && <Link href="/settings/school-levels/assign" className="btn-secondary btn btn-sm">Assign levels to {unassigned} class(es)</Link>}
-            <Link href="/classes/order" className="btn-secondary btn btn-sm">Change class order</Link>
+            {unassigned > 0 && activeCount > 0 && <Link href="/settings/school-levels/assign" className="btn-secondary btn btn-sm">{tx('assignLevelsTo')} {unassigned} {tx('classEs')}</Link>}
+            <Link href="/classes/order" className="btn-secondary btn btn-sm">{tx('changeClassOrder')}</Link>
           </div>
         </div>
       )}
 
       {firstTime && (
         <form action={skipSchoolLevels} className="flex flex-wrap items-center gap-3">
-          <button type="submit" className="btn-secondary btn btn-sm">Skip for now</button>
-          <Link href="/dashboard" className="text-sm underline">Configure later from the dashboard</Link>
+          <button type="submit" className="btn-secondary btn btn-sm">{tx('skipForNow')}</button>
+          <Link href="/dashboard" className="text-sm underline">{tx('configureLaterFromTheDashboard')}</Link>
         </form>
       )}
     </div>

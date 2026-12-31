@@ -3,9 +3,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import * as api from './api';
 import './registration.css';
+import { useTranslations as useTx } from 'next-intl'
 
 // Registry / admin screen: registration windows and course prerequisites.
 export function RegistrationSettings() {
+  const tx = useTx('auto.featuresRegistrationRegistrationSettings')
   const [terms, setTerms] = useState<any[]>([]);
   const [windows, setWindows] = useState<any[]>([]);
   const [courses, setCourses] = useState<any[]>([]);
@@ -44,14 +46,14 @@ export function RegistrationSettings() {
     <div className="reg">
       {error && <div className="reg-banner bad">{error}</div>}
 
-      <h3>Registration windows</h3>
-      <p>If a term has no active window, registration stays open. Leave the late and add/drop dates empty if you do not use them.</p>
+      <h3>{tx('registrationWindows')}</h3>
+      <p>{tx('ifATermHasNo')}</p>
       <table className="reg-table">
-        <thead><tr><th>Term</th><th>Level</th><th>Opens</th><th>Closes</th><th>Late until</th><th>Add/drop until</th><th>Active</th></tr></thead>
+        <thead><tr><th>{tx('term')}</th><th>{tx('level')}</th><th>{tx('opens')}</th><th>{tx('closes')}</th><th>{tx('lateUntil')}</th><th>{tx('addDropUntil')}</th><th>{tx('active')}</th></tr></thead>
         <tbody>
           {windows.map((x) => (
             <tr key={x.id}>
-              <td>{x.terms?.name}</td><td>{x.level ?? 'All'}</td>
+              <td>{x.terms?.name}</td><td>{x.level ?? tx('all')}</td>
               <td>{new Date(x.opens_at).toLocaleString()}</td><td>{new Date(x.closes_at).toLocaleString()}</td>
               <td>{x.late_closes_at ? new Date(x.late_closes_at).toLocaleString() : ''}</td>
               <td>{x.add_drop_closes_at ? new Date(x.add_drop_closes_at).toLocaleString() : ''}</td>
@@ -62,19 +64,19 @@ export function RegistrationSettings() {
       </table>
       <div className="reg-form">
         <select value={w.term_id} onChange={(e) => setW({ ...w, term_id: e.target.value })}>
-          <option value="">Term…</option>{terms.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+          <option value="">{tx('term2')}</option>{terms.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
         </select>
-        <input placeholder="Level (optional)" value={w.level} onChange={(e) => setW({ ...w, level: e.target.value })} />
-        <label>Opens <input type="datetime-local" value={w.opens_at} onChange={(e) => setW({ ...w, opens_at: e.target.value })} /></label>
-        <label>Closes <input type="datetime-local" value={w.closes_at} onChange={(e) => setW({ ...w, closes_at: e.target.value })} /></label>
-        <label>Late until <input type="datetime-local" value={w.late_closes_at} onChange={(e) => setW({ ...w, late_closes_at: e.target.value })} /></label>
-        <label>Add/drop until <input type="datetime-local" value={w.add_drop_closes_at} onChange={(e) => setW({ ...w, add_drop_closes_at: e.target.value })} /></label>
-        <button disabled={!w.term_id || !w.opens_at || !w.closes_at} onClick={addWindow}>Add window</button>
+        <input placeholder={tx('levelOptional')} value={w.level} onChange={(e) => setW({ ...w, level: e.target.value })} />
+        <label>{tx('opens')} <input type="datetime-local" value={w.opens_at} onChange={(e) => setW({ ...w, opens_at: e.target.value })} /></label>
+        <label>{tx('closes')} <input type="datetime-local" value={w.closes_at} onChange={(e) => setW({ ...w, closes_at: e.target.value })} /></label>
+        <label>{tx('lateUntil')} <input type="datetime-local" value={w.late_closes_at} onChange={(e) => setW({ ...w, late_closes_at: e.target.value })} /></label>
+        <label>{tx('addDropUntil')} <input type="datetime-local" value={w.add_drop_closes_at} onChange={(e) => setW({ ...w, add_drop_closes_at: e.target.value })} /></label>
+        <button disabled={!w.term_id || !w.opens_at || !w.closes_at} onClick={addWindow}>{tx('addWindow')}</button>
       </div>
 
-      <h3>Prerequisites and co-requisites</h3>
+      <h3>{tx('prerequisitesAndCoRequisites')}</h3>
       <table className="reg-table">
-        <thead><tr><th>Course</th><th>Needs</th><th>Type</th><th>Active</th></tr></thead>
+        <thead><tr><th>{tx('course')}</th><th>{tx('needs')}</th><th>{tx('type')}</th><th>{tx('active')}</th></tr></thead>
         <tbody>
           {prereqs.map((x) => (
             <tr key={x.id}>
@@ -86,15 +88,15 @@ export function RegistrationSettings() {
       </table>
       <div className="reg-form">
         <select value={p.course} onChange={(e) => setP({ ...p, course: e.target.value })}>
-          <option value="">Course…</option>{courses.map((c) => <option key={c.id} value={c.id}>{c.code} · {c.title}</option>)}
+          <option value="">{tx('course2')}</option>{courses.map((c) => <option key={c.id} value={c.id}>{c.code} · {c.title}</option>)}
         </select>
         <select value={p.kind} onChange={(e) => setP({ ...p, kind: e.target.value as any })}>
-          <option value="prerequisite">requires (already passed)</option><option value="corequisite">needs alongside (same semester)</option>
+          <option value="prerequisite">{tx('requiresAlreadyPassed')}</option><option value="corequisite">{tx('needsAlongsideSameSemester')}</option>
         </select>
         <select value={p.requires} onChange={(e) => setP({ ...p, requires: e.target.value })}>
-          <option value="">Required course…</option>{courses.filter((c) => c.id !== p.course).map((c) => <option key={c.id} value={c.id}>{c.code} · {c.title}</option>)}
+          <option value="">{tx('requiredCourse')}</option>{courses.filter((c) => c.id !== p.course).map((c) => <option key={c.id} value={c.id}>{c.code} · {c.title}</option>)}
         </select>
-        <button disabled={!p.course || !p.requires} onClick={addPrereq}>Add rule</button>
+        <button disabled={!p.course || !p.requires} onClick={addPrereq}>{tx('addRule')}</button>
       </div>
     </div>
   );

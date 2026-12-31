@@ -1,11 +1,12 @@
 // src/app/pricing/higher-institutions/page.tsx
 export const runtime = 'nodejs'
+import { getTranslations as getSeoTx } from 'next-intl/server'
 import { createClient } from '@/lib/supabase/server'
 import HigherInstitutionsPricingClient from './PricingClient'
 
-export const metadata = {
-  title: 'Higher Institutions Pricing — Eduxellence Results',
-  description: 'Per-student-per-term pricing for universities, polytechnics and colleges of education on Eduxellence Results.',
+export async function generateMetadata() {
+  const tx = await getSeoTx('auto.seo')
+  return { title: tx('pricingHigherInstitutionsTitle'), description: tx('pricingHigherInstitutionsDesc') }
 }
 
 export default async function HigherInstitutionsPricingPage() {

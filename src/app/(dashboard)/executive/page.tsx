@@ -3,8 +3,10 @@ import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import ExecutiveOverview from '@/components/executive/ExecutiveOverview'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
+import { getTranslations as getTx } from 'next-intl/server'
 
 export default async function ExecutivePage() {
+  const tx = await getTx('auto.dashboardExecutivePage')
   const supabase = await createClient()
   const { user: authUser } = await getAuthenticatedUser(supabase)
   if (!authUser) redirect('/login')
@@ -22,8 +24,8 @@ export default async function ExecutivePage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="page-title">🏫 School at a Glance</h1>
-        <p className="page-subtitle">Know what is happening in your school — without being in the school.</p>
+        <h1 className="page-title">{tx('schoolAtAGlance')}</h1>
+        <p className="page-subtitle">{tx('knowWhatIsHappeningIn')}</p>
       </div>
       <ExecutiveOverview />
     </div>

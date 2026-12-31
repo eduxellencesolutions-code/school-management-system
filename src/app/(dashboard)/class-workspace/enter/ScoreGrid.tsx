@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { saveManualScores } from '../actions'
 import { DEFAULT_BANDS, gradeFor } from '@/lib/classTeacher/subjectFile'
+import { useTranslations as useTx } from 'next-intl'
 
 type Def = { name: string; max: number }
 type Learner = { id: string; admission: string; name: string }
@@ -20,6 +21,7 @@ const errText = (res: Record<string, any>) =>
 export default function ScoreGrid({ ctSubjectId, defs, learners, initial, backHref }: {
   ctSubjectId: string; defs: Def[]; learners: Learner[]; initial: Record<string, Record<string, number>>; backHref: string
 }) {
+  const tx = useTx('auto.dashboardClassWorkspaceEnterScoreGrid')
   const storeKey = 'ctm:' + ctSubjectId
   const [vals, setVals] = useState<Vals>(() => {
     const v: Vals = {}
@@ -65,7 +67,7 @@ export default function ScoreGrid({ ctSubjectId, defs, learners, initial, backHr
       }
       if (ok) rows.push({ learner_id: id, components: comps })
     }
-    if (rows.length === 0) { setState('error'); setMsg('Fix the red scores so they can be saved.'); return }
+    if (rows.length === 0) { setState('error'); setMsg(tx('fixTheRedScoresSo')); return }
     savingRef.current = true
     setState('saving')
     rows.forEach(r => dirty.current.delete(r.learner_id))
@@ -83,7 +85,7 @@ export default function ScoreGrid({ ctSubjectId, defs, learners, initial, backHr
       }
     } catch {
       rows.forEach(r => dirty.current.add(r.learner_id))
-      setState('error'); setMsg('No connection. Your scores are kept on this device and will be saved when the connection returns.')
+      setState('error'); setMsg(tx('noConnectionYourScoresAre'))
     }
     savingRef.current = false
     persist()
@@ -150,28 +152,28 @@ export default function ScoreGrid({ ctSubjectId, defs, learners, initial, backHr
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
         <span className={`font-medium ${labelCls}`}>{label}</span>
-        <span className="text-ink-muted">{entered} of {learners.length} students entered{avg !== null ? ` \u00b7 class average ${r2(avg)} / ${maxTotal}` : ''}</span>
+        <span className="text-ink-muted">{entered} {tx('of')} {learners.length} {tx('studentsEntered')}{avg !== null ? ` \u00b7 class average ${r2(avg)} / ${maxTotal}` : ''}</span>
       </div>
       {msg && <p className="rounded bg-red-50 px-3 py-2 text-sm text-red-700">{msg}</p>}
-      {bads > 0 && <p className="rounded bg-red-50 px-3 py-2 text-sm text-red-700">{bads} student(s) have a score above the allowed maximum. Fix the red boxes so they can be saved.</p>}
+      {bads > 0 && <p className="rounded bg-red-50 px-3 py-2 text-sm text-red-700">{bads} {tx('studentSHaveAScore')}</p>}
       {info?.status === 'active' && state === 'saved' && (
         <p className="rounded border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800">
-          Every student has a score, so this subject is ready for the broadsheet. <Link href={backHref} className="underline">Back to the workspace</Link>
+          {tx('everyStudentHasAScore')} <Link href={backHref} className="underline">{tx('backToTheWorkspace')}</Link>
         </p>
       )}
       {learners.length === 0 ? (
-        <p className="text-sm text-ink-muted">This class has no active students yet.</p>
+        <p className="text-sm text-ink-muted">{tx('thisClassHasNoActive')}</p>
       ) : (
         <div className="card overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-surface-200 text-xs text-ink-muted">
                 <th className="px-2 py-2 text-left">#</th>
-                <th className="px-2 py-2 text-left">Student</th>
+                <th className="px-2 py-2 text-left">{tx('student')}</th>
                 {defs.map(d => <th key={d.name} className="px-2 py-2 text-center">{d.name}<br /><span className="font-normal">/{r2(d.max)}</span></th>)}
-                <th className="px-2 py-2 text-center">Total<br /><span className="font-normal">/{r2(maxTotal)}</span></th>
-                <th className="px-2 py-2 text-center">Grade</th>
-                <th className="px-2 py-2 text-center">Position</th>
+                <th className="px-2 py-2 text-center">{tx('total')}<br /><span className="font-normal">/{r2(maxTotal)}</span></th>
+                <th className="px-2 py-2 text-center">{tx('grade')}</th>
+                <th className="px-2 py-2 text-center">{tx('position')}</th>
               </tr>
             </thead>
             <tbody>

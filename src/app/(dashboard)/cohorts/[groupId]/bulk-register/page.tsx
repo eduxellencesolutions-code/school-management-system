@@ -5,8 +5,10 @@ import { useState, useEffect } from 'react'
 import { useParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import Link from 'next/link'
+import { useTranslations as useTx } from 'next-intl'
 
 export default function BulkRegisterPage() {
+  const tx = useTx('auto.dashboardCohortsGroupIdBulkRegisterPage')
   const { groupId } = useParams<{ groupId: string }>()
   const supabase = createClient()
 
@@ -62,27 +64,26 @@ export default function BulkRegisterPage() {
   return (
     <div className="max-w-2xl">
       <div className="flex items-center gap-2 mb-6">
-        <Link href="/cohorts" className="text-sm text-ink-muted hover:text-ink">Cohorts</Link>
+        <Link href="/cohorts" className="text-sm text-ink-muted hover:text-ink">{tx('cohorts')}</Link>
         <span className="text-ink-faint">/</span>
-        <span className="text-sm text-ink font-medium">Bulk Register Courses</span>
+        <span className="text-sm text-ink font-medium">{tx('bulkRegisterCourses')}</span>
       </div>
       <h1 className="page-title mb-1">{cohortName}</h1>
       <p className="page-subtitle mb-6">
-        {studentCount} student{studentCount === 1 ? '' : 's'} — select compulsory courses to register everyone at once.
-        For electives or exceptions, use <Link href={`/cohorts/${groupId}/register`} className="text-brand-500 hover:underline">individual registration</Link>.
+        {studentCount} {tx('student')}{studentCount === 1 ? '' : 's'} {tx('selectCompulsoryCoursesToRegister')} <Link href={`/cohorts/${groupId}/register`} className="text-brand-500 hover:underline">{tx('individualRegistration')}</Link>.
       </p>
 
       {loading ? (
-        <p className="text-sm text-ink-faint">Loading…</p>
+        <p className="text-sm text-ink-faint">{tx('loading')}</p>
       ) : courses.length === 0 ? (
-        <p className="text-sm text-ink-faint">No courses set up for this cohort yet. <Link href={`/courses/new?group_id=${groupId}`} className="text-brand-500 hover:underline">Add a course</Link>.</p>
+        <p className="text-sm text-ink-faint">{tx('noCoursesSetUpFor')} <Link href={`/courses/new?group_id=${groupId}`} className="text-brand-500 hover:underline">{tx('addACourse')}</Link>.</p>
       ) : (
         <div className="card p-6 flex flex-col gap-4">
           <div className="flex flex-col gap-2">
             {courses.map(c => (
               <label key={c.id} className="flex items-center gap-2 text-sm">
                 <input type="checkbox" checked={selected.has(c.id)} onChange={() => toggle(c.id)} />
-                {c.code ? `${c.code} — ` : ''}{c.name} ({c.credit_unit ?? '?'} units)
+                {c.code ? `${c.code} — ` : ''}{c.name} ({c.credit_unit ?? '?'} {tx('units')}
               </label>
             ))}
           </div>
@@ -92,15 +93,15 @@ export default function BulkRegisterPage() {
             disabled={selected.size === 0 || isSubmitting}
             className="btn-primary btn w-fit"
           >
-            {isSubmitting ? 'Registering…' : `Register ${studentCount} student${studentCount === 1 ? '' : 's'} for ${selected.size} course${selected.size === 1 ? '' : 's'}`}
+            {isSubmitting ? tx('registering') : `Register ${studentCount} student${studentCount === 1 ? '' : 's'} for ${selected.size} course${selected.size === 1 ? '' : 's'}`}
           </button>
 
           {result && (
             <div className="bg-surface-50 border border-surface-200 rounded-lg p-4 text-sm">
-              <p className="font-medium text-ink mb-1">Registration complete</p>
+              <p className="font-medium text-ink mb-1">{tx('registrationComplete')}</p>
               <p className="text-ink-muted">
-                {result.students_processed} students processed · {result.registrations_created} new registrations ·{' '}
-                {result.already_registered} already registered · {result.failed} failed
+                {result.students_processed} {tx('studentsProcessed')} {result.registrations_created} {tx('newRegistrations')}{' '}
+                {result.already_registered} {tx('alreadyRegistered')} {result.failed} {tx('failed')}
               </p>
               {result.failed_details?.length > 0 && (
                 <ul className="mt-2 text-xs text-red-600 list-disc list-inside">

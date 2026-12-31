@@ -7,6 +7,7 @@ import toast from 'react-hot-toast'
 import { Loader2, AlertTriangle, CheckCircle2 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { labelText } from '@/lib/billing/labelText'
+import { useTranslations as useTx } from 'next-intl'
 
 type Cycle = 'termly' | 'annual' | 'monthly' | 'quarterly'
 interface Card { key: string; name: string; capacity: string; eligible: boolean; reasons: string[]; prices: Record<string, number | null>; rates?: Record<string, number | null>; note?: string; benefits: string[]; recommended: boolean; free?: boolean }
@@ -77,6 +78,7 @@ function toCards(s: any, t: any, L: any, money: ReturnType<typeof makeMoney>, lo
 }
 
 export default function BillingWizardPage() {
+  const tx = useTx('auto.dashboardSettingsBillingWizardPage')
   const t = useTranslations('wiz')
   const L = useTranslations('billLabels')
   const locale = useLocale()
@@ -204,7 +206,7 @@ export default function BillingWizardPage() {
           </div>
         </div>
         {state.org_type === 'university' && (
-          <p className="text-sm text-ink">Your plan is set automatically from your verified student count. You have <strong>{uniCount.toLocaleString(locale)}</strong> students{sel ? <>, so you are on <strong>{sel.name}</strong></> : ''}. You do not need to choose a plan.</p>
+          <p className="text-sm text-ink">{tx('yourPlanIsSetAutomatically')} <strong>{uniCount.toLocaleString(locale)}</strong> {tx('students')}{sel ? <>{tx('soYouAreOn')} <strong>{sel.name}</strong></> : ''}{tx('youDoNotNeedTo')}</p>
         )}
         {state.org_type === 'university' && autoMsg && (
           <p className="text-xs text-amber-700">{autoMsg}</p>

@@ -2,10 +2,12 @@ import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
+import { getTranslations } from 'next-intl/server'
 import TeacherForm from '@/components/settings/TeacherForm'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 
 export default async function NewTeacherPage() {
+  const t = await getTranslations('newTeacher')
   const supabase = await createClient()
   const { user: authUser } = await getAuthenticatedUser(supabase)
   if (!authUser) redirect('/login')
@@ -37,24 +39,24 @@ export default async function NewTeacherPage() {
 
   // ✅ Role options for the dropdown
   const roleOptions = [
-    { value: 'teacher', label: 'Teacher' },
-    { value: 'class_teacher', label: 'Class Teacher' },
-    { value: 'principal', label: 'Principal / Head Teacher' },
+    { value: 'teacher', label: t('roleTeacher') },
+    { value: 'class_teacher', label: t('roleClassTeacher') },
+    { value: 'principal', label: t('rolePrincipal') },
   ]
 
   return (
     <div className="flex flex-col gap-6 max-w-3xl">
       <div className="flex items-center gap-2 text-sm">
         <Link href="/settings/teachers" className="text-ink-muted hover:text-ink flex items-center gap-1">
-          <ArrowLeft size={13} /> Teachers
+          <ArrowLeft size={13} /> {t('teachersCrumb')}
         </Link>
         <span className="text-ink-faint">/</span>
-        <span className="text-ink font-medium">Add Teacher</span>
+        <span className="text-ink font-medium">{t('addTeacherCrumb')}</span>
       </div>
       <div>
-        <h1 className="page-title">Add New Teacher</h1>
+        <h1 className="page-title">{t('title')}</h1>
         <p className="page-subtitle">
-          Create a teacher account and assign them to classes and subjects.
+          {t('subtitle')}
         </p>
       </div>
       <TeacherForm

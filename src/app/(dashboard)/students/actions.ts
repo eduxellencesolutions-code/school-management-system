@@ -46,13 +46,7 @@ export async function deleteStudent(formData: FormData) {
       redirect('/students?error=delete_failed')
     }
 
-    await supabase.from('audit_logs').insert({
-      user_id: user.id,
-      action: 'student_archived',
-      table_name: 'learners',
-      record_id: id,
-      new_data: { status: 'archived' },
-    })
+    await (supabase as any).rpc('log_client_audit', { p_action: 'student_archived', p_table_name: 'learners', p_record_id: id, p_new_data: { status: 'archived' } })
 
     revalidatePath('/students')
     redirect('/students?success=deleted')
@@ -107,13 +101,7 @@ export async function updateStudentStatus(formData: FormData) {
     redirect(`/students/${id}?error=status_update_failed`)
   }
 
-  await supabase.from('audit_logs').insert({
-    user_id: user.id,
-    action: 'student_status_changed',
-    table_name: 'learners',
-    record_id: id,
-    new_data: { previous_status: existing.status, new_status: status, reason, effective_date: effectiveDate },
-  })
+  await (supabase as any).rpc('log_client_audit', { p_action: 'student_status_changed', p_table_name: 'learners', p_record_id: id, p_new_data: { previous_status: existing.status, new_status: status, reason, effective_date: effectiveDate } })
 
   revalidatePath('/students')
   revalidatePath(`/students/${id}`)

@@ -2,10 +2,12 @@ import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
+import { getTranslations as getTx } from 'next-intl/server'
 
 export const dynamic = 'force-dynamic'
 
 export default async function RegistrationHome({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+  const tx = await getTx('auto.dashboardRegistrationPage')
   const { q } = await searchParams
   const supabase = await createClient()
   const { user } = await getAuthenticatedUser(supabase)
@@ -26,21 +28,21 @@ export default async function RegistrationHome({ searchParams }: { searchParams:
 
   return (
     <div className="space-y-6 p-6">
-      <h1 className="text-2xl font-semibold">Course registration</h1>
+      <h1 className="text-2xl font-semibold">{tx('courseRegistration')}</h1>
       <p>
-        <Link href="/registration/requests">Amendment requests</Link> · <Link href="/registration/settings">Windows and prerequisites</Link> · <Link href="/admissions">Admissions</Link>
+        <Link href="/registration/requests">{tx('amendmentRequests')}</Link> · <Link href="/registration/settings">{tx('windowsAndPrerequisites')}</Link> · <Link href="/admissions">{tx('admissions')}</Link>
       </p>
       <form method="get">
-        <input name="q" defaultValue={q ?? ''} placeholder="Search by name or admission number" style={{ minWidth: 320 }} />{' '}
-        <button type="submit">Search</button>
+        <input name="q" defaultValue={q ?? ''} placeholder={tx('searchByNameOrAdmission')} style={{ minWidth: 320 }} />{' '}
+        <button type="submit">{tx('search')}</button>
       </form>
       <table style={{ width: '100%' }}>
-        <thead><tr><th align="left">Student</th><th align="left">Admission no.</th><th></th></tr></thead>
+        <thead><tr><th align="left">{tx('student')}</th><th align="left">{tx('admissionNo')}</th><th></th></tr></thead>
         <tbody>
           {(learners ?? []).map((l) => (
             <tr key={l.id}>
               <td>{l.first_name} {l.last_name}</td><td>{l.admission_number}</td>
-              <td><Link href={`/registration/student?learner=${l.id}`}>Register courses</Link></td>
+              <td><Link href={`/registration/student?learner=${l.id}`}>{tx('registerCourses')}</Link></td>
             </tr>
           ))}
         </tbody>

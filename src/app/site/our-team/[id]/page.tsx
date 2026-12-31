@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { loadTeam } from '@/lib/site/team'
 import { Avatar, ContactActions, TeamHeader } from '@/components/site/TeamCards'
 import EnquiryForm from '@/components/site/EnquiryForm'
+import { getTranslations as getTx } from 'next-intl/server'
 
 export const dynamic = 'force-dynamic'
 type P = Promise<{ id: string }>
@@ -18,6 +19,7 @@ export async function generateMetadata({ params }: { params: P }): Promise<Metad
 }
 
 export default async function ProfilePage({ params }: { params: P }) {
+  const tx = await getTx('auto.siteOurTeamIdPage')
   const { id } = await params
   const t = await loadTeam({ profile: id })
   if (t.state !== 'ok' || t.profiles.length === 0) notFound()
@@ -27,7 +29,7 @@ export default async function ProfilePage({ params }: { params: P }) {
     <div className="min-h-screen bg-slate-50">
       <TeamHeader b={b} />
       <main className="mx-auto max-w-3xl px-4 py-8">
-        <Link href="/our-team" className="text-sm font-medium" style={{ color: b.primary }}>Back to the team</Link>
+        <Link href="/our-team" className="text-sm font-medium" style={{ color: b.primary }}>{tx('backToTheTeam')}</Link>
         <div className="mt-4 flex flex-col items-center gap-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:flex-row sm:items-start">
           <Avatar c={p} size={160} color={b.primary} />
           <div className="flex flex-1 flex-col gap-3">
@@ -37,7 +39,7 @@ export default async function ProfilePage({ params }: { params: P }) {
               {(p.category || p.unit) && <p className="text-sm text-slate-500">{[p.category, p.unit].filter(Boolean).join(' | ')}</p>}
             </div>
             {p.summary && <p className="text-slate-700">{p.summary}</p>}
-            {p.also && p.also.length > 0 && <p className="text-sm text-slate-600">Also: {p.also.join('; ')}</p>}
+            {p.also && p.also.length > 0 && <p className="text-sm text-slate-600">{tx('also')} {p.also.join('; ')}</p>}
             {(p.qualifications || p.years_experience != null) && (
               <p className="text-sm text-slate-600">{p.qualifications}{p.qualifications && p.years_experience != null ? ' | ' : ''}{p.years_experience != null ? `${p.years_experience} years of experience` : ''}</p>
             )}
@@ -46,7 +48,7 @@ export default async function ProfilePage({ params }: { params: P }) {
             <ContactActions c={p} b={b} />
           </div>
         </div>
-        <section className="mt-8 rounded-xl border border-slate-200 bg-white p-6"><h2 className="mb-3 text-lg font-bold text-slate-900">Send a message to the school office about {p.name}</h2><EnquiryForm profileId={p.id} color={b.primary} /></section>
+        <section className="mt-8 rounded-xl border border-slate-200 bg-white p-6"><h2 className="mb-3 text-lg font-bold text-slate-900">{tx('sendAMessageToThe')} {p.name}</h2><EnquiryForm profileId={p.id} color={b.primary} /></section>
       </main>
     </div>
   )

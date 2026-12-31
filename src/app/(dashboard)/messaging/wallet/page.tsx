@@ -1,6 +1,8 @@
+import { getTranslations } from 'next-intl/server'
 import { requireMessagingAdmin } from '@/lib/messaging/access'
 import { getUsdToNgn } from '@/lib/messaging/fx'
 import TopUpForm from './TopUpForm'
+import { getTranslations as getTx } from 'next-intl/server'
 
 const naira = (n: number) =>
   new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', maximumFractionDigits: 2 }).format(n)
@@ -8,21 +10,21 @@ const naira = (n: number) =>
 const dateTime = (s: string) =>
   new Date(s).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
 
-const ENTRY_LABELS: Record<string, string> = {
-  purchase: 'Top-up',
-  deduction: 'Message sent',
-  refund: 'Refund',
-  adjustment: 'Adjustment',
-  reversal: 'Reversal',
-  expiry: 'Expired credit',
-}
+const buildENTRY_LABELS = (tx: (key: any) => string): Record<string, string> => ({
+  purchase: tx('topUp'),
+  deduction: tx('messageSent'),
+  refund: tx('refund'),
+  adjustment: tx('adjustment'),
+  reversal: tx('reversal'),
+  expiry: tx('expiredCredit'),
+})
 
-const PRICE_LABELS: Record<string, string> = {
-  'sms|standard': 'SMS (up to 160 characters)',
-  'sms|unicode': 'SMS with special characters (up to 70)',
-  'whatsapp|utility': 'WhatsApp updates and reminders',
-  'whatsapp|marketing': 'WhatsApp promotions',
-}
+const buildPRICE_LABELS = (tx: (key: any) => string): Record<string, string> => ({
+  'sms|standard': tx('smsUpTo160Characters'),
+  'sms|unicode': tx('smsWithSpecialCharactersUp'),
+  'whatsapp|utility': tx('whatsappUpdatesAndReminders'),
+  'whatsapp|marketing': tx('whatsappPromotions'),
+})
 
 function maskPhone(p: string) {
   return p.length > 7 ? `${p.slice(0, 4)}•••${p.slice(-3)}` : p
@@ -35,6 +37,11 @@ function statusTone(s: string) {
 }
 
 export default async function WalletPage() {
+  const tx = await getTx('auto.dashboardMessagingWalletPage')
+  const ENTRY_LABELS = buildENTRY_LABELS(tx)
+  const PRICE_LABELS = buildPRICE_LABELS(tx)
+  const t = await getTranslations('messagingWallet')
+
   const { supabase } = await requireMessagingAdmin()
   const rate = await getUsdToNgn()
 
@@ -55,30 +62,30 @@ export default async function WalletPage() {
   return (
     <div className="max-w-5xl mx-auto p-4 md:p-6 space-y-5">
       <div>
-        <h1 className="text-xl font-bold text-ink">Messaging wallet</h1>
-        <p className="text-sm text-ink-muted mt-0.5">Prepaid credit for SMS and WhatsApp. This is separate from your school subscription.</p>
+        <h1 className="text-xl font-bold text-ink">{t('title')}</h1>
+        <p className="text-sm text-ink-muted mt-0.5">{t('subtitle')}</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         <div className="card p-4 md:col-span-1">
-          <p className="text-xs text-ink-faint">Available balance</p>
+          <p className="text-xs text-ink-faint">{t('availableBalance')}</p>
           <p className="text-3xl font-bold text-ink mt-1">{naira(balance)}</p>
-          {low && <p className="mt-2 text-xs text-amber-700">Balance is at or below your low-balance alert of {naira(threshold)}.</p>}
+          {low && <p className="mt-2 text-xs text-amber-700">{t('lowBalanceFragment')} {naira(threshold)}.</p>}
         </div>
         <div className="card p-4 md:col-span-2">
-          <p className="text-sm font-semibold text-ink">Top up</p>
+          <p className="text-sm font-semibold text-ink">{t('topUp')}</p>
           <TopUpForm />
         </div>
       </div>
 
       <div className="card">
-        <div className="card-header"><h2 className="font-semibold text-sm text-ink">What a message costs</h2></div>
+        <div className="card-header"><h2 className="font-semibold text-sm text-ink">{t('whatCosts')}</h2></div>
         <div className="p-4 overflow-x-auto">
           {prices.length === 0 ? (
-            <p className="text-sm text-ink-faint">Prices are not available right now.</p>
+            <p className="text-sm text-ink-faint">{t('pricesUnavailable')}</p>
           ) : (
             <table className="w-full text-sm">
-              <thead><tr className="text-left text-xs text-ink-faint border-b border-surface-200"><th className="py-2">Message type</th><th className="py-2 text-right">Price each</th></tr></thead>
+              <thead><tr className="text-left text-xs text-ink-faint border-b border-surface-200"><th className="py-2">{t('messageType')}</th><th className="py-2 text-right">{t('priceEach')}</th></tr></thead>
               <tbody>
                 {prices.map((p) => {
                   const usd = Number(p.price_usd)
@@ -94,20 +101,20 @@ export default async function WalletPage() {
             </table>
           )}
           <p className="text-xs text-ink-faint mt-2">
-            {rate ? `Naira prices use today's exchange rate and are rounded up to the next naira.` : 'Naira prices appear once the exchange rate is available.'} A long message is charged per part.
+            {rate ? t('nairaPricesLive') : t('nairaPricesMissing')} {t('longMessageFragment')}
           </p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <div className="card">
-          <div className="card-header"><h2 className="font-semibold text-sm text-ink">Wallet history</h2></div>
+          <div className="card-header"><h2 className="font-semibold text-sm text-ink">{t('walletHistory')}</h2></div>
           <div className="p-4 overflow-x-auto">
             {ledger.length === 0 ? (
-              <p className="text-sm text-ink-faint">No wallet activity yet.</p>
+              <p className="text-sm text-ink-faint">{t('noActivity')}</p>
             ) : (
               <table className="w-full text-sm">
-                <thead><tr className="text-left text-xs text-ink-faint border-b border-surface-200"><th className="py-2">Date</th><th className="py-2">Type</th><th className="py-2 text-right">Amount</th><th className="py-2 text-right">Balance</th></tr></thead>
+                <thead><tr className="text-left text-xs text-ink-faint border-b border-surface-200"><th className="py-2">{t('colDate')}</th><th className="py-2">{t('colType')}</th><th className="py-2 text-right">{t('colAmount')}</th><th className="py-2 text-right">{t('colBalance')}</th></tr></thead>
                 <tbody>
                   {ledger.map((l) => (
                     <tr key={l.id} className="border-b border-surface-100">
@@ -124,13 +131,13 @@ export default async function WalletPage() {
         </div>
 
         <div className="card">
-          <div className="card-header"><h2 className="font-semibold text-sm text-ink">Recent messages</h2></div>
+          <div className="card-header"><h2 className="font-semibold text-sm text-ink">{t('recentMessages')}</h2></div>
           <div className="p-4 overflow-x-auto">
             {messages.length === 0 ? (
-              <p className="text-sm text-ink-faint">No messages sent yet.</p>
+              <p className="text-sm text-ink-faint">{t('noMessages')}</p>
             ) : (
               <table className="w-full text-sm">
-                <thead><tr className="text-left text-xs text-ink-faint border-b border-surface-200"><th className="py-2">Sent</th><th className="py-2">To</th><th className="py-2">Status</th><th className="py-2 text-right">Cost</th></tr></thead>
+                <thead><tr className="text-left text-xs text-ink-faint border-b border-surface-200"><th className="py-2">{t('colSent')}</th><th className="py-2">{t('toFragment')}</th><th className="py-2">{t('colStatus')}</th><th className="py-2 text-right">{t('colCost')}</th></tr></thead>
                 <tbody>
                   {messages.map((m) => (
                     <tr key={m.id} className="border-b border-surface-100">

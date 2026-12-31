@@ -1,3 +1,4 @@
+import { safeEqual } from '@/lib/security/safeEqual'
 import { createAdminClient } from '@/lib/supabase/admin';
 import { NextResponse } from 'next/server';
 
@@ -92,7 +93,7 @@ function buildEmail(signupType: string, payload: Record<string, any>) {
 
 export async function POST(request: Request) {
   const secret = request.headers.get('x-signup-notification-secret');
-  if (!secret || secret !== process.env.SIGNUP_NOTIFICATION_WEBHOOK_SECRET) {
+  if (!safeEqual(secret, process.env.SIGNUP_NOTIFICATION_WEBHOOK_SECRET)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 

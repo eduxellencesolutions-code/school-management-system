@@ -7,8 +7,10 @@ import { createClient } from '@/lib/supabase/client'
 import toast from 'react-hot-toast'
 import Link from 'next/link'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
+import { useTranslations as useTx } from 'next-intl'
 
 export default function NewTrainingProgrammePage() {
+  const tx = useTx('auto.dashboardTrainingProgrammesNewPage')
   const supabase = createClient()
   const router = useRouter()
   const [loading, setLoading] = useState(false)
@@ -19,14 +21,14 @@ export default function NewTrainingProgrammePage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    if (!name.trim()) { toast.error('Programme name is required'); return }
+    if (!name.trim()) { toast.error(tx('programmeNameIsRequired')); return }
     setLoading(true)
 
     const { user } = await getAuthenticatedUser(supabase)
     const { data: profile } = await supabase.from('users').select('organization_id').eq('id', user!.id).single()
 
     if (!profile?.organization_id) {
-      toast.error('No organization found for your account')
+      toast.error(tx('noOrganizationFoundForYour'))
       setLoading(false)
       return
     }
@@ -52,16 +54,16 @@ export default function NewTrainingProgrammePage() {
   return (
     <div className="max-w-lg">
       <div className="flex items-center gap-2 mb-6">
-        <Link href="/training/programmes" className="text-sm text-ink-muted hover:text-ink">Training Programmes</Link>
+        <Link href="/training/programmes" className="text-sm text-ink-muted hover:text-ink">{tx('trainingProgrammes')}</Link>
         <span className="text-ink-faint">/</span>
-        <span className="text-sm text-ink font-medium">New Programme</span>
+        <span className="text-sm text-ink font-medium">{tx('newProgramme')}</span>
       </div>
-      <h1 className="page-title mb-1">Add a Training Programme</h1>
-      <p className="page-subtitle mb-6">Define the programme — modules and batches are added afterward.</p>
+      <h1 className="page-title mb-1">{tx('addATrainingProgramme')}</h1>
+      <p className="page-subtitle mb-6">{tx('defineTheProgrammeModulesAnd')}</p>
 
       <form onSubmit={handleSubmit} className="card p-6 flex flex-col gap-4">
         <div>
-          <label className="block text-xs font-medium text-ink mb-1">Programme name *</label>
+          <label className="block text-xs font-medium text-ink mb-1">{tx('programmeName')}</label>
           <input
             autoFocus
             type="text"
@@ -72,7 +74,7 @@ export default function NewTrainingProgrammePage() {
           />
         </div>
         <div>
-          <label className="block text-xs font-medium text-ink mb-1">Code (optional)</label>
+          <label className="block text-xs font-medium text-ink mb-1">{tx('codeOptional')}</label>
           <input
             type="text"
             className="input font-mono"
@@ -82,7 +84,7 @@ export default function NewTrainingProgrammePage() {
           />
         </div>
         <div>
-          <label className="block text-xs font-medium text-ink mb-1">Duration (optional)</label>
+          <label className="block text-xs font-medium text-ink mb-1">{tx('durationOptional')}</label>
           <input
             type="text"
             className="input"
@@ -92,20 +94,20 @@ export default function NewTrainingProgrammePage() {
           />
         </div>
         <div>
-          <label className="block text-xs font-medium text-ink mb-1">Description (optional)</label>
+          <label className="block text-xs font-medium text-ink mb-1">{tx('descriptionOptional')}</label>
           <textarea
             className="input"
             rows={3}
-            placeholder="What this programme covers"
+            placeholder={tx('whatThisProgrammeCovers')}
             value={description}
             onChange={e => setDescription(e.target.value)}
           />
         </div>
         <div className="flex gap-3">
           <button type="submit" disabled={loading} className="btn-primary btn flex-1">
-            {loading ? 'Creating…' : 'Create programme'}
+            {loading ? tx('creating') : tx('createProgramme')}
           </button>
-          <Link href="/training/programmes" className="btn-secondary btn">Cancel</Link>
+          <Link href="/training/programmes" className="btn-secondary btn">{tx('cancel')}</Link>
         </div>
       </form>
     </div>

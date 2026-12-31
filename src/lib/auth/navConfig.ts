@@ -45,6 +45,7 @@ export const NAV_ITEMS: NavItem[] = [
   { key: 'platform-users', href: '/platform-users', label: 'Platform Users', section: 'more', requiredPermission: 'platform_users.view' },
   { key: 'security', href: '/security', label: 'Security', section: 'more', requiredPermission: 'security.dashboard.view' },
   { key: 'domains-ssl', href: '/domains-ssl', label: 'Domain SSL', section: 'more', superAdminOnly: true },
+  { key: 'sender-ids', href: '/sender-ids', label: 'Sender ID Requests', section: 'more', superAdminOnly: true },
   { key: 'addons-admin', href: '/addons', label: 'Add-ons', section: 'more', superAdminOnly: true },
   { key: 'domain-health', href: '/domain-health', label: 'Domain Health', section: 'more', superAdminOnly: true },
   { key: 'audit', href: '/audit', label: 'Audit Log', section: 'more', requiredPermission: 'security.audit' },

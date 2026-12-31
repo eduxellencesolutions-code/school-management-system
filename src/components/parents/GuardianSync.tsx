@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { Loader2 } from 'lucide-react'
+import { useTranslations as useTx } from 'next-intl'
 
 interface Candidate {
   learnerId: string
@@ -13,6 +14,7 @@ interface Candidate {
 }
 
 export default function GuardianSync({ onDone }: { onDone: () => void }) {
+  const tx = useTx('auto.componentsParentsGuardianSync')
   const [rows, setRows] = useState<Candidate[]>([])
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState<string | null>(null)
@@ -44,7 +46,7 @@ export default function GuardianSync({ onDone }: { onDone: () => void }) {
         body: JSON.stringify(ids ? { learnerIds: ids } : {}),
       })
       const data = await res.json()
-      if (!res.ok) { setMessage(data.error ?? 'Could not create parent access.'); return }
+      if (!res.ok) { setMessage(data.error ?? tx('couldNotCreateParentAccess')); return }
       const parts = [`${data.created} created`]
       if (data.skipped) parts.push(`${data.skipped} skipped`)
       if (data.failed) parts.push(`${data.failed} failed: ${(data.problems ?? []).join('; ')}`)
@@ -64,8 +66,8 @@ export default function GuardianSync({ onDone }: { onDone: () => void }) {
     <div className="card p-5 flex flex-col gap-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-sm font-semibold text-ink">Guardians without portal access ({rows.length})</h2>
-          <p className="text-xs text-ink-muted">These students have a guardian name and phone number but no parent account yet. New students get one automatically when saved. Use this for guardians whose details were added later.</p>
+          <h2 className="text-sm font-semibold text-ink">{tx('guardiansWithoutPortalAccess')}{rows.length})</h2>
+          <p className="text-xs text-ink-muted">{tx('theseStudentsHaveAGuardian')}</p>
         </div>
         <button className="btn-primary btn btn-sm" disabled={busy !== null} onClick={() => create(null, 'all')}>
           {busy === 'all' ? <Loader2 size={13} className="animate-spin" /> : `Create all (${rows.length})`}
@@ -81,7 +83,7 @@ export default function GuardianSync({ onDone }: { onDone: () => void }) {
               <p className="text-xs text-ink-muted">{r.studentName}{r.className ? ` (${r.className})` : ''}{r.admissionNumber ? ` ${r.admissionNumber}` : ''}</p>
             </div>
             <button className="btn-secondary btn btn-sm" disabled={busy !== null} onClick={() => create([r.learnerId], r.learnerId)}>
-              {busy === r.learnerId ? <Loader2 size={13} className="animate-spin" /> : 'Create parent access'}
+              {busy === r.learnerId ? <Loader2 size={13} className="animate-spin" /> : tx('createParentAccess')}
             </button>
           </li>
         ))}

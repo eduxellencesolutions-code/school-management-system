@@ -1,6 +1,7 @@
 // Sends queued messages. Server-only. Called right after a send is queued, and by a daily sweep.
 import { getServiceClient } from '@/lib/auth/requestUser'
 import { sendTwilioSms, twilioConfigured } from '@/lib/messaging/providers/twilio'
+import { dispatchEudorMessages } from '@/lib/messaging/dispatch-eudor'
 
 export function nigeriaRouteReady(): boolean {
   return process.env.TWILIO_ENABLE_NIGERIA === 'true'
@@ -16,7 +17,12 @@ export interface DispatchSummary {
 
 export async function dispatchQueuedMessages(limit = 25): Promise<DispatchSummary> {
   const summary: DispatchSummary = { configured: twilioConfigured(), claimed: 0, submitted: 0, requeued: 0, failed: 0 }
-  if (!summary.configured) return summary
+  const eu = await dispatchEudorMessages(limit)
+    summary.claimed += eu.claimed
+    summary.submitted += eu.submitted
+    summary.requeued += eu.requeued
+    summary.failed += eu.failed
+    if (!summary.configured) return summary
 
   const admin: any = getServiceClient()
   // Nigerian numbers stay queued until a Nigerian route (Termii) is connected, unless Twilio is explicitly allowed for them.

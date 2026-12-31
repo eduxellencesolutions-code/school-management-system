@@ -1,9 +1,12 @@
 'use client'
 
 import { useState } from 'react'
+import { useTranslations } from 'next-intl'
 
-export default function MarkReviewedButton({ stepKey, label = 'I have reviewed the roles' }: { stepKey: 'roles' | 'addons' | 'wallet'; label?: string }) {
+export default function MarkReviewedButton({ stepKey, label }: { stepKey: 'roles' | 'addons' | 'wallet'; label?: string }) {
+  const t = useTranslations('markReviewed')
   const [state, setState] = useState<'idle' | 'busy' | 'done' | 'error'>('idle')
+  const displayLabel = label ?? t('defaultLabel')
 
   async function go() {
     setState('busy')
@@ -18,11 +21,11 @@ export default function MarkReviewedButton({ stepKey, label = 'I have reviewed t
     } catch { setState('error') }
   }
 
-  if (state === 'done') return <p className="text-xs text-green-700">Marked as reviewed. Your setup guide has been updated.</p>
+  if (state === 'done') return <p className="text-xs text-green-700">{t('done')}</p>
   return (
     <div className="flex items-center gap-2">
-      <button type="button" disabled={state === 'busy'} onClick={go} className="rounded border border-surface-200 text-xs px-3 py-1.5 disabled:opacity-60">{label}</button>
-      {state === 'error' && <span className="text-xs text-red-700">Could not save that. Try again.</span>}
+      <button type="button" disabled={state === 'busy'} onClick={go} className="rounded border border-surface-200 text-xs px-3 py-1.5 disabled:opacity-60">{displayLabel}</button>
+      {state === 'error' && <span className="text-xs text-red-700">{t('error')}</span>}
     </div>
   )
 }

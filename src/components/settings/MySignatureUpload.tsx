@@ -39,7 +39,9 @@ export default function MySignatureUpload({ currentSignatureUrl }: Props) {
       
       // Generate unique file path
       const ext = file.name.split('.').pop()
-      const path = `signatures/${user.id}/${Date.now()}.${ext}`
+      const { data: me } = await supabase.from('users').select('organization_id').eq('id', user.id).single()
+      if (!me?.organization_id) throw new Error('No organisation for this account')
+      const path = `${me.organization_id}/self/${user.id}-${Date.now()}.${ext}`
       
       // Upload to Supabase Storage
       const { error: uploadError } = await supabase.storage

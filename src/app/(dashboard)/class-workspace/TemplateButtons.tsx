@@ -4,8 +4,10 @@ import { useState } from 'react'
 import * as XLSX from 'xlsx'
 import { FORMAT_ID, FORMAT_VERSION, buildWorkbook, buildCsv, fileBaseName, type SubjectFileMeta, type SubjectFileRow } from '@/lib/classTeacher/subjectFile'
 import { getTemplateData } from './actions'
+import { useTranslations as useTx } from 'next-intl'
 
 export default function TemplateButtons({ groupId, termId, ctSubjectId }: { groupId: string; termId: string; ctSubjectId: string }) {
+  const tx = useTx('auto.dashboardClassWorkspaceTemplateButtons')
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
 
@@ -41,7 +43,7 @@ export default function TemplateButtons({ groupId, termId, ctSubjectId }: { grou
   return (
     <div className="mb-1 flex flex-col items-end gap-0.5">
       <div className="flex gap-2">
-        <button type="button" disabled={busy} onClick={() => download('xlsx')} className="text-xs text-brand-600 hover:underline">{busy ? 'Preparing\u2026' : 'Template (Excel)'}</button>
+        <button type="button" disabled={busy} onClick={() => download('xlsx')} className="text-xs text-brand-600 hover:underline">{busy ? tx('preparing') : tx('templateExcel')}</button>
         <button type="button" disabled={busy} onClick={() => download('csv')} className="text-xs text-brand-600 hover:underline">CSV</button>
       </div>
       {err && <span className="max-w-[16rem] text-right text-[11px] text-red-600">{err}</span>}

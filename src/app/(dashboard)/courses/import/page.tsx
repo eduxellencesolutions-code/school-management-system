@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import Papa from 'papaparse'
 import { createClient } from '@/lib/supabase/client'
+import { useTranslations as useTx } from 'next-intl'
 
 type Row = Record<string, any>
 const FIELDS = ['cohort', 'course_code', 'course_title', 'credit_unit', 'classification', 'semester', 'elective_group', 'pool_min', 'pool_max', 'instructor', 'prerequisite', 'description'] as const
@@ -25,11 +26,11 @@ const norm = (h: string) => h.normalize('NFD').replace(/[\u0300-\u036f]/g, '').t
 const HEADER: Record<string, string> = {}
 for (const f of FIELDS) for (const a of ALIASES[f]) HEADER[a] = f
 const TEMPLATE = Papa.unparse({ fields: [...FIELDS], data: [['2026 Fictional Intake', 'FIC 101', 'Introduction to Fictional Studies', '3', 'compulsory', '', '', '', '', '', '', ''], ['2026 Fictional Intake', 'FIC 102', 'Fictional Methods', '2', 'elective', '', 'Pool A', '1', '1', '', 'FIC 101', '']] }) + '\n'
-const STATUS: Record<string, { text: string; cls: string }> = {
-  create: { text: 'Will be created', cls: 'bg-green-50 text-green-700' },
-  skip_existing: { text: 'Already exists', cls: 'bg-surface-100 text-ink-muted' },
-  error: { text: 'Error', cls: 'bg-red-50 text-red-700' },
-}
+const buildSTATUS = (tx: (key: any) => string): Record<string, { text: string; cls: string }> => ({
+  create: { text: tx('willBeCreated'), cls: 'bg-green-50 text-green-700' },
+  skip_existing: { text: tx('alreadyExists'), cls: 'bg-surface-100 text-ink-muted' },
+  error: { text: tx('error'), cls: 'bg-red-50 text-red-700' },
+})
 const btn = 'rounded bg-brand-500 text-white text-sm font-medium px-3 py-1.5 disabled:opacity-60'
 
 function download(name: string, text: string) {
@@ -38,6 +39,8 @@ function download(name: string, text: string) {
 }
 
 export default function CourseOfferingImportPage() {
+  const tx = useTx('auto.dashboardCoursesImportPage')
+  const STATUS = buildSTATUS(tx)
   const [supabase] = useState(() => createClient())
   const [rows, setRows] = useState<Row[]>([])
   const [fileName, setFileName] = useState('')
@@ -115,29 +118,29 @@ export default function CourseOfferingImportPage() {
   return (
     <div className="max-w-4xl flex flex-col gap-6">
       <div>
-        <h1 className="page-title mb-1">Import course offerings</h1>
-        <p className="page-subtitle">Add courses to cohorts with credit units and a compulsory, elective or core classification. Each offering gets the same default CA (30) and Exam (70) assessment as the Add a Course form, and is linked to the catalogue course with the same code when one exists. Existing offerings are never overwritten. Back to <Link href="/courses" className="underline">Courses</Link>.</p>
+        <h1 className="page-title mb-1">{tx('importCourseOfferings')}</h1>
+        <p className="page-subtitle">{tx('addCoursesToCohortsWith')} <Link href="/courses" className="underline">{tx('courses')}</Link>.</p>
       </div>
       {msg && <p role="status" className={`text-sm rounded px-3 py-2 ${msg.ok ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}>{msg.text}</p>}
 
       <section className="card p-5 flex flex-col gap-3">
         <div className="flex flex-wrap gap-3 items-center">
-          <button className="rounded border border-surface-200 text-sm px-3 py-1.5" onClick={() => download('course-offerings-template.csv', TEMPLATE)}>Download template</button>
-          <label className="text-sm text-ink">Choose a file (.csv, .xlsx)
+          <button className="rounded border border-surface-200 text-sm px-3 py-1.5" onClick={() => download('course-offerings-template.csv', TEMPLATE)}>{tx('downloadTemplate')}</button>
+          <label className="text-sm text-ink">{tx('chooseAFileCsvXlsx')}
             <input type="file" accept=".csv,.xlsx,.xls" className="block text-sm mt-1" onChange={(e) => onFile(e.target.files?.[0])} /></label>
         </div>
-        <p className="text-xs text-ink-muted">Cohort is the exact cohort name. Classification is compulsory (stored as core), elective or core. Every elective needs an elective_group; the first row of a new pool must give pool_min and/or pool_max (how many electives a student must or may choose). Semester is optional and only needed when a cohort's programme has more than one semester curriculum. Offerings are linked to the curriculum of the cohort's programme, level and entry session, and a curriculum row is created if none exists. Instructor is a staff email or exact name (optional). One prerequisite per offering, by course code within the same cohort.</p>
+        <p className="text-xs text-ink-muted">{tx('cohortIsTheExactCohort')}</p>
         {problems.map((p) => <p key={p} className="text-sm text-red-700">{p}</p>)}
       </section>
 
       {result && (
         <section className="card p-5 flex flex-col gap-3">
-          <h2 className="text-sm font-semibold text-ink">{result.dry_run ? 'Preview' : 'Result'} for {fileName}</h2>
-          <p className="text-sm text-ink">{result.will_create} to create, {result.skipped_existing} already exist, <span className={result.errors > 0 ? 'text-red-700 font-medium' : ''}>{result.errors} with errors</span>.</p>
+          <h2 className="text-sm font-semibold text-ink">{result.dry_run ? tx('preview') : tx('result')} {tx('for')} {fileName}</h2>
+          <p className="text-sm text-ink">{result.will_create} {tx('toCreate')} {result.skipped_existing} {tx('alreadyExist')} <span className={result.errors > 0 ? 'text-red-700 font-medium' : ''}>{result.errors} {tx('withErrors')}</span>.</p>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <caption className="sr-only">Row-by-row validation of the uploaded file</caption>
-              <thead><tr><th scope="col" className="text-left text-xs px-2 py-1">Row</th><th scope="col" className="text-left text-xs px-2 py-1">Code</th><th scope="col" className="text-left text-xs px-2 py-1">Result</th><th scope="col" className="text-left text-xs px-2 py-1">Details</th></tr></thead>
+              <caption className="sr-only">{tx('rowByRowValidationOf')}</caption>
+              <thead><tr><th scope="col" className="text-left text-xs px-2 py-1">{tx('row')}</th><th scope="col" className="text-left text-xs px-2 py-1">{tx('code')}</th><th scope="col" className="text-left text-xs px-2 py-1">{tx('result')}</th><th scope="col" className="text-left text-xs px-2 py-1">{tx('details')}</th></tr></thead>
               <tbody>
                 {(result.rows as Row[]).slice(0, 500).map((x) => {
                   const s = STATUS[x.status] ?? STATUS.error
@@ -147,30 +150,30 @@ export default function CourseOfferingImportPage() {
               </tbody>
             </table>
           </div>
-          {(result.rows as Row[]).length > 500 && <p className="text-xs text-ink-muted">Showing the first 500 rows. Download the error report for the full list.</p>}
+          {(result.rows as Row[]).length > 500 && <p className="text-xs text-ink-muted">{tx('showingTheFirst500Rows')}</p>}
           {result.dry_run && (
             <div className="flex flex-wrap items-center gap-3">
-              {result.errors > 0 && <button className="rounded border border-surface-200 text-sm px-3 py-1.5" onClick={errorCsv}>Download error report</button>}
-              {result.errors > 0 && <label className="text-sm text-ink flex items-center gap-2"><input type="checkbox" checked={partial} onChange={(e) => setPartial(e.target.checked)} /> Import only the valid rows</label>}
-              <button className={btn} disabled={busy || result.will_create === 0 || (result.errors > 0 && !partial)} onClick={() => run(rows, false, partial, fileName)}>Import {result.will_create} offering(s)</button>
+              {result.errors > 0 && <button className="rounded border border-surface-200 text-sm px-3 py-1.5" onClick={errorCsv}>{tx('downloadErrorReport')}</button>}
+              {result.errors > 0 && <label className="text-sm text-ink flex items-center gap-2"><input type="checkbox" checked={partial} onChange={(e) => setPartial(e.target.checked)} /> {tx('importOnlyTheValidRows')}</label>}
+              <button className={btn} disabled={busy || result.will_create === 0 || (result.errors > 0 && !partial)} onClick={() => run(rows, false, partial, fileName)}>{tx('import')} {result.will_create} {tx('offeringS')}</button>
             </div>
           )}
         </section>
       )}
 
       <section className="card p-5 flex flex-col gap-2">
-        <h2 className="text-sm font-semibold text-ink">Import history</h2>
-        {history.length === 0 && <p className="text-sm text-ink-muted">No imports yet.</p>}
-        {history.map((h) => <p key={h.id} className="text-sm text-ink-muted">{new Date(h.created_at).toLocaleString()} - {h.filename ?? 'file'}: {h.created_count} created, {h.skipped_count} existing, {h.error_count} with errors</p>)}
+        <h2 className="text-sm font-semibold text-ink">{tx('importHistory')}</h2>
+        {history.length === 0 && <p className="text-sm text-ink-muted">{tx('noImportsYet')}</p>}
+        {history.map((h) => <p key={h.id} className="text-sm text-ink-muted">{new Date(h.created_at).toLocaleString()} - {h.filename ?? 'file'}: {h.created_count} {tx('created')} {h.skipped_count} {tx('existing')} {h.error_count} {tx('withErrors')}</p>)}
       </section>
 
       <section className="card p-5 flex flex-col gap-2">
-        <h2 className="text-sm font-semibold text-ink">Link existing offerings to their curriculum</h2>
-        <p className="text-sm text-ink-muted">Offerings created earlier on the Add a Course form may not be linked to a curriculum, so students cannot see them at registration. This links them using each cohort&apos;s programme, level and entry session. It never changes offerings that are already linked.</p>
-        <div><button className={btn} disabled={busy} onClick={linkExisting}>Link existing offerings</button></div>
+        <h2 className="text-sm font-semibold text-ink">{tx('linkExistingOfferingsToTheir')}</h2>
+        <p className="text-sm text-ink-muted">{tx('offeringsCreatedEarlierOnThe')}</p>
+        <div><button className={btn} disabled={busy} onClick={linkExisting}>{tx('linkExistingOfferings')}</button></div>
         {linkRes && (
           <div className="text-sm text-ink">
-            <p>{linkRes.linked} linked, {linkRes.not_linked} could not be linked.</p>
+            <p>{linkRes.linked} {tx('linked')} {linkRes.not_linked} {tx('couldNotBeLinked')}</p>
             {(linkRes.problems as Row[]).map((x, i) => <p key={i} className="text-red-700">{x.cohort} - {x.course}: {x.reason}</p>)}
           </div>
         )}

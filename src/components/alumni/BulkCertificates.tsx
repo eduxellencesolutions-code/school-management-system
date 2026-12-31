@@ -6,10 +6,12 @@ import { saveAs } from 'file-saver'
 import { createClient } from '@/lib/supabase/client'
 import { CERTIFICATE_DESIGNS, designByKey } from '@/lib/documents/certificateDesigns'
 import { renderCertificateBlob, storeIssuedPdf } from '@/lib/documents/certificateFiles'
+import { useTranslations as useTx } from 'next-intl'
 
 type Mode = 'k12' | 'tertiary'
 
 export default function BulkCertificates({ mode }: { mode: Mode }) {
+  const tx = useTx('auto.componentsAlumniBulkCertificates')
   const supabase = createClient() as any
   const [sessions, setSessions] = useState<any[]>([])
   const [groups, setGroups] = useState<any[]>([])
@@ -60,7 +62,7 @@ export default function BulkCertificates({ mode }: { mode: Mode }) {
 
   async function generate() {
     const ids = Array.from(picked)
-    if (ids.length === 0) { toast.error('Select at least one graduate.'); return }
+    if (ids.length === 0) { toast.error(tx('selectAtLeastOneGraduate')); return }
     setBusy(true); setFailed([]); setProgress('Issuing certificates...')
     const d = designByKey(designKey)
     const opts: Record<string, unknown> = mode === 'k12'
@@ -108,56 +110,56 @@ export default function BulkCertificates({ mode }: { mode: Mode }) {
       <form onSubmit={loadReport} className="card p-4 flex flex-wrap items-end gap-3">
         {mode === 'k12' ? (
           <>
-            <label className="flex flex-col gap-1 text-xs text-ink-muted">Graduation session
+            <label className="flex flex-col gap-1 text-xs text-ink-muted">{tx('graduationSession')}
               <select value={sessionId} onChange={e => setSessionId(e.target.value)} className="input input-sm">
-                <option value="">All sessions</option>{sessions.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+                <option value="">{tx('allSessions')}</option>{sessions.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
               </select>
             </label>
-            <label className="flex flex-col gap-1 text-xs text-ink-muted">Class
+            <label className="flex flex-col gap-1 text-xs text-ink-muted">{tx('class')}
               <select value={groupId} onChange={e => setGroupId(e.target.value)} className="input input-sm">
-                <option value="">All classes</option>{groups.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
+                <option value="">{tx('allClasses')}</option>{groups.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
               </select>
             </label>
           </>
         ) : (
           <>
-            <label className="flex flex-col gap-1 text-xs text-ink-muted">Name or matriculation number
+            <label className="flex flex-col gap-1 text-xs text-ink-muted">{tx('nameOrMatriculationNumber')}
               <input value={search} onChange={e => setSearch(e.target.value)} className="input input-sm" />
             </label>
-            <label className="flex flex-col gap-1 text-xs text-ink-muted">Programme contains
+            <label className="flex flex-col gap-1 text-xs text-ink-muted">{tx('programmeContains')}
               <input value={programme} onChange={e => setProgramme(e.target.value)} className="input input-sm" />
             </label>
           </>
         )}
-        <button type="submit" className="btn-primary btn-sm btn">Check eligibility</button>
+        <button type="submit" className="btn-primary btn-sm btn">{tx('checkEligibility')}</button>
       </form>
 
       {report && (
         <>
           <div className="card p-4 flex flex-col gap-3">
-            <p className="text-sm font-medium">Validation report</p>
-            <p className="text-xs text-ink-muted">{report.rows.filter(r => r.state === 'eligible').length} ready to issue, {report.rows.filter(r => r.state === 'issued').length} already issued, {report.ineligible.length} not eligible.</p>
+            <p className="text-sm font-medium">{tx('validationReport')}</p>
+            <p className="text-xs text-ink-muted">{report.rows.filter(r => r.state === 'eligible').length} {tx('readyToIssue')} {report.rows.filter(r => r.state === 'issued').length} {tx('alreadyIssued')} {report.ineligible.length} {tx('notEligible2')}</p>
             <div className="grid gap-2 md:grid-cols-3">
-              <label className="flex flex-col gap-1 text-xs text-ink-muted">Design
+              <label className="flex flex-col gap-1 text-xs text-ink-muted">{tx('design')}
                 <select value={designKey} onChange={e => setDesignKey(e.target.value)} className="input input-sm">
-                  {mode === 'tertiary' && <option value="">Choose from each programme</option>}
+                  {mode === 'tertiary' && <option value="">{tx('chooseFromEachProgramme')}</option>}
                   {CERTIFICATE_DESIGNS.map(d => <option key={d.key} value={d.key}>{d.label}</option>)}
                 </select>
               </label>
-              <label className="flex flex-col gap-1 text-xs text-ink-muted">Template
+              <label className="flex flex-col gap-1 text-xs text-ink-muted">{tx('template')}
                 <select value={templateId} onChange={e => setTemplateId(e.target.value)} className="input input-sm">
-                  <option value="">Built-in design</option>{templates.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
+                  <option value="">{tx('builtInDesign')}</option>{templates.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
                 </select>
               </label>
             </div>
             <div className="flex items-center gap-3">
-              <button disabled={busy || picked.size === 0} onClick={generate} className="btn-primary btn-sm btn">Issue {picked.size} certificate(s) and download ZIP</button>
+              <button disabled={busy || picked.size === 0} onClick={generate} className="btn-primary btn-sm btn">{tx('issue')} {picked.size} {tx('certificateSAndDownloadZip')}</button>
               {progress && <span className="text-xs text-ink-muted">{progress}</span>}
             </div>
           </div>
 
           <div className="card divide-y divide-surface-100">
-            {report.rows.length === 0 && <p className="p-4 text-sm text-ink-muted">No graduates match these filters.</p>}
+            {report.rows.length === 0 && <p className="p-4 text-sm text-ink-muted">{tx('noGraduatesMatchTheseFilters')}</p>}
             {report.rows.map(r => (
               <label key={rid(r)} className="p-3 text-sm flex items-center gap-3">
                 <input type="checkbox" disabled={r.state !== 'eligible' || busy} checked={picked.has(rid(r))} onChange={() => toggle(rid(r))} />
@@ -165,13 +167,13 @@ export default function BulkCertificates({ mode }: { mode: Mode }) {
                   <span className="font-medium">{nameOf(r)}</span> <span className="text-xs text-ink-faint">{r.admission_number ?? ''}</span>
                   <span className="block text-xs text-ink-muted">{r.class_name ?? r.programme_name ?? ''}{r.classification ? ` - ${r.classification}` : ''}</span>
                 </span>
-                <span className={r.state === 'eligible' ? 'text-xs text-green-700' : 'text-xs text-ink-faint'}>{r.state === 'eligible' ? 'Ready' : `Already issued ${r.doc_serial ?? ''}`}</span>
+                <span className={r.state === 'eligible' ? 'text-xs text-green-700' : 'text-xs text-ink-faint'}>{r.state === 'eligible' ? tx('ready') : `Already issued ${r.doc_serial ?? ''}`}</span>
               </label>))}
           </div>
 
           {report.ineligible.length > 0 && (
             <div className="card p-4">
-              <p className="text-sm font-medium mb-2">Not eligible</p>
+              <p className="text-sm font-medium mb-2">{tx('notEligible')}</p>
               <ul className="text-xs text-ink-muted flex flex-col gap-1">
                 {report.ineligible.map((r, i) => <li key={i}>{nameOf(r)} {r.admission_number ? `(${r.admission_number})` : ''}: {r.reason}</li>)}
               </ul>
@@ -182,11 +184,11 @@ export default function BulkCertificates({ mode }: { mode: Mode }) {
 
       {failed.length > 0 && (
         <div className="card p-4">
-          <p className="text-sm font-medium mb-2 text-red-600">Could not be issued</p>
+          <p className="text-sm font-medium mb-2 text-red-600">{tx('couldNotBeIssued')}</p>
           <ul className="text-xs text-ink-muted flex flex-col gap-1">{failed.map((f, i) => <li key={i}>{f.error}</li>)}</ul>
         </div>
       )}
-      <Link href={mode === 'k12' ? '/alumni/certificates' : '/tertiary/certificates'} className="text-sm text-ink-muted hover:text-ink">Back to certificates</Link>
+      <Link href={mode === 'k12' ? '/alumni/certificates' : '/tertiary/certificates'} className="text-sm text-ink-muted hover:text-ink">{tx('backToCertificates')}</Link>
     </div>
   )
 }

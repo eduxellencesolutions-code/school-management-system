@@ -4,6 +4,7 @@
 import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useTranslations } from 'next-intl'
+import { useTranslations as useTx } from 'next-intl'
 
 interface QueueItem {
   submission_id: string; subject_id: string; subject_name: string; subject_code: string | null
@@ -13,6 +14,7 @@ interface QueueItem {
 }
 
 export default function ReviewQueuePage() {
+  const tx = useTx('auto.dashboardResultsReviewPage')
   const tw = useTranslations('workflow')
   const statusLabel: Record<string, string> = {
     lecturer_submitted: tw('lecturer_submitted'),
@@ -54,7 +56,7 @@ export default function ReviewQueuePage() {
   }
 
   async function handleReturn(submissionId: string) {
-    if (!returnReason.trim()) { alert('A reason is required to return a result.'); return }
+    if (!returnReason.trim()) { alert(tx('aReasonIsRequiredTo')); return }
     setBusy(true)
     const { error } = await supabase.rpc('advance_result_stage', { p_submission_id: submissionId, p_action: 'return', p_reason: returnReason })
     setBusy(false)
@@ -74,13 +76,13 @@ export default function ReviewQueuePage() {
 
   return (
     <div className="max-w-3xl">
-      <h1 className="page-title mb-1">Result Review</h1>
-      <p className="page-subtitle mb-6">Results awaiting your review or publication.</p>
+      <h1 className="page-title mb-1">{tx('resultReview')}</h1>
+      <p className="page-subtitle mb-6">{tx('resultsAwaitingYourReviewOr')}</p>
 
       {loading ? (
-        <p className="text-sm text-ink-faint">Loading…</p>
+        <p className="text-sm text-ink-faint">{tx('loading')}</p>
       ) : queue.length === 0 ? (
-        <p className="text-sm text-ink-faint">Nothing awaiting your review right now.</p>
+        <p className="text-sm text-ink-faint">{tx('nothingAwaitingYourReviewRight')}</p>
       ) : (
         <div className="flex flex-col gap-3">
           {queue.map(item => (
@@ -89,7 +91,7 @@ export default function ReviewQueuePage() {
                 <div>
                   <p className="font-medium text-ink">{item.subject_code ? `${item.subject_code} — ` : ''}{item.subject_name}</p>
                   <p className="text-xs text-ink-muted">
-                    {item.cohort_name} · {item.department_name}{item.faculty_name ? ` (${item.faculty_name})` : ''} · {item.student_count} students · {item.lecturer_name}
+                    {item.cohort_name} · {item.department_name}{item.faculty_name ? ` (${item.faculty_name})` : ''} · {item.student_count} {tx('students')} {item.lecturer_name}
                   </p>
                 </div>
                 <span className="text-[10px] font-medium px-2 py-1 rounded-full bg-blue-50 text-blue-700">{statusLabel[item.status]}</span>
@@ -100,9 +102,9 @@ export default function ReviewQueuePage() {
                   <table className="w-full text-sm mb-4">
                     <thead>
                       <tr className="text-left text-xs text-ink-faint uppercase tracking-wider">
-                        <th className="pb-2">Student</th>
-                        <th className="pb-2">Total</th>
-                        <th className="pb-2">Grade</th>
+                        <th className="pb-2">{tx('student')}</th>
+                        <th className="pb-2">{tx('total')}</th>
+                        <th className="pb-2">{tx('grade')}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -118,22 +120,22 @@ export default function ReviewQueuePage() {
 
                   {item.action === 'publish' ? (
                     <button onClick={() => handlePublish(item.submission_id)} disabled={busy} className="btn-primary btn">
-                      {busy ? 'Publishing…' : 'Publish Result'}
+                      {busy ? tx('publishing') : tx('publishResult')}
                     </button>
                   ) : (
                     <div className="flex flex-col gap-2">
                       <div className="flex gap-3">
                         <button onClick={() => handleApprove(item.submission_id)} disabled={busy} className="btn-primary btn">
-                          {busy ? 'Working…' : 'Approve'}
+                          {busy ? tx('working') : tx('approve')}
                         </button>
                       </div>
                       <div className="flex gap-2">
                         <input
-                          type="text" placeholder="Reason for returning (required)"
+                          type="text" placeholder={tx('reasonForReturningRequired')}
                           className="input flex-1"
                           value={returnReason} onChange={e => setReturnReason(e.target.value)}
                         />
-                        <button onClick={() => handleReturn(item.submission_id)} disabled={busy} className="btn-secondary btn">Return</button>
+                        <button onClick={() => handleReturn(item.submission_id)} disabled={busy} className="btn-secondary btn">{tx('return')}</button>
                       </div>
                     </div>
                   )}

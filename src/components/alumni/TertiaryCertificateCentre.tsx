@@ -5,15 +5,18 @@ import toast from 'react-hot-toast'
 import { createClient } from '@/lib/supabase/client'
 import { CERTIFICATE_DESIGNS, designByKey } from '@/lib/documents/certificateDesigns'
 import { downloadCertificate, previewCertificate, storeAfterIssue } from '@/lib/documents/certificateFiles'
+import { useTranslations as useTx } from 'next-intl'
 
 type Target = { row: any; mode: 'issue' | 'reissue' }
 
-const GROUPS: { id: string; label: string }[] = [
-  { id: 'higher', label: 'Higher institutions' },
-  { id: 'general', label: 'General' },
-]
+const buildGROUPS = (tx: (key: any) => string): { id: string; label: string }[] => ([
+  { id: 'higher', label: tx('higherInstitutions') },
+  { id: 'general', label: tx('general') },
+])
 
 export default function TertiaryCertificateCentre() {
+  const tx = useTx('auto.componentsAlumniTertiaryCertificateCentre')
+  const GROUPS = buildGROUPS(tx)
   const supabase = createClient() as any
   const [rows, setRows] = useState<any[]>([])
   const [q, setQ] = useState('')
@@ -57,12 +60,12 @@ export default function TertiaryCertificateCentre() {
     setBusy('form')
     const { data, error } = await supabase.rpc('preview_tertiary_certificate', { p_learner_id: target.row.learner_id, p_opts: opts() })
     if (error) { setBusy(null); toast.error(error.message); return }
-    try { await previewCertificate({ reference: 'PREVIEW', status: 'draft', issued_at: null, snapshot: data }) } catch { toast.error('The preview could not be built.') }
+    try { await previewCertificate({ reference: 'PREVIEW', status: 'draft', issued_at: null, snapshot: data }) } catch { toast.error(tx('thePreviewCouldNotBe')) }
     setBusy(null)
   }
   async function submit() {
     if (!target) return
-    if (target.mode === 'reissue' && !reason.trim()) { toast.error('Enter the reason for reissuing.'); return }
+    if (target.mode === 'reissue' && !reason.trim()) { toast.error(tx('enterTheReasonForReissuing')); return }
     setBusy('form')
     const { data, error } = target.mode === 'issue'
       ? await supabase.rpc('issue_tertiary_certificate', { p_learner_id: target.row.learner_id, p_opts: opts() })
@@ -76,8 +79,8 @@ export default function TertiaryCertificateCentre() {
   async function download(docId: string) {
     setBusy(docId)
     const { data, error } = await supabase.rpc('get_document', { p_document_id: docId })
-    if (error || !data) { setBusy(null); toast.error(error?.message ?? 'Document not found'); return }
-    try { await downloadCertificate({ id: data.id, pdf_path: data.pdf_path, reference: data.reference, status: data.status, issued_at: data.issued_at, snapshot: data.snapshot }) } catch { toast.error('The PDF could not be built.') }
+    if (error || !data) { setBusy(null); toast.error(error?.message ?? tx('documentNotFound')); return }
+    try { await downloadCertificate({ id: data.id, pdf_path: data.pdf_path, reference: data.reference, status: data.status, issued_at: data.issued_at, snapshot: data.snapshot }) } catch { toast.error(tx('thePdfCouldNotBe')) }
     setBusy(null)
   }
   async function revoke(row: any) {
@@ -86,7 +89,7 @@ export default function TertiaryCertificateCentre() {
     setBusy(row.doc_id)
     const { error } = await supabase.rpc('revoke_document', { p_document_id: row.doc_id, p_reason: why })
     setBusy(null)
-    if (error) toast.error(error.message); else { toast.success('Certificate revoked'); setHistory({}); search() }
+    if (error) toast.error(error.message); else { toast.success(tx('certificateRevoked')); setHistory({}); search() }
   }
   async function toggleHistory(row: any) {
     if (history[row.learner_id]) { const h = { ...history }; delete h[row.learner_id]; setHistory(h); return }
@@ -97,32 +100,32 @@ export default function TertiaryCertificateCentre() {
   return (
     <div className="flex flex-col gap-4">
       <form onSubmit={search} className="flex gap-2">
-        <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search by name or matriculation number" className="input input-sm max-w-xs" />
-        <button type="submit" className="btn-primary btn-sm btn">Search</button>
+        <input value={q} onChange={e => setQ(e.target.value)} placeholder={tx('searchByNameOrMatriculation')} className="input input-sm max-w-xs" />
+        <button type="submit" className="btn-primary btn-sm btn">{tx('search')}</button>
       </form>
       <div className="card divide-y divide-surface-100">
-        {!loaded && <p className="p-4 text-sm text-ink-muted">Search to list graduates whose graduation Senate or the registry has approved. Leave the box empty and search to list them all.</p>}
-        {loaded && rows.length === 0 && <p className="p-4 text-sm text-ink-muted">No graduates with an approved graduation were found.</p>}
+        {!loaded && <p className="p-4 text-sm text-ink-muted">{tx('searchToListGraduatesWhose')}</p>}
+        {loaded && rows.length === 0 && <p className="p-4 text-sm text-ink-muted">{tx('noGraduatesWithAnApproved')}</p>}
         {rows.map(r => (
           <div key={r.learner_id} className="p-3 text-sm flex flex-col gap-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p className="font-medium">{r.learner_name}{r.admission_number ? <span className="text-xs text-ink-faint"> {r.admission_number}</span> : null}</p>
                 <p className="text-xs text-ink-muted">{r.programme_name ?? ''}{r.classification ? ` - ${r.classification}` : ''}{r.approved_at ? ` - approved ${new Date(r.approved_at).toLocaleDateString('en-GB')}` : ''}</p>
-                {r.doc_id && <p className="text-xs text-green-700">Issued {r.doc_serial ?? ''} - {r.doc_reference}</p>}
+                {r.doc_id && <p className="text-xs text-green-700">{tx('issued')} {r.doc_serial ?? ''} - {r.doc_reference}</p>}
               </div>
               <div className="flex flex-wrap gap-2">
                 {r.doc_id ? (
                   <>
-                    <button disabled={busy === r.doc_id} onClick={() => download(r.doc_id)} className="btn-primary btn-sm btn">Download PDF</button>
-                    <button disabled={busy === 'form'} onClick={() => openForm(r, 'reissue')} className="btn-secondary btn-sm btn">Reissue</button>
-                    <button disabled={busy === r.doc_id} onClick={() => revoke(r)} className="btn-secondary btn-sm btn">Revoke</button>
+                    <button disabled={busy === r.doc_id} onClick={() => download(r.doc_id)} className="btn-primary btn-sm btn">{tx('downloadPdf')}</button>
+                    <button disabled={busy === 'form'} onClick={() => openForm(r, 'reissue')} className="btn-secondary btn-sm btn">{tx('reissue')}</button>
+                    <button disabled={busy === r.doc_id} onClick={() => revoke(r)} className="btn-secondary btn-sm btn">{tx('revoke')}</button>
                   </>
                 ) : (
-                  <button disabled={busy === 'form'} onClick={() => openForm(r, 'issue')} className="btn-primary btn-sm btn">Generate certificate</button>
+                  <button disabled={busy === 'form'} onClick={() => openForm(r, 'issue')} className="btn-primary btn-sm btn">{tx('generateCertificate')}</button>
                 )}
-                <Link href={`/alumni/documents?learner=${r.learner_id}`} className="btn-secondary btn-sm btn">Student documents</Link>
-                {Number(r.doc_count) > 0 && <button onClick={() => toggleHistory(r)} className="btn-secondary btn-sm btn">{history[r.learner_id] ? 'Hide history' : `History (${r.doc_count})`}</button>}
+                <Link href={`/alumni/documents?learner=${r.learner_id}`} className="btn-secondary btn-sm btn">{tx('studentDocuments')}</Link>
+                {Number(r.doc_count) > 0 && <button onClick={() => toggleHistory(r)} className="btn-secondary btn-sm btn">{history[r.learner_id] ? tx('hideHistory') : `History (${r.doc_count})`}</button>}
               </div>
             </div>
 
@@ -133,8 +136,8 @@ export default function TertiaryCertificateCentre() {
                     <span className="font-medium">{h.serial ?? h.reference}</span>
                     <span>{h.status}</span>
                     <span>{h.issued_at ? new Date(h.issued_at).toLocaleDateString('en-GB') : ''}</span>
-                    {h.reason && <span>Reissue reason: {h.reason}</span>}
-                    {h.revoke_reason && <span>Revoked: {h.revoke_reason}</span>}
+                    {h.reason && <span>{tx('reissueReason')} {h.reason}</span>}
+                    {h.revoke_reason && <span>{tx('revoked')} {h.revoke_reason}</span>}
                     <button disabled={busy === h.id} onClick={() => download(h.id)} className="underline">PDF</button>
                   </li>
                 ))}
@@ -143,9 +146,9 @@ export default function TertiaryCertificateCentre() {
 
             {target && target.row.learner_id === r.learner_id && (
               <div className="border border-surface-200 rounded p-3 flex flex-col gap-3 bg-surface-50">
-                <p className="font-medium">{target.mode === 'issue' ? 'Generate certificate' : 'Reissue certificate'}</p>
+                <p className="font-medium">{target.mode === 'issue' ? tx('generateCertificate') : tx('reissueCertificate')}</p>
                 <div className="grid gap-2 md:grid-cols-2">
-                  <label className="flex flex-col gap-1 text-xs text-ink-muted">Design
+                  <label className="flex flex-col gap-1 text-xs text-ink-muted">{tx('design')}
                     <select value={designKey} onChange={e => pickDesign(e.target.value)} className="input input-sm">
                       {GROUPS.map(g => (
                         <optgroup key={g.id} label={g.label}>
@@ -154,34 +157,34 @@ export default function TertiaryCertificateCentre() {
                       ))}
                     </select>
                   </label>
-                  <label className="flex flex-col gap-1 text-xs text-ink-muted">Template
+                  <label className="flex flex-col gap-1 text-xs text-ink-muted">{tx('template')}
                     <select value={templateId} onChange={e => setTemplateId(e.target.value)} className="input input-sm">
-                      <option value="">Built-in design</option>
+                      <option value="">{tx('builtInDesign')}</option>
                       {templates.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
                     </select>
                   </label>
-                  <label className="flex flex-col gap-1 text-xs text-ink-muted">Accent colour
+                  <label className="flex flex-col gap-1 text-xs text-ink-muted">{tx('accentColour')}
                     <input type="color" value={accent} onChange={e => setAccent(e.target.value)} className="h-8 w-16" />
                   </label>
-                  <label className="flex flex-col gap-1 text-xs text-ink-muted">Certificate title
+                  <label className="flex flex-col gap-1 text-xs text-ink-muted">{tx('certificateTitle')}
                     <input value={title} onChange={e => setTitle(e.target.value)} className="input input-sm" maxLength={120} />
                   </label>
-                  <label className="flex flex-col gap-1 text-xs text-ink-muted">Qualification awarded
+                  <label className="flex flex-col gap-1 text-xs text-ink-muted">{tx('qualificationAwarded')}
                     <input value={qualification} onChange={e => setQualification(e.target.value)} className="input input-sm" maxLength={120} />
                   </label>
                 </div>
-                <label className="flex flex-col gap-1 text-xs text-ink-muted">Wording (use {'{qualification}'}, {'{session}'})
+                <label className="flex flex-col gap-1 text-xs text-ink-muted">{tx('wordingUse')} {'{qualification}'}, {'{session}'})
                   <textarea value={wording} onChange={e => setWording(e.target.value)} className="input" rows={2} maxLength={400} />
                 </label>
                 {target.mode === 'reissue' && (
-                  <label className="flex flex-col gap-1 text-xs text-ink-muted">Reason for reissuing (required)
+                  <label className="flex flex-col gap-1 text-xs text-ink-muted">{tx('reasonForReissuingRequired')}
                     <input value={reason} onChange={e => setReason(e.target.value)} className="input input-sm" placeholder="e.g. Classification corrected after review" />
                   </label>
                 )}
                 <div className="flex flex-wrap gap-2">
-                  <button disabled={busy === 'form'} onClick={preview} className="btn-secondary btn-sm btn">Preview</button>
-                  <button disabled={busy === 'form'} onClick={submit} className="btn-primary btn-sm btn">{target.mode === 'issue' ? 'Issue certificate' : 'Reissue certificate'}</button>
-                  <button onClick={() => setTarget(null)} className="text-xs text-ink-muted hover:underline">Cancel</button>
+                  <button disabled={busy === 'form'} onClick={preview} className="btn-secondary btn-sm btn">{tx('preview')}</button>
+                  <button disabled={busy === 'form'} onClick={submit} className="btn-primary btn-sm btn">{target.mode === 'issue' ? tx('issueCertificate') : tx('reissueCertificate')}</button>
+                  <button onClick={() => setTarget(null)} className="text-xs text-ink-muted hover:underline">{tx('cancel')}</button>
                 </div>
               </div>
             )}

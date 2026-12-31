@@ -7,8 +7,10 @@ import { createClient } from '@/lib/supabase/client'
 import toast from 'react-hot-toast'
 import Link from 'next/link'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
+import { useTranslations as useTx } from 'next-intl'
 
 function NewEnrolmentForm() {
+  const tx = useTx('auto.dashboardTrainingEnrolmentsNewPage')
   const supabase = createClient()
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -49,9 +51,9 @@ function NewEnrolmentForm() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    if (!learnerId) { toast.error('Select a learner'); return }
-    if (!programmeId) { toast.error('Select a training programme'); return }
-    if (!batchId) { toast.error('Select a batch'); return }
+    if (!learnerId) { toast.error(tx('selectALearner')); return }
+    if (!programmeId) { toast.error(tx('selectATrainingProgramme')); return }
+    if (!batchId) { toast.error(tx('selectABatch')); return }
     setLoading(true)
 
     const { user } = await getAuthenticatedUser(supabase)
@@ -66,7 +68,7 @@ function NewEnrolmentForm() {
 
     setLoading(false)
     if (error) { toast.error(error.message); return }
-    toast.success('Learner enrolled')
+    toast.success(tx('learnerEnrolled'))
     router.push(`/training/enrolments?batch_id=${batchId}`)
     router.refresh()
   }
@@ -74,18 +76,18 @@ function NewEnrolmentForm() {
   return (
     <div className="max-w-lg">
       <div className="flex items-center gap-2 mb-6">
-        <Link href="/training/enrolments" className="text-sm text-ink-muted hover:text-ink">Enrolments</Link>
+        <Link href="/training/enrolments" className="text-sm text-ink-muted hover:text-ink">{tx('enrolments')}</Link>
         <span className="text-ink-faint">/</span>
-        <span className="text-sm text-ink font-medium">New Enrolment</span>
+        <span className="text-sm text-ink font-medium">{tx('newEnrolment')}</span>
       </div>
-      <h1 className="page-title mb-1">Enrol a Learner</h1>
-      <p className="page-subtitle mb-6">Select the learner, programme, and batch.</p>
+      <h1 className="page-title mb-1">{tx('enrolALearner')}</h1>
+      <p className="page-subtitle mb-6">{tx('selectTheLearnerProgrammeAnd')}</p>
 
       <form onSubmit={handleSubmit} className="card p-6 flex flex-col gap-4">
         <div>
-          <label className="block text-xs font-medium text-ink mb-1">Learner *</label>
+          <label className="block text-xs font-medium text-ink mb-1">{tx('learner')}</label>
           <select className="input" value={learnerId} onChange={e => setLearnerId(e.target.value)}>
-            <option value="">Select learner</option>
+            <option value="">{tx('selectLearner')}</option>
             {learners.map(l => (
               <option key={l.id} value={l.id}>
                 {l.last_name} {l.first_name}{l.admission_number ? ` (${l.admission_number})` : ''}
@@ -94,32 +96,32 @@ function NewEnrolmentForm() {
           </select>
           {learners.length === 0 && (
             <p className="text-xs text-ink-faint mt-1">
-              No learners found. <Link href="/training/learners/new" className="text-brand-500 hover:underline">Add a learner</Link> first.
+              {tx('noLearnersFound')} <Link href="/training/learners/new" className="text-brand-500 hover:underline">{tx('addALearner')}</Link> {tx('first')}
             </p>
           )}
         </div>
         <div>
-          <label className="block text-xs font-medium text-ink mb-1">Training programme *</label>
+          <label className="block text-xs font-medium text-ink mb-1">{tx('trainingProgramme')}</label>
           <select className="input" value={programmeId} onChange={e => { setProgrammeId(e.target.value); setBatchId('') }}>
-            <option value="">Select programme</option>
+            <option value="">{tx('selectProgramme')}</option>
             {programmes.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select>
         </div>
         <div>
-          <label className="block text-xs font-medium text-ink mb-1">Batch *</label>
+          <label className="block text-xs font-medium text-ink mb-1">{tx('batch')}</label>
           <select className="input" value={batchId} onChange={e => setBatchId(e.target.value)} disabled={!programmeId}>
-            <option value="">{programmeId ? 'Select batch' : 'Select a programme first'}</option>
+            <option value="">{programmeId ? tx('selectBatch') : tx('selectAProgrammeFirst')}</option>
             {batchesForProgramme.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
           </select>
           {programmeId && batchesForProgramme.length === 0 && (
             <p className="text-xs text-ink-faint mt-1">
-              No batches for this programme yet. <Link href={`/training/batches/new?programme_id=${programmeId}`} className="text-brand-500 hover:underline">Add one</Link>.
+              {tx('noBatchesForThisProgramme')} <Link href={`/training/batches/new?programme_id=${programmeId}`} className="text-brand-500 hover:underline">{tx('addOne')}</Link>.
             </p>
           )}
         </div>
         <div className="flex gap-3">
-          <button type="submit" disabled={loading} className="btn-primary btn flex-1">{loading ? 'Enrolling…' : 'Enrol learner'}</button>
-          <Link href="/training/enrolments" className="btn-secondary btn">Cancel</Link>
+          <button type="submit" disabled={loading} className="btn-primary btn flex-1">{loading ? tx('enrolling') : tx('enrolLearner')}</button>
+          <Link href="/training/enrolments" className="btn-secondary btn">{tx('cancel')}</Link>
         </div>
       </form>
     </div>
@@ -127,8 +129,9 @@ function NewEnrolmentForm() {
 }
 
 export default function NewTrainingEnrolmentPage() {
+  const tx = useTx('auto.dashboardTrainingEnrolmentsNewPage')
   return (
-    <Suspense fallback={<p className="text-sm text-ink-faint">Loading…</p>}>
+    <Suspense fallback={<p className="text-sm text-ink-faint">{tx('loading')}</p>}>
       <NewEnrolmentForm />
     </Suspense>
   )

@@ -1,3 +1,4 @@
+import { rateLimit } from '@/lib/security/rateLimit'
 import { createAdminClient } from '@/lib/supabase/admin';
 import { NextResponse } from 'next/server';
 
@@ -10,6 +11,16 @@ export async function POST(request: Request) {
   if (!referralCode || !userId) {
     return NextResponse.json({ error: 'Missing referralCode or userId' }, { status: 400 });
   }
+  const rl = await rateLimit(request, 'record-referral', 30, 3600);
+  if (!rl.ok) return rl.response;
+
+  // userId comes from the browser, so only accept accounts created in the last 24 hours.
+  const { data: authLookup } = await admin.auth.admin.getUserById(String(userId));
+  const createdMs = authLookup?.user?.created_at ? new Date(authLookup.user.created_at).getTime() : 0;
+  if (!createdMs || Date.now() - createdMs > 24 * 60 * 60 * 1000) {
+    return NextResponse.json({ success: false });
+  }
+
   const { data: rep } = await admin.from('representatives').select('id, status').eq('referral_code', String(referralCode).trim().toUpperCase()).maybeSingle();
 
   if (!rep || rep.status !== 'active') {

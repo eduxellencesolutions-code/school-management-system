@@ -1,50 +1,56 @@
+import { getTranslations } from 'next-intl/server'
 import { savePersonalProfileAction } from '@/app/personal/actions'
 
 const INSTITUTION_TYPES = [
-  ['university', 'University'], ['polytechnic', 'Polytechnic'], ['college_of_education', 'College of Education'],
-  ['monotechnic', 'Monotechnic'], ['institute', 'Institute'], ['other', 'Other'],
-]
+  ['university', 'university'], ['polytechnic', 'polytechnic'], ['college_of_education', 'college_of_education'],
+  ['monotechnic', 'monotechnic'], ['institute', 'institute'], ['other', 'other'],
+] as const
 const EMPLOYMENT = [
-  ['full_time', 'Full-time'], ['part_time', 'Part-time'], ['adjunct', 'Adjunct'], ['visiting', 'Visiting'], ['contract', 'Contract'], ['independent', 'Independent or private tutor at tertiary level'],
-]
-const LEVELS = [['undergraduate', 'Undergraduate'], ['pgd', 'Postgraduate diploma'], ['masters', "Master's"], ['mphil', 'MPhil'], ['phd', 'PhD'], ['other', 'Other']]
+  ['full_time', 'full_time'], ['part_time', 'part_time'], ['adjunct', 'adjunct'], ['visiting', 'visiting'], ['contract', 'contract'], ['independent', 'independent'],
+] as const
+const LEVELS = [
+  ['undergraduate', 'undergraduate'], ['pgd', 'pgd'], ['masters', 'masters'], ['mphil', 'mphil'], ['phd', 'phd'], ['other', 'other'],
+] as const
 
-export default function ProfileForm({ kind, profile, back }: { kind: 'solo_lecturer' | 'student'; profile: Record<string, any> | null; back: string }) {
+export default async function ProfileForm({ kind, profile, back }: { kind: 'solo_lecturer' | 'student'; profile: Record<string, any> | null; back: string }) {
+  const t = await getTranslations('profileForm')
   const p = profile ?? {}
-  const text = (name: string, label: string, ph?: string) => (
+
+  const textField = (name: string, label: string, ph?: string) => (
     <div className="flex flex-col gap-1">
       <label className="text-xs text-ink-faint">{label}</label>
       <input name={name} defaultValue={p[name] ?? ''} placeholder={ph} className="input input-sm" />
     </div>
   )
-  const select = (name: string, label: string, options: string[][]) => (
+  const selectField = (name: string, label: string, options: readonly (readonly [string, string])[], group: 'institutionTypes' | 'employment' | 'levels') => (
     <div className="flex flex-col gap-1">
       <label className="text-xs text-ink-faint">{label}</label>
       <select name={name} defaultValue={p[name] ?? ''} className="input input-sm">
-        <option value="">Not stated</option>
-        {options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+        <option value="">{t('notStated')}</option>
+        {options.map(([v, k]) => <option key={v} value={v}>{t(`${group}.${k}` as any)}</option>)}
       </select>
     </div>
   )
+
   return (
     <form action={savePersonalProfileAction} className="card p-5 grid gap-3 md:grid-cols-2">
       <input type="hidden" name="back" value={back} />
       <input type="hidden" name="kind" value={kind} />
-      {kind === 'solo_lecturer' && text('title', 'Academic title', 'e.g. Dr, Prof, Mr')}
-      {text('institution_name', kind === 'student' ? 'Institution' : 'Institution (optional)')}
-      {select('institution_type', 'Institution type', INSTITUTION_TYPES)}
-      {text('faculty', 'Faculty or school')}
-      {text('department', 'Department')}
-      {kind === 'solo_lecturer' && text('designation', 'Academic designation or rank', 'e.g. Lecturer I, Senior Lecturer')}
-      {kind === 'solo_lecturer' && select('employment_type', 'Employment type', EMPLOYMENT)}
-      {kind === 'student' && text('programme', 'Programme', 'e.g. BSc Computer Science')}
-      {kind === 'student' && select('level_of_study', 'Level of study', LEVELS)}
-      {text('phone', 'Phone')}
+      {kind === 'solo_lecturer' && textField('title', t('fields.title'), t('fields.titlePh'))}
+      {textField('institution_name', kind === 'student' ? t('fields.institution_name') : t('fields.institution_nameOptional'))}
+      {selectField('institution_type', t('fields.institution_type'), INSTITUTION_TYPES, 'institutionTypes')}
+      {textField('faculty', t('fields.faculty'))}
+      {textField('department', t('fields.department'))}
+      {kind === 'solo_lecturer' && textField('designation', t('fields.designation'), t('fields.designationPh'))}
+      {kind === 'solo_lecturer' && selectField('employment_type', t('fields.employment_type'), EMPLOYMENT, 'employment')}
+      {kind === 'student' && textField('programme', t('fields.programme'), t('fields.programmePh'))}
+      {kind === 'student' && selectField('level_of_study', t('fields.level_of_study'), LEVELS, 'levels')}
+      {textField('phone', t('fields.phone'))}
       <div className="md:col-span-2 text-xs text-ink-faint">
-        Country: {p.country_code ?? 'not set'}. Your billing country sets your payment currency. Status: {p.verification_status ?? 'unverified'}.
-        {kind === 'solo_lecturer' ? ' This is an independent personal workspace. It is not an officially authorised institutional result-processing account.' : ''}
+        {t('statusLine', { country: p.country_code ?? t('countryNotSet'), status: p.verification_status ?? t('verificationUnverified') })}
+        {kind === 'solo_lecturer' ? ` ${t('soloDisclaimer')}` : ''}
       </div>
-      <div className="md:col-span-2"><button type="submit" className="btn-primary btn-sm btn">Save</button></div>
+      <div className="md:col-span-2"><button type="submit" className="btn-primary btn-sm btn">{t('save')}</button></div>
     </form>
   )
 }

@@ -4,29 +4,33 @@ import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
 import { BRAND } from '@/lib/brand'
 import LocaleSwitcher from '@/components/i18n/LocaleSwitcher'
+import { getTranslations as getTx } from 'next-intl/server'
 
-export const metadata: Metadata = {
-  title: 'Eduxellence Results | Academic Operating System for Schools & Higher Institutions',
+export async function generateMetadata(): Promise<Metadata> {
+  const tx = await getTranslations('auto.seo')
+  return {
+  title: tx('homeTitle'),
   description:
-    'A connected academic operating system for schools, universities, polytechnics and colleges \u2014 admissions, curriculum, course registration, attendance, results, approvals and institutional records in one platform.',
+    tx('homeDesc'),
   keywords: [
     'school management system', 'university management system', 'tertiary results platform',
     'academic ERP', 'student information system', 'course registration software',
     'CGPA calculator', 'result management system', 'eduxellence results',
   ],
   openGraph: {
-    title: 'Eduxellence Results | The Academic Operating System for Modern Education Institutions',
+    title: tx('homeOgTitle'),
     description:
-      'From admission to academic record \u2014 one connected platform for schools, universities, polytechnics and colleges.',
+      tx('homeOgDesc'),
     url: 'https://results.eduxellence.org',
     siteName: 'Eduxellence Results',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Eduxellence Results | Academic Operating System',
-    description: 'One connected platform for schools and higher institutions \u2014 from admission to academic record.',
+    title: tx('homeTwTitle'),
+    description: tx('homeTwDesc'),
   },
+  }
 }
 
 const BULLET = '\u2022'
@@ -73,6 +77,7 @@ const SECURITY = [
 ]
 
 export default async function LandingPage() {
+  const tx = await getTx('auto.page')
   const t = await getTranslations('landing')
   const list = (key: string): string[] => {
     const v = t.raw(key) as unknown
@@ -90,7 +95,7 @@ export default async function LandingPage() {
       <nav className="border-b border-surface-200 px-4 sm:px-6 py-4 sticky top-0 bg-white/90 backdrop-blur-sm z-50">
         <div className="max-w-6xl mx-auto flex items-center justify-between gap-3">
           <div className="font-bold text-lg sm:text-xl text-ink shrink-0">
-            Eduxellence <span className="text-brand-500">Results</span>
+            {tx('eduxellence')} <span className="text-brand-500">{tx('results')}</span>
           </div>
           <div className="flex items-center gap-2 sm:gap-6">
             <Link href="#schools" className="hidden md:inline text-sm text-ink-muted hover:text-ink transition-colors">{t('schools')}</Link>

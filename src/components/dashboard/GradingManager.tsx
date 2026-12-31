@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import toast from 'react-hot-toast'
 import { RotateCcw, Save } from 'lucide-react'
+import { useTranslations as useTx } from 'next-intl'
 
 interface Grade {
   id: string
@@ -26,6 +27,7 @@ const DEFAULT_GRADES = [
 ]
 
 export default function GradingManager({ orgId, gradingSystem }: Props) {
+  const tx = useTx('auto.componentsDashboardGradingManager')
   const supabase = createClient()
   const router   = useRouter()
   const [grades, setGrades]   = useState<Omit<Grade, 'id'>[]>(
@@ -56,16 +58,16 @@ export default function GradingManager({ orgId, gradingSystem }: Props) {
     )
 
     if (error) {
-      toast.error('Failed to save grading system')
+      toast.error(tx('failedToSaveGradingSystem'))
     } else {
-      toast.success('Grading system saved')
+      toast.success(tx('gradingSystemSaved'))
       router.refresh()
     }
     setLoading(false)
   }
 
   async function resetToDefault() {
-    if (!confirm('Reset to the default Nigerian grading system?')) return
+    if (!confirm(tx('resetToTheDefaultNigerian'))) return
     setGrades(DEFAULT_GRADES)
   }
 
@@ -73,15 +75,15 @@ export default function GradingManager({ orgId, gradingSystem }: Props) {
     <div className="card">
       <div className="card-header flex items-center justify-between">
         <div>
-          <h2 className="font-semibold text-sm text-ink">Grading System</h2>
-          <p className="text-xs text-ink-muted mt-0.5">Define grade boundaries and remarks for your institution</p>
+          <h2 className="font-semibold text-sm text-ink">{tx('gradingSystem')}</h2>
+          <p className="text-xs text-ink-muted mt-0.5">{tx('defineGradeBoundariesAndRemarks')}</p>
         </div>
         <div className="flex gap-2">
           <button onClick={resetToDefault} className="btn-ghost btn-sm btn">
-            <RotateCcw size={12} /> Reset to default
+            <RotateCcw size={12} /> {tx('resetToDefault')}
           </button>
           <button onClick={save} disabled={loading} className="btn-primary btn-sm btn">
-            <Save size={12} /> {loading ? 'Saving…' : 'Save'}
+            <Save size={12} /> {loading ? tx('saving') : tx('save')}
           </button>
         </div>
       </div>
@@ -90,11 +92,11 @@ export default function GradingManager({ orgId, gradingSystem }: Props) {
         <table className="table">
           <thead>
             <tr>
-              <th>Grade</th>
-              <th>Min score (%)</th>
-              <th>Max score (%)</th>
-              <th>Remark</th>
-              <th>GPA points</th>
+              <th>{tx('grade')}</th>
+              <th>{tx('minScore')}</th>
+              <th>{tx('maxScore')}</th>
+              <th>{tx('remark')}</th>
+              <th>{tx('gpaPoints')}</th>
             </tr>
           </thead>
           <tbody>
@@ -149,7 +151,7 @@ export default function GradingManager({ orgId, gradingSystem }: Props) {
 
       <div className="px-5 py-3 border-t border-surface-200 bg-surface-50">
         <p className="text-xs text-ink-muted">
-          Grade boundaries apply to overall percentage scores. GPA points are used for university-style CGPA calculation.
+          {tx('gradeBoundariesApplyToOverall')}
         </p>
       </div>
     </div>

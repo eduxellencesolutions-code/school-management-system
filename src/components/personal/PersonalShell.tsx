@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import LocaleSwitch from '@/components/personal/LocaleSwitch'
+import { useTranslations as useTx } from 'next-intl'
 
 export default function PersonalShell({ title, name, links, signOutLabel = 'Sign out', children }: {
   title: string
@@ -9,12 +10,13 @@ export default function PersonalShell({ title, name, links, signOutLabel = 'Sign
   signOutLabel?: string
   children: ReactNode
 }) {
+  const tx = useTx('auto.componentsPersonalPersonalShell')
   return (
     <div className="min-h-screen bg-surface-50">
       <header className="bg-white border-b border-surface-200 print:hidden">
         <div className="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-xs text-ink-faint">Eduxellence Results</p>
+            <p className="text-xs text-ink-faint">{tx('eduxellenceResults')}</p>
             <p className="font-semibold text-ink">{title}</p>
           </div>
           <nav className="flex flex-wrap gap-1 text-sm">

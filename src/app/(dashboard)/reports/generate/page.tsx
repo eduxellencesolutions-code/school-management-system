@@ -8,12 +8,14 @@ import { createClient } from '@/lib/supabase/client'
 import { generateReport, getReportAccess } from '@/app/(dashboard)/reports/actions'
 import { ArrowLeft, Loader2, FileText, CheckCircle, AlertCircle, Users, BookOpen } from 'lucide-react'
 import toast from 'react-hot-toast'
+import { useTranslations as useTx } from 'next-intl'
 
 interface Class { id: string; name: string; campus_id?: string | null }
 interface Subject { id: string; name: string; code?: string; template_id: string | null; score_count: number; learner_count: number; is_complete: boolean }
 interface Term { id: string; name: string; session_name?: string }
 
 export default function GenerateReportPage() {
+  const tx = useTx('auto.dashboardReportsGeneratePage')
   const t = useTranslations('genReport')
   const te = useTranslations('genErr')
   const router = useRouter()
@@ -238,8 +240,8 @@ export default function GenerateReportPage() {
         <div role="alert" className="card p-4 bg-amber-50 border-amber-200 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-amber-900">{payNotice}</p>
           <div className="flex gap-2 shrink-0">
-            <Link href="/settings/billing/solo" className="btn-primary btn btn-sm">Choose a plan</Link>
-            <button type="button" onClick={() => setPayNotice(null)} className="btn btn-sm">Dismiss</button>
+            <Link href="/settings/billing/solo" className="btn-primary btn btn-sm">{tx('chooseAPlan')}</Link>
+            <button type="button" onClick={() => setPayNotice(null)} className="btn btn-sm">{tx('dismiss')}</button>
           </div>
         </div>
       )}
@@ -375,8 +377,8 @@ export default function GenerateReportPage() {
 
           {!access.allowed && (
             <div className="px-5 py-3 border-t border-amber-200 bg-amber-50 flex flex-wrap items-center justify-between gap-2">
-              <p className="text-xs text-amber-900">Free preview: you can generate the first 10 of {learnerCount} students at no charge. Pay to unlock the full broadsheet and downloads.</p>
-              {access.payUrl && <Link href={access.payUrl} className="btn-primary btn btn-sm">Unlock all {learnerCount} students</Link>}
+              <p className="text-xs text-amber-900">{t('freePreviewNote', { count: learnerCount })}</p>
+              {access.payUrl && <Link href={access.payUrl} className="btn-primary btn btn-sm">{t('unlockAll', { count: learnerCount })}</Link>}
             </div>
           )}
 
@@ -389,7 +391,7 @@ export default function GenerateReportPage() {
               disabled={generating || !hasScores || subjects.length === 0 || missingTemplates.length > 0 || (isInstitution && !currentTermName) || (!isInstitution && !selectedTermId)}
               className="btn-primary btn flex items-center gap-2"
             >
-              {generating ? <><Loader2 size={16} className="animate-spin" /> {t('generating')}</> : <><FileText size={16} /> {access.allowed ? t('generateNow') : 'Generate free preview'}</>}
+              {generating ? <><Loader2 size={16} className="animate-spin" /> {t('generating')}</> : <><FileText size={16} /> {access.allowed ? t('generateNow') : t('generateFreePreview')}</>}
             </button>
           </div>
         </div>

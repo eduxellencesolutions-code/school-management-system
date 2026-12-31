@@ -1,3 +1,4 @@
+import { rateLimit } from '@/lib/security/rateLimit'
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { createClient } from '@/lib/supabase/server'
@@ -6,6 +7,8 @@ import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,255}$/
 
 export async function POST(request: NextRequest) {
+  const __rl = await rateLimit(request, 'record-login', 30, 300)
+  if (!__rl.ok) return __rl.response
   try {
     const body = await request.json().catch(() => ({}))
     const success = body?.success === true

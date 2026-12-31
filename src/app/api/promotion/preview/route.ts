@@ -147,6 +147,8 @@ export async function GET(request: Request) {
   const maxFailedSubjects = Number(eff.max_failed_subjects ?? eff.maxFailedSubjects ?? rules?.max_failed_subjects ?? 2);
   const minAttendance = Number(eff.min_attendance ?? eff.minAttendance ?? rules?.min_attendance ?? 75);
   const autoPromoteAll = Boolean(eff.auto_promote_all ?? eff.autoPromoteAll ?? rules?.auto_promote_all ?? false);
+  const failThresholdRaw = Number(eff.fail_threshold ?? eff.failThreshold ?? (rules as any)?.fail_threshold ?? GLOBAL_FAIL_THRESHOLD);
+  const failThreshold = Number.isFinite(failThresholdRaw) && failThresholdRaw >= 0 && failThresholdRaw <= 100 ? failThresholdRaw : GLOBAL_FAIL_THRESHOLD;
 
   const recommendations = reportLearners
     .filter((rl) => activeLearnerMap.has(rl.learner_id))
@@ -154,7 +156,7 @@ export async function GET(request: Request) {
       const learnerInfo = activeLearnerMap.get(rl.learner_id)!;
       const average = rl.average;
       const failedSubjects = (rl.subject_details ?? []).filter(
-        (s) => s.percentage < GLOBAL_FAIL_THRESHOLD
+        (s) => s.percentage < failThreshold
       ).length;
       const attendanceRate = attendanceMap.get(rl.learner_id) ?? null;
 
@@ -164,10 +166,10 @@ export async function GET(request: Request) {
       if (autoPromoteAll) {
         recommended = 'promote';
         reason = 'School policy: promote all students';
-      } else if (attendanceRate !== null) {
+      } else if (attendanceRate !== null || minAttendance <= 0) {
         const meetsAverage = average >= minAverage;
         const meetsFailedSubjects = failedSubjects <= maxFailedSubjects;
-        const meetsAttendance = attendanceRate >= minAttendance;
+        const meetsAttendance = minAttendance <= 0 || (attendanceRate !== null && attendanceRate >= minAttendance);
 
         if (meetsAverage && meetsFailedSubjects && meetsAttendance) {
           recommended = 'promote';
@@ -204,7 +206,7 @@ export async function GET(request: Request) {
   return NextResponse.json({
     group,
     reportId: report.id,
-    rules: { minAverage, maxFailedSubjects, minAttendance, autoPromoteAll },
+    rules: { minAverage, maxFailedSubjects, minAttendance, autoPromoteAll, failThreshold },
     summary,
     recommendations,
   });

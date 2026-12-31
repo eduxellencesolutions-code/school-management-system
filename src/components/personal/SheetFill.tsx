@@ -1,8 +1,10 @@
 'use client'
 
 import { useRef, useState } from 'react'
+import { useTranslations as useTx } from 'next-intl'
 
 export default function SheetFill({ targetName = 'text' }: { targetName?: string }) {
+  const tx = useTx('auto.componentsPersonalSheetFill')
   const ref = useRef<HTMLInputElement>(null)
   const [msg, setMsg] = useState('')
 
@@ -19,18 +21,18 @@ export default function SheetFill({ targetName = 'text' }: { targetName?: string
       } else if (lower.endsWith('.csv') || lower.endsWith('.txt')) {
         csv = await file.text()
       } else {
-        setMsg('Choose an .xlsx, .xls or .csv file.')
+        setMsg(tx('chooseAnXlsxXlsOr'))
         return
       }
       const ta = ref.current?.closest('form')?.querySelector(`textarea[name="${targetName}"]`) as HTMLTextAreaElement | null
-      if (!ta) { setMsg('Could not find the box to fill.'); return }
+      if (!ta) { setMsg(tx('couldNotFindTheBox')); return }
       const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set
       setter?.call(ta, csv)
       ta.dispatchEvent(new Event('input', { bubbles: true }))
       const lines = csv.split(/\r?\n/).filter(l => l.trim() !== '').length
       setMsg(`${Math.max(lines - 1, 0)} row(s) loaded from ${file.name}. Check them below before importing.`)
     } catch {
-      setMsg('That file could not be read. Save it as .xlsx or .csv and try again.')
+      setMsg(tx('thatFileCouldNotBe'))
     }
   }
 

@@ -7,14 +7,15 @@ import { createClient } from '@/lib/supabase/client'
 import { UNI_STAGE_SCHEMAS, UNI_STAGE_ORDER, UNI_TITLES } from '@/lib/ai-setup/university/plan'
 import CampusEditor, { campusToDraft, campusPrep } from '@/components/ai-setup/CampusEditor'
 import SetupProgressPanel from '../../SetupProgressPanel'
+import { useTranslations as useTx } from 'next-intl'
 
 type Row = Record<string, any>
 type Col = { key: string; label: string; type?: string }
 
-const SOURCE: Record<string, { label: string; cls: string }> = {
-  confirmed: { label: 'Confirmed by you', cls: 'bg-green-50 text-green-700' },
-  suggested: { label: 'AI suggestion - needs your confirmation', cls: 'bg-amber-50 text-amber-700' },
-}
+const buildSOURCE = (tx: (key: any) => string): Record<string, { label: string; cls: string }> => ({
+  confirmed: { label: tx('confirmedByYou'), cls: 'bg-green-50 text-green-700' },
+  suggested: { label: tx('aiSuggestionNeedsYourConfirmation'), cls: 'bg-amber-50 text-amber-700' },
+})
 const field = 'w-full border border-surface-200 rounded px-2.5 py-1.5 text-sm bg-white'
 const btn = 'rounded bg-brand-500 text-white text-sm font-medium px-3 py-1.5 disabled:opacity-60'
 const btn2 = 'rounded border border-surface-200 text-sm px-3 py-1.5 disabled:opacity-60'
@@ -47,6 +48,7 @@ function prep(stage: string, d: Row): Row {
 }
 
 function Rows({ rows, cols, lock, onChange, blank, max }: { rows: Row[]; cols: Col[]; lock: boolean; onChange: (r: Row[]) => void; blank: Row; max?: number }) {
+  const tx = useTx('auto.dashboardSettingsAiSetupReviewUniversityPlanIdPage')
   return (
     <div className="flex flex-col gap-2">
       {rows.map((r, i) => (
@@ -56,15 +58,17 @@ function Rows({ rows, cols, lock, onChange, blank, max }: { rows: Row[]; cols: C
               <input type={c.type ?? 'text'} className={field} disabled={lock} value={r[c.key] ?? ''} onChange={(e) => onChange(rows.map((x, j) => (j === i ? { ...x, [c.key]: e.target.value } : x)))} />
             </label>
           ))}
-          <button type="button" className={btn2} disabled={lock} onClick={() => onChange(rows.filter((_, j) => j !== i))}>Remove</button>
+          <button type="button" className={btn2} disabled={lock} onClick={() => onChange(rows.filter((_, j) => j !== i))}>{tx('remove')}</button>
         </div>
       ))}
-      <div><button type="button" className={btn2} disabled={lock || (max !== undefined && rows.length >= max)} onClick={() => onChange([...rows, { ...blank }])}>Add</button></div>
+      <div><button type="button" className={btn2} disabled={lock || (max !== undefined && rows.length >= max)} onClick={() => onChange([...rows, { ...blank }])}>{tx('add')}</button></div>
     </div>
   )
 }
 
 export default function UniReviewPage() {
+  const tx = useTx('auto.dashboardSettingsAiSetupReviewUniversityPlanIdPage')
+  const SOURCE = buildSOURCE(tx)
   const { planId } = useParams<{ planId: string }>()
   const [supabase] = useState(() => createClient())
   const [plan, setPlan] = useState<Row | null>(null)
@@ -140,40 +144,40 @@ export default function UniReviewPage() {
     setBusy(false); await load()
   }
 
-  if (!plan) return <p className="text-sm text-ink-muted">{msg ? msg.text : 'Loading...'}</p>
+  if (!plan) return <p className="text-sm text-ink-muted">{msg ? msg.text : tx('loading')}</p>
 
   function editor(stage: string, lock: boolean) {
     const d = drafts[stage]
     if (!d) return null
     if (stage === 'structure') return (
       <div className="flex flex-col gap-4">
-        <div><p className="text-xs font-semibold text-ink mb-1">Faculties</p>
-          <Rows rows={d.faculties} lock={lock} blank={{ name: '', code: '' }} cols={[{ key: 'name', label: 'Faculty name' }, { key: 'code', label: 'Code (optional)' }]} onChange={(r) => setD(stage, { ...d, faculties: r })} /></div>
-        <div><p className="text-xs font-semibold text-ink mb-1">Departments</p>
-          <Rows rows={d.departments} lock={lock} blank={{ faculty: '', name: '', code: '' }} cols={[{ key: 'faculty', label: 'Faculty (name or code)' }, { key: 'name', label: 'Department name' }, { key: 'code', label: 'Code (optional)' }]} onChange={(r) => setD(stage, { ...d, departments: r })} /></div>
-        <div><p className="text-xs font-semibold text-ink mb-1">Programmes</p>
+        <div><p className="text-xs font-semibold text-ink mb-1">{tx('faculties')}</p>
+          <Rows rows={d.faculties} lock={lock} blank={{ name: '', code: '' }} cols={[{ key: 'name', label: tx('facultyName') }, { key: 'code', label: tx('codeOptional') }]} onChange={(r) => setD(stage, { ...d, faculties: r })} /></div>
+        <div><p className="text-xs font-semibold text-ink mb-1">{tx('departments')}</p>
+          <Rows rows={d.departments} lock={lock} blank={{ faculty: '', name: '', code: '' }} cols={[{ key: 'faculty', label: tx('facultyNameOrCode') }, { key: 'name', label: tx('departmentName') }, { key: 'code', label: tx('codeOptional') }]} onChange={(r) => setD(stage, { ...d, departments: r })} /></div>
+        <div><p className="text-xs font-semibold text-ink mb-1">{tx('programmes')}</p>
           <Rows rows={d.programmes} lock={lock} blank={{ department: '', name: '', code: '', degree_type: '', duration_years: '', min_credit_units: '' }}
-            cols={[{ key: 'department', label: 'Department (name or code)' }, { key: 'name', label: 'Programme name' }, { key: 'code', label: 'Code' }, { key: 'degree_type', label: 'Degree type' }, { key: 'duration_years', label: 'Years', type: 'number' }, { key: 'min_credit_units', label: 'Min. credit units', type: 'number' }]}
+            cols={[{ key: 'department', label: tx('departmentNameOrCode') }, { key: 'name', label: tx('programmeName') }, { key: 'code', label: tx('code') }, { key: 'degree_type', label: tx('degreeType') }, { key: 'duration_years', label: tx('years'), type: 'number' }, { key: 'min_credit_units', label: tx('minCreditUnits'), type: 'number' }]}
             onChange={(r) => setD(stage, { ...d, programmes: r })} /></div>
-        <p className="text-xs text-ink-muted">Anything that already exists is skipped. Codes must be unique within your institution.</p>
+        <p className="text-xs text-ink-muted">{tx('anythingThatAlreadyExistsIs')}</p>
       </div>
     )
     if (stage === 'calendar') return (
       <div className="flex flex-col gap-2">
-        <label className="text-xs font-medium text-ink-muted">Academic session (for example 2026/2027)
+        <label className="text-xs font-medium text-ink-muted">{tx('academicSessionForExample2026')}
           <input className={field} disabled={lock} value={d.session_name} onChange={(e) => setD(stage, { ...d, session_name: e.target.value })} /></label>
         <Rows rows={d.terms} lock={lock} max={6} blank={{ name: '', start_date: '', end_date: '' }}
-          cols={[{ key: 'name', label: 'Semester name' }, { key: 'start_date', label: 'Starts', type: 'date' }, { key: 'end_date', label: 'Ends (required)', type: 'date' }]}
+          cols={[{ key: 'name', label: tx('semesterName') }, { key: 'start_date', label: tx('starts'), type: 'date' }, { key: 'end_date', label: tx('endsRequired'), type: 'date' }]}
           onChange={(r) => setD(stage, { ...d, terms: r })} />
-        <label className="flex items-center gap-2 text-sm"><input type="checkbox" disabled={lock} checked={d.set_current} onChange={(e) => setD(stage, { ...d, set_current: e.target.checked })} /> Make the first semester current if none is set</label>
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" disabled={lock} checked={d.set_current} onChange={(e) => setD(stage, { ...d, set_current: e.target.checked })} /> {tx('makeTheFirstSemesterCurrent')}</label>
       </div>
     )
     if (stage === 'campuses') return <CampusEditor d={d} lock={lock} onChange={(v) => setD(stage, v)} />
     return (
       <div className="flex flex-col gap-2">
-        <p className="text-xs text-ink-muted">Programme, session and semester must already exist or be created by the sections above. Existing cohorts are skipped.</p>
+        <p className="text-xs text-ink-muted">{tx('programmeSessionAndSemesterMust')}</p>
         <Rows rows={d.cohorts} lock={lock} blank={{ name: '', programme: '', level: '', session: '', term: '' }}
-          cols={[{ key: 'name', label: 'Cohort name' }, { key: 'programme', label: 'Programme' }, { key: 'level', label: 'Level' }, { key: 'session', label: 'Session' }, { key: 'term', label: 'Semester' }]}
+          cols={[{ key: 'name', label: tx('cohortName') }, { key: 'programme', label: tx('programme') }, { key: 'level', label: tx('level') }, { key: 'session', label: tx('session') }, { key: 'term', label: tx('semester') }]}
           onChange={(r) => setD(stage, { ...d, cohorts: r })} />
       </div>
     )
@@ -182,8 +186,8 @@ export default function UniReviewPage() {
   return (
     <div className="max-w-5xl flex flex-col gap-6">
       <div>
-        <h1 className="page-title mb-1">Review your institution setup</h1>
-        <p className="page-subtitle">Check each section, edit anything that is wrong, and confirm it. Nothing is created until you approve. Existing records are never deleted or changed.</p>
+        <h1 className="page-title mb-1">{tx('reviewYourInstitutionSetup')}</h1>
+        <p className="page-subtitle">{tx('checkEachSectionEditAnything')}</p>
       </div>
       {msg && <p role="status" className={`text-sm rounded px-3 py-2 ${msg.ok ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}>{msg.text}</p>}
       <ol className="flex flex-col gap-3">
@@ -198,22 +202,22 @@ export default function UniReviewPage() {
               <div className="flex items-start justify-between gap-3">
                 <h3 className="text-sm font-semibold text-ink">{i + 1}. {UNI_TITLES[stage as keyof typeof UNI_TITLES]}</h3>
                 <div className="flex items-center gap-2">
-                  {applied && <span className="flex items-center gap-1 text-xs text-green-700"><CheckCircle2 size={14} /> Applied</span>}
-                  {applied && !busy && <button type="button" className={btn2} onClick={() => setStatus(stage, 'pending')}>Edit</button>}
-                  {running[stage] === 'running' && <span className="text-xs text-ink-muted">Applying...</span>}
-                  {skipped && <span className="text-xs text-ink-muted">Skipped</span>}
-                  <span className={`text-xs rounded-full px-2 py-0.5 ${src.cls}`}>{dirty[stage] ? 'Edited - confirm again' : src.label}</span>
+                  {applied && <span className="flex items-center gap-1 text-xs text-green-700"><CheckCircle2 size={14} /> {tx('applied')}</span>}
+                  {applied && !busy && <button type="button" className={btn2} onClick={() => setStatus(stage, 'pending')}>{tx('edit')}</button>}
+                  {running[stage] === 'running' && <span className="text-xs text-ink-muted">{tx('applying')}</span>}
+                  {skipped && <span className="text-xs text-ink-muted">{tx('skipped')}</span>}
+                  <span className={`text-xs rounded-full px-2 py-0.5 ${src.cls}`}>{dirty[stage] ? tx('editedConfirmAgain') : src.label}</span>
                 </div>
               </div>
               {it.status === 'failed' && it.error && <p className="text-xs text-red-700 flex items-start gap-1"><AlertCircle size={14} className="mt-0.5 shrink-0" /> {it.error}</p>}
-              {skipped ? <button type="button" className={btn2 + ' w-fit'} disabled={lock} onClick={() => setStatus(stage, 'pending')}>Include this section again</button> : (
+              {skipped ? <button type="button" className={btn2 + ' w-fit'} disabled={lock} onClick={() => setStatus(stage, 'pending')}>{tx('includeThisSectionAgain')}</button> : (
                 <>
                   {editor(stage, lock)}
                   {errors[stage] && <p className="text-xs text-red-700">{errors[stage]}</p>}
                   {!lock && (
                     <div className="flex gap-2">
-                      <button type="button" className={btn} onClick={() => confirmSection(stage)}>Confirm this section</button>
-                      <button type="button" className={btn2} onClick={() => setStatus(stage, 'skipped')}>Skip for now</button>
+                      <button type="button" className={btn} onClick={() => confirmSection(stage)}>{tx('confirmThisSection')}</button>
+                      <button type="button" className={btn2} onClick={() => setStatus(stage, 'skipped')}>{tx('skipForNow')}</button>
                     </div>
                   )}
                 </>
@@ -222,12 +226,12 @@ export default function UniReviewPage() {
           )
         })}
       </ol>
-      {stages.length === 0 && <p className="text-sm text-ink-muted">This plan has no sections yet.</p>}
+      {stages.length === 0 && <p className="text-sm text-ink-muted">{tx('thisPlanHasNoSections')}</p>}
       {planDone && <SetupProgressPanel refreshKey={1} />}
       {!planDone && stages.length > 0 && (
         <div className="flex items-center gap-3">
-          <button type="button" className={btn} disabled={!ready || busy} onClick={approveAndApply}>{busy ? 'Applying...' : 'Approve and apply'}</button>
-          {!ready && <span className="text-xs text-ink-muted">Confirm every section you want to include first.</span>}
+          <button type="button" className={btn} disabled={!ready || busy} onClick={approveAndApply}>{busy ? tx('applying') : tx('approveAndApply')}</button>
+          {!ready && <span className="text-xs text-ink-muted">{tx('confirmEverySectionYouWant')}</span>}
         </div>
       )}
     </div>

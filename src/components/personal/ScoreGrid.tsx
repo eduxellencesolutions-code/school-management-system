@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { saveScoreCellAction } from '@/app/solo-lecturer/score-actions'
+import { useTranslations as useTx } from 'next-intl'
 
 type Comp = { id: string; name: string; max_score: number; weight: number }
 type Student = { enrollment_id: string; matric_no: string; name: string; scores: Record<string, number>; total: any; grade: any }
@@ -12,6 +13,7 @@ type Draft = { e: string; c: string; v: string }
 const LABEL: Record<Status, string> = { saved_locally: 'Saved on this device only', saving: 'Saving to the server', synced: 'Synchronised', pending: 'Pending synchronisation', failed: 'Synchronisation failed' }
 
 export default function ScoreGrid({ courseId, comps, students }: { courseId: string; comps: Comp[]; students: Student[] }) {
+  const tx = useTx('auto.componentsPersonalScoreGrid')
   const router = useRouter()
   const storeKey = `edx-score-drafts:${courseId}`
   const [values, setValues] = useState<Record<string, string>>(() => {
@@ -106,17 +108,17 @@ export default function ScoreGrid({ courseId, comps, students }: { courseId: str
   return (
     <div className="flex flex-col gap-2">
       <p className="text-xs" aria-live="polite">
-        {counts.failed > 0 && <span className="text-red-600">{counts.failed} score(s) were rejected by the server. Fix the boxes outlined in red. </span>}
-        {!online && <span className="text-amber-700">You are offline. Scores you type are kept on this device and are not on the server yet. </span>}
-        {notOnServer > 0 ? <span className="text-amber-700">{notOnServer} score(s) are not on the server yet; they will synchronise automatically when you are online. Keep this page open or return to it on this device.</span>
-          : counts.failed === 0 && <span className="text-ink-faint">All scores are on the server. Changes save automatically.</span>}
+        {counts.failed > 0 && <span className="text-red-600">{counts.failed} {tx('scoreSWereRejectedBy')} </span>}
+        {!online && <span className="text-amber-700">{tx('youAreOfflineScoresYou')} </span>}
+        {notOnServer > 0 ? <span className="text-amber-700">{notOnServer} {tx('scoreSAreNotOn')}</span>
+          : counts.failed === 0 && <span className="text-ink-faint">{tx('allScoresAreOnThe')}</span>}
       </p>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead><tr className="text-left text-xs text-ink-muted border-b border-surface-100">
-            <th className="py-2 pr-3">Matric</th><th className="pr-3">Name</th>
-            {comps.map(cp => <th key={cp.id} className="pr-3">{cp.name}<span className="block text-[10px] font-normal text-ink-faint">max {cp.max_score}, weight {cp.weight}</span></th>)}
-            <th className="pr-3">Total</th><th className="pr-3">Grade</th><th>Points</th>
+            <th className="py-2 pr-3">{tx('matric')}</th><th className="pr-3">{tx('name')}</th>
+            {comps.map(cp => <th key={cp.id} className="pr-3">{cp.name}<span className="block text-[10px] font-normal text-ink-faint">{tx('max')} {cp.max_score}{tx('weight')} {cp.weight}</span></th>)}
+            <th className="pr-3">{tx('total')}</th><th className="pr-3">{tx('grade')}</th><th>{tx('points')}</th>
           </tr></thead>
           <tbody>
             {students.map(s => (
@@ -132,7 +134,7 @@ export default function ScoreGrid({ courseId, comps, students }: { courseId: str
                     </td>
                   )
                 })}
-                <td className="pr-3">{s.total?.total != null ? Number(s.total.total).toLocaleString('en-NG', { maximumFractionDigits: 2 }) : '-'}{s.total?.total != null && s.total?.complete === false ? <span className="text-[10px] text-amber-700"> partial</span> : null}</td>
+                <td className="pr-3">{s.total?.total != null ? Number(s.total.total).toLocaleString('en-NG', { maximumFractionDigits: 2 }) : '-'}{s.total?.total != null && s.total?.complete === false ? <span className="text-[10px] text-amber-700"> {tx('partial')}</span> : null}</td>
                 <td className="pr-3 font-medium">{s.grade?.letter ?? '-'}</td><td>{s.grade?.points != null ? s.grade.points : '-'}</td>
               </tr>
             ))}

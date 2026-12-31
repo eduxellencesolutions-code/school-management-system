@@ -6,6 +6,7 @@ import { DEFAULT_BANDS, gradeFor } from '@/lib/classTeacher/subjectFile'
 import { setEligibility } from '../actions'
 import ExportButtons, { type SheetData } from './ExportButtons'
 import { checkSoloGenerationAccess } from '@/lib/billing/soloGate'
+import { getTranslations as getTx } from 'next-intl/server'
 
 export const dynamic = 'force-dynamic'
 
@@ -15,13 +16,14 @@ const fmt = (v: unknown) => (v === null || v === undefined || v === '' ? '' : St
 const ord = (n: number) => { const s = ['th', 'st', 'nd', 'rd']; const v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]) }
 
 export default async function BroadsheetPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+  const tx = await getTx('auto.dashboardClassWorkspaceBroadsheetPage')
   const sp = await searchParams
   const groupId = sp.class ?? ''
   const termId = sp.term ?? ''
   const supabase = await createClient()
   const { user } = await getAuthenticatedUser(supabase)
   if (!user) redirect('/login')
-  if (!groupId || !termId) return <p className="rounded bg-amber-50 px-3 py-2 text-sm text-amber-800">The broadsheet link is missing the class or the term (class: {groupId || 'none'}, term: {termId || 'none'}). Go back to the workspace and open the broadsheet from there.</p>
+  if (!groupId || !termId) return <p className="rounded bg-amber-50 px-3 py-2 text-sm text-amber-800">{tx('theBroadsheetLinkIsMissing')} {groupId || 'none'}{tx('term')} {termId || 'none'}{tx('goBackToTheWorkspace')}</p>
   const { data: profile } = await supabase.from('users').select('organization_id').eq('id', user.id).single()
   if (profile?.organization_id) redirect('/dashboard')
 
@@ -30,11 +32,11 @@ export default async function BroadsheetPage({ searchParams }: { searchParams: P
     supabase.from('terms').select('id, name, session_id').eq('id', termId).maybeSingle(),
     supabase.rpc('ct_broadsheet', { p_group: groupId, p_term: termId }),
   ])
-  if (!group || !term) return <p className="rounded bg-amber-50 px-3 py-2 text-sm text-amber-800">This class or term could not be found for your account. Class found: {String(!!group)}. Term found: {String(!!term)}. (class: {groupId}, term: {termId})</p>
+  if (!group || !term) return <p className="rounded bg-amber-50 px-3 py-2 text-sm text-amber-800">{tx('thisClassOrTermCould')} {String(!!group)}{tx('termFound')} {String(!!term)}{tx('class')} {groupId}{tx('term')} {termId})</p>
   const { data: session } = await supabase.from('academic_sessions').select('name').eq('id', term.session_id).maybeSingle()
 
   if (boardRes.error) {
-    return <p className="rounded bg-red-50 px-3 py-2 text-sm text-red-700">The broadsheet could not be built: {boardRes.error.message}</p>
+    return <p className="rounded bg-red-50 px-3 py-2 text-sm text-red-700">{tx('theBroadsheetCouldNotBe')} {boardRes.error.message}</p>
   }
   const board: any = boardRes.data ?? {}
   const subjects: any[] = board.subjects ?? []
@@ -136,7 +138,7 @@ export default async function BroadsheetPage({ searchParams }: { searchParams: P
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <Link href={`/class-workspace?class=${groupId}&term=${termId}`} className="text-sm text-ink-muted hover:text-brand-500">{'\u2190'} Back to the workspace</Link>
+          <Link href={`/class-workspace?class=${groupId}&term=${termId}`} className="text-sm text-ink-muted hover:text-brand-500">{'\u2190'} {tx('backToTheWorkspace')}</Link>
           <h1 className="page-title mt-1">{title}</h1>
         </div>
         {subjects.length > 0 && <ExportButtons data={sheet} />}
@@ -144,13 +146,13 @@ export default async function BroadsheetPage({ searchParams }: { searchParams: P
 
       {!complete && (
         <p className="rounded border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
-          Draft: {summary.subjects_uploaded ?? 0} of {summary.subjects_required ?? 0} subjects are ready. Students are ranked on the subjects available so far.
+          {tx('draft')} {summary.subjects_uploaded ?? 0} {tx('of')} {summary.subjects_required ?? 0} {tx('subjectsAreReadyStudentsAre')}
         </p>
       )}
       {hiddenCount > 0 && (
         <div className="rounded border border-brand-200 bg-brand-50 px-3 py-2 text-sm flex flex-wrap items-center justify-between gap-2">
-          <span>Free preview: showing the first {visible.length} of {students.length} students. Exports include the same {visible.length}.</span>
-          <Link href="/settings/billing/solo" className="btn-primary btn btn-sm">Unlock all {students.length} students</Link>
+          <span>{tx('freePreviewShowingTheFirst')} {visible.length} {tx('of')} {students.length} {tx('studentsExportsIncludeTheSame')} {visible.length}.</span>
+          <Link href="/settings/billing/solo" className="btn-primary btn btn-sm">{tx('unlockAll')} {students.length} {tx('students')}</Link>
         </div>
       )}
       {importNotes.length > 0 && (
@@ -159,7 +161,7 @@ export default async function BroadsheetPage({ searchParams }: { searchParams: P
         </ul>
       )}{oddMax.length > 0 && (
         <p className="rounded border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
-          {oddMax.map(s => `${s.name} is out of ${subjectMax(s)}`).join(', ')}. Averages and grades assume every subject is out of 100.
+          {oddMax.map(s => `${s.name} is out of ${subjectMax(s)}`).join(', ')}{tx('averagesAndGradesAssumeEvery')}
         </p>
       )}
 
@@ -174,11 +176,11 @@ export default async function BroadsheetPage({ searchParams }: { searchParams: P
         ))}
       </div>
       <div className="flex flex-wrap gap-2 text-xs text-ink-muted">
-        {DEFAULT_BANDS.map(b => <span key={b.grade} className="rounded bg-surface-50 px-2 py-1">Grade {b.grade}: <strong className="text-ink">{dist.get(b.grade) ?? 0}</strong></span>)}
+        {DEFAULT_BANDS.map(b => <span key={b.grade} className="rounded bg-surface-50 px-2 py-1">{tx('grade')} {b.grade}: <strong className="text-ink">{dist.get(b.grade) ?? 0}</strong></span>)}
       </div>
 
       {subjects.length === 0 ? (
-        <p className="text-sm text-ink-muted">Add the class subjects in the workspace first.</p>
+        <p className="text-sm text-ink-muted">{tx('addTheClassSubjectsIn')}</p>
       ) : (
         <div className="card overflow-x-auto">
           <table className="w-full text-xs">
@@ -210,22 +212,22 @@ export default async function BroadsheetPage({ searchParams }: { searchParams: P
 
       {hiddenCount > 0 && (
         <div className="card p-4 flex flex-wrap items-center justify-between gap-3 border border-brand-200">
-          <p className="text-sm text-ink">Showing the first {visible.length} of {students.length} students on the free plan. {upgrade || 'Subscribe to Solo Teacher Pro to view and export the whole class.'}</p>
-          <Link href="/settings/billing/solo" className="btn-primary btn btn-sm">View all {students.length} students</Link>
+          <p className="text-sm text-ink">{tx('showingTheFirst')} {visible.length} {tx('of')} {students.length} {tx('studentsOnTheFreePlan')} {upgrade || tx('subscribeToSoloTeacherPro')}</p>
+          <Link href="/settings/billing/solo" className="btn-primary btn btn-sm">{tx('viewAll')} {students.length} {tx('students')}</Link>
         </div>
       )}
 
       {subjects.length > 0 && students.length > 0 && (
         <form action={setEligibility} className="card p-4 flex flex-wrap items-end gap-3">
           <input type="hidden" name="group_id" value={groupId} /><input type="hidden" name="term_id" value={termId} />
-          <div className="w-full"><h2 className="font-semibold text-sm text-ink">Mark a student for a subject</h2><p className="text-xs text-ink-muted">Absent, exempt, withdrawn and new students are left out of that subject, so their average is calculated on the subjects they actually took.</p></div>
+          <div className="w-full"><h2 className="font-semibold text-sm text-ink">{tx('markAStudentForA')}</h2><p className="text-xs text-ink-muted">{tx('absentExemptWithdrawnAndNew')}</p></div>
           <select name="learner_id" className="input max-w-xs">{visible.map(s => <option key={s.learner_id} value={s.learner_id}>{s.name}{s.admission_number ? ` (${s.admission_number})` : ''}</option>)}</select>
           <select name="ct_subject_id" className="input max-w-[12rem]">{subjects.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select>
           <select name="status" className="input max-w-[10rem]">
-            <option value="absent">Absent</option><option value="exempt">Exempt</option><option value="withdrawn">Withdrawn</option><option value="new">Newly admitted</option><option value="clear">Clear the mark</option>
+            <option value="absent">{tx('absent')}</option><option value="exempt">{tx('exempt')}</option><option value="withdrawn">{tx('withdrawn')}</option><option value="new">{tx('newlyAdmitted')}</option><option value="clear">{tx('clearTheMark')}</option>
           </select>
-          <input name="note" placeholder="Note (optional)" className="input max-w-xs" />
-          <button type="submit" className="btn-secondary btn-sm btn">Save</button>
+          <input name="note" placeholder={tx('noteOptional')} className="input max-w-xs" />
+          <button type="submit" className="btn-secondary btn-sm btn">{tx('save')}</button>
         </form>
       )}
     </div>

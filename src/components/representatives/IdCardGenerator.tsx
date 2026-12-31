@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from 'react'
 import { QRCodeCanvas } from 'qrcode.react'
 import jsPDF from 'jspdf'
 import { Loader2, Download, FileDown } from 'lucide-react'
+import { useTranslations as useTx } from 'next-intl'
 
 const NAVY = '#0B1F3A'
 const BLUE = '#1464F4'
@@ -345,6 +346,7 @@ async function buildPdf(data: any, qrDataUrl: string): Promise<jsPDF> {
 }
 
 export default function IdCardGenerator({ apiUrl = '/api/representatives/id-card' }: { apiUrl?: string }) {
+  const tx = useTx('auto.componentsRepresentativesIdCardGenerator')
   const [data, setData] = useState<any>(null)
   const [loading, setLoading] = useState(true)
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
@@ -384,7 +386,7 @@ export default function IdCardGenerator({ apiUrl = '/api/representatives/id-card
       pdf.save('eduxellence-id-' + data.representative.referralCode + '.pdf')
     } catch (err) {
       console.error('PDF generation failed:', err)
-      alert('Could not generate the PDF. Please try again or contact support.')
+      alert(tx('couldNotGenerateThePdf'))
     } finally {
       setBusy(false)
     }
@@ -395,8 +397,8 @@ export default function IdCardGenerator({ apiUrl = '/api/representatives/id-card
   if (!data?.eligible) {
     return (
       <div className="card p-6 max-w-md mx-auto text-center">
-        <p className="font-semibold text-ink mb-2">ID Card unavailable</p>
-        <p className="text-sm text-ink-muted mb-3">Your official Representative ID card cannot be generated yet.</p>
+        <p className="font-semibold text-ink mb-2">{tx('idCardUnavailable')}</p>
+        <p className="text-sm text-ink-muted mb-3">{tx('yourOfficialRepresentativeIdCard')}</p>
         <ul className="text-xs text-amber-700 bg-amber-50 rounded-lg p-3 text-left space-y-1">
           {data?.missing?.map((m: string, i: number) => <li key={i}>• {m}</li>)}
         </ul>
@@ -416,7 +418,7 @@ export default function IdCardGenerator({ apiUrl = '/api/representatives/id-card
 
       {previewUrl ? (
         <img
-          src={previewUrl} alt="Representative ID Card"
+          src={previewUrl} alt={tx('representativeIdCard')}
           style={{ width: '342px', height: '216px', borderRadius: '10px', boxShadow: '0 4px 20px rgba(11,31,58,0.15)' }}
         />
       ) : (
@@ -427,14 +429,14 @@ export default function IdCardGenerator({ apiUrl = '/api/representatives/id-card
 
       <div className="flex gap-2">
         <button onClick={downloadPng} disabled={!previewUrl} className="btn-secondary btn-sm btn flex items-center gap-1.5">
-          <Download size={14} /> Digital Image
+          <Download size={14} /> {tx('digitalImage')}
         </button>
         <button onClick={downloadPdf} disabled={!previewUrl || busy} className="btn-primary btn-sm btn flex items-center gap-1.5">
-          <FileDown size={14} /> {busy ? 'Preparing…' : 'Download PDF (Front + Back)'}
+          <FileDown size={14} /> {busy ? tx('preparing') : tx('downloadPdfFrontBack')}
         </button>
       </div>
       <p className="text-xs text-ink-faint text-center max-w-xs">
-        Print-ready PDF at true ID-card size, two pages — front and back.
+        {tx('printReadyPdfAtTrue')}
       </p>
     </div>
   )

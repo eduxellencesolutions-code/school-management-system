@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server'
 import { getPortalContext } from '@/lib/domains/portalContext'
 import DeveloperCredit from '@/components/brand/DeveloperCredit'
 import LocaleSwitcher from '@/components/i18n/LocaleSwitcher'
+import { getTranslations as getTx } from 'next-intl/server'
 
 // Converts a hex color to an rgba() string at a given opacity, for a soft
 // background tint that doesn't fight with the white sign-in card's contrast.
@@ -17,6 +18,7 @@ function hexToRgba(hex: string | undefined, alpha: number): string | undefined {
 }
 
 export default async function AuthLayout({ children }: { children: React.ReactNode }) {
+  const tx = await getTx('auto.authLayout')
   const t = await getTranslations('auth.layout')
   const portal = await getPortalContext()
   const showInstitutionBranding = !!portal.organizationId
@@ -64,7 +66,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
           ) : (
             <>
               <h1 className="text-2xl font-bold text-ink">
-                Eduxellence <span className="text-brand-500">Results</span>
+                {tx('eduxellence')} <span className="text-brand-500">{tx('results')}</span>
               </h1>
               <p className="text-sm text-ink-muted mt-1">{t('tagline')}</p>
             </>

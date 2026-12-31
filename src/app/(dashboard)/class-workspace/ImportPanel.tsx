@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { parseSubjectFile, contentChecksum, type ParsedSubjectFile } from '@/lib/classTeacher/subjectFile'
 import { importSubjectFile } from './actions'
+import { useTranslations as useTx } from 'next-intl'
 
 const WARN: Record<string, string> = {
   unmatched_students: 'admission numbers in the file did not match a student in this class',
@@ -35,6 +36,7 @@ function explain(r: Record<string, any>): string {
 type Parsed = { parsed: ParsedSubjectFile; hash: string; fileName: string; edited: boolean }
 
 export default function ImportPanel({ groupId, termId }: { groupId: string; termId: string }) {
+  const tx = useTx('auto.dashboardClassWorkspaceImportPanel')
   const router = useRouter()
   const [item, setItem] = useState<Parsed | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -47,8 +49,8 @@ export default function ImportPanel({ groupId, termId }: { groupId: string; term
     if (!file) return
     const parsed = parseSubjectFile(await file.arrayBuffer(), file.name)
     if (parsed.errors.length) { setError(parsed.errors[0]); return }
-    if (!parsed.meta) { setError('This is not a standard Eduxellence subject file. Export it from Score Entry using Export Excel or CSV, then upload that file.'); return }
-    if (parsed.rows.length === 0) { setError('The file has no student rows.'); return }
+    if (!parsed.meta) { setError(tx('thisIsNotAStandard')); return }
+    if (parsed.rows.length === 0) { setError(tx('theFileHasNoStudent')); return }
     const problems: string[] = []
     for (const r of parsed.rows) {
       const comps = r.components as Record<string, unknown>
@@ -86,38 +88,38 @@ export default function ImportPanel({ groupId, termId }: { groupId: string; term
   const m = item?.parsed.meta
   return (
     <div className="card p-4 flex flex-col gap-3">
-      <h2 className="font-semibold text-sm text-ink">Import a subject file</h2>
-      <p className="text-xs text-ink-muted">Upload the Excel or CSV file another teacher exported from Score Entry. No account access is needed.</p>
+      <h2 className="font-semibold text-sm text-ink">{tx('importASubjectFile')}</h2>
+      <p className="text-xs text-ink-muted">{tx('uploadTheExcelOrCsv')}</p>
       <input type="file" accept=".xlsx,.xls,.csv" onChange={onFile} className="text-sm" />
       {error && <p className="rounded bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
 
       {item && m && !result?.ok && (
         <div className="rounded border border-surface-200 p-3 text-sm flex flex-col gap-2">
-          <p><strong>{m.subject_name}</strong>{m.subject_code ? ` (${m.subject_code})` : ''} for {m.class}, {m.session} {m.term}. {item.parsed.rows.length} students. Columns: {m.components.map(c => `${c.name} /${c.max}`).join(', ')}.</p>
-          {item.edited && <p className="text-amber-700">The scores in this file were changed after it was exported. They will be imported as they appear now.</p>}
+          <p><strong>{m.subject_name}</strong>{m.subject_code ? ` (${m.subject_code})` : ''} {tx('for')} {m.class}, {m.session} {m.term}. {item.parsed.rows.length} {tx('studentsColumns')} {m.components.map(c => `${c.name} /${c.max}`).join(', ')}.</p>
+          {item.edited && <p className="text-amber-700">{tx('theScoresInThisFile')}</p>}
           <div className="flex gap-2 flex-wrap">
-            <button disabled={busy} onClick={() => submit({ replace: false, force: false })} className="btn-primary btn btn-sm">{busy ? 'Checking…' : 'Check and import'}</button>
+            <button disabled={busy} onClick={() => submit({ replace: false, force: false })} className="btn-primary btn btn-sm">{busy ? tx('checking') : tx('checkAndImport')}</button>
             {result && !result.ok && result.error === 'subject_already_uploaded' && (
-              <button disabled={busy} onClick={() => submit({ replace: true, force: false })} className="btn-secondary btn-sm btn">Replace the earlier upload</button>
+              <button disabled={busy} onClick={() => submit({ replace: true, force: false })} className="btn-secondary btn-sm btn">{tx('replaceTheEarlierUpload')}</button>
             )}
             {result && !result.ok && (result.error === 'config_mismatch' || result.error === 'grading_mismatch') && (
-              <button disabled={busy} onClick={() => submit({ replace: true, force: true })} className="btn-secondary btn-sm btn">Import anyway</button>
+              <button disabled={busy} onClick={() => submit({ replace: true, force: true })} className="btn-secondary btn-sm btn">{tx('importAnyway')}</button>
             )}
           </div>
           {result && !result.ok && <p className="rounded bg-amber-50 px-3 py-2 text-amber-800">{explain(result)}</p>}
           {result && !result.ok && result.error === 'config_mismatch' && (
-            <p className="text-xs text-ink-muted">Expected: {(result.expected ?? []).map((c: any) => `${c.name} /${c.max}`).join(', ')}. In file: {(result.received ?? []).map((c: any) => `${c.name} /${c.max}`).join(', ')}.</p>
+            <p className="text-xs text-ink-muted">{tx('expected')} {(result.expected ?? []).map((c: any) => `${c.name} /${c.max}`).join(', ')}{tx('inFile')} {(result.received ?? []).map((c: any) => `${c.name} /${c.max}`).join(', ')}.</p>
           )}
         </div>
       )}
 
       {result?.ok && (
         <div className="rounded bg-green-50 px-3 py-2 text-sm text-green-800 flex flex-col gap-1">
-          <p><strong>{result.subject}</strong> imported: {result.matched} of {result.rows} rows matched a student.</p>
+          <p><strong>{result.subject}</strong> {tx('imported')} {result.matched} {tx('of')} {result.rows} {tx('rowsMatchedAStudent')}</p>
           {(result.warnings ?? []).map((w: any, i: number) => (
             <p key={i} className="text-amber-800">{w.count ? `${w.count} ` : ''}{WARN[w.code] ?? w.code}{w.file ? ` (file: ${w.file}, expected: ${w.expected})` : ''}.</p>
           ))}
-          {(result.unmatched_admission_numbers ?? []).length > 0 && <p className="text-xs">Unmatched admission numbers: {(result.unmatched_admission_numbers as string[]).join(', ')}</p>}
+          {(result.unmatched_admission_numbers ?? []).length > 0 && <p className="text-xs">{tx('unmatchedAdmissionNumbers')} {(result.unmatched_admission_numbers as string[]).join(', ')}</p>}
         </div>
       )}
     </div>

@@ -4,6 +4,7 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { Loader2, Building, AlertTriangle, CheckCircle2, Clock } from 'lucide-react'
+import { useTranslations as useTx } from 'next-intl'
 
 // NOTE: statusStyle map follows the same inline-Tailwind pattern already
 // used in (super-admin)/schools/page.tsx, rather than guessing at a
@@ -17,15 +18,17 @@ const STATUS_STYLE: Record<string, string> = {
   cancelled: 'bg-gray-100 text-gray-700',
 }
 
-const HEALTH_STYLE: Record<string, { label: string; emoji: string; className: string }> = {
-  healthy: { label: 'Healthy', emoji: '🟢', className: 'bg-green-100 text-green-800' },
-  needs_attention: { label: 'Needs Attention', emoji: '🟡', className: 'bg-amber-100 text-amber-800' },
-  at_risk: { label: 'At Risk', emoji: '🟠', className: 'bg-orange-100 text-orange-800' },
-  critical: { label: 'Critical', emoji: '🔴', className: 'bg-red-100 text-red-800' },
-  no_recent_contact: { label: 'No Recent Contact', emoji: '⚪', className: 'bg-gray-100 text-gray-700' },
-}
+const buildHEALTH_STYLE = (tx: (key: any) => string): Record<string, { label: string; emoji: string; className: string }> => ({
+  healthy: { label: tx('healthy'), emoji: '🟢', className: 'bg-green-100 text-green-800' },
+  needs_attention: { label: tx('needsAttention'), emoji: '🟡', className: 'bg-amber-100 text-amber-800' },
+  at_risk: { label: tx('atRisk'), emoji: '🟠', className: 'bg-orange-100 text-orange-800' },
+  critical: { label: tx('critical'), emoji: '🔴', className: 'bg-red-100 text-red-800' },
+  no_recent_contact: { label: tx('noRecentContact'), emoji: '⚪', className: 'bg-gray-100 text-gray-700' },
+})
 
 export default function SchoolPortfolio() {
+  const tx = useTx('auto.componentsRepresentativesSchoolPortfolio')
+  const HEALTH_STYLE = buildHEALTH_STYLE(tx)
   const [schools, setSchools] = useState<any[]>([])
   const [summary, setSummary] = useState<any>(null)
   const [loading, setLoading] = useState(true)
@@ -59,25 +62,25 @@ export default function SchoolPortfolio() {
   })
 
   const cards = summary ? [
-    { label: 'Active Schools', value: summary.active_schools, icon: Building, color: 'text-green-600', bg: 'bg-green-50' },
-    { label: 'Needs Attention', value: summary.needs_attention, icon: AlertTriangle, color: 'text-amber-600', bg: 'bg-amber-50' },
-    { label: 'At Risk', value: summary.at_risk, icon: AlertTriangle, color: 'text-orange-600', bg: 'bg-orange-50' },
-    { label: 'Follow-ups Due', value: summary.followups_due_this_week, icon: Clock, color: 'text-brand-600', bg: 'bg-brand-50' },
-    { label: 'Open Escalations', value: summary.open_escalations, icon: AlertTriangle, color: 'text-red-600', bg: 'bg-red-50' },
-    { label: 'Healthy', value: summary.healthy, icon: CheckCircle2, color: 'text-indigo-600', bg: 'bg-indigo-50' },
+    { label: tx('activeSchools'), value: summary.active_schools, icon: Building, color: 'text-green-600', bg: 'bg-green-50' },
+    { label: tx('needsAttention'), value: summary.needs_attention, icon: AlertTriangle, color: 'text-amber-600', bg: 'bg-amber-50' },
+    { label: tx('atRisk'), value: summary.at_risk, icon: AlertTriangle, color: 'text-orange-600', bg: 'bg-orange-50' },
+    { label: tx('followUpsDue'), value: summary.followups_due_this_week, icon: Clock, color: 'text-brand-600', bg: 'bg-brand-50' },
+    { label: tx('openEscalations'), value: summary.open_escalations, icon: AlertTriangle, color: 'text-red-600', bg: 'bg-red-50' },
+    { label: tx('healthy'), value: summary.healthy, icon: CheckCircle2, color: 'text-indigo-600', bg: 'bg-indigo-50' },
   ] : []
 
   return (
     <div className="max-w-5xl mx-auto flex flex-col gap-6">
       <div>
-        <h1 className="text-xl font-bold text-ink">🏫 My Schools</h1>
-        <p className="text-sm text-ink-muted mt-1">Schools you brought onto Eduxellence, and their current health.</p>
+        <h1 className="text-xl font-bold text-ink">{tx('mySchools')}</h1>
+        <p className="text-sm text-ink-muted mt-1">{tx('schoolsYouBroughtOntoEduxellence')}</p>
       </div>
 
       {summary && summary.followups_overdue > 0 && (
         <div className="card p-3 bg-red-50 border border-red-200 text-sm text-red-700 flex items-center gap-2">
           <AlertTriangle size={14} />
-          {summary.followups_overdue} follow-up{summary.followups_overdue === 1 ? '' : 's'} overdue
+          {summary.followups_overdue} {tx('followUp')}{summary.followups_overdue === 1 ? '' : 's'} {tx('overdue')}
         </div>
       )}
 
@@ -100,7 +103,7 @@ export default function SchoolPortfolio() {
             onClick={() => setFilter(f)}
             className={`text-xs px-3 py-1.5 rounded-full border ${filter === f ? 'bg-ink text-white border-ink' : 'border-surface-200 text-ink-muted hover:bg-surface-50'}`}
           >
-            {f === 'active' ? 'Active' : f === 'attention' ? 'Needs Attention' : f === 'inactive' ? 'Inactive' : 'All'}
+            {f === 'active' ? tx('active') : f === 'attention' ? tx('needsAttention') : f === 'inactive' ? tx('inactive') : tx('all')}
           </button>
         ))}
       </div>
@@ -110,12 +113,12 @@ export default function SchoolPortfolio() {
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-surface-50 border-b border-surface-200">
-                <th className="text-left px-4 py-2.5 text-xs font-semibold text-ink-muted uppercase">School</th>
-                <th className="text-left px-4 py-2.5 text-xs font-semibold text-ink-muted uppercase">Contact</th>
-                <th className="text-left px-4 py-2.5 text-xs font-semibold text-ink-muted uppercase">Plan</th>
-                <th className="text-center px-4 py-2.5 text-xs font-semibold text-ink-muted uppercase">Status</th>
-                <th className="text-center px-4 py-2.5 text-xs font-semibold text-ink-muted uppercase">Health</th>
-                <th className="text-left px-4 py-2.5 text-xs font-semibold text-ink-muted uppercase">Next Follow-up</th>
+                <th className="text-left px-4 py-2.5 text-xs font-semibold text-ink-muted uppercase">{tx('school')}</th>
+                <th className="text-left px-4 py-2.5 text-xs font-semibold text-ink-muted uppercase">{tx('contact')}</th>
+                <th className="text-left px-4 py-2.5 text-xs font-semibold text-ink-muted uppercase">{tx('plan')}</th>
+                <th className="text-center px-4 py-2.5 text-xs font-semibold text-ink-muted uppercase">{tx('status')}</th>
+                <th className="text-center px-4 py-2.5 text-xs font-semibold text-ink-muted uppercase">{tx('health')}</th>
+                <th className="text-left px-4 py-2.5 text-xs font-semibold text-ink-muted uppercase">{tx('nextFollowUp')}</th>
                 <th className="text-right px-4 py-2.5 text-xs font-semibold text-ink-muted uppercase"></th>
               </tr>
             </thead>
@@ -128,7 +131,7 @@ export default function SchoolPortfolio() {
                       <div className="flex items-center gap-2">
                         <Building size={14} className="text-ink-faint" /> {s.name}
                         {s.openEscalations > 0 && (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-red-100 text-red-800">{s.openEscalations} open</span>
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-red-100 text-red-800">{s.openEscalations} {tx('open')}</span>
                         )}
                       </div>
                     </td>
@@ -149,14 +152,14 @@ export default function SchoolPortfolio() {
                     </td>
                     <td className="px-4 py-3 text-right">
                       <Link href={`/rep/schools/${s.organizationId}`} className="text-brand-600 text-xs font-medium hover:underline">
-                        View →
+                        {tx('view')}
                       </Link>
                     </td>
                   </tr>
                 )
               })}
               {filtered.length === 0 && (
-                <tr><td colSpan={7} className="px-4 py-8 text-center text-ink-faint text-sm">No schools match this filter.</td></tr>
+                <tr><td colSpan={7} className="px-4 py-8 text-center text-ink-faint text-sm">{tx('noSchoolsMatchThisFilter')}</td></tr>
               )}
             </tbody>
           </table>

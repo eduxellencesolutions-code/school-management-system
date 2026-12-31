@@ -5,17 +5,20 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { ClipboardCheck, FileText, GraduationCap, LogOut, Users } from 'lucide-react'
+import { useTranslations as useTx } from 'next-intl'
 
 // Only areas that actually exist are linked.
-const NAV_ITEMS = [
-  { label: 'My results', href: '/student', icon: GraduationCap },
-  { label: 'Transcripts', href: '/student/transcripts', icon: FileText },
-  { label: 'My documents', href: '/student/documents', icon: FileText },
-  { label: 'Course registration', href: '/student/registration', icon: ClipboardCheck },
-  { label: 'My institutional team', href: '/student/team', icon: Users },
-]
+const buildNAV_ITEMS = (tx: (key: any) => string) => ([
+  { label: tx('myResults'), href: '/student', icon: GraduationCap },
+  { label: tx('transcripts'), href: '/student/transcripts', icon: FileText },
+  { label: tx('myDocuments'), href: '/student/documents', icon: FileText },
+  { label: tx('courseRegistration'), href: '/student/registration', icon: ClipboardCheck },
+  { label: tx('myInstitutionalTeam'), href: '/student/team', icon: Users },
+])
 
 export default function StudentPortalShell() {
+  const tx = useTx('auto.componentsStudentStudentPortalShell')
+  const NAV_ITEMS = buildNAV_ITEMS(tx)
   const pathname = usePathname()
   const router = useRouter()
   const supabase = createClient()
@@ -30,17 +33,17 @@ export default function StudentPortalShell() {
     <>
       <header className="md:hidden shrink-0 flex items-center justify-between px-4 py-3 border-b border-surface-200 bg-white">
         <span className="font-bold text-sm text-ink">
-          Eduxellence <span className="text-brand-500">Student</span>
+          {tx('eduxellence')} <span className="text-brand-500">{tx('student')}</span>
         </span>
         <button onClick={signOut} className="flex items-center gap-1.5 text-xs font-medium text-ink-muted px-2 py-1.5 rounded hover:bg-surface-100">
-          <LogOut size={13} /> Sign out
+          <LogOut size={13} /> {tx('signOut')}
         </button>
       </header>
 
       <aside className="hidden md:flex flex-col w-56 shrink-0 border-r border-surface-200 bg-white h-screen sticky top-0">
         <div className="px-4 py-4 border-b border-surface-200">
           <span className="font-bold text-sm text-ink">
-            Eduxellence <span className="text-brand-500">Student Portal</span>
+            {tx('eduxellence')} <span className="text-brand-500">{tx('studentPortal')}</span>
           </span>
         </div>
 
@@ -68,7 +71,7 @@ export default function StudentPortalShell() {
             className="flex items-center gap-2 px-3 py-2 rounded text-xs font-medium text-ink-muted hover:bg-red-50 hover:text-red-600 transition-colors w-full"
           >
             <LogOut size={13} />
-            Sign out
+            {tx('signOut')}
           </button>
         </div>
       </aside>

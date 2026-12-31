@@ -1,4 +1,5 @@
 'use client'
+import { useTranslations as useTx } from 'next-intl'
 
 type Row = Record<string, any>
 
@@ -40,11 +41,12 @@ export function campusPrep(d: Row): Row {
 }
 
 export function CampusSummary({ c }: { c?: Row }) {
+  const tx = useTx('auto.componentsAiSetupCampusEditor')
   if (!c?.mode) return null
   const items: Row[] = c.items ?? []
   return (
     <div>
-      <p><span className="font-medium">Campuses:</span> {c.mode === 'multi' ? 'multiple campuses' : 'one campus'}</p>
+      <p><span className="font-medium">{tx('campuses')}</span> {c.mode === 'multi' ? 'multiple campuses' : 'one campus'}</p>
       {items.map((i, k) => (
         <p key={k} className="text-xs text-ink-muted">{i.name}{i.code ? ` (${i.code})` : ''}{i.city ? `, ${i.city}` : ''}{i.is_main ? ' - main' : ''}</p>
       ))}
@@ -53,6 +55,7 @@ export function CampusSummary({ c }: { c?: Row }) {
 }
 
 export default function CampusEditor({ d, lock, onChange }: { d: Row; lock: boolean; onChange: (v: Row) => void }) {
+  const tx = useTx('auto.componentsAiSetupCampusEditor')
   const multi = d.mode === 'multi'
   const set = (patch: Row) => onChange({ ...d, ...patch })
   const upd = (i: number, patch: Row) => set({ campuses: d.campuses.map((c: Row, j: number) => (j === i ? { ...c, ...patch } : c)) })
@@ -60,37 +63,37 @@ export default function CampusEditor({ d, lock, onChange }: { d: Row; lock: bool
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap gap-4 text-sm">
-        <label className="flex items-center gap-2"><input type="radio" disabled={lock} checked={!multi} onChange={() => set({ mode: 'single' })} /> One campus</label>
-        <label className="flex items-center gap-2"><input type="radio" disabled={lock} checked={multi} onChange={() => set({ mode: 'multi', campuses: d.campuses.length >= 2 ? d.campuses : [...d.campuses, ...Array.from({ length: 2 - d.campuses.length }, () => ({ name: '', code: '', city: '', country: '', address: '', phone: '', email: '', is_main: false }))] })} /> Multiple campuses</label>
+        <label className="flex items-center gap-2"><input type="radio" disabled={lock} checked={!multi} onChange={() => set({ mode: 'single' })} /> {tx('oneCampus')}</label>
+        <label className="flex items-center gap-2"><input type="radio" disabled={lock} checked={multi} onChange={() => set({ mode: 'multi', campuses: d.campuses.length >= 2 ? d.campuses : [...d.campuses, ...Array.from({ length: 2 - d.campuses.length }, () => ({ name: '', code: '', city: '', country: '', address: '', phone: '', email: '', is_main: false }))] })} /> {tx('multipleCampuses')}</label>
       </div>
       {multi && (
         <>
           {d.campuses.map((c: Row, i: number) => (
             <div key={i} className="grid grid-cols-1 md:grid-cols-6 gap-2 items-end">
-              <label className="text-xs text-ink-muted md:col-span-2">Campus name<input className={field} disabled={lock} value={c.name} onChange={(e) => upd(i, { name: e.target.value })} /></label>
-              <label className="text-xs text-ink-muted">Short code<input className={field} disabled={lock} maxLength={12} value={c.code} onChange={(e) => upd(i, { code: e.target.value })} /></label>
-              <label className="text-xs text-ink-muted">Town or city<input className={field} disabled={lock} value={c.city} onChange={(e) => upd(i, { city: e.target.value })} /></label>
-              <label className="flex items-center gap-2 text-xs text-ink-muted"><input type="radio" name="campus-main" disabled={lock} checked={!!c.is_main} onChange={() => setMain(i)} /> Main campus</label>
-              <button type="button" className={btn2} disabled={lock || d.campuses.length <= 2} onClick={() => set({ campuses: d.campuses.filter((_: Row, j: number) => j !== i) })}>Remove</button>
+              <label className="text-xs text-ink-muted md:col-span-2">{tx('campusName')}<input className={field} disabled={lock} value={c.name} onChange={(e) => upd(i, { name: e.target.value })} /></label>
+              <label className="text-xs text-ink-muted">{tx('shortCode')}<input className={field} disabled={lock} maxLength={12} value={c.code} onChange={(e) => upd(i, { code: e.target.value })} /></label>
+              <label className="text-xs text-ink-muted">{tx('townOrCity')}<input className={field} disabled={lock} value={c.city} onChange={(e) => upd(i, { city: e.target.value })} /></label>
+              <label className="flex items-center gap-2 text-xs text-ink-muted"><input type="radio" name="campus-main" disabled={lock} checked={!!c.is_main} onChange={() => setMain(i)} /> {tx('mainCampus')}</label>
+              <button type="button" className={btn2} disabled={lock || d.campuses.length <= 2} onClick={() => set({ campuses: d.campuses.filter((_: Row, j: number) => j !== i) })}>{tx('remove')}</button>
             </div>
           ))}
-          <div><button type="button" className={btn2} disabled={lock || d.campuses.length >= 30} onClick={() => set({ campuses: [...d.campuses, { name: '', code: '', city: '', country: '', address: '', phone: '', email: '', is_main: false }] })}>Add campus</button></div>
-          <p className="text-xs text-ink-muted">Addresses, phone numbers and emails can be added later on the Campuses page.</p>
+          <div><button type="button" className={btn2} disabled={lock || d.campuses.length >= 30} onClick={() => set({ campuses: [...d.campuses, { name: '', code: '', city: '', country: '', address: '', phone: '', email: '', is_main: false }] })}>{tx('addCampus')}</button></div>
+          <p className="text-xs text-ink-muted">{tx('addressesPhoneNumbersAndEmails')}</p>
           <div className="grid md:grid-cols-2 gap-2">
             {POLICY_ROWS.map((r) => (
-              <label key={r.key} className="text-xs text-ink-muted">{r.label}
+              <label key={r.key} className="text-xs text-ink-muted">{tx(`policyLabel_${r.key}`)}
                 <select className={field} disabled={lock} value={d.policies?.[r.key] ?? ''} onChange={(e) => set({ policies: { ...d.policies, [r.key]: e.target.value } })}>
-                  <option value="">Not decided yet</option>
-                  <option value="shared">{r.shared}</option>
-                  <option value="campus">{r.campus}</option>
+                  <option value="">{tx('notDecidedYet')}</option>
+                  <option value="shared">{tx(`policyShared_${r.key}`)}</option>
+                  <option value="campus">{tx(`policyCampus_${r.key}`)}</option>
                 </select>
               </label>
             ))}
-            <label className="text-xs text-ink-muted">Student transfers between campuses
+            <label className="text-xs text-ink-muted">{tx('studentTransfersBetweenCampuses')}
               <select className={field} disabled={lock} value={d.transfers} onChange={(e) => set({ transfers: e.target.value })}>
-                <option value="">Not decided yet</option>
-                <option value="yes">Allowed</option>
-                <option value="no">Not allowed</option>
+                <option value="">{tx('notDecidedYet')}</option>
+                <option value="yes">{tx('allowed')}</option>
+                <option value="no">{tx('notAllowed')}</option>
               </select>
             </label>
           </div>

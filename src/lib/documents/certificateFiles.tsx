@@ -1,3 +1,4 @@
+import { loadOrgPdfLabels } from '@/lib/pdf/pdfLabels'
 import { flushSync } from 'react-dom'
 import { saveAs } from 'file-saver'
 import { createClient } from '@/lib/supabase/client'
@@ -81,10 +82,10 @@ export async function renderCertificateBlob(doc: CertDoc, preview = false): Prom
   const { pdf } = await import('@react-pdf/renderer')
   if (snap.doc_kind === 'transcript') {
     const { TranscriptPdf } = await import('./TranscriptPdf')
-    return pdf(<TranscriptPdf doc={doc} qr={qr} logo={logo} sigs={sigs} seal={seal} preview={preview} verifyHost={origin} />).toBlob()
+    return pdf(<TranscriptPdf doc={doc} qr={qr} logo={logo} sigs={sigs} seal={seal} preview={preview} verifyHost={origin} labels={await loadOrgPdfLabels()} />).toBlob()
   }
   const { CertificatePdf } = await import('./CertificatePdf')
-  return pdf(<CertificatePdf doc={doc} qr={qr} logo={logo} sigs={sigs} seal={seal} preview={preview} verifyHost={origin} />).toBlob()
+  return pdf(<CertificatePdf doc={doc} qr={qr} logo={logo} sigs={sigs} seal={seal} preview={preview} verifyHost={origin} labels={await loadOrgPdfLabels()} />).toBlob()
 }
 
 export async function storeIssuedPdf(docId: string, blob: Blob): Promise<boolean> {

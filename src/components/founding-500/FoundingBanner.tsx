@@ -32,7 +32,7 @@ export default function FoundingBanner() {
     <div role="status" style={{ background: '#fff8e1', border: '2px solid #f5c518', borderRadius: '12px', padding: '1.25rem', marginBottom: '1.5rem' }}>
       <h3 style={{ fontWeight: 700, marginBottom: '0.4rem' }}>{'\uD83C\uDF89'} {title}</h3>
       <p style={{ fontSize: '0.85rem', color: '#555', marginBottom: '0.6rem' }}>{body}</p>
-      <Link href="/founding-500" style={{ fontSize: '0.85rem', fontWeight: 600, textDecoration: 'underline' }}>How the offer works</Link>
+      <Link href="/founding-500" style={{ fontSize: '0.85rem', fontWeight: 600, textDecoration: 'underline' }}>{t('howItWorks')}</Link>
     </div>
   )
 }

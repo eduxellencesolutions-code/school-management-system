@@ -1,3 +1,4 @@
+import { safeEqual } from '@/lib/security/safeEqual'
 import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { sendEmail } from '@/lib/email/resend'
@@ -9,7 +10,7 @@ type AdminClient = ReturnType<typeof createAdminClient>
 
 export async function POST(request: Request) {
   const secret = request.headers.get('x-webhook-secret')
-  if (!secret || secret !== process.env.SUPABASE_WEBHOOK_SECRET) {
+  if (!safeEqual(secret, process.env.SUPABASE_WEBHOOK_SECRET)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 

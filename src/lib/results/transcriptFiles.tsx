@@ -1,4 +1,5 @@
 // FILE: src/lib/results/transcriptFiles.tsx
+import { loadOrgPdfLabels } from '@/lib/pdf/pdfLabels'
 import { flushSync } from 'react-dom'
 import { saveAs } from 'file-saver'
 import type { OfficialIssue } from './officialTranscriptPdf'
@@ -28,6 +29,6 @@ export async function downloadOfficialTranscript(issue: OfficialIssue, code?: st
   const verifyUrl = `${origin}/verify?ref=${encodeURIComponent(issue.reference)}${code ? `&code=${encodeURIComponent(code)}` : ''}`
   const qr = await qrDataUrl(verifyUrl)
   const [{ pdf }, { OfficialTranscriptDocument }] = await Promise.all([import('@react-pdf/renderer'), import('./officialTranscriptPdf')])
-  const blob = await pdf(<OfficialTranscriptDocument issue={issue} verifyPage={`${origin}/verify`} qr={qr} codeIncluded={Boolean(code)} />).toBlob()
+  const blob = await pdf(<OfficialTranscriptDocument issue={issue} verifyPage={`${origin}/verify`} qr={qr} codeIncluded={Boolean(code)} labels={await loadOrgPdfLabels()} />).toBlob()
   saveAs(blob, `${issue.reference}_Official_Transcript.pdf`)
 }

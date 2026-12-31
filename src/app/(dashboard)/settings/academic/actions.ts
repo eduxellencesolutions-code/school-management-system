@@ -214,9 +214,7 @@ export async function deleteSession(formData: FormData): Promise<void> {
       return
     }
 
-    await supabase.from('audit_logs').insert({
-      user_id: user.id, action: 'session_archived', table_name: 'academic_sessions', record_id: id, new_data: { status: 'archived' },
-    })
+    await (supabase as any).rpc('log_client_audit', { p_action: 'session_archived', p_table_name: 'academic_sessions', p_record_id: id, p_new_data: { status: 'archived' } })
 
     revalidatePath('/settings/academic')
   } catch (error: any) {
@@ -248,9 +246,7 @@ export async function deleteTerm(formData: FormData): Promise<void> {
       return
     }
 
-    await supabase.from('audit_logs').insert({
-      user_id: user.id, action: 'term_archived', table_name: 'terms', record_id: id, new_data: { status: 'archived' },
-    })
+    await (supabase as any).rpc('log_client_audit', { p_action: 'term_archived', p_table_name: 'terms', p_record_id: id, p_new_data: { status: 'archived' } })
 
     revalidatePath('/settings/academic')
   } catch (error: any) {

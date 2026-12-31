@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
+import { useTranslations as useTx } from 'next-intl'
 
 type Row = Record<string, any>
 type Line = { course: string; cu: string; score: string; term: 1 | 2 }
@@ -15,6 +16,7 @@ const SAMPLE: Line[] = [
 const field = 'border border-surface-200 rounded px-2 py-1.5 text-sm bg-white w-full'
 
 export default function GradingSimulatorPage() {
+  const tx = useTx('auto.dashboardSettingsGradingSimulatorPage')
   const [supabase] = useState(() => createClient())
   const [scales, setScales] = useState<Row[] | null>(null)
   const [err, setErr] = useState<string | null>(null)
@@ -47,46 +49,46 @@ export default function GradingSimulatorPage() {
   }, [lines, scale, supported])
 
   if (err) return <p className="text-sm text-red-700">{err}</p>
-  if (!scales) return <p className="text-sm text-ink-muted">Loading...</p>
+  if (!scales) return <p className="text-sm text-ink-muted">{tx('loading')}</p>
   const f2 = (n: number | null) => (n === null ? '-' : n.toFixed(2))
   const set = (i: number, p: Partial<Line>) => setLines(lines.map((l, j) => (j === i ? { ...l, ...p } : l)))
 
   return (
     <div className="max-w-4xl flex flex-col gap-6">
       <div>
-        <h1 className="page-title mb-1">Grading simulator</h1>
-        <p className="page-subtitle">Try fictional scores against your grade boundaries to check the grades, points, GPA and CGPA you expect. Nothing here is saved or published. Configure the scale itself on the <Link href="/settings/tertiary-grading" className="underline">grading settings</Link> page.</p>
+        <h1 className="page-title mb-1">{tx('gradingSimulator')}</h1>
+        <p className="page-subtitle">{tx('tryFictionalScoresAgainstYour')} <Link href="/settings/tertiary-grading" className="underline">{tx('gradingSettings')}</Link> {tx('page')}</p>
       </div>
-      {scales.length === 0 ? <p className="text-sm text-ink-muted">No grading scale is configured yet.</p> : (
+      {scales.length === 0 ? <p className="text-sm text-ink-muted">{tx('noGradingScaleIsConfigured')}</p> : (
         <>
-          <label className="text-sm text-ink max-w-sm">Grading scale
+          <label className="text-sm text-ink max-w-sm">{tx('gradingScale')}
             <select className={field} value={scaleId} onChange={(e) => setScaleId(e.target.value)}>{scales.map((s) => <option key={s.id} value={s.id}>{s.name}{s.is_active ? ' (active)' : ''}</option>)}</select></label>
-          {!supported ? <p className="text-sm rounded px-3 py-2 bg-amber-50 text-amber-800">This scale is not a points scale (or has no boundaries), so the simulator cannot compute it.</p> : (
+          {!supported ? <p className="text-sm rounded px-3 py-2 bg-amber-50 text-amber-800">{tx('thisScaleIsNotA')}</p> : (
             <>
               <section className="card p-5 overflow-x-auto">
-                <h2 className="text-sm font-semibold text-ink mb-2">Boundaries</h2>
-                <table className="w-full text-sm"><caption className="sr-only">Grade boundaries for the selected scale</caption>
-                  <thead><tr><th scope="col" className="text-left text-xs px-2 py-1">Grade</th><th scope="col" className="text-left text-xs px-2 py-1">From</th><th scope="col" className="text-left text-xs px-2 py-1">To</th><th scope="col" className="text-left text-xs px-2 py-1">Points</th><th scope="col" className="text-left text-xs px-2 py-1">Remark</th></tr></thead>
+                <h2 className="text-sm font-semibold text-ink mb-2">{tx('boundaries')}</h2>
+                <table className="w-full text-sm"><caption className="sr-only">{tx('gradeBoundariesForTheSelected')}</caption>
+                  <thead><tr><th scope="col" className="text-left text-xs px-2 py-1">{tx('grade')}</th><th scope="col" className="text-left text-xs px-2 py-1">{tx('from')}</th><th scope="col" className="text-left text-xs px-2 py-1">{tx('to')}</th><th scope="col" className="text-left text-xs px-2 py-1">{tx('points')}</th><th scope="col" className="text-left text-xs px-2 py-1">{tx('remark')}</th></tr></thead>
                   <tbody>{(scale!.boundaries as Row[]).map((b, i) => <tr key={i} className="border-t border-surface-100"><td className="px-2 py-1">{b.grade}</td><td className="px-2 py-1">{b.min}</td><td className="px-2 py-1">{b.max}</td><td className="px-2 py-1">{b.points}</td><td className="px-2 py-1 text-ink-muted">{b.remark}</td></tr>)}</tbody>
                 </table>
               </section>
               <section className="card p-5 flex flex-col gap-3 overflow-x-auto">
-                <h2 className="text-sm font-semibold text-ink">Sample results</h2>
-                <table className="w-full text-sm"><caption className="sr-only">Editable sample courses and the grades they produce</caption>
+                <h2 className="text-sm font-semibold text-ink">{tx('sampleResults')}</h2>
+                <table className="w-full text-sm"><caption className="sr-only">{tx('editableSampleCoursesAndThe')}</caption>
                   <thead><tr>{['Semester', 'Course', 'Credit units', 'Score', 'Grade', 'Points', 'Quality points'].map((h) => <th key={h} scope="col" className="text-left text-xs px-2 py-1">{h}</th>)}</tr></thead>
                   <tbody>{calc!.out.map((l, i) => (
                     <tr key={i} className="border-t border-surface-100">
-                      <td className="px-2 py-1"><select aria-label="Semester" className={field} value={l.term} onChange={(e) => set(i, { term: Number(e.target.value) as 1 | 2 })}><option value={1}>1</option><option value={2}>2</option></select></td>
-                      <td className="px-2 py-1"><input aria-label="Course" className={field} value={l.course} onChange={(e) => set(i, { course: e.target.value })} /></td>
-                      <td className="px-2 py-1"><input aria-label="Credit units" type="number" min="0" className={field} value={l.cu} onChange={(e) => set(i, { cu: e.target.value })} /></td>
-                      <td className="px-2 py-1"><input aria-label="Score" type="number" min="0" className={field} value={l.score} onChange={(e) => set(i, { score: e.target.value })} /></td>
+                      <td className="px-2 py-1"><select aria-label={tx('semester')} className={field} value={l.term} onChange={(e) => set(i, { term: Number(e.target.value) as 1 | 2 })}><option value={1}>1</option><option value={2}>2</option></select></td>
+                      <td className="px-2 py-1"><input aria-label={tx('course')} className={field} value={l.course} onChange={(e) => set(i, { course: e.target.value })} /></td>
+                      <td className="px-2 py-1"><input aria-label={tx('creditUnits')} type="number" min="0" className={field} value={l.cu} onChange={(e) => set(i, { cu: e.target.value })} /></td>
+                      <td className="px-2 py-1"><input aria-label={tx('score')} type="number" min="0" className={field} value={l.score} onChange={(e) => set(i, { score: e.target.value })} /></td>
                       <td className="px-2 py-1 font-medium">{l.g?.grade ?? '-'}</td><td className="px-2 py-1">{l.g ? l.g.points : '-'}</td><td className="px-2 py-1">{l.g ? l.qp.toFixed(2) : '-'}</td>
                     </tr>))}</tbody>
                 </table>
                 <div className="flex flex-wrap gap-6 text-sm text-ink">
-                  <p>Semester 1 GPA: <strong>{f2(calc!.t1)}</strong></p><p>Semester 2 GPA: <strong>{f2(calc!.t2)}</strong></p><p>CGPA after both: <strong>{f2(calc!.cgpa)}</strong></p>
+                  <p>{tx('semester1Gpa')} <strong>{f2(calc!.t1)}</strong></p><p>{tx('semester2Gpa')} <strong>{f2(calc!.t2)}</strong></p><p>{tx('cgpaAfterBoth')} <strong>{f2(calc!.cgpa)}</strong></p>
                 </div>
-                <p className="text-xs text-ink-muted">GPA is quality points divided by credit units, shown to two decimal places. Carry-over, repeat and rounding policies set for your institution are not simulated, so official results may differ in those cases. Official results always come from the results engine.</p>
+                <p className="text-xs text-ink-muted">{tx('gpaIsQualityPointsDivided')}</p>
               </section>
             </>
           )}

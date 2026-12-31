@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { useTranslations as useTx } from 'next-intl'
 
 function sessionId() {
   try {
@@ -39,6 +40,7 @@ export function TrackedLink({ href, event, className, children, external = false
 }
 
 export function DemoVideo({ src, poster, captions }: { src: string; poster?: string; captions?: string }) {
+  const tx = useTx('auto.founding500FoundingClient')
   const [started, setStarted] = useState(false)
   const counted = useRef(false)
   const yt = /(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{11})/.exec(src)
@@ -51,19 +53,19 @@ export function DemoVideo({ src, poster, captions }: { src: string; poster?: str
       : `https://player.vimeo.com/video/${vimeo![1]}?autoplay=1`
     if (!started) {
       return (
-        <button type="button" aria-label="Play the product demonstration video" onClick={() => { once(); setStarted(true) }}
+        <button type="button" aria-label={tx('playTheProductDemonstrationVideo')} onClick={() => { once(); setStarted(true) }}
           className="relative flex aspect-video w-full items-center justify-center overflow-hidden rounded-xl bg-slate-900 text-white">
           {poster ? <img src={poster} alt="" className="absolute inset-0 h-full w-full object-cover opacity-80" loading="lazy" /> : null}
-          <span className="relative rounded-full bg-white px-5 py-3 text-sm font-semibold text-slate-900">Watch the demo</span>
+          <span className="relative rounded-full bg-white px-5 py-3 text-sm font-semibold text-slate-900">{tx('watchTheDemo')}</span>
         </button>
       )
     }
-    return <iframe src={embed} title="Eduxellence product demonstration" allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen className="aspect-video w-full rounded-xl" />
+    return <iframe src={embed} title={tx('eduxellenceProductDemonstration')} allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen className="aspect-video w-full rounded-xl" />
   }
   return (
     <video controls preload="none" poster={poster || undefined} onPlay={once} className="aspect-video w-full rounded-xl bg-black">
       <source src={src} />
-      {captions ? <track kind="captions" src={captions} srcLang="en" label="English" default /> : null}
+      {captions ? <track kind="captions" src={captions} srcLang="en" label={tx('english')} default /> : null}
     </video>
   )
 }

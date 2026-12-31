@@ -1,0 +1,151 @@
+
+## ROUTE /announcements
+Announcements
+Post platform-wide announcements visible to all schools and parents.
+Post school-wide updates visible to parents.
+[component: @/components/announcements/AnnouncementsManager]
+New Announcement
+Parents only
+Staff only
+Platform-wide announcement (visible to all schools)
+Loading...
+No announcements yet.
+Platform-wide
+Title
+Message
+Expires (optional)
+Failed to post announcement.
+Failed to delete.
+Post Announcement
+[component: @/components/announcements/SchoolAnnouncementsManager]
+[strings: schoolAnn]
+new = New Announcement
+title = Title
+message = Message
+all = Everyone
+parents = Parents only
+staff = Staff only
+expiresPh = Expires (optional)
+post = Post Announcement
+posting = Posting...
+loading = Loading...
+none = No announcements yet.
+confirmDelete = Delete this announcement?
+errLoad = Could not load announcements.
+errPost = Could not post the announcement.
+errDelete = Could not delete the announcement.
+translations = Translations (optional): shown to users who chose that language
+fr = French
+es = Spanish
+expires = Expires {date}
+
+## ROUTE /messaging/automations
+Automatic messages
+Everything is off until you switch it on. Each message is charged to your messaging wallet and follows the same consent and opt-out rules as manual messages.
+Send pending now
+Top up your wallet
+Principal
+Proprietor
+Save settings
+Recent automatic activity
+Nothing yet.
+Invoice issued
+Parents get a text when a fee invoice is issued for their child, with the amount and due date.
+Results published
+Absence alerts to parents
+Sent in the afternoon for learners marked absent that day.
+Daily absence summary
+One message a day to the people chosen below, with the number of absent learners.
+Fee reminders
+Sent for unpaid balances, at most three times per fee record.
+
+## ROUTE /messaging/contacts
+Not asked
+Parents and guardians your school can message. Messages go only to saved contacts.
+Import from student records
+Total contacts
+Blocked (shown below)
+Add a contact
+First name
+Last name
+Save contact
+SMS promotions
+WhatsApp promotions
+No contacts yet. Import from student records or add one above.
+SMS blocked
+WhatsApp blocked
+Promotions
+Administrative
+Fee reminders
+Emergency
+Withdrawn
+Record consent
+Block a channel permanently (opt-out). This cannot be undone.
+08031234567
+Search by name or phone
+Note (optional)
+Reason
+Deactivate contact
+Reactivate contact
+
+## ROUTE /messaging/history
+Message history
+See who was messaged, what was sent and whether it arrived.
+Download CSV
+No messages match.
+Automatic
+Name or number
+Sent to network
+
+## ROUTE /messaging/send
+[strings: messagingSendPage]
+title = Send message
+subtitle = Send an SMS to whole classes or chosen contacts. Each message is charged to your messaging wallet.
+
+## ROUTE /messaging/wallet
+Messaging wallet
+Prepaid credit for SMS and WhatsApp. This is separate from your school subscription.
+Available balance
+What a message costs
+Prices are not available right now.
+Message type
+Price each
+Wallet history
+No wallet activity yet.
+Recent messages
+No messages sent yet.
+Expired credit
+SMS (up to 160 characters)
+SMS with special characters (up to 70)
+WhatsApp updates and reminders
+WhatsApp promotions
+Naira prices appear once the exchange rate is available.
+
+## ROUTE /notifications
+[strings: notifPage]
+title = Notifications
+unread = {count, plural, one {You have # unread notification} other {You have # unread notifications}}
+caughtUp = All caught up!
+none = No notifications
+noneBody = You're all caught up!
+[component: @/components/notifications/MarkAsReadButton]
+[strings: bell]
+title = Notifications
+markAllRead = Mark all read
+none = No notifications yet
+viewAll = View all notifications
+markFail = Failed to mark notification as read
+allMarked = All notifications marked as read
+markAllFail = Failed to mark all as read
+
+## ROUTE /reminder-settings
+Email reminders
+Send me email reminders
+
+## ROUTE /sender-ids
+Sender ID requests
+Review schools' documents, register approved names with Eudor, then mark them approved here. Approving makes the name available for sending.
+Nothing here.
+Open registration document
+Open Letter of Authorisation
+Reason (needed to reject, suspend or expire)

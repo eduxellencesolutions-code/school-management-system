@@ -33,6 +33,11 @@ for (const f of walk("src")) {
     while ((c = call.exec(src))) {
       if (c[1].endsWith(".")) continue;
       const full = ns + "." + c[1];
+      // Skip dynamic keys: template literals (e.g. t(`uni_${field}`)) and concatenations
+      const after = src.slice(call.lastIndex, call.lastIndex + 2);
+      if (after.startsWith('${') || after.startsWith('" +') || after.startsWith("' +") || after.startsWith("` +")) continue;
+      // Also skip if literal is only a prefix of existing keys (dynamic tail)
+      if ([...msgs.en].some(k => k.startsWith(full) && k !== full)) continue;
       if (!msgs.en.has(full)) { console.log("MISSING en  ", full, "  (" + f + ")"); problems++; }
     }
   }

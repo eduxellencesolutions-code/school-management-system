@@ -72,7 +72,7 @@ const AREA_OF: Record<string, string> = {
   staff: 'access', roles: 'access', staff_directory: 'access',
   parent_access: 'comms', wallet: 'comms',
   domain: 'brand', branding: 'brand', website: 'brand',
-  attendance: 'optional', homework: 'optional', fees: 'optional', addons: 'optional',
+  attendance: 'optional', homework: 'optional', fees: 'optional', addons: 'optional', promotion_rules: 'optional',
 }
 
 function build(flow: string, label: string, home: string, defs: Def[], skips: Set<string>): FlowState {
@@ -170,6 +170,8 @@ async function k12(supabase: any, orgId: string, role: string): Promise<FlowStat
   const levelCount = await countOf(supabase.from('school_levels').select('level_key', { count: 'exact', head: true }).eq('organization_id', orgId).eq('is_active', true))
   const typeDone = orgRes.data?.type_verification_status === 'verified' || orgMarks.has('institution_type_confirmed')
   const cal = calendarHelp(ts.has, ts.hasEnd, ts.hasStart)
+  const promoRules = await countOf(supabase.from('promotion_rules').select('organization_id', { count: 'exact', head: true }).eq('organization_id', orgId))
+  const { data: promoFeature } = await supabase.rpc('org_has_feature', { p_org_id: orgId, p_feature_key: 'promotion_wizard' })
   const defs: Def[] = [
     { key: 'institution_type', title: 'Confirm your institution type', why: 'Choose whether you run a school, a higher institution or a training centre. This decides which setup steps and plans apply.', route: '/settings/institution', routes: ['/settings/institution'], skippable: true, done: typeDone, detail: 'Choose your institution type and press save.' },
     { key: 'school_levels', title: 'Choose the levels your school offers', why: 'Pick any mix of Nursery, Primary, JSS and SSS. This decides which classes and options you see. You can skip this and set it up later.', route: '/settings/school-levels', routes: ['/settings/school-levels'], skippable: true, group: 'optional', skippedLabel: 'Pending configuration', done: levelCount > 0, detail: 'Select the levels you offer, or choose Do this later.' },
@@ -180,6 +182,7 @@ async function k12(supabase: any, orgId: string, role: string): Promise<FlowStat
     { key: 'students', title: 'Add your students', why: 'Add or import the students who will receive results.', route: '/students/new', routes: ['/students'], skippable: true, collection: true, done: done('students'), detail: 'Add at least one student.' },
     { key: 'profile', title: 'Complete your school profile', why: 'Your logo, address, motto and contact details appear on every report card.', route: '/settings/school-profile', routes: ['/settings/school-profile', '/settings/branding'], skippable: true, done: done('profile'), detail: 'Add your logo, address, motto and contact email.' },
     { key: 'grading', title: 'Confirm your grading scale', why: 'The grading scale turns scores into grades on report cards.', route: '/admin', routes: ['/admin'], skippable: true, done: done('grading'), detail: 'Set up your grading scale.' },
+    { key: 'promotion_rules', title: 'Set your promotion rules', why: 'Decide when a student is recommended to repeat: minimum average, maximum failed subjects, the mark below which a subject counts as failed, and minimum attendance. Sensible defaults apply if you skip this.', route: '/promotion/rules', routes: ['/promotion/rules'], required: false, group: 'optional', skippedLabel: 'Using default rules', done: promoRules > 0, locked: promoFeature !== true, detail: 'Review the promotion rules and press save.' },
     { key: 'staff', title: 'Invite your teachers', why: 'Teachers need their own accounts to enter scores for their classes.', route: '/settings/teachers/new', routes: ['/settings/teachers', '/roles'], required: false, collection: true, done: done('staff'), locked: locked('staff') },
     { key: 'results_entered', title: 'Enter your first scores', why: 'Scores are what report cards are built from.', route: '/scores', routes: ['/scores'], collection: true, done: done('results_entered'), detail: 'Enter scores for at least one student.' },
     { key: 'results_locked_or_published', title: 'Lock or publish your first reports', why: 'Locking stops further changes and makes results official.', route: '/reports/lock', routes: ['/reports'], required: false, group: 'feature', done: done('results_locked_or_published'), locked: locked('results_locked_or_published') },
@@ -197,7 +200,7 @@ async function soloTeacher(supabase: any, userId: string, currentTermId: string 
     supabase.rpc('get_onboarding_dashboard'),
     readSkips(supabase, 'solo_teacher'),
     termState(supabase, currentTermId),
-    countOf(supabase.from('subjects').select('id', { count: 'exact', head: true }).eq('is_active', true).is('template_id', null)),
+    countOf(supabase.from('subjects').select('id', { count: 'exact', head: true }).eq('is_active', true).eq('instructor_id', userId).is('template_id', null)),
   ])
   const st = dashRes.data?.steps ?? {}
     const subjCount = await countOf(supabase.from('subjects').select('id', { count: 'exact', head: true }).eq('instructor_id', userId))

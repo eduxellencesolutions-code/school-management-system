@@ -1,9 +1,10 @@
+import { getTranslations as getSeoTx } from 'next-intl/server'
 import ProductPage from '@/components/personal/ProductPage'
 
 export const dynamic = 'force-dynamic'
-export const metadata = {
-  title: 'Postgraduate Academic Tracker | Eduxellence Results',
-  description: 'Track your postgraduate programme: coursework GPA, research milestones, supervisors, meetings and deadlines.',
+export async function generateMetadata() {
+  const tx = await getSeoTx('auto.seo')
+  return { title: tx('productsPostgraduateTrackerTitle'), description: tx('productsPostgraduateTrackerDesc') }
 }
 
 export default function Page() {

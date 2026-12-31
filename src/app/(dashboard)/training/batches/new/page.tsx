@@ -7,8 +7,10 @@ import { createClient } from '@/lib/supabase/client'
 import toast from 'react-hot-toast'
 import Link from 'next/link'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
+import { useTranslations as useTx } from 'next-intl'
 
 function NewBatchForm() {
+  const tx = useTx('auto.dashboardTrainingBatchesNewPage')
   const supabase = createClient()
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -33,8 +35,8 @@ function NewBatchForm() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    if (!name.trim()) { toast.error('Batch name is required'); return }
-    if (!programmeId) { toast.error('Select a training programme'); return }
+    if (!name.trim()) { toast.error(tx('batchNameIsRequired')); return }
+    if (!programmeId) { toast.error(tx('selectATrainingProgramme')); return }
     setLoading(true)
 
     const { user } = await getAuthenticatedUser(supabase)
@@ -58,32 +60,32 @@ function NewBatchForm() {
   return (
     <div className="max-w-lg">
       <div className="flex items-center gap-2 mb-6">
-        <Link href="/training/batches" className="text-sm text-ink-muted hover:text-ink">Batches</Link>
+        <Link href="/training/batches" className="text-sm text-ink-muted hover:text-ink">{tx('batches')}</Link>
         <span className="text-ink-faint">/</span>
-        <span className="text-sm text-ink font-medium">New Batch</span>
+        <span className="text-sm text-ink font-medium">{tx('newBatch')}</span>
       </div>
-      <h1 className="page-title mb-1">Add a Batch</h1>
-      <p className="page-subtitle mb-6">A cohort of learners running through a programme together.</p>
+      <h1 className="page-title mb-1">{tx('addABatch')}</h1>
+      <p className="page-subtitle mb-6">{tx('aCohortOfLearnersRunning')}</p>
 
       <form onSubmit={handleSubmit} className="card p-6 flex flex-col gap-4">
         <div>
-          <label className="block text-xs font-medium text-ink mb-1">Training programme *</label>
+          <label className="block text-xs font-medium text-ink mb-1">{tx('trainingProgramme')}</label>
           <select className="input" value={programmeId} onChange={e => setProgrammeId(e.target.value)}>
-            <option value="">Select programme</option>
+            <option value="">{tx('selectProgramme')}</option>
             {programmes.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select>
         </div>
         <div>
-          <label className="block text-xs font-medium text-ink mb-1">Batch name *</label>
+          <label className="block text-xs font-medium text-ink mb-1">{tx('batchName')}</label>
           <input autoFocus type="text" className="input" placeholder="e.g. January 2027" value={name} onChange={e => setName(e.target.value)} />
         </div>
         <div>
-          <label className="block text-xs font-medium text-ink mb-1">Code (optional)</label>
+          <label className="block text-xs font-medium text-ink mb-1">{tx('codeOptional')}</label>
           <input type="text" className="input font-mono" placeholder="e.g. JAN27" value={code} onChange={e => setCode(e.target.value)} />
         </div>
         <div className="flex gap-3">
-          <button type="submit" disabled={loading} className="btn-primary btn flex-1">{loading ? 'Creating…' : 'Create batch'}</button>
-          <Link href="/training/batches" className="btn-secondary btn">Cancel</Link>
+          <button type="submit" disabled={loading} className="btn-primary btn flex-1">{loading ? tx('creating') : tx('createBatch')}</button>
+          <Link href="/training/batches" className="btn-secondary btn">{tx('cancel')}</Link>
         </div>
       </form>
     </div>
@@ -91,8 +93,9 @@ function NewBatchForm() {
 }
 
 export default function NewTrainingBatchPage() {
+  const tx = useTx('auto.dashboardTrainingBatchesNewPage')
   return (
-    <Suspense fallback={<p className="text-sm text-ink-faint">Loading…</p>}>
+    <Suspense fallback={<p className="text-sm text-ink-faint">{tx('loading')}</p>}>
       <NewBatchForm />
     </Suspense>
   )

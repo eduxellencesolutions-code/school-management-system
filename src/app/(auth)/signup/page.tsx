@@ -56,6 +56,7 @@ export default function SignupPage() {
 function SignupForm() {
   const t = useTranslations('signupPage')
   const tx = (key: string, fallback: string) => (t.has(key) ? t(key) : fallback)
+  const ta = useTranslations('auto.signupExtras')
   const router = useRouter()
   const searchParams = useSearchParams()
   const referralCode = searchParams.get('ref')
@@ -341,7 +342,7 @@ function SignupForm() {
                   {accountType === 'solo_lecturer' && (
                     <div>
                       <label className="block text-sm font-medium text-ink mb-1">{tx('acTitle', 'Academic title')}</label>
-                      <input type="text" placeholder="Dr, Prof, Mr" className="input" {...register('title')} />
+                      <input type="text" placeholder={ta('titleExample')} className="input" {...register('title')} />
                     </div>
                   )}
                   <div>
@@ -351,7 +352,7 @@ function SignupForm() {
                   <div>
                     <label className="block text-sm font-medium text-ink mb-1">{tx('institutionKind', 'Institution type')}</label>
                     <select className="input" defaultValue="" {...register('institution_type')}>
-                      <option value="">Not stated</option>
+                      <option value="">{ta('notStated')}</option>
                       {INSTITUTION_TYPES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                     </select>
                   </div>
@@ -367,12 +368,12 @@ function SignupForm() {
                     <>
                       <div>
                         <label className="block text-sm font-medium text-ink mb-1">{tx('designationLabel', 'Academic designation or rank')}</label>
-                        <input type="text" placeholder="Lecturer I, Senior Lecturer" className="input" {...register('designation')} />
+                        <input type="text" placeholder={ta('designationExample')} className="input" {...register('designation')} />
                       </div>
                       <div>
                         <label className="block text-sm font-medium text-ink mb-1">{tx('employmentLabel', 'Employment type')}</label>
                         <select className="input" defaultValue="" {...register('employment_type')}>
-                          <option value="">Not stated</option>
+                          <option value="">{ta('notStated')}</option>
                           {EMPLOYMENT.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                         </select>
                       </div>
@@ -382,12 +383,12 @@ function SignupForm() {
                     <>
                       <div>
                         <label className="block text-sm font-medium text-ink mb-1">{tx('programmeLabel', 'Programme')}</label>
-                        <input type="text" placeholder="BSc Computer Science" className="input" {...register('programme')} />
+                        <input type="text" placeholder={ta('programmeExample')} className="input" {...register('programme')} />
                       </div>
                       <div>
                         <label className="block text-sm font-medium text-ink mb-1">{tx('levelLabel', 'Level of study')}</label>
                         <select className="input" defaultValue="" {...register('level_of_study')}>
-                          <option value="">Not stated</option>
+                          <option value="">{ta('notStated')}</option>
                           {LEVELS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                         </select>
                       </div>

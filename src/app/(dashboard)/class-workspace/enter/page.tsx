@@ -3,10 +3,12 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 import ScoreGrid from './ScoreGrid'
+import { getTranslations as getTx } from 'next-intl/server'
 
 export const dynamic = 'force-dynamic'
 
 export default async function EnterScoresPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+  const tx = await getTx('auto.dashboardClassWorkspaceEnterPage')
   const sp = await searchParams
   const groupId = sp.class ?? ''
   const termId = sp.term ?? ''
@@ -39,11 +41,11 @@ export default async function EnterScoresPage({ searchParams }: { searchParams: 
   if (sub.source === 'own' || comps.length === 0) {
     return (
       <div className="flex flex-col gap-3">
-        <Link href={backHref} className="text-sm text-ink-muted hover:text-brand-500">{'\u2190'} Back to the workspace</Link>
+        <Link href={backHref} className="text-sm text-ink-muted hover:text-brand-500">{'\u2190'} {tx('backToTheWorkspace')}</Link>
         <p className="rounded border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
           {sub.source === 'own'
-            ? 'This is one of your own subjects. Enter its scores in Score Entry; they are read automatically.'
-            : 'Set up the assessment columns first: open Settings, Subjects and choose a template.'}
+            ? tx('thisIsOneOfYour')
+            : tx('setUpTheAssessmentColumns')}
         </p>
       </div>
     )
@@ -71,9 +73,9 @@ export default async function EnterScoresPage({ searchParams }: { searchParams: 
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <Link href={backHref} className="text-sm text-ink-muted hover:text-brand-500">{'\u2190'} Back to the workspace</Link>
+        <Link href={backHref} className="text-sm text-ink-muted hover:text-brand-500">{'\u2190'} {tx('backToTheWorkspace')}</Link>
         <h1 className="page-title mt-1">{sub.name}{sub.code ? ` (${sub.code})` : ''} - {group.name}</h1>
-        <p className="text-xs text-ink-muted">Type the scores from your paper sheet. Everything saves by itself; totals, grades and positions update as you type.</p>
+        <p className="text-xs text-ink-muted">{tx('typeTheScoresFromYour')}</p>
       </div>
       <ScoreGrid
         ctSubjectId={sub.id}

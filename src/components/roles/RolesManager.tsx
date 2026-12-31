@@ -36,7 +36,6 @@ const PERMISSION_CATALOG: Permission[] = [
   { key: 'finance.manual_allocation', category: 'fees' },
   { key: 'finance.override_duplicate_invoice', category: 'fees' },
   { key: 'results.view', category: 'results' },
-  { key: 'results.enter_scores', category: 'results' },
   { key: 'results.review_completeness', category: 'results' },
   { key: 'results.lock', category: 'results' },
   { key: 'results.generate_reports', category: 'results' },
@@ -50,10 +49,7 @@ const PERMISSION_CATALOG: Permission[] = [
   { key: 'students.admit', category: 'students' },
   { key: 'staff.view', category: 'staff' },
   { key: 'staff.manage', category: 'staff' },
-  { key: 'staff.manage_roles', category: 'staff' },
   { key: 'parents.view', category: 'parents' },
-  { key: 'parents.manage_access', category: 'parents' },
-  { key: 'announcements.view', category: 'announcements' },
   { key: 'announcements.post', category: 'announcements' },
 ]
 

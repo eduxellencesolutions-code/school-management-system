@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { useTranslations } from 'next-intl'
 import { Loader2 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
+import { useTranslations as useTx } from 'next-intl'
 
 interface ClassOption {
   id: string
@@ -55,17 +56,19 @@ const PSYCHOMOTOR_TRAITS = [
 ]
 
 // Ratings are stored as the English label (matches the existing `rating text` column).
-const RATING_SCALE = [
-  { value: 5, key: 'excellent', label: 'Excellent' },
-  { value: 4, key: 'veryGood', label: 'Very Good' },
-  { value: 3, key: 'good', label: 'Good' },
-  { value: 2, key: 'fair', label: 'Fair' },
-  { value: 1, key: 'needsImprovement', label: 'Needs Improvement' },
-]
+const buildRATING_SCALE = (tx: (key: any) => string) => ([
+  { value: 5, key: 'excellent', label: tx('excellent') },
+  { value: 4, key: 'veryGood', label: tx('veryGood') },
+  { value: 3, key: 'good', label: tx('good') },
+  { value: 2, key: 'fair', label: tx('fair') },
+  { value: 1, key: 'needsImprovement', label: tx('needsImprovement') },
+])
 
 type DomainType = 'affective' | 'psychomotor'
 
 export default function RatingGrid({ classes, termId }: Props) {
+  const tx = useTx('auto.componentsPsychomotorRatingGrid')
+  const RATING_SCALE = buildRATING_SCALE(tx)
   const t = useTranslations('psy')
   const supabase = createClient()
   const [groupId, setGroupId] = useState(classes[0]?.id ?? '')

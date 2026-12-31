@@ -4,8 +4,10 @@ import { useEffect, useState } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import Link from 'next/link'
+import { useTranslations as useTx } from 'next-intl'
 
 export default function VerifyClient() {
+  const tx = useTx('auto.billingVerifyVerifyClient')
   const t = useTranslations('verifyClient')
   const params = useSearchParams()
   const router = useRouter()
@@ -78,9 +80,9 @@ export default function VerifyClient() {
             <h1 style={{ fontSize: '1.4rem', marginBottom: '0.5rem' }}>{t('successTitle')}</h1>
             <p style={{ color: '#666' }}>
               {plan === 'solo_seats'
-                ? 'Payment received. Your extra student seats for this term are ready, and you can generate reports now.'
+                ? tx('paymentReceivedYourExtraStudent')
                 : plan === 'solo_lecturer_term' || plan === 'student_semester'
-                ? 'Payment received. You can now generate reports for that period, and regenerate them at no extra charge.'
+                ? tx('paymentReceivedYouCanNow')
                 : plan ? t('successWithPlan', { plan: plan.replace('_', ' ') }) : t('successGeneric')}
             </p>
             <Link href="/dashboard" style={{ color: '#2563eb' }}>{t('goDashboard')}</Link>

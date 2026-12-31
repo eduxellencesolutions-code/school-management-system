@@ -1,0 +1,74 @@
+## /   [page.tsx]
+Eduxellence
+## /activate   [activate\page.tsx]
+(no readable text; 3852 chars; likely uses translations or child components)
+## /dashboard   [(dashboard)\dashboard\page.tsx]
+Solo Teacher Pro
+## /getting-started   [(dashboard)\getting-started\page.tsx]
+Welcome to Eduxellence Results ??
+Set Up My Teaching Account
+Go to Dashboard instead
+## /help   [help\page.tsx]
+Eduxellence
+## /join/[code]   [join\[code]\page.tsx]
+Join a class on Eduxellence Results
+This invitation is not valid. It may have expired, been closed, or reached its limit. Ask your lecturer for a new one.
+Your matriculation or registration number
+Join this class
+Sign in or create a Student account, then open this link again.
+Create a Student account
+## /login   [(auth)\login\page.tsx]
+you@school.com
+## /registration   [(dashboard)\registration\page.tsx]
+Course registration
+Amendment requests
+Windows and prerequisites
+Admissions
+Admission no.
+Register courses
+Search by name or admission number
+## /registration/requests   [(dashboard)\registration\requests\page.tsx]
+Amendment requests
+## /registration/settings   [(dashboard)\registration\settings\page.tsx]
+Registration windows and prerequisites
+## /registration/student   [(dashboard)\registration\student\page.tsx]
+Back to students
+## /setup/next   [setup\next\page.tsx]
+(no readable text; 449 chars; likely uses translations or child components)
+## /setup-guide   [(dashboard)\setup-guide\page.tsx]
+(no readable text; 16273 chars; likely uses translations or child components)
+## /signup   [(auth)\signup\page.tsx]
+Not stated
+Dr, Prof, Mr
+Lecturer I, Senior Lecturer
+BSc Computer Science
+08012345678
+## /support   [(super-admin)\support\page.tsx]
+Support Tickets
+All customer support requests
+## /verify   [verify\page.tsx]
+Verify an official transcript
+Enter the reference printed on the transcript and its verification code, or scan the code on the document.
+Reference
+Verification code
+Institution
+Programme
+Fingerprint
+The fingerprint should match the one printed on the transcript.
+TR-2026-XXXXXXXX
+## /verify/[code]   [verify\[code]\page.tsx]
+(no readable text; 2499 chars; likely uses translations or child components)
+## /verify/certificate   [verify\certificate\page.tsx]
+Verify a graduation certificate
+No certificate was found with that reference.
+GC-XXXX-XXXX-XXXX-XXXX
+## /verify/document   [verify\document\page.tsx]
+Verify a certificate or transcript
+No document was found with that reference.
+DC-XXXX-XXXX-XXXX-XXXX
+## /welcome   [(super-admin)\welcome\page.tsx]
+Signed in as
+Your permissions
+Super Admin has full, unrestricted access to every module.
+No permissions have been assigned to this role yet.
+Where you can go

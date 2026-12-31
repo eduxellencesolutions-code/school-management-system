@@ -1,16 +1,19 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
+import { useTranslations as useTx } from 'next-intl'
 
 export function Flash({ ok, err }: { ok?: string; err?: string }) {
+  const tx = useTx('auto.componentsHrUi')
   if (err) return <p className="text-sm text-red-600">{err}</p>
-  if (ok) return <p className="text-sm text-green-700">{ok === '1' ? 'Saved.' : ok}</p>
+  if (ok) return <p className="text-sm text-green-700">{ok === '1' ? tx('saved') : ok}</p>
   return null
 }
 
 export function NoAccess({ message }: { message?: string }) {
+  const tx = useTx('auto.componentsHrUi')
   return (
     <div className="card p-6 text-sm text-ink-muted">
-      {message ?? 'You do not have access to this page. Ask an institution administrator to give you the right role.'}
+      {message ?? tx('youDoNotHaveAccess')}
     </div>
   )
 }
@@ -55,12 +58,13 @@ export function fmt(d?: string | null): string {
 }
 
 export function HrNav({ current }: { current: 'staff' | 'promotions' | 'establishment' | 'directory' | 'career' }) {
+  const tx = useTx('auto.componentsHrUi')
   const items = [
-    { key: 'staff', href: '/hr', text: 'Staff' },
-    { key: 'promotions', href: '/hr/promotions', text: 'Promotions' },
-    { key: 'establishment', href: '/hr/establishment', text: 'Establishment' },
-    { key: 'directory', href: '/hr/directory', text: 'Directory' },
-    { key: 'career', href: '/hr/my-career', text: 'My career' },
+    { key: 'staff', href: '/hr', text: tx('staff') },
+    { key: 'promotions', href: '/hr/promotions', text: tx('promotions') },
+    { key: 'establishment', href: '/hr/establishment', text: tx('establishment') },
+    { key: 'directory', href: '/hr/directory', text: tx('directory') },
+    { key: 'career', href: '/hr/my-career', text: tx('myCareer') },
   ]
   return (
     <nav className="flex flex-wrap gap-2 text-sm">

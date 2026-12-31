@@ -1,15 +1,21 @@
 'use client'
+import { useTranslations } from 'next-intl'
 // FILE: src/app/(dashboard)/tertiary/research/page.tsx
 import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { useTranslations as useTx } from 'next-intl'
 
 type Row = Record<string, any>
 const field = 'w-full border border-surface-200 rounded px-2.5 py-1.5 text-sm bg-white'
 const btn = 'rounded bg-brand-500 text-white text-sm font-medium px-3 py-1.5 disabled:opacity-60'
 const ghost = 'rounded border border-surface-200 text-xs px-2 py-1 text-ink-muted hover:bg-surface-50 disabled:opacity-60'
-const STATUS: Record<string, string> = { pending: 'Pending', submitted: 'Submitted', approved: 'Approved', returned: 'Returned', waived: 'Waived' }
+const buildSTATUS = (tx: (key: any) => string): Record<string, string> => ({ pending: tx('pending'), submitted: tx('submitted'), approved: tx('approved'), returned: tx('returned'), waived: tx('waived') })
 
 export default function ResearchPage() {
+  const tx = useTx('auto.dashboardTertiaryResearchPage')
+  const STATUS = buildSTATUS(tx)
+  const t = useTranslations('tertiaryResearch')
+
   const [supabase] = useState(() => createClient())
   const [d, setD] = useState<Row | null>(null)
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
@@ -33,7 +39,7 @@ export default function ResearchPage() {
     setMsg({ ok: true, text: ok }); await load(); return true
   }
 
-  if (!d) return <p className="text-sm text-ink-muted">{msg ? msg.text : 'Loading...'}</p>
+  if (!d) return <p className="text-sm text-ink-muted">{msg ? msg.text : tx('loading')}</p>
   const mgr: boolean = d.is_manager
   const quals: Row[] = d.qualifications ?? []
   const people: Row[] = d.people ?? []
@@ -42,27 +48,27 @@ export default function ResearchPage() {
   return (
     <div className="max-w-4xl flex flex-col gap-6">
       <div>
-        <h1 className="page-title mb-1">Postgraduate research</h1>
-        <p className="page-subtitle">Supervision and milestones for research and mixed programmes. These students progress through milestones instead of ordinary semester course registration.</p>
+        <h1 className="page-title mb-1">{t('title')}</h1>
+        <p className="page-subtitle">{t('subtitle')}</p>
       </div>
       {msg && <p role="status" className={`text-sm rounded px-3 py-2 ${msg.ok ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}>{msg.text}</p>}
 
       {mgr && (
         <section className="card p-5 flex flex-col gap-3">
-          <h2 className="text-sm font-semibold text-ink">Milestone templates</h2>
-          <p className="text-xs text-ink-muted">Templates belong to a research or mixed qualification type. Changing a template affects only research records opened afterwards.</p>
-          {quals.length === 0 ? <p className="text-sm text-ink-muted">No research qualification types yet. Set the progression of a qualification to Research or Coursework and research on the Structure page.</p> : (
+          <h2 className="text-sm font-semibold text-ink">{t('milestoneTemplates')}</h2>
+          <p className="text-xs text-ink-muted">{t('templatesNote')}</p>
+          {quals.length === 0 ? <p className="text-sm text-ink-muted">{t('noResearchQuals')}</p> : (
             <>
               {(d.templates as Row[]).map((t) => <p key={t.id} className="text-sm text-ink">{qLabel(t.qualification_type_id)}: {t.sequence}. {t.label} {t.is_required ? '' : '(optional)'} {t.expected_after_months != null ? `- expected after ${t.expected_after_months} months` : ''}</p>)}
               <form className="grid grid-cols-1 md:grid-cols-6 gap-2 items-end" onSubmit={async (e) => { e.preventDefault(); const ok = await run('upsert_milestone_template', {
                 p_id: null, p_qualification_type_id: tpl.q, p_key: tpl.key, p_label: tpl.label, p_sequence: Number(tpl.seq), p_is_required: tpl.required,
                 p_expected_after_months: tpl.months ? Number(tpl.months) : null, p_is_active: true }, 'Milestone template added.'); if (ok) setTpl({ ...tpl, key: '', label: '', seq: String(Number(tpl.seq) + 1), months: '' }) }}>
-                <label className="text-xs text-ink-muted">Qualification<select className={field} value={tpl.q} onChange={(e) => setTpl({ ...tpl, q: e.target.value })} required><option value="">Select...</option>{quals.map((q) => <option key={q.id} value={q.id}>{q.label}</option>)}</select></label>
-                <label className="text-xs text-ink-muted">Milestone<input className={field} value={tpl.label} onChange={(e) => setTpl({ ...tpl, label: e.target.value })} required /></label>
-                <label className="text-xs text-ink-muted">Key<input className={field} value={tpl.key} pattern="[a-z][a-z0-9_]{1,39}" onChange={(e) => setTpl({ ...tpl, key: e.target.value })} required /></label>
-                <label className="text-xs text-ink-muted">Order<input type="number" min={1} className={field} value={tpl.seq} onChange={(e) => setTpl({ ...tpl, seq: e.target.value })} required /></label>
-                <label className="text-xs text-ink-muted">Due after (months)<input type="number" min={0} className={field} value={tpl.months} onChange={(e) => setTpl({ ...tpl, months: e.target.value })} /></label>
-                <div className="flex items-center gap-2"><label className="text-xs text-ink flex items-center gap-1"><input type="checkbox" checked={tpl.required} onChange={(e) => setTpl({ ...tpl, required: e.target.checked })} /> Required</label><button className={btn} disabled={busy}>Add</button></div>
+                <label className="text-xs text-ink-muted">{t('qualification')}<select className={field} value={tpl.q} onChange={(e) => setTpl({ ...tpl, q: e.target.value })} required><option value="">{t('select')}</option>{quals.map((q) => <option key={q.id} value={q.id}>{q.label}</option>)}</select></label>
+                <label className="text-xs text-ink-muted">{t('milestone')}<input className={field} value={tpl.label} onChange={(e) => setTpl({ ...tpl, label: e.target.value })} required /></label>
+                <label className="text-xs text-ink-muted">{t('key')}<input className={field} value={tpl.key} pattern="[a-z][a-z0-9_]{1,39}" onChange={(e) => setTpl({ ...tpl, key: e.target.value })} required /></label>
+                <label className="text-xs text-ink-muted">{t('order')}<input type="number" min={1} className={field} value={tpl.seq} onChange={(e) => setTpl({ ...tpl, seq: e.target.value })} required /></label>
+                <label className="text-xs text-ink-muted">{t('dueAfterMonths')}<input type="number" min={0} className={field} value={tpl.months} onChange={(e) => setTpl({ ...tpl, months: e.target.value })} /></label>
+                <div className="flex items-center gap-2"><label className="text-xs text-ink flex items-center gap-1"><input type="checkbox" checked={tpl.required} onChange={(e) => setTpl({ ...tpl, required: e.target.checked })} /> {t('required')}</label><button className={btn} disabled={busy}>{t('add')}</button></div>
               </form>
             </>
           )}
@@ -71,18 +77,18 @@ export default function ResearchPage() {
 
       {mgr && (
         <section className="card p-5 flex flex-col gap-3">
-          <h2 className="text-sm font-semibold text-ink">Open a research record</h2>
-          {(d.eligible as Row[]).length === 0 ? <p className="text-sm text-ink-muted">No eligible students. A student qualifies when their programme has a research or mixed qualification type and no research record yet.</p> : (
+          <h2 className="text-sm font-semibold text-ink">{t('openRecord')}</h2>
+          {(d.eligible as Row[]).length === 0 ? <p className="text-sm text-ink-muted">{t('noEligibleStudents')}</p> : (
             <form className="grid grid-cols-1 md:grid-cols-3 gap-2 items-end" onSubmit={async (e) => { e.preventDefault(); const ok = await run('open_research_record', { p_student_record_id: open.student, p_title: open.title }, 'Research record opened with its milestones.'); if (ok) setOpen({ student: '', title: '' }) }}>
-              <label className="text-xs text-ink-muted">Student<select className={field} value={open.student} onChange={(e) => setOpen({ ...open, student: e.target.value })} required><option value="">Select...</option>{(d.eligible as Row[]).map((s) => <option key={s.id} value={s.id}>{s.name} - {s.programme}</option>)}</select></label>
-              <label className="text-xs text-ink-muted">Working title (optional)<input className={field} value={open.title} onChange={(e) => setOpen({ ...open, title: e.target.value })} /></label>
-              <button className={btn} disabled={busy}>Open record</button>
+              <label className="text-xs text-ink-muted">{t('student')}<select className={field} value={open.student} onChange={(e) => setOpen({ ...open, student: e.target.value })} required><option value="">{t('select')}</option>{(d.eligible as Row[]).map((s) => <option key={s.id} value={s.id}>{s.name} - {s.programme}</option>)}</select></label>
+              <label className="text-xs text-ink-muted">{t('workingTitle')}<input className={field} value={open.title} onChange={(e) => setOpen({ ...open, title: e.target.value })} /></label>
+              <button className={btn} disabled={busy}>{t('openRecordBtn')}</button>
             </form>
           )}
         </section>
       )}
 
-      {(d.records as Row[]).length === 0 && <p className="text-sm text-ink-muted">No research records yet.</p>}
+      {(d.records as Row[]).length === 0 && <p className="text-sm text-ink-muted">{t('noRecordsYet')}</p>}
       {(d.records as Row[]).map((r) => {
         const s = sup[r.id] ?? { user: '', role: 'supervisor', reason: '' }
         const setS = (p: Partial<typeof s>) => setSup({ ...sup, [r.id]: { ...s, ...p } })
@@ -93,14 +99,14 @@ export default function ResearchPage() {
             <div>
               <h2 className="text-sm font-semibold text-ink">{r.student} <span className="text-xs font-normal text-ink-muted">{r.programme} - {r.status}</span></h2>
               {r.title && <p className="text-sm text-ink-muted">{r.title}</p>}
-              <p className="text-xs text-ink-muted mt-1">Supervision: {(r.supervisions as Row[]).length === 0 ? 'none assigned' : (r.supervisions as Row[]).map((x) => `${x.name} (${x.role === 'supervisor' ? 'supervisor' : 'co-supervisor'})`).join(', ')}</p>
+              <p className="text-xs text-ink-muted mt-1">{tx('supervision')} {(r.supervisions as Row[]).length === 0 ? 'none assigned' : (r.supervisions as Row[]).map((x) => `${x.name} (${x.role === 'supervisor' ? 'supervisor' : 'co-supervisor'})`).join(', ')}</p>
             </div>
             {mgr && !closed && (
               <div className="grid grid-cols-1 md:grid-cols-4 gap-2 items-end">
-                <select aria-label="Staff member" className={field} value={s.user} onChange={(e) => setS({ user: e.target.value })}><option value="">Staff member...</option>{people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
-                <select aria-label="Role" className={field} value={s.role} onChange={(e) => setS({ role: e.target.value })}><option value="supervisor">Supervisor</option><option value="co_supervisor">Co-supervisor</option></select>
-                <input aria-label="Reason when replacing a supervisor" className={field} placeholder="Reason (needed to replace)" value={s.reason} onChange={(e) => setS({ reason: e.target.value })} />
-                <button className={ghost} disabled={busy || !s.user} onClick={() => run('assign_supervisor', { p_research_id: r.id, p_user_id: s.user, p_role: s.role, p_reason: s.reason || null }, 'Supervision saved.')}>Assign</button>
+                <select aria-label={t('staffMember')} className={field} value={s.user} onChange={(e) => setS({ user: e.target.value })}><option value="">{t('staffMemberOption')}</option>{people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
+                <select aria-label={t('role')} className={field} value={s.role} onChange={(e) => setS({ role: e.target.value })}><option value="supervisor">{t('supervisor')}</option><option value="co_supervisor">{tx('coSupervisor')}</option></select>
+                <input aria-label={t('replaceReasonAria')} className={field} placeholder={t('replaceReasonPh')} value={s.reason} onChange={(e) => setS({ reason: e.target.value })} />
+                <button className={ghost} disabled={busy || !s.user} onClick={() => run('assign_supervisor', { p_research_id: r.id, p_user_id: s.user, p_role: s.role, p_reason: s.reason || null }, 'Supervision saved.')}>{t('assign')}</button>
               </div>
             )}
             <ol className="flex flex-col gap-2">
@@ -111,21 +117,21 @@ export default function ResearchPage() {
                 return (
                   <li key={m.id} className="border border-surface-200 rounded-lg p-3 flex flex-col gap-2">
                     <p className="text-sm text-ink"><span className="font-medium">{m.sequence}. {m.label}</span> <span className="text-xs text-ink-muted">{STATUS[m.status]}{m.is_required ? '' : ', optional'}{m.due_date ? `, due ${m.due_date}` : ''}</span></p>
-                    {m.note && <p className="text-xs text-ink-muted">Note: {m.note}</p>}
+                    {m.note && <p className="text-xs text-ink-muted">{tx('note')} {m.note}</p>}
                     {canAct && (
                       <div className="flex flex-wrap gap-2 items-center">
-                        <input aria-label={`Note for ${m.label}`} className="border border-surface-200 rounded px-2 py-1 text-xs bg-white flex-1 min-w-[12rem]" placeholder="Note (required to return or waive)" value={note} onChange={(e) => setNotes({ ...notes, [m.id]: e.target.value })} />
-                        {['pending', 'returned'].includes(m.status) && <button className={ghost} disabled={busy} onClick={() => act('submitted', 'Milestone submitted.')}>Mark submitted</button>}
-                        {m.status === 'submitted' && <button className={ghost} disabled={busy} onClick={() => act('approved', 'Milestone approved.')}>Approve</button>}
-                        {m.status === 'submitted' && <button className={ghost} disabled={busy || !note} onClick={() => act('returned', 'Milestone returned.')}>Return</button>}
-                        {mgr && m.status !== 'waived' && <button className={ghost} disabled={busy || !note} onClick={() => act('waived', 'Milestone waived.')}>Waive</button>}
+                        <input aria-label={`Note for ${m.label}`} className="border border-surface-200 rounded px-2 py-1 text-xs bg-white flex-1 min-w-[12rem]" placeholder={t('notePh')} value={note} onChange={(e) => setNotes({ ...notes, [m.id]: e.target.value })} />
+                        {['pending', 'returned'].includes(m.status) && <button className={ghost} disabled={busy} onClick={() => act('submitted', 'Milestone submitted.')}>{t('markSubmitted')}</button>}
+                        {m.status === 'submitted' && <button className={ghost} disabled={busy} onClick={() => act('approved', 'Milestone approved.')}>{t('approve')}</button>}
+                        {m.status === 'submitted' && <button className={ghost} disabled={busy || !note} onClick={() => act('returned', 'Milestone returned.')}>{t('returnBtn')}</button>}
+                        {mgr && m.status !== 'waived' && <button className={ghost} disabled={busy || !note} onClick={() => act('waived', 'Milestone waived.')}>{t('waive')}</button>}
                       </div>
                     )}
                   </li>
                 )
               })}
             </ol>
-            {mgr && !closed && <div><button className={btn} disabled={busy} onClick={() => run('complete_research_record', { p_research_id: r.id, p_note: null }, 'Research record completed.')}>Mark research complete</button></div>}
+            {mgr && !closed && <div><button className={btn} disabled={busy} onClick={() => run('complete_research_record', { p_research_id: r.id, p_note: null }, 'Research record completed.')}>{t('markComplete')}</button></div>}
           </section>
         )
       })}

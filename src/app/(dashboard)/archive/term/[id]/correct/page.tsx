@@ -5,12 +5,14 @@ import { requireSolo } from '@/lib/archive/solo'
 import { archiveRpc } from '@/lib/archive/rpc'
 import { fmtDate } from '@/components/archive/ui'
 import { correctScoreAction } from '../../../actions'
+import { getTranslations as getTx } from 'next-intl/server'
 
 export const dynamic = 'force-dynamic'
 
 type SP = Record<string, string | string[] | undefined>
 
 export default async function CorrectScorePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<SP> }) {
+  const tx = await getTx('auto.dashboardArchiveTermIdCorrectPage')
   const { id } = await params
   const sp = await searchParams
   const one = (k: string): string => {
@@ -39,17 +41,17 @@ export default async function CorrectScorePage({ params, searchParams }: { param
     <div className="flex flex-col gap-6 max-w-3xl">
       <Link href={`/archive/term/${id}`} className="text-sm text-ink-muted hover:text-ink flex items-center gap-1"><ArrowLeft size={13} /> {archive.term.session} / {archive.term.name}</Link>
       <div>
-        <h1 className="page-title">Correct an archived result</h1>
-        <p className="page-subtitle">Every correction keeps the original value, the new value, your reason and the time. Nothing is overwritten silently.</p>
+        <h1 className="page-title">{tx('correctAnArchivedResult')}</h1>
+        <p className="page-subtitle">{tx('everyCorrectionKeepsTheOriginal')}</p>
       </div>
 
-      {one('saved') === '1' && <p className="text-sm text-green-700">Correction saved. Generate a new report card to reflect it; the original stays in the archive.</p>}
-      {one('saved') === '0' && <p className="text-sm text-ink-muted">That score was already the same, so nothing changed.</p>}
+      {one('saved') === '1' && <p className="text-sm text-green-700">{tx('correctionSavedGenerateANew')}</p>}
+      {one('saved') === '0' && <p className="text-sm text-ink-muted">{tx('thatScoreWasAlreadyThe')}</p>}
       {one('msg') && <p className="text-sm text-red-600">{one('msg')}</p>}
 
       {!student ? (
         <div className="card p-5">
-          <h2 className="font-semibold text-sm text-ink mb-2">Choose a student</h2>
+          <h2 className="font-semibold text-sm text-ink mb-2">{tx('chooseAStudent')}</h2>
           <ul className="flex flex-col gap-1 text-sm">
             {students.map((s: any) => (
               <li key={s.learner_id}>
@@ -57,7 +59,7 @@ export default async function CorrectScorePage({ params, searchParams }: { param
                 <span className="text-xs text-ink-faint"> {s.class}</span>
               </li>
             ))}
-            {students.length === 0 && <li className="text-ink-faint">No results were recorded in this term.</li>}
+            {students.length === 0 && <li className="text-ink-faint">{tx('noResultsWereRecordedIn')}</li>}
           </ul>
         </div>
       ) : (
@@ -70,29 +72,29 @@ export default async function CorrectScorePage({ params, searchParams }: { param
               <input type="hidden" name="score_id" value={r.score_id} />
               <div className="md:col-span-2">
                 <p className="text-sm text-ink">{r.subject}</p>
-                <p className="text-xs text-ink-muted">{r.component}: currently {r.score}{r.max_score != null ? ` of ${r.max_score}` : ''}</p>
+                <p className="text-xs text-ink-muted">{r.component}{tx('currently')} {r.score}{r.max_score != null ? ` of ${r.max_score}` : ''}</p>
               </div>
               <div className="flex flex-col gap-1">
-                <label className="text-xs text-ink-faint">New score</label>
+                <label className="text-xs text-ink-faint">{tx('newScore')}</label>
                 <input name="new_score" type="number" step="any" min="0" max={r.max_score ?? undefined} required className="input input-sm" />
               </div>
               <div className="md:col-span-2 flex flex-col gap-1">
-                <label className="text-xs text-ink-faint">Reason (required)</label>
+                <label className="text-xs text-ink-faint">{tx('reasonRequired')}</label>
                 <input name="reason" required className="input input-sm" />
               </div>
-              <button type="submit" className="btn-primary btn-sm btn">Save correction</button>
+              <button type="submit" className="btn-primary btn-sm btn">{tx('saveCorrection')}</button>
             </form>
           ))}
-          {rows.length === 0 && <p className="text-sm text-ink-faint">No individual scores found for this student in this term.</p>}
+          {rows.length === 0 && <p className="text-sm text-ink-faint">{tx('noIndividualScoresFoundFor')}</p>}
 
           {history.length > 0 && (
             <div className="card p-5">
-              <h2 className="font-semibold text-sm text-ink mb-2">Revision history</h2>
+              <h2 className="font-semibold text-sm text-ink mb-2">{tx('revisionHistory')}</h2>
               <ul className="flex flex-col gap-2 text-sm">
                 {history.map((c: any) => (
                   <li key={c.id}>
-                    {c.subject} ({c.component}): {c.original_score} to {c.corrected_score}
-                    <span className="block text-xs text-ink-muted">Revision {c.revision} &middot; {fmtDate(c.corrected_at)} &middot; {c.reason}</span>
+                    {c.subject} ({c.component}): {c.original_score} {tx('to')} {c.corrected_score}
+                    <span className="block text-xs text-ink-muted">{tx('revision')} {c.revision} &middot; {fmtDate(c.corrected_at)} &middot; {c.reason}</span>
                   </li>
                 ))}
               </ul>

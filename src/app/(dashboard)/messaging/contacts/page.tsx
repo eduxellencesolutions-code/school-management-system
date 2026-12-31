@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { getTranslations } from 'next-intl/server'
 import { requireMessagingAdmin } from '@/lib/messaging/access'
 import { addContact, recordConsent, setContactActive, suppressContact, syncFromLearners } from './actions'
 
@@ -18,16 +19,17 @@ function Badge({ tone, children }: { tone: 'green' | 'red' | 'amber' | 'gray'; c
   )
 }
 
-function consentBadge(status: string | undefined) {
-  if (status === 'granted') return <Badge tone="green">Granted</Badge>
+function consentBadge(status: string | undefined, t: (key: string) => string) {
+  if (status === 'granted') return <Badge tone="green">{t('consentGranted')}</Badge>
   if (status === 'denied' || status === 'withdrawn') return <Badge tone="red">{status}</Badge>
   if (status) return <Badge tone="amber">{status}</Badge>
-  return <Badge tone="gray">Not asked</Badge>
+  return <Badge tone="gray">{t('consentNotAsked')}</Badge>
 }
 
 const input = 'border border-surface-200 rounded px-2 py-1.5 text-sm w-full bg-white'
 
 export default async function ContactsPage({ searchParams }: { searchParams: SearchParams }) {
+  const t = await getTranslations('messagingContacts')
   const sp = await searchParams
   const { supabase } = await requireMessagingAdmin()
   const q = (sp.q ?? '').replace(/[^a-zA-Z0-9+ ]/g, '').trim().slice(0, 40)
@@ -65,13 +67,11 @@ export default async function ContactsPage({ searchParams }: { searchParams: Sea
     <div className="max-w-6xl mx-auto p-4 md:p-6 space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-ink">Contacts</h1>
-          <p className="text-sm text-ink-muted mt-0.5">
-            Parents and guardians your school can message. Messages go only to saved contacts.
-          </p>
+          <h1 className="text-xl font-bold text-ink">{t('title')}</h1>
+          <p className="text-sm text-ink-muted mt-0.5">{t('subtitle')}</p>
         </div>
         <form action={syncFromLearners}>
-          <button type="submit" className="btn-primary btn-sm btn">Import from student records</button>
+          <button type="submit" className="btn-primary btn-sm btn">{t('importFromLearners')}</button>
         </form>
       </div>
 
@@ -79,101 +79,111 @@ export default async function ContactsPage({ searchParams }: { searchParams: Sea
       {sp.error && <div className="rounded border border-red-200 bg-red-50 p-3 text-sm text-red-800">{sp.error}</div>}
 
       <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-        <div className="card p-4"><p className="text-xs text-ink-faint">Total contacts</p><p className="text-2xl font-bold text-ink">{totalRes.count ?? 0}</p></div>
-        <div className="card p-4"><p className="text-xs text-ink-faint">Active</p><p className="text-2xl font-bold text-ink">{activeRes.count ?? 0}</p></div>
-        <div className="card p-4"><p className="text-xs text-ink-faint">Blocked (shown below)</p><p className="text-2xl font-bold text-ink">{blocked.size}</p></div>
+        <div className="card p-4"><p className="text-xs text-ink-faint">{t('statTotal')}</p><p className="text-2xl font-bold text-ink">{totalRes.count ?? 0}</p></div>
+        <div className="card p-4"><p className="text-xs text-ink-faint">{t('statActive')}</p><p className="text-2xl font-bold text-ink">{activeRes.count ?? 0}</p></div>
+        <div className="card p-4"><p className="text-xs text-ink-faint">{t('statBlocked')}</p><p className="text-2xl font-bold text-ink">{blocked.size}</p></div>
       </div>
 
       <details className="card">
-        <summary className="card-header cursor-pointer text-sm font-semibold text-ink">Add a contact</summary>
+        <summary className="card-header cursor-pointer text-sm font-semibold text-ink">{t('addContact')}</summary>
         <form action={addContact} className="p-4 grid grid-cols-1 md:grid-cols-5 gap-3 items-end">
-          <div><label className="text-xs text-ink-muted">First name</label><input name="first_name" required maxLength={80} className={input} /></div>
-          <div><label className="text-xs text-ink-muted">Last name</label><input name="last_name" maxLength={80} className={input} /></div>
+          <div><label className="text-xs text-ink-muted">{t('fieldFirstName')}</label><input name="first_name" required maxLength={80} className={input} /></div>
+          <div><label className="text-xs text-ink-muted">{t('fieldLastName')}</label><input name="last_name" maxLength={80} className={input} /></div>
           <div>
-            <label className="text-xs text-ink-muted">Type</label>
+            <label className="text-xs text-ink-muted">{t('fieldType')}</label>
             <select name="contact_type" defaultValue="guardian" className={input}>
-              <option value="guardian">Guardian</option>
-              <option value="parent">Parent</option>
-              <option value="staff">Staff</option>
-              <option value="student">Student</option>
-              <option value="alumni">Alumni</option>
-              <option value="other">Other</option>
+              <option value="guardian">{t('contactTypeGuardian')}</option>
+              <option value="parent">{t('contactTypeParent')}</option>
+              <option value="staff">{t('contactTypeStaff')}</option>
+              <option value="student">{t('contactTypeStudent')}</option>
+              <option value="alumni">{t('contactTypeAlumni')}</option>
+              <option value="other">{t('contactTypeOther')}</option>
             </select>
           </div>
-          <div><label className="text-xs text-ink-muted">Phone</label><input name="phone" required placeholder="08031234567" className={input} /></div>
-          <button type="submit" className="btn-primary btn-sm btn">Save contact</button>
+          <div><label className="text-xs text-ink-muted">{t('fieldPhone')}</label><input name="phone" required placeholder="08031234567" className={input} /></div>
+          <button type="submit" className="btn-primary btn-sm btn">{t('saveContact')}</button>
         </form>
       </details>
 
       <form method="get" className="flex gap-2">
-        <input name="q" defaultValue={q} placeholder="Search by name or phone" className={`${input} max-w-xs`} />
-        <button type="submit" className="btn-secondary btn-sm btn">Search</button>
+        <input name="q" defaultValue={q} placeholder={t('searchPlaceholder')} className={`${input} max-w-xs`} />
+        <button type="submit" className="btn-secondary btn-sm btn">{t('search')}</button>
       </form>
 
       <div className="card overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
             <tr className="text-left text-xs text-ink-faint border-b border-surface-200">
-              <th className="p-3">Name</th>
-              <th className="p-3">Phone</th>
-              <th className="p-3">Type</th>
-              <th className="p-3">SMS promotions</th>
-              <th className="p-3">WhatsApp promotions</th>
-              <th className="p-3">Status</th>
-              <th className="p-3">Manage</th>
+              <th className="p-3">{t('thName')}</th>
+              <th className="p-3">{t('thPhone')}</th>
+              <th className="p-3">{t('thType')}</th>
+              <th className="p-3">{t('thSmsPromotions')}</th>
+              <th className="p-3">{t('thWhatsAppPromotions')}</th>
+              <th className="p-3">{t('thStatus')}</th>
+              <th className="p-3">{t('thManage')}</th>
             </tr>
           </thead>
           <tbody>
             {rows.length === 0 && (
-              <tr><td colSpan={7} className="p-6 text-center text-ink-faint">No contacts yet. Import from student records or add one above.</td></tr>
+              <tr><td colSpan={7} className="p-6 text-center text-ink-faint">{t('empty')}</td></tr>
             )}
             {rows.map((c) => (
               <tr key={c.id} className="border-b border-surface-100 align-top">
                 <td className="p-3 font-medium text-ink">{c.display_name || c.first_name}</td>
                 <td className="p-3 font-mono text-xs">{c.phone_e164}</td>
                 <td className="p-3 capitalize">{c.contact_type}</td>
-                <td className="p-3">{consentBadge(latest.get(`${c.id}|sms|marketing`))}</td>
-                <td className="p-3">{consentBadge(latest.get(`${c.id}|whatsapp|marketing`))}</td>
+                <td className="p-3">{consentBadge(latest.get(`${c.id}|sms|marketing`), t)}</td>
+                <td className="p-3">{consentBadge(latest.get(`${c.id}|whatsapp|marketing`), t)}</td>
                 <td className="p-3 space-x-1">
-                  {!c.is_active && <Badge tone="gray">Inactive</Badge>}
-                  {blocked.has(`${c.id}|sms`) && <Badge tone="red">SMS blocked</Badge>}
-                  {blocked.has(`${c.id}|whatsapp`) && <Badge tone="red">WhatsApp blocked</Badge>}
-                  {c.is_active && !blocked.has(`${c.id}|sms`) && !blocked.has(`${c.id}|whatsapp`) && <Badge tone="green">Active</Badge>}
+                  {!c.is_active && <Badge tone="gray">{t('badgeInactive')}</Badge>}
+                  {blocked.has(`${c.id}|sms`) && <Badge tone="red">{t('badgeSmsBlocked')}</Badge>}
+                  {blocked.has(`${c.id}|whatsapp`) && <Badge tone="red">{t('badgeWhatsAppBlocked')}</Badge>}
+                  {c.is_active && !blocked.has(`${c.id}|sms`) && !blocked.has(`${c.id}|whatsapp`) && <Badge tone="green">{t('badgeActive')}</Badge>}
                 </td>
                 <td className="p-3">
                   <details className="text-xs">
-                    <summary className="cursor-pointer text-brand-600">Manage</summary>
+                    <summary className="cursor-pointer text-brand-600">{t('manage')}</summary>
                     <div className="mt-2 space-y-3 min-w-[280px]">
                       <form action={recordConsent} className="space-y-1.5">
                         <input type="hidden" name="contact_id" value={c.id} />
                         <div className="flex gap-1.5">
-                          <select name="channel" className={input}><option value="sms">SMS</option><option value="whatsapp">WhatsApp</option></select>
-                          <select name="purpose" defaultValue="marketing" className={input}>
-                            <option value="marketing">Promotions</option>
-                            <option value="general">General</option>
-                            <option value="academic">Academic</option>
-                            <option value="administrative">Administrative</option>
-                            <option value="fee_reminder">Fee reminders</option>
-                            <option value="emergency">Emergency</option>
+                          <select name="channel" className={input}>
+                            <option value="sms">{t('channelSms')}</option>
+                            <option value="whatsapp">{t('channelWhatsApp')}</option>
                           </select>
-                          <select name="status" className={input}><option value="granted">Granted</option><option value="withdrawn">Withdrawn</option><option value="denied">Denied</option></select>
+                          <select name="purpose" defaultValue="marketing" className={input}>
+                            <option value="marketing">{t('purposeMarketing')}</option>
+                            <option value="general">{t('purposeGeneral')}</option>
+                            <option value="academic">{t('purposeAcademic')}</option>
+                            <option value="administrative">{t('purposeAdministrative')}</option>
+                            <option value="fee_reminder">{t('purposeFeeReminder')}</option>
+                            <option value="emergency">{t('purposeEmergency')}</option>
+                          </select>
+                          <select name="status" className={input}>
+                            <option value="granted">{t('statusGranted')}</option>
+                            <option value="withdrawn">{t('statusWithdrawn')}</option>
+                            <option value="denied">{t('statusDenied')}</option>
+                          </select>
                         </div>
-                        <input name="notes" placeholder="Note (optional)" maxLength={300} className={input} />
-                        <button type="submit" className="btn-secondary btn-sm btn">Record consent</button>
+                        <input name="notes" placeholder={t('notePlaceholder')} maxLength={300} className={input} />
+                        <button type="submit" className="btn-secondary btn-sm btn">{t('recordConsent')}</button>
                       </form>
                       <form action={suppressContact} className="space-y-1.5 border-t border-surface-200 pt-2">
                         <input type="hidden" name="contact_id" value={c.id} />
-                        <p className="text-ink-muted">Block a channel permanently (opt-out). This cannot be undone.</p>
+                        <p className="text-ink-muted">{t('blockExplain')}</p>
                         <div className="flex gap-1.5">
-                          <select name="channel" className={input}><option value="sms">SMS</option><option value="whatsapp">WhatsApp</option></select>
-                          <input name="reason" required minLength={3} maxLength={200} placeholder="Reason" className={input} />
+                          <select name="channel" className={input}>
+                            <option value="sms">{t('channelSms')}</option>
+                            <option value="whatsapp">{t('channelWhatsApp')}</option>
+                          </select>
+                          <input name="reason" required minLength={3} maxLength={200} placeholder={t('reasonPlaceholder')} className={input} />
                         </div>
-                        <button type="submit" className="btn-secondary btn-sm btn text-red-700">Block</button>
+                        <button type="submit" className="btn-secondary btn-sm btn text-red-700">{t('block')}</button>
                       </form>
                       <form action={setContactActive} className="border-t border-surface-200 pt-2">
                         <input type="hidden" name="contact_id" value={c.id} />
                         <input type="hidden" name="active" value={c.is_active ? 'false' : 'true'} />
-                        <button type="submit" className="btn-secondary btn-sm btn">{c.is_active ? 'Deactivate contact' : 'Reactivate contact'}</button>
+                        <button type="submit" className="btn-secondary btn-sm btn">{c.is_active ? t('deactivateContact') : t('reactivateContact')}</button>
                       </form>
                     </div>
                   </details>
@@ -183,10 +193,7 @@ export default async function ContactsPage({ searchParams }: { searchParams: Sea
           </tbody>
         </table>
       </div>
-      <p className="text-xs text-ink-faint">
-        Academic, administrative, fee-reminder and emergency messages can go to active contacts who have not opted out.
-        Promotional and general messages are sent only when consent is granted.
-      </p>
+      <p className="text-xs text-ink-faint">{t('footerNote')}</p>
     </div>
   )
 }

@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { Menu, X } from 'lucide-react'
+import { useTranslations as useTx } from 'next-intl'
 
 const SECTION_KEYS = [
   'gettingStarted',
@@ -23,6 +24,7 @@ const SECTION_KEYS = [
 ] as const
 
 export default function HelpPage() {
+  const tx = useTx('auto.helpPage')
   const t = useTranslations('helpPage')
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
 
@@ -31,7 +33,7 @@ export default function HelpPage() {
       <nav className="border-b border-surface-200 px-6 py-4">
         <div className="max-w-6xl mx-auto flex items-center justify-between">
           <Link href="/" className="font-bold text-xl text-ink">
-            Eduxellence <span className="text-brand-500">Results</span>
+            {tx('eduxellence')} <span className="text-brand-500">{tx('results')}</span>
           </Link>
           <div className="hidden sm:flex items-center gap-4">
             <Link href="/login" className="btn-secondary btn-sm btn">{t('signIn')}</Link>

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
+import { useTranslations as useTx } from 'next-intl'
 
 export interface Countdown {
   state: string
@@ -24,6 +25,7 @@ export interface Countdown {
 const pad = (n: number) => String(n).padStart(2, '0')
 
 export function CountdownDisplay({ data, compact = false }: { data: Countdown; compact?: boolean }) {
+  const tx = useTx('auto.componentsTermTermCountdown')
   const [left, setLeft] = useState<number | null>(null)
 
   useEffect(() => {
@@ -42,29 +44,29 @@ export function CountdownDisplay({ data, compact = false }: { data: Countdown; c
   if (data.state === 'not_configured') {
     return (
       <div className={`rounded-xl border ${tone} p-4`}>
-        <p className="text-sm font-semibold text-slate-900">Your academic term dates are not set</p>
+        <p className="text-sm font-semibold text-slate-900">{tx('yourAcademicTermDatesAre')}</p>
         <p className="mt-1 text-sm text-slate-600">
-          {data.can_edit ? 'Set your current term and its end date to start your countdown.' : 'Ask your school administrator to set the term dates.'}
+          {data.can_edit ? tx('setYourCurrentTermAnd') : tx('askYourSchoolAdministratorTo')}
         </p>
-        {data.can_edit && <Link href={data.term_id ? '/term-overview' : '/settings/academic'} className="mt-3 inline-block text-sm font-medium underline">Set up the academic calendar</Link>}
+        {data.can_edit && <Link href={data.term_id ? '/term-overview' : '/settings/academic'} className="mt-3 inline-block text-sm font-medium underline">{tx('setUpTheAcademicCalendar')}</Link>}
       </div>
     )
   }
   if (data.state === 'closed') {
     return (
       <div className={`rounded-xl border ${tone} p-4`}>
-        <p className="text-sm font-semibold text-slate-900">TERM CLOSED</p>
-        <p className="mt-1 text-sm text-slate-600">{data.term_name} has been closed. Its records stay available in your academic history.</p>
-        <Link href="/term-closure" className="mt-3 inline-block text-sm font-medium underline">Continue to next-term setup</Link>
+        <p className="text-sm font-semibold text-slate-900">{tx('termClosed')}</p>
+        <p className="mt-1 text-sm text-slate-600">{data.term_name} {tx('hasBeenClosedItsRecords')}</p>
+        <Link href="/term-closure" className="mt-3 inline-block text-sm font-medium underline">{tx('continueToNextTermSetup')}</Link>
       </div>
     )
   }
   if (data.state === 'ended' || (left === 0)) {
     return (
       <div className={`rounded-xl border ${tone} p-4`}>
-        <p className="text-sm font-semibold text-slate-900">TERM ENDED</p>
-        <p className="mt-1 text-sm text-slate-600">{data.term_name} has ended. Begin term closure and archiving. Nothing is closed or archived until you confirm.</p>
-        <Link href="/term-closure" className="mt-3 inline-block rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white">START TERM CLOSURE WIZARD</Link>
+        <p className="text-sm font-semibold text-slate-900">{tx('termEnded')}</p>
+        <p className="mt-1 text-sm text-slate-600">{data.term_name} {tx('hasEndedBeginTermClosure')}</p>
+        <Link href="/term-closure" className="mt-3 inline-block rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white">{tx('startTermClosureWizard')}</Link>
       </div>
     )
   }
@@ -76,7 +78,7 @@ export function CountdownDisplay({ data, compact = false }: { data: Countdown; c
   ]
   return (
     <div className={`rounded-xl border ${tone} p-4`}>
-      <p className="text-xs font-semibold tracking-wide text-slate-600">TIME REMAINING UNTIL THE END OF YOUR TERM</p>
+      <p className="text-xs font-semibold tracking-wide text-slate-600">{tx('timeRemainingUntilTheEnd')}</p>
       <div role="timer" aria-label={`${parts[0].v} days ${parts[1].v} hours remaining until the end of ${data.term_name ?? 'your term'}`} className="mt-2 flex flex-wrap items-center gap-2">
         {parts.map((p, i) => (
           <div key={p.l} className="flex items-center gap-2">
@@ -89,13 +91,13 @@ export function CountdownDisplay({ data, compact = false }: { data: Countdown; c
         ))}
       </div>
       <p className="mt-2 text-xs text-slate-600">
-        {data.term_name}{data.session_name ? `, ${data.session_name}` : ''} ends on {data.end_date} ({data.timezone})
+        {data.term_name}{data.session_name ? `, ${data.session_name}` : ''} {tx('endsOn')} {data.end_date} ({data.timezone})
         {data.recently_changed ? ' - the end date was recently changed' : ''}
       </p>
       {data.state === 'approaching_end' && (
-        <p className="mt-2 text-sm text-amber-900">Your {data.term_name} ends in {data.days_remaining} day(s). Begin preparing for term closure. <Link href="/term-closure" className="font-medium underline">Open the closure checklist</Link></p>
+        <p className="mt-2 text-sm text-amber-900">{tx('your')} {data.term_name} {tx('endsIn')} {data.days_remaining} {tx('daySBeginPreparingFor')} <Link href="/term-closure" className="font-medium underline">{tx('openTheClosureChecklist')}</Link></p>
       )}
-      {data.state === 'upcoming' && <p className="mt-2 text-xs text-slate-600">This term has not started yet.</p>}
+      {data.state === 'upcoming' && <p className="mt-2 text-xs text-slate-600">{tx('thisTermHasNotStarted')}</p>}
     </div>
   )
 }

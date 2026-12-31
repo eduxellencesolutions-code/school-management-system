@@ -2,6 +2,7 @@
 import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
 import { registerLearnerCourses } from './actions'
+import { getTranslations as getTx } from 'next-intl/server'
 
 export default async function RegisterCoursesPage({
   params, searchParams,
@@ -9,6 +10,7 @@ export default async function RegisterCoursesPage({
   params: Promise<{ groupId: string }>
   searchParams: Promise<{ learner_id?: string; error?: string; success?: string }>
 }) {
+  const tx = await getTx('auto.dashboardCohortsGroupIdRegisterPage')
   const { groupId } = await params
   const { learner_id, error, success } = await searchParams
   const supabase = await createClient()
@@ -28,22 +30,22 @@ export default async function RegisterCoursesPage({
   return (
     <div className="max-w-2xl">
       <div className="flex items-center gap-2 mb-6">
-        <Link href="/cohorts" className="text-sm text-ink-muted hover:text-ink">Cohorts</Link>
+        <Link href="/cohorts" className="text-sm text-ink-muted hover:text-ink">{tx('cohorts')}</Link>
         <span className="text-ink-faint">/</span>
-        <span className="text-sm text-ink font-medium">{cohort?.name} — Register Courses</span>
+        <span className="text-sm text-ink font-medium">{cohort?.name} {tx('registerCourses')}</span>
       </div>
 
       {error && <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-4"><p className="text-sm text-red-700">{decodeURIComponent(error)}</p></div>}
       {success && <div className="bg-green-50 border border-green-200 rounded-lg p-4 mb-4"><p className="text-sm text-green-700">{decodeURIComponent(success)}</p></div>}
 
       {!learners || learners.length === 0 ? (
-        <p className="text-sm text-ink-faint">No students in this cohort yet.</p>
+        <p className="text-sm text-ink-faint">{tx('noStudentsInThisCohort')}</p>
       ) : !courses || courses.length === 0 ? (
-        <p className="text-sm text-ink-faint">No courses set up for this cohort yet. <Link href={`/courses/new?group_id=${groupId}`} className="text-brand-500 hover:underline">Add a course</Link>.</p>
+        <p className="text-sm text-ink-faint">{tx('noCoursesSetUpFor')} <Link href={`/courses/new?group_id=${groupId}`} className="text-brand-500 hover:underline">{tx('addACourse')}</Link>.</p>
       ) : (
         <div className="card p-6">
           <div className="mb-4">
-            <label className="block text-sm font-medium text-ink mb-1">Student</label>
+            <label className="block text-sm font-medium text-ink mb-1">{tx('student')}</label>
             <div className="flex flex-wrap gap-2">
               {learners.map(l => (
                 <Link
@@ -63,15 +65,15 @@ export default async function RegisterCoursesPage({
             <input type="hidden" name="session_id" value={cohort?.session_id ?? ''} />
             <input type="hidden" name="term_id" value={cohort?.term_id ?? ''} />
 
-            <p className="text-sm font-medium text-ink mb-1">Courses</p>
+            <p className="text-sm font-medium text-ink mb-1">{tx('courses')}</p>
             {courses.map(c => (
               <label key={c.id} className="flex items-center gap-2 text-sm">
                 <input type="checkbox" name="course_ids" value={c.id} defaultChecked={registeredCourseIds.includes(c.id)} />
-                {c.code ? `${c.code} — ` : ''}{c.name} ({c.credit_unit ?? '?'} units)
+                {c.code ? `${c.code} — ` : ''}{c.name} ({c.credit_unit ?? '?'} {tx('units')}
               </label>
             ))}
 
-            <button type="submit" className="btn-primary btn w-fit mt-2">Save registrations</button>
+            <button type="submit" className="btn-primary btn w-fit mt-2">{tx('saveRegistrations')}</button>
           </form>
         </div>
       )}

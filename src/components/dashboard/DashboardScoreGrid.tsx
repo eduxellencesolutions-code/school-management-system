@@ -1,12 +1,14 @@
 import { Fragment } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
+import { getTranslations as getTx } from 'next-intl/server'
 
 type Comp = { id: string; template_id: string; name: string; max_score: number; sequence: number }
 
 export default async function DashboardScoreGrid({ groupId, termId, title, enterLabel, studentLabel }: {
   groupId: string; termId?: string | null; title: string; enterLabel: string; studentLabel: string
 }) {
+  const tx = await getTx('auto.componentsDashboardDashboardScoreGrid')
   const supabase = await createClient()
   const [{ data: learners }, { data: subjects }] = await Promise.all([
     supabase.from('learners').select('id, first_name, last_name, admission_number').eq('group_id', groupId).eq('is_active', true).order('last_name'),
@@ -46,7 +48,7 @@ export default async function DashboardScoreGrid({ groupId, termId, title, enter
               {subjects.map(s => (
                 <Fragment key={s.id}>
                   {compsOf(s.template_id).map((c, i) => <th key={c.id} className={`${th} font-normal ${i === 0 ? 'border-l border-surface-200' : ''}`}>{c.name} <span className="text-ink-faint">/{Number(c.max_score)}</span></th>)}
-                  <th key={`${s.id}-t`} className={`${th} ${compsOf(s.template_id).length === 0 ? 'border-l border-surface-200' : ''}`}>Total</th>
+                  <th key={`${s.id}-t`} className={`${th} ${compsOf(s.template_id).length === 0 ? 'border-l border-surface-200' : ''}`}>{tx('total')}</th>
                 </Fragment>
               ))}
             </tr>

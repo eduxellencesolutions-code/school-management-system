@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
+import { useTranslations as useTx } from 'next-intl'
 
 export interface AddonOption { period: 'annual' | 'term'; label: string; priceUsd: number }
 
@@ -23,6 +24,7 @@ const BADGE: Record<string, string> = {
 }
 
 export default function AddonCard({ addonKey, title, points, status, statusLine, includedNote, options }: Props) {
+  const tx = useTx('auto.dashboardSettingsBillingAddonsAddonCard')
   const t = useTranslations('addonCard')
   const [period, setPeriod] = useState<'annual' | 'term'>(options[0]?.period ?? 'annual')
   const [busy, setBusy] = useState(false)
@@ -84,10 +86,10 @@ export default function AddonCard({ addonKey, title, points, status, statusLine,
             </select>
           )}
           {options.length === 1 && chosen && <span className="text-sm font-medium text-ink">{chosen.label}: ${chosen.priceUsd}</span>}
-          <select value={gateway} onChange={(e) => setGateway(e.target.value as 'paystack' | 'flutterwave' | 'polar')} className="input w-auto" aria-label="Payment method">
-            <option value="paystack">Pay with Paystack</option>
-            <option value="flutterwave">Pay with Flutterwave</option>
-            <option value="polar">Pay with card (Polar)</option>
+          <select value={gateway} onChange={(e) => setGateway(e.target.value as 'paystack' | 'flutterwave' | 'polar')} className="input w-auto" aria-label={t('paymentMethod')}>
+            <option value="paystack">{tx('payWithPaystack')}</option>
+            <option value="flutterwave">{tx('payWithFlutterwave')}</option>
+            <option value="polar">{tx('payWithCardPolar')}</option>
           </select>
           <button type="button" onClick={buy} disabled={busy || !chosen} className="btn-primary btn btn-sm">
             {busy ? t('openingCheckout') : status === 'none' ? t('buy') : t('renew')}

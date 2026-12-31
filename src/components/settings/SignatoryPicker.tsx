@@ -3,10 +3,12 @@
 import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { createClient } from '@/lib/supabase/client'
+import { useTranslations as useTx } from 'next-intl'
 
 type Staff = { id: string; name: string | null; role: string | null; signature_url: string | null }
 
 export default function SignatoryPicker({ organizationId }: { organizationId: string }) {
+  const tx = useTx('auto.componentsSettingsSignatoryPicker')
   const supabase: any = createClient()
   const [staff, setStaff] = useState<Staff[]>([])
   const [value, setValue] = useState('')
@@ -36,27 +38,27 @@ export default function SignatoryPicker({ organizationId }: { organizationId: st
     setSaving(false)
     if (error) { toast.error(error.message); return }
     setValue(next)
-    toast.success('School signatory saved')
+    toast.success(tx('schoolSignatorySaved'))
   }
 
   const chosen = staff.find((s) => s.id === value)
 
   return (
     <div className="mb-2">
-      <label className="block text-xs font-medium text-ink mb-1">Who signs report cards as principal or head?</label>
+      <label className="block text-xs font-medium text-ink mb-1">{tx('whoSignsReportCardsAs')}</label>
       <select
         value={value}
         disabled={saving}
         onChange={(e) => save(e.target.value)}
         className="border border-surface-200 rounded px-2 py-1.5 text-sm w-full bg-white"
       >
-        <option value="">Not chosen (use the school's uploaded signature, if any)</option>
+        <option value="">{tx('notChosenUseTheSchool')}</option>
         {staff.map((s) => (
-          <option key={s.id} value={s.id}>{s.name ?? 'Unnamed'} ({s.role})</option>
+          <option key={s.id} value={s.id}>{s.name ?? tx('unnamed')} ({s.role})</option>
         ))}
       </select>
       <p className="text-xs text-ink-muted mt-1">
-        The report card uses this person's own signature. They upload it once under Settings, then Account. Class teachers' signatures are picked up automatically from each class.
+        {tx('theReportCardUsesThis')}
       </p>
       {chosen && (
         <p className={`text-xs mt-1 ${chosen.signature_url ? 'text-green-700' : 'text-amber-700'}`}>

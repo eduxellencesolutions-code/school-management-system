@@ -142,8 +142,8 @@ export default function CourseCataloguePage() {
           <div className="flex items-center justify-between gap-3">
             <h2 className="font-semibold text-sm text-ink">{t('offerings')}</h2>
             <span className="flex gap-3 text-xs font-medium">
-              <a href="/courses/new" className="underline">Add course offering</a>
-              <a href="/courses/import" className="underline">Import offerings</a>
+              <a href="/courses/new" className="underline">{t('addCourseOffering')}</a>
+              <a href="/courses/import" className="underline">{t('importOfferings')}</a>
             </span>
           </div>
           <p className="text-xs text-ink-muted mt-0.5">{t('offeringsSub', { unlinked: unlinked.length, linked: linked.length })}</p>
@@ -182,7 +182,7 @@ export default function CourseCataloguePage() {
                   <td>{o.code} - {o.name}</td><td>{o.group_name}</td><td>{o.course_id ? label(o.course_id) : ''}</td><td>{kindName(o.offering_kind)}</td><td />
                 </tr>
               ))}
-              {offerings.length === 0 && <tr><td colSpan={5} className="text-ink-muted">{t('noOfferings')} <a href="/courses/new" className="underline">Add a course offering</a> or <a href="/courses/import" className="underline">import them from a file</a>.</td></tr>}
+              {offerings.length === 0 && <tr><td colSpan={5} className="text-ink-muted">{t('noOfferings')} <a href="/courses/new" className="underline">{t('addCourseOfferingEmpty')}</a> {t('or')} <a href="/courses/import" className="underline">{t('importFromFile')}</a>.</td></tr>}
             </tbody>
           </table>
         </div>

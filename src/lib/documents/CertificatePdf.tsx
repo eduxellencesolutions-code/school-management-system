@@ -1,3 +1,4 @@
+import { PDF_EN, type PdfLabels } from '@/lib/pdf/pdfLabels'
 import { Document, Page, Text, View, Image } from '@react-pdf/renderer'
 import { designByKey, fillWording } from './certificateDesigns'
 
@@ -21,9 +22,12 @@ interface Props {
 }
 
 const fmt = (v: unknown): string =>
-  v ? new Date(String(v)).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : ''
+  v ? new Date(String(v)).toLocaleDateString(DATE_LOCALE, { day: 'numeric', month: 'long', year: 'numeric' }) : ''
 
-export function CertificatePdf({ doc, qr, logo, sigs, seal, preview, verifyHost }: Props) {
+let DATE_LOCALE = 'en-GB'
+export function CertificatePdf({ doc, qr, logo, sigs, seal, preview, verifyHost, labels }: Props & { labels?: Partial<PdfLabels> }) {
+  const PL = { ...PDF_EN, ...(labels ?? {}) }
+  DATE_LOCALE = PL.dateLocale || 'en-GB'
   const s = doc.snapshot ?? {}
   const design = designByKey(s.design)
   const accent: string = typeof s.accent === 'string' && /^#[0-9a-fA-F]{6}$/.test(s.accent) ? s.accent : design.accent
@@ -51,7 +55,7 @@ export function CertificatePdf({ doc, qr, logo, sigs, seal, preview, verifyHost 
             <View style={{ alignItems: 'center' }}>
               <Text style={{ fontSize: 28, fontFamily: 'Times-Bold', color: '#111111', textAlign: 'center' }}>{title}</Text>
               <View style={{ width: 120, height: 2, backgroundColor: accent, marginVertical: 8 }} />
-              <Text style={{ fontSize: 11, color: '#444444' }}>This is to certify that</Text>
+              <Text style={{ fontSize: 11, color: '#444444' }}>{PL.certify}</Text>
               <Text style={{ fontSize: 27, fontFamily: 'Times-BoldItalic', color: '#111111', marginVertical: 6, textAlign: 'center' }}>{s.name ?? ''}</Text>
               {s.admission_number ? <Text style={{ fontSize: 9.5, color: '#555555' }}>Admission / matriculation number: {s.admission_number}</Text> : null}
               <Text style={{ fontSize: 12.5, color: '#222222', marginTop: 8, textAlign: 'center', lineHeight: 1.5, maxWidth: 560 }}>
@@ -75,7 +79,7 @@ export function CertificatePdf({ doc, qr, logo, sigs, seal, preview, verifyHost 
               </View>
               {seal ? <Image src={seal} style={{ width: 74, height: 74, objectFit: 'contain', marginHorizontal: 12 }} /> : null}
               {seal ? null : <View style={{ width: 70, height: 70, borderRadius: 35, borderWidth: 1, borderColor: accent, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center', marginHorizontal: 12 }}>
-                <Text style={{ fontSize: 6.5, color: '#888888', textAlign: 'center' }}>OFFICIAL SEAL</Text>
+                <Text style={{ fontSize: 6.5, color: '#888888', textAlign: 'center' }}>{PL.officialSeal.toUpperCase()}</Text>
               </View>}
               <View style={{ width: 150, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'flex-end' }}>
                 <View style={{ marginRight: 6 }}>

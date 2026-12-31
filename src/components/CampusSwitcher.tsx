@@ -1,9 +1,11 @@
 import { cookies } from 'next/headers'
 import { revalidatePath } from 'next/cache'
+import { getTranslations } from 'next-intl/server'
 import { createClient } from '@/lib/supabase/server'
 import { ACTIVE_CAMPUS_COOKIE, getActiveCampusId } from '@/lib/campus/active'
 
 export default async function CampusSwitcher() {
+  const t = await getTranslations('campusSwitcher')
   const supabase = await createClient()
   const { data } = await supabase.rpc('my_campuses')
   const campuses = (data ?? []) as { id: string; name: string }[]
@@ -22,10 +24,10 @@ export default async function CampusSwitcher() {
   return (
     <form action={setCampus} className="flex items-center gap-2">
       <select name="campus" defaultValue={active ?? ''} className="input input-sm">
-        <option value="">All campuses</option>
+        <option value="">{t('allCampuses')}</option>
         {campuses.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
       </select>
-      <button type="submit" className="btn btn-secondary btn-sm">Switch</button>
+      <button type="submit" className="btn btn-secondary btn-sm">{t('switch')}</button>
     </form>
   )
 }

@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import toast from 'react-hot-toast';
+import { useTranslations as useTx } from 'next-intl'
 
 interface UpgradeButtonProps {
   planKey: string;
@@ -9,6 +10,7 @@ interface UpgradeButtonProps {
 }
 
 export default function UpgradeButton({ planKey, label }: UpgradeButtonProps) {
+  const tx = useTx('auto.componentsBillingUpgradeButton')
   const [loading, setLoading] = useState(false);
 
   const handleUpgrade = async () => {
@@ -27,11 +29,11 @@ export default function UpgradeButton({ planKey, label }: UpgradeButtonProps) {
       if (data.paymentLink) {
         window.location.href = data.paymentLink;
       } else {
-        toast.error(data.error || 'Failed to initiate payment');
+        toast.error(data.error || tx('failedToInitiatePayment'));
         setLoading(false);
       }
     } catch (error) {
-      toast.error('Something went wrong');
+      toast.error(tx('somethingWentWrong'));
       setLoading(false);
     }
   };
@@ -42,7 +44,7 @@ export default function UpgradeButton({ planKey, label }: UpgradeButtonProps) {
       disabled={loading}
       className="btn-primary btn-sm btn"
     >
-      {loading ? 'Processing...' : 'Upgrade'}
+      {loading ? tx('processing') : tx('upgrade')}
     </button>
   );
 }

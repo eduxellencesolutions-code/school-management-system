@@ -1,3 +1,4 @@
+import { PDF_EN, type PdfLabels } from '@/lib/pdf/pdfLabels'
 import { Document, Page, Text, View, StyleSheet } from '@react-pdf/renderer'
 
 const blue = '#1C6EF2'
@@ -28,7 +29,8 @@ const s = StyleSheet.create({
 })
 
 const num = (n: unknown, d = 2): string => (n === null || n === undefined || n === '' || Number.isNaN(Number(n)) ? '-' : Number(n).toFixed(d))
-const when = (v: unknown): string => (v ? new Date(String(v)).toLocaleString('en-NG') : '')
+let DATE_LOCALE = 'en-NG'
+const when = (v: unknown): string => (v ? new Date(String(v)).toLocaleString(DATE_LOCALE) : '')
 const TRUST: Record<string, string> = { self_recorded: 'Self-recorded', evidence_attached: 'Evidence attached', lecturer_released: 'Lecturer-released', institution_verified: 'Institution-verified' }
 
 function Stat({ label, value }: { label: string; value: unknown }) {
@@ -44,10 +46,12 @@ function Footer({ reference }: { reference: string }) {
   )
 }
 
-export function LecturerReportDocument({ report }: { report: any }) {
+export function LecturerReportDocument({ report, labels }: { report: any; labels?: Partial<PdfLabels> }) {
+  const PL = { ...PDF_EN, ...(labels ?? {}) }
+  DATE_LOCALE = PL.dateLocale || 'en-NG'
   const snap = report.snapshot
   const l = snap.header?.lecturer ?? {}
-  const reference = `Version ${snap.version_no} | Generated ${when(snap.generated_at)} | Engine ${snap.engine_version}${report.hash ? ` | Ref ${String(report.hash).slice(0, 10)}` : ''}`
+  const reference = `${PL.version} ${snap.version_no} | ${PL.generated} ${when(snap.generated_at)} | ${PL.engine} ${snap.engine_version}${report.hash ? ` | ${PL.ref} ${String(report.hash).slice(0, 10)}` : ''}`
   const head = (title: string) => (
     <>
       <View style={s.header}>
@@ -60,21 +64,21 @@ export function LecturerReportDocument({ report }: { report: any }) {
   )
   const disclaimer = (
     <View style={s.disclaimer} wrap={false}>
-      <Text>Prepared by the lecturer using Eduxellence Results. This is an independent lecturer workspace and not an officially authorised institutional result-processing account. Results are not official until approved through the institution.</Text>
+      <Text>{PL.lecturerDisclaimer}</Text>
     </View>
   )
 
   if (snap.kind === 'term_summary') {
     const o = snap.overall ?? {}
     return (
-      <Document title="Term result summary" subject="Lecturer-prepared term summary">
+      <Document title={PL.termSummaryTitle} subject={PL.termSummarySubject}>
         <Page size="A4" style={s.page}>
           {head('TERM RESULT SUMMARY')}
-          <View style={s.stats}><Stat label="COURSES" value={o.courses} /><Stat label="STUDENTS" value={o.students} /><Stat label="GRADED RESULTS" value={o.graded_results} /><Stat label="PASS RATE" value={o.pass_rate != null ? `${o.pass_rate}%` : null} /></View>
+          <View style={s.stats}><Stat label={PL.courses.toUpperCase()} value={o.courses} /><Stat label={PL.studentsCol.toUpperCase()} value={o.students} /><Stat label={PL.gradedResults.toUpperCase()} value={o.graded_results} /><Stat label={PL.passRate.toUpperCase()} value={o.pass_rate != null ? `${o.pass_rate}%` : null} /></View>
           <View style={{ marginTop: 8 }}>
             <View style={s.th} wrap={false}>
-              <Text style={[s.thText, { width: '34%' }]}>Course</Text><Text style={[s.thText, { width: '8%' }]}>Units</Text><Text style={[s.thText, { width: '10%' }]}>Students</Text>
-              <Text style={[s.thText, { width: '12%' }]}>Mean</Text><Text style={[s.thText, { width: '12%' }]}>Highest</Text><Text style={[s.thText, { width: '12%' }]}>Lowest</Text><Text style={[s.thText, { width: '12%' }]}>Pass rate</Text>
+              <Text style={[s.thText, { width: '34%' }]}>{PL.course}</Text><Text style={[s.thText, { width: '8%' }]}>{PL.units}</Text><Text style={[s.thText, { width: '10%' }]}>{PL.studentsCol}</Text>
+              <Text style={[s.thText, { width: '12%' }]}>{PL.mean}</Text><Text style={[s.thText, { width: '12%' }]}>{PL.highest}</Text><Text style={[s.thText, { width: '12%' }]}>{PL.lowest}</Text><Text style={[s.thText, { width: '12%' }]}>{PL.passRate}</Text>
             </View>
             {(snap.courses as any[]).map((c, i) => (
               <View key={i} style={s.tr} wrap={false}>
@@ -103,9 +107,9 @@ export function LecturerReportDocument({ report }: { report: any }) {
         {head('COURSE RESULT SHEET')}
         <Text style={s.lead}>{course.code}: {course.title} | {num(course.credit_unit, 0)} credit unit(s){course.level ? ` | Level ${course.level}` : ''}{course.programme ? ` | ${course.programme}` : ''} | Grading: {snap.scale?.name ?? '-'}</Text>
         <View style={s.th} fixed>
-          <Text style={[s.thText, { width: fixed.sn }]}>S/N</Text><Text style={[s.thText, { width: fixed.matric }]}>Matric</Text><Text style={[s.thText, { width: fixed.name }]}>Name</Text>
+          <Text style={[s.thText, { width: fixed.sn }]}>{PL.sn}</Text><Text style={[s.thText, { width: fixed.matric }]}>{PL.matric}</Text><Text style={[s.thText, { width: fixed.name }]}>{PL.name}</Text>
           {comps.map(c => <Text key={c.name} style={[s.thText, { width: `${compW}%` }]}>{c.name} /{num(c.max_score, 0)}</Text>)}
-          <Text style={[s.thText, { width: fixed.total }]}>Total</Text><Text style={[s.thText, { width: fixed.grade }]}>Grade</Text><Text style={[s.thText, { width: fixed.pts }]}>Points</Text><Text style={[s.thText, { width: fixed.out }]}>Outcome</Text>
+          <Text style={[s.thText, { width: fixed.total }]}>{PL.total}</Text><Text style={[s.thText, { width: fixed.grade }]}>{PL.grade}</Text><Text style={[s.thText, { width: fixed.pts }]}>{PL.points}</Text><Text style={[s.thText, { width: fixed.out }]}>{PL.outcome}</Text>
         </View>
         {(snap.rows as any[]).map((r, i) => (
           <View key={i} style={s.tr} wrap={false}>
@@ -116,8 +120,8 @@ export function LecturerReportDocument({ report }: { report: any }) {
           </View>
         ))}
         <View style={s.stats} wrap={false}>
-          <Stat label="STUDENTS" value={st.count} /><Stat label="GRADED" value={st.graded} /><Stat label="INCOMPLETE" value={st.incomplete} /><Stat label="PASS RATE" value={st.pass_rate != null ? `${st.pass_rate}%` : null} />
-          <Stat label="MEAN" value={st.mean != null ? num(st.mean) : null} /><Stat label="MEDIAN" value={st.median != null ? num(st.median) : null} /><Stat label="HIGHEST" value={st.highest != null ? num(st.highest) : null} /><Stat label="LOWEST" value={st.lowest != null ? num(st.lowest) : null} />
+          <Stat label={PL.studentsCol.toUpperCase()} value={st.count} /><Stat label={PL.graded.toUpperCase()} value={st.graded} /><Stat label={PL.incomplete.toUpperCase()} value={st.incomplete} /><Stat label={PL.passRate.toUpperCase()} value={st.pass_rate != null ? `${st.pass_rate}%` : null} />
+          <Stat label={PL.mean.toUpperCase()} value={st.mean != null ? num(st.mean) : null} /><Stat label={PL.median.toUpperCase()} value={st.median != null ? num(st.median) : null} /><Stat label={PL.highest.toUpperCase()} value={st.highest != null ? num(st.highest) : null} /><Stat label={PL.lowest.toUpperCase()} value={st.lowest != null ? num(st.lowest) : null} />
         </View>
         {dist.length > 0 && <Text style={s.note}>Grade distribution: {dist.map(([k, n]) => `${k} ${n}`).join('   ')}</Text>}
         {disclaimer}
@@ -127,26 +131,28 @@ export function LecturerReportDocument({ report }: { report: any }) {
   )
 }
 
-export function StudentReportDocument({ report }: { report: any }) {
+export function StudentReportDocument({ report, labels }: { report: any; labels?: Partial<PdfLabels> }) {
+  const PL = { ...PDF_EN, ...(labels ?? {}) }
+  DATE_LOCALE = PL.dateLocale || 'en-NG'
   const snap = report.snapshot
   const stu = snap.header?.student ?? {}
   const courses = (snap.courses ?? []) as any[]
-  const reference = `Version ${snap.version_no} | Generated ${when(snap.generated_at)} | Engine ${snap.engine_version}${report.hash ? ` | Ref ${String(report.hash).slice(0, 10)}` : ''}`
+  const reference = `${PL.version} ${snap.version_no} | ${PL.generated} ${when(snap.generated_at)} | ${PL.engine} ${snap.engine_version}${report.hash ? ` | ${PL.ref} ${String(report.hash).slice(0, 10)}` : ''}`
   const w = { code: '12%', title: '28%', units: '8%', score: '9%', grade: '9%', pts: '8%', src: '26%' }
   return (
-    <Document title="Semester academic summary" subject="Personal academic summary, not an official transcript">
+    <Document title={PL.semesterSummaryDocTitle} subject={PL.personalSummarySubject}>
       <Page size="A4" style={s.page}>
         <View style={s.header}>
-          <Text style={s.inst}>{stu.institution ?? 'Personal academic record'}</Text>
+          <Text style={s.inst}>{stu.institution ?? PL.personalRecord}</Text>
           <Text style={s.small}>{[stu.faculty, stu.department].filter(Boolean).join(' | ')}</Text>
           <Text style={s.small}>{stu.name}{stu.programme ? ` | ${stu.programme}` : ''}{snap.header?.level ? ` | Level ${snap.header.level}` : ''}</Text>
           <Text style={s.small}>Session {snap.header?.session} | {snap.header?.semester} | Grading: {snap.scale?.name ?? '-'}</Text>
         </View>
-        <Text style={s.title}>SEMESTER ACADEMIC SUMMARY - PERSONAL RECORD, NOT AN OFFICIAL TRANSCRIPT</Text>
+        <Text style={s.title}>{PL.personalSummaryTitle.toUpperCase()}</Text>
         {snap.preview ? <Text style={s.warn}>PREVIEW ONLY: showing {courses.length} of {snap.preview_total} courses. Unlock this semester to get the full report and the CSV.</Text> : null}
         <View style={s.th} fixed>
-          <Text style={[s.thText, { width: w.code }]}>Code</Text><Text style={[s.thText, { width: w.title }]}>Course title</Text><Text style={[s.thText, { width: w.units }]}>Units</Text>
-          <Text style={[s.thText, { width: w.score }]}>Score</Text><Text style={[s.thText, { width: w.grade }]}>Grade</Text><Text style={[s.thText, { width: w.pts }]}>Points</Text><Text style={[s.thText, { width: w.src }]}>Source</Text>
+          <Text style={[s.thText, { width: w.code }]}>{PL.code}</Text><Text style={[s.thText, { width: w.title }]}>{PL.courseTitle}</Text><Text style={[s.thText, { width: w.units }]}>{PL.units}</Text>
+          <Text style={[s.thText, { width: w.score }]}>{PL.score}</Text><Text style={[s.thText, { width: w.grade }]}>{PL.grade}</Text><Text style={[s.thText, { width: w.pts }]}>{PL.points}</Text><Text style={[s.thText, { width: w.src }]}>{PL.source}</Text>
         </View>
         {courses.map((c, i) => (
           <View key={i} style={s.tr} wrap={false}>
@@ -157,14 +163,14 @@ export function StudentReportDocument({ report }: { report: any }) {
           </View>
         ))}
         <View style={s.stats} wrap={false}>
-          <Stat label="SEMESTER GPA" value={snap.semester?.gpa != null ? num(snap.semester.gpa) : null} /><Stat label="CREDITS THIS SEMESTER" value={snap.semester?.credits != null ? num(snap.semester.credits, 1) : null} />
-          <Stat label="CGPA TO DATE" value={snap.cumulative?.cgpa != null ? num(snap.cumulative.cgpa) : null} /><Stat label="CREDITS EARNED TO DATE" value={snap.cumulative?.credits_earned != null ? num(snap.cumulative.credits_earned, 1) : null} />
+          <Stat label={PL.semesterGpa.toUpperCase()} value={snap.semester?.gpa != null ? num(snap.semester.gpa) : null} /><Stat label={PL.creditsThisSemester.toUpperCase()} value={snap.semester?.credits != null ? num(snap.semester.credits, 1) : null} />
+          <Stat label={PL.cgpaToDate.toUpperCase()} value={snap.cumulative?.cgpa != null ? num(snap.cumulative.cgpa) : null} /><Stat label={PL.creditsEarnedToDate.toUpperCase()} value={snap.cumulative?.credits_earned != null ? num(snap.cumulative.credits_earned, 1) : null} />
         </View>
         {(snap.carryovers ?? []).length > 0 && <Text style={s.warn}>Outstanding carryovers: {(snap.carryovers as any[]).map(c => c.code).join(', ')}</Text>}
-        {snap.mixed_scales && <Text style={s.warn}>The student's semesters use grading scales with different maximum points, so the CGPA combines figures from different scales.</Text>}
+        {snap.mixed_scales && <Text style={s.warn}>{PL.mixedScales}</Text>}
         <Text style={s.note}>CGPA rule: {String(snap.cumulative?.attempt_rule ?? 'all_attempts').replace(/_/g, ' ')}. Entries marked self-recorded have not been verified.</Text>
         <View style={s.disclaimer} wrap={false}>
-          <Text>This is a personal academic summary prepared by the student using Eduxellence Results. It is not an official transcript, carries no signature or seal, and must not be treated as proof of results for admission, employment or verification.</Text>
+          <Text>{PL.studentDisclaimer}</Text>
         </View>
         <Footer reference={reference} />
       </Page>

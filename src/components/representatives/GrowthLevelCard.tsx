@@ -1,10 +1,12 @@
 'use client'
 import { useState, useEffect } from 'react'
 import { Loader2, Trophy } from 'lucide-react'
+import { useTranslations as useTx } from 'next-intl'
 
 const LEVEL_ICONS: Record<number, string> = { 1: '??', 2: '?', 3: '??', 4: '??', 5: '??' }
 
 export default function GrowthLevelCard() {
+  const tx = useTx('auto.componentsRepresentativesGrowthLevelCard')
   const [data, setData] = useState<any>(null)
   const [loading, setLoading] = useState(true)
 
@@ -19,11 +21,11 @@ export default function GrowthLevelCard() {
     <div className="card p-4">
       <div className="flex items-center gap-2 mb-3">
         <Trophy size={14} className="text-amber-500" />
-        <p className="text-sm font-semibold text-ink">Your Growth Level</p>
+        <p className="text-sm font-semibold text-ink">{tx('yourGrowthLevel')}</p>
       </div>
 
       <p className="text-lg font-bold text-ink">{LEVEL_ICONS[data.currentLevel]} {data.currentLabel}</p>
-      <p className="text-sm text-brand-600 font-semibold mb-3">{data.currentCommissionRate}% Commission</p>
+      <p className="text-sm text-brand-600 font-semibold mb-3">{data.currentCommissionRate}{tx('commission')}</p>
 
       {data.nextLevel ? (
         <>
@@ -31,18 +33,18 @@ export default function GrowthLevelCard() {
             <div className="h-full bg-brand-500" style={{ width: `${data.progressPct}%` }} />
           </div>
           <p className="text-xs text-ink-faint mb-3">
-            {data.qualifiedCount} qualified customers � {data.schoolsNeededForNext} more to reach {data.nextLabel} ({data.nextCommissionRate}%)
+            {data.qualifiedCount} {tx('qualifiedCustomers')} {data.schoolsNeededForNext} {tx('moreToReach')} {data.nextLabel} ({data.nextCommissionRate}%)
           </p>
         </>
       ) : (
-        <p className="text-xs text-ink-faint mb-3">Top level reached � {data.qualifiedCount} qualified customers</p>
+        <p className="text-xs text-ink-faint mb-3">{tx('topLevelReached')} {data.qualifiedCount} {tx('qualifiedCustomers2')}</p>
       )}
 
       <div className="grid grid-cols-2 gap-2 text-xs pt-2 border-t border-surface-100">
-        <div><span className="text-ink-faint">Current Commission:</span> <span className="font-medium text-ink">{data.currentCommissionRate}%</span></div>
-        <div><span className="text-ink-faint">Next Commission:</span> <span className="font-medium text-ink">{data.nextCommissionRate ? `${data.nextCommissionRate}%` : '�'}</span></div>
-        <div><span className="text-ink-faint">Total Successful Schools:</span> <span className="font-medium text-ink">{data.qualifiedCount}</span></div>
-        <div><span className="text-ink-faint">Schools Needed:</span> <span className="font-medium text-ink">{data.schoolsNeededForNext || '�'}</span></div>
+        <div><span className="text-ink-faint">{tx('currentCommission')}</span> <span className="font-medium text-ink">{data.currentCommissionRate}%</span></div>
+        <div><span className="text-ink-faint">{tx('nextCommission')}</span> <span className="font-medium text-ink">{data.nextCommissionRate ? `${data.nextCommissionRate}%` : '�'}</span></div>
+        <div><span className="text-ink-faint">{tx('totalSuccessfulSchools')}</span> <span className="font-medium text-ink">{data.qualifiedCount}</span></div>
+        <div><span className="text-ink-faint">{tx('schoolsNeeded')}</span> <span className="font-medium text-ink">{data.schoolsNeededForNext || '�'}</span></div>
       </div>
     </div>
   )

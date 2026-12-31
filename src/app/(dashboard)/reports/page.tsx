@@ -9,10 +9,12 @@ import ApproveButton from '@/components/reports/ApproveButton'
 import NeedHelp from '@/components/support/NeedHelp'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 import { checkResultGenerationAccess } from '@/lib/billing/resultGate'
+import { getTranslations as getTx } from 'next-intl/server'
 
 export const runtime = 'nodejs'
 
 export default async function ReportsPage() {
+  const tx = await getTx('auto.dashboardReportsPage')
   const t = await getTranslations('reportsPage')
   const locale = await getLocale()
   const dateLocale = locale === 'en' ? 'en-NG' : locale
@@ -299,7 +301,7 @@ export default async function ReportsPage() {
             </Link>
           )}
           {!(isAdmin || isPrincipal || isSolo || String(profile?.role) === 'proprietor') && myClassTeacherOf.length === 0 && (
-              <span className="text-xs text-ink-muted max-w-xs">You are not assigned as a class teacher. Please talk to your school admin if you should generate results.</span>
+              <span className="text-xs text-ink-muted max-w-xs">{tx('youAreNotAssignedAs')}</span>
             )}
             <Link href="/reports/archive" className="btn-secondary btn">
             <Archive size={15} /> {t('archive')}
@@ -315,16 +317,15 @@ export default async function ReportsPage() {
           <div className="flex items-start gap-3">
             <AlertCircle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
             <div className="flex-1">
-              <p className="font-semibold text-amber-900">{isAdmin || isPrincipal ? 'Payment required to generate results' : 'Waiting for your school administration to pay before results can be generated. Please tell them your class is ready.'}</p>
+              <p className="font-semibold text-amber-900">{isAdmin || isPrincipal ? tx('paymentRequiredToGenerateResults') : tx('waitingForYourSchoolAdministration')}</p>
               <p className="text-sm text-amber-800 mt-1">
-                You have <strong>{quote.active_student_count} active students</strong> this term.
-                Total: <strong>{quote.local_currency === 'NGN' ? '₦' : ''}{quote.local_amount?.toLocaleString()}</strong>
+                {tx('youHave')} <strong>{quote.active_student_count} {tx('activeStudents')}</strong> {tx('thisTermTotal')} <strong>{quote.local_currency === 'NGN' ? '₦' : ''}{quote.local_amount?.toLocaleString()}</strong>
               </p>
               <Link
                 href="/settings/billing/upgrade"
                 className={isAdmin || isPrincipal ? 'inline-flex items-center gap-2 mt-3 bg-blue-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-700' : 'hidden'}
               >
-                Pay Now to Generate Results
+                {tx('payNowToGenerateResults')}
               </Link>
             </div>
           </div>

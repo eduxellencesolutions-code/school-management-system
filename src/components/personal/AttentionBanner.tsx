@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { getTranslations } from 'next-intl/server'
 
 type Loose = { rpc: (n: string, a?: object) => Promise<{ data: any; error: { message: string } | null }> }
 
@@ -9,17 +10,18 @@ const LINK: Record<string, Record<string, string>> = {
 const ORDER: Record<string, number> = { high: 0, medium: 1, low: 2 }
 
 export default async function AttentionBanner({ c, kind }: { c: Loose; kind: 'solo_lecturer' | 'student' }) {
+  const t = await getTranslations('attentionBanner')
   const { data } = await c.rpc('personal_attention_items')
   const items = ((data ?? []) as any[]).sort((a, b) => (ORDER[a.severity] ?? 3) - (ORDER[b.severity] ?? 3)).slice(0, 5)
   if (items.length === 0) return null
   return (
     <div className="card p-4 flex flex-col gap-2 border-l-4 border-amber-400">
-      <p className="font-semibold text-sm text-ink">Deadlines and next steps</p>
+      <p className="font-semibold text-sm text-ink">{t('heading')}</p>
       <ul className="text-sm flex flex-col gap-1">
         {items.map(i => (
           <li key={`${i.kind}-${i.id}`}>
             <Link href={LINK[kind][i.kind] ?? '#'} className="hover:underline"><strong>{i.label}:</strong> {i.message}</Link>
-            {i.due && <span className="text-xs text-ink-faint"> (end date {i.due})</span>}
+            {i.due && <span className="text-xs text-ink-faint">{t('endDate', { due: i.due })}</span>}
           </li>
         ))}
       </ul>

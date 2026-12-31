@@ -1,4 +1,5 @@
 ﻿'use client'
+import { useTranslations } from 'next-intl'
 // FILE: src/app/(dashboard)/settings/ai-setup/review/[planId]/page.tsx
 import { useCallback, useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
@@ -7,18 +8,19 @@ import { createClient } from '@/lib/supabase/client'
 import { K12_STAGE_SCHEMAS, K12_STAGE_ORDER } from '@/lib/ai-setup/k12/plan'
 import CampusEditor, { campusToDraft, campusPrep } from '@/components/ai-setup/CampusEditor'
 import SetupProgressPanel from '../../SetupProgressPanel'
+import { useTranslations as useTx } from 'next-intl'
 
 type Row = Record<string, any>
 
-const TITLES: Record<string, string> = { campuses: 'Campuses', levels: 'School levels', calendar: 'Academic calendar', classes: 'Classes and arms', assessment: 'Assessment and grading', subjects: 'Subjects' }
+const buildTITLES = (tx: (key: any) => string): Record<string, string> => ({ campuses: tx('campuses'), levels: tx('schoolLevels'), calendar: tx('academicCalendar'), classes: tx('classesAndArms'), assessment: tx('assessmentAndGrading'), subjects: tx('subjects') })
 const LEVELS: [string, string][] = [['nursery', 'Nursery'], ['primary', 'Primary'], ['jss', 'Junior Secondary (JSS)'], ['sss', 'Senior Secondary (SSS)']]
-const SOURCE: Record<string, { label: string; cls: string }> = {
-  confirmed: { label: 'Confirmed by you', cls: 'bg-green-50 text-green-700' },
-  extracted: { label: 'Extracted from a document - please review', cls: 'bg-blue-50 text-blue-700' },
-  suggested: { label: 'AI suggestion - needs your confirmation', cls: 'bg-amber-50 text-amber-700' },
-  missing: { label: 'Information still needed', cls: 'bg-red-50 text-red-700' },
-  optional: { label: 'Optional', cls: 'bg-surface-100 text-ink-muted' },
-}
+const buildSOURCE = (tx: (key: any) => string): Record<string, { label: string; cls: string }> => ({
+  confirmed: { label: tx('confirmedByYou'), cls: 'bg-green-50 text-green-700' },
+  extracted: { label: tx('extractedFromADocumentPlease'), cls: 'bg-blue-50 text-blue-700' },
+  suggested: { label: tx('aiSuggestionNeedsYourConfirmation'), cls: 'bg-amber-50 text-amber-700' },
+  missing: { label: tx('informationStillNeeded'), cls: 'bg-red-50 text-red-700' },
+  optional: { label: tx('optional'), cls: 'bg-surface-100 text-ink-muted' },
+})
 const field = 'w-full border border-surface-200 rounded px-2.5 py-1.5 text-sm bg-white'
 const btn = 'rounded bg-brand-500 text-white text-sm font-medium px-3 py-1.5 disabled:opacity-60'
 const btn2 = 'rounded border border-surface-200 text-sm px-3 py-1.5 disabled:opacity-60'
@@ -57,6 +59,11 @@ function prep(stage: string, d: Row): Row {
 }
 
 export default function AiSetupReviewPage() {
+  const tx = useTx('auto.dashboardSettingsAiSetupReviewPlanIdPage')
+  const TITLES = buildTITLES(tx)
+  const SOURCE = buildSOURCE(tx)
+  const t = useTranslations('aiSetupReview')
+
   const { planId } = useParams<{ planId: string }>()
   const [supabase] = useState(() => createClient())
   const [plan, setPlan] = useState<Row | null>(null)
@@ -121,7 +128,7 @@ export default function AiSetupReviewPage() {
 
   async function approveAndApply() {
     const total = active.length
-    if (!window.confirm(`Approve this plan and apply ${total} section(s) to your institution now? Existing records are never deleted or changed.`)) return
+    if (!window.confirm(t('promptApprovePlan', { total }))) return
     setBusy(true); setMsg(null)
     const { data: { user } } = await supabase.auth.getUser()
     await supabase.from('ai_setup_plans').update({ status: 'approved', approved_by: user?.id ?? null, approved_at: new Date().toISOString() }).eq('id', planId)
@@ -153,7 +160,7 @@ export default function AiSetupReviewPage() {
     setBusy(false); await load()
   }
 
-  if (!plan) return <p className="text-sm text-ink-muted">{msg ? msg.text : 'Loading...'}</p>
+  if (!plan) return <p className="text-sm text-ink-muted">{msg ? msg.text : tx('loading')}</p>
 
   const num = (v: string) => Number(v)
   const weightTotal = (d: Row) => (d.components ?? []).reduce((s: number, c: Row) => s + (c.weight === '' ? num(c.max_score) || 0 : num(c.weight) || 0), 0)
@@ -167,24 +174,23 @@ export default function AiSetupReviewPage() {
         {LEVELS.map(([k, l]) => (
           <label key={k} className="flex items-center gap-2"><input type="checkbox" disabled={lock} checked={d.levels.includes(k)} onChange={(e) => setD(stage, { levels: e.target.checked ? [...d.levels, k] : d.levels.filter((x: string) => x !== k) })} /> {l}</label>
         ))}
-        <p className="w-full text-xs text-ink-muted">Levels already active in your school are kept. This step only adds.</p>
+        <p className="w-full text-xs text-ink-muted">{t('noteAddsOnly')}</p>
       </div>
     )
     if (stage === 'calendar') return (
       <div className="flex flex-col gap-2">
-        <label className="text-xs font-medium text-ink-muted">Academic session (for example 2026/2027)
-          <input className={field} disabled={lock} value={d.session_name} onChange={(e) => setD(stage, { ...d, session_name: e.target.value })} /></label>
-        {d.terms.map((t: Row, i: number) => (
+        <label className="text-xs font-medium text-ink-muted">{t('sessionPh')}<input className={field} disabled={lock} value={d.session_name} onChange={(e) => setD(stage, { ...d, session_name: e.target.value })} /></label>
+        {d.terms.map((term: Row, i: number) => (
           <div key={i} className="grid grid-cols-1 md:grid-cols-4 gap-2 items-end">
-            <label className="text-xs text-ink-muted">Term name<input className={field} disabled={lock} value={t.name} onChange={(e) => setD(stage, { ...d, terms: d.terms.map((x: Row, j: number) => (j === i ? { ...x, name: e.target.value } : x)) })} /></label>
-            <label className="text-xs text-ink-muted">Starts<input type="date" className={field} disabled={lock} value={t.start_date} onChange={(e) => setD(stage, { ...d, terms: d.terms.map((x: Row, j: number) => (j === i ? { ...x, start_date: e.target.value } : x)) })} /></label>
-            <label className="text-xs text-ink-muted">Ends (required)<input type="date" className={field} disabled={lock} value={t.end_date} onChange={(e) => setD(stage, { ...d, terms: d.terms.map((x: Row, j: number) => (j === i ? { ...x, end_date: e.target.value } : x)) })} /></label>
-            <button type="button" className={btn2} disabled={lock || d.terms.length <= 1} onClick={() => setD(stage, { ...d, terms: d.terms.filter((_: Row, j: number) => j !== i) })}>Remove</button>
+            <label className="text-xs text-ink-muted">{t('termName')}<input className={field} disabled={lock} value={term.name} onChange={(e) => setD(stage, { ...d, terms: d.terms.map((x: Row, j: number) => (j === i ? { ...x, name: e.target.value } : x)) })} /></label>
+            <label className="text-xs text-ink-muted">{t('starts')}<input type="date" className={field} disabled={lock} value={term.start_date} onChange={(e) => setD(stage, { ...d, terms: d.terms.map((x: Row, j: number) => (j === i ? { ...x, start_date: e.target.value } : x)) })} /></label>
+            <label className="text-xs text-ink-muted">{t('endsRequired')}<input type="date" className={field} disabled={lock} value={term.end_date} onChange={(e) => setD(stage, { ...d, terms: d.terms.map((x: Row, j: number) => (j === i ? { ...x, end_date: e.target.value } : x)) })} /></label>
+            <button type="button" className={btn2} disabled={lock || d.terms.length <= 1} onClick={() => setD(stage, { ...d, terms: d.terms.filter((_: Row, j: number) => j !== i) })}>{t('remove')}</button>
           </div>
         ))}
         <div className="flex items-center gap-4">
-          <button type="button" className={btn2} disabled={lock || d.terms.length >= 6} onClick={() => setD(stage, { ...d, terms: [...d.terms, { name: '', start_date: '', end_date: '' }] })}>Add term</button>
-          <label className="flex items-center gap-2 text-sm"><input type="checkbox" disabled={lock} checked={d.set_current} onChange={(e) => setD(stage, { ...d, set_current: e.target.checked })} /> Make the first term current if none is set</label>
+          <button type="button" className={btn2} disabled={lock || d.terms.length >= 6} onClick={() => setD(stage, { ...d, terms: [...d.terms, { name: '', start_date: '', end_date: '' }] })}>{t('addTerm')}</button>
+          <label className="flex items-center gap-2 text-sm"><input type="checkbox" disabled={lock} checked={d.set_current} onChange={(e) => setD(stage, { ...d, set_current: e.target.checked })} /> {t('firstTermCurrent')}</label>
         </div>
       </div>
     )
@@ -192,50 +198,49 @@ export default function AiSetupReviewPage() {
       <div className="flex flex-col gap-2">
         {d.classes.map((c: Row, i: number) => (
           <div key={i} className="grid grid-cols-1 md:grid-cols-4 gap-2 items-end">
-            <label className="text-xs text-ink-muted">Level
-              <select className={field} disabled={lock} value={c.level} onChange={(e) => setD(stage, { classes: d.classes.map((x: Row, j: number) => (j === i ? { ...x, level: e.target.value } : x)) })}>
+            <label className="text-xs text-ink-muted">{t('level')}<select className={field} disabled={lock} value={c.level} onChange={(e) => setD(stage, { classes: d.classes.map((x: Row, j: number) => (j === i ? { ...x, level: e.target.value } : x)) })}>
                 {LEVELS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
-            <label className="text-xs text-ink-muted">Class name<input className={field} disabled={lock} value={c.name} onChange={(e) => setD(stage, { classes: d.classes.map((x: Row, j: number) => (j === i ? { ...x, name: e.target.value } : x)) })} /></label>
-            <label className="text-xs text-ink-muted">Arms (comma separated, blank for none)<input className={field} disabled={lock} value={c.armsText} onChange={(e) => setD(stage, { classes: d.classes.map((x: Row, j: number) => (j === i ? { ...x, armsText: e.target.value } : x)) })} /></label>
-            <button type="button" className={btn2} disabled={lock || d.classes.length <= 1} onClick={() => setD(stage, { classes: d.classes.filter((_: Row, j: number) => j !== i) })}>Remove</button>
+            <label className="text-xs text-ink-muted">{t('className')}<input className={field} disabled={lock} value={c.name} onChange={(e) => setD(stage, { classes: d.classes.map((x: Row, j: number) => (j === i ? { ...x, name: e.target.value } : x)) })} /></label>
+            <label className="text-xs text-ink-muted">{t('armsPh')}<input className={field} disabled={lock} value={c.armsText} onChange={(e) => setD(stage, { classes: d.classes.map((x: Row, j: number) => (j === i ? { ...x, armsText: e.target.value } : x)) })} /></label>
+            <button type="button" className={btn2} disabled={lock || d.classes.length <= 1} onClick={() => setD(stage, { classes: d.classes.filter((_: Row, j: number) => j !== i) })}>{t('remove2')}</button>
           </div>
         ))}
-        <div><button type="button" className={btn2} disabled={lock} onClick={() => setD(stage, { classes: [...d.classes, { level: 'primary', name: '', armsText: '' }] })}>Add class</button></div>
+        <div><button type="button" className={btn2} disabled={lock} onClick={() => setD(stage, { classes: [...d.classes, { level: 'primary', name: '', armsText: '' }] })}>{t('addClass')}</button></div>
       </div>
     )
     if (stage === 'assessment') {
       const total = weightTotal(d)
       return (
         <div className="flex flex-col gap-2">
-          <label className="text-xs font-medium text-ink-muted">Template name<input className={field} disabled={lock} value={d.name} onChange={(e) => setD(stage, { ...d, name: e.target.value })} /></label>
+          <label className="text-xs font-medium text-ink-muted">{t('templateName')}<input className={field} disabled={lock} value={d.name} onChange={(e) => setD(stage, { ...d, name: e.target.value })} /></label>
           {d.components.map((c: Row, i: number) => (
             <div key={i} className="grid grid-cols-1 md:grid-cols-4 gap-2 items-end">
-              <label className="text-xs text-ink-muted">Component<input className={field} disabled={lock} value={c.name} onChange={(e) => setD(stage, { ...d, components: d.components.map((x: Row, j: number) => (j === i ? { ...x, name: e.target.value } : x)) })} /></label>
-              <label className="text-xs text-ink-muted">Maximum score<input type="number" className={field} disabled={lock} value={c.max_score} onChange={(e) => setD(stage, { ...d, components: d.components.map((x: Row, j: number) => (j === i ? { ...x, max_score: e.target.value } : x)) })} /></label>
-              <label className="text-xs text-ink-muted">Weight (%)<input type="number" className={field} disabled={lock} value={c.weight} onChange={(e) => setD(stage, { ...d, components: d.components.map((x: Row, j: number) => (j === i ? { ...x, weight: e.target.value } : x)) })} /></label>
-              <button type="button" className={btn2} disabled={lock || d.components.length <= 1} onClick={() => setD(stage, { ...d, components: d.components.filter((_: Row, j: number) => j !== i) })}>Remove</button>
+              <label className="text-xs text-ink-muted">{t('component')}<input className={field} disabled={lock} value={c.name} onChange={(e) => setD(stage, { ...d, components: d.components.map((x: Row, j: number) => (j === i ? { ...x, name: e.target.value } : x)) })} /></label>
+              <label className="text-xs text-ink-muted">{t('maxScore')}<input type="number" className={field} disabled={lock} value={c.max_score} onChange={(e) => setD(stage, { ...d, components: d.components.map((x: Row, j: number) => (j === i ? { ...x, max_score: e.target.value } : x)) })} /></label>
+              <label className="text-xs text-ink-muted">{t('weightPercent')}<input type="number" className={field} disabled={lock} value={c.weight} onChange={(e) => setD(stage, { ...d, components: d.components.map((x: Row, j: number) => (j === i ? { ...x, weight: e.target.value } : x)) })} /></label>
+              <button type="button" className={btn2} disabled={lock || d.components.length <= 1} onClick={() => setD(stage, { ...d, components: d.components.filter((_: Row, j: number) => j !== i) })}>{t('remove3')}</button>
             </div>
           ))}
           <div className="flex items-center gap-4">
-            <button type="button" className={btn2} disabled={lock || d.components.length >= 8} onClick={() => setD(stage, { ...d, components: [...d.components, { name: '', max_score: '', weight: '' }] })}>Add component</button>
-            <span className={`text-sm ${total === 100 ? 'text-green-700' : 'text-red-700'}`}>Weights total {total}% {total === 100 ? '' : '(must be 100%)'}</span>
+            <button type="button" className={btn2} disabled={lock || d.components.length >= 8} onClick={() => setD(stage, { ...d, components: [...d.components, { name: '', max_score: '', weight: '' }] })}>{t('addComponent')}</button>
+            <span className={`text-sm ${total === 100 ? 'text-green-700' : 'text-red-700'}`}>{t('weightsTotal', { total })}% {total === 100 ? '' : '(must be 100%)'}</span>
           </div>
         </div>
       )
     }
     if (stage === 'subjects') return (
       <div className="flex flex-col gap-2">
-        <p className="text-xs text-ink-muted">Give levels (for example jss, sss) to add a subject to every class at that level, and/or classes (for example JSS 1, or JSS 1/A for one arm).</p>
+        <p className="text-xs text-ink-muted">{t('levelsAndClassesHint')}</p>
         {d.subjects.map((s: Row, i: number) => (
           <div key={i} className="grid grid-cols-1 md:grid-cols-5 gap-2 items-end">
-            <label className="text-xs text-ink-muted">Subject<input className={field} disabled={lock} value={s.name} onChange={(e) => setD(stage, { ...d, subjects: d.subjects.map((x: Row, j: number) => (j === i ? { ...x, name: e.target.value } : x)) })} /></label>
-            <label className="text-xs text-ink-muted">Code<input className={field} disabled={lock} value={s.code} onChange={(e) => setD(stage, { ...d, subjects: d.subjects.map((x: Row, j: number) => (j === i ? { ...x, code: e.target.value } : x)) })} /></label>
-            <label className="text-xs text-ink-muted">Levels<input className={field} disabled={lock} value={s.levelsText} onChange={(e) => setD(stage, { ...d, subjects: d.subjects.map((x: Row, j: number) => (j === i ? { ...x, levelsText: e.target.value } : x)) })} /></label>
-            <label className="text-xs text-ink-muted">Classes<input className={field} disabled={lock} value={s.classesText} onChange={(e) => setD(stage, { ...d, subjects: d.subjects.map((x: Row, j: number) => (j === i ? { ...x, classesText: e.target.value } : x)) })} /></label>
-            <button type="button" className={btn2} disabled={lock || d.subjects.length <= 1} onClick={() => setD(stage, { ...d, subjects: d.subjects.filter((_: Row, j: number) => j !== i) })}>Remove</button>
+            <label className="text-xs text-ink-muted">{t('subject')}<input className={field} disabled={lock} value={s.name} onChange={(e) => setD(stage, { ...d, subjects: d.subjects.map((x: Row, j: number) => (j === i ? { ...x, name: e.target.value } : x)) })} /></label>
+            <label className="text-xs text-ink-muted">{t('code')}<input className={field} disabled={lock} value={s.code} onChange={(e) => setD(stage, { ...d, subjects: d.subjects.map((x: Row, j: number) => (j === i ? { ...x, code: e.target.value } : x)) })} /></label>
+            <label className="text-xs text-ink-muted">{t('levels')}<input className={field} disabled={lock} value={s.levelsText} onChange={(e) => setD(stage, { ...d, subjects: d.subjects.map((x: Row, j: number) => (j === i ? { ...x, levelsText: e.target.value } : x)) })} /></label>
+            <label className="text-xs text-ink-muted">{t('classes')}<input className={field} disabled={lock} value={s.classesText} onChange={(e) => setD(stage, { ...d, subjects: d.subjects.map((x: Row, j: number) => (j === i ? { ...x, classesText: e.target.value } : x)) })} /></label>
+            <button type="button" className={btn2} disabled={lock || d.subjects.length <= 1} onClick={() => setD(stage, { ...d, subjects: d.subjects.filter((_: Row, j: number) => j !== i) })}>{t('remove4')}</button>
           </div>
         ))}
-        <div><button type="button" className={btn2} disabled={lock} onClick={() => setD(stage, { ...d, subjects: [...d.subjects, { name: '', code: '', levelsText: '', classesText: '' }] })}>Add subject</button></div>
+        <div><button type="button" className={btn2} disabled={lock} onClick={() => setD(stage, { ...d, subjects: [...d.subjects, { name: '', code: '', levelsText: '', classesText: '' }] })}>{t('addSubject')}</button></div>
       </div>
     )
     return null
@@ -244,8 +249,8 @@ export default function AiSetupReviewPage() {
   return (
     <div className="max-w-4xl flex flex-col gap-6">
       <div>
-        <h1 className="page-title mb-1">Review your institution setup</h1>
-        <p className="page-subtitle">Check each section, edit anything that is wrong, and confirm it. Nothing is created until you approve. Existing records are never deleted or changed.</p>
+        <h1 className="page-title mb-1">{t('reviewTitle')}</h1>
+        <p className="page-subtitle">{t('reviewIntro')}</p>
       </div>
       {msg && <p role="status" className={`text-sm rounded px-3 py-2 ${msg.ok ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}>{msg.text}</p>}
       <ol className="flex flex-col gap-3">
@@ -260,22 +265,22 @@ export default function AiSetupReviewPage() {
               <div className="flex items-start justify-between gap-3">
                 <h3 className="text-sm font-semibold text-ink">{i + 1}. {TITLES[stage]}</h3>
                 <div className="flex items-center gap-2">
-                  {applied && <span className="flex items-center gap-1 text-xs text-green-700"><CheckCircle2 size={14} /> Applied</span>}
-                  {applied && !busy && <button type="button" className={btn2} onClick={() => reopenSection(stage)}>Edit</button>}
-                  {running[stage] === 'running' && <span className="text-xs text-ink-muted">Applying...</span>}
-                  {skipped && <span className="text-xs text-ink-muted">Skipped</span>}
-                  <span className={`text-xs rounded-full px-2 py-0.5 ${src.cls}`}>{dirty[stage] ? 'Edited - confirm again' : src.label}</span>
+                  {applied && <span className="flex items-center gap-1 text-xs text-green-700"><CheckCircle2 size={14} /> {t('applied')}</span>}
+                  {applied && !busy && <button type="button" className={btn2} onClick={() => reopenSection(stage)}>{t('edit')}</button>}
+                  {running[stage] === 'running' && <span className="text-xs text-ink-muted">{t('applying')}</span>}
+                  {skipped && <span className="text-xs text-ink-muted">{t('skipped')}</span>}
+                  <span className={`text-xs rounded-full px-2 py-0.5 ${src.cls}`}>{dirty[stage] ? tx('editedConfirmAgain') : src.label}</span>
                 </div>
               </div>
               {it.status === 'failed' && it.error && <p className="text-xs text-red-700 flex items-start gap-1"><AlertCircle size={14} className="mt-0.5 shrink-0" /> {it.error}</p>}
-              {skipped ? <button type="button" className={btn2 + ' w-fit'} disabled={lock} onClick={() => restoreSection(stage)}>Include this section again</button> : (
+              {skipped ? <button type="button" className={btn2 + ' w-fit'} disabled={lock} onClick={() => restoreSection(stage)}>{t('includeAgain')}</button> : (
                 <>
                   {editor(stage, lock)}
                   {errors[stage] && <p className="text-xs text-red-700">{errors[stage]}</p>}
                   {!lock && (
                     <div className="flex gap-2">
-                      <button type="button" className={btn} onClick={() => confirmSection(stage)}>Confirm this section</button>
-                      <button type="button" className={btn2} onClick={() => skipSection(stage)}>Skip for now</button>
+                      <button type="button" className={btn} onClick={() => confirmSection(stage)}>{t('confirmSection')}</button>
+                      <button type="button" className={btn2} onClick={() => skipSection(stage)}>{t('skipForNow')}</button>
                     </div>
                   )}
                 </>
@@ -284,12 +289,12 @@ export default function AiSetupReviewPage() {
           )
         })}
       </ol>
-      {stages.length === 0 && <p className="text-sm text-ink-muted">This plan has no sections yet.</p>}
+      {stages.length === 0 && <p className="text-sm text-ink-muted">{t('noSectionsYet')}</p>}
       {planDone && <SetupProgressPanel refreshKey={1} />}
       {!planDone && stages.length > 0 && (
         <div className="flex items-center gap-3">
-          <button type="button" className={btn} disabled={!ready || busy} onClick={approveAndApply}>{busy ? 'Applying...' : 'Approve and apply'}</button>
-          {!ready && <span className="text-xs text-ink-muted">Confirm every section you want to include first.</span>}
+          <button type="button" className={btn} disabled={!ready || busy} onClick={approveAndApply}>{busy ? tx('applying') : tx('approveAndApply')}</button>
+          {!ready && <span className="text-xs text-ink-muted">{t('confirmEverySection')}</span>}
         </div>
       )}
     </div>

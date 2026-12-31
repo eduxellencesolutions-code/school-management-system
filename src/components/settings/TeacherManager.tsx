@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { Plus, Trash2, Upload, Download, User, BookOpen, Users, Crown, X, RefreshCw } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { createClient } from '@/lib/supabase/client'
+import { useTranslations as useTx } from 'next-intl'
 
 interface Teacher {
   id: string
@@ -12,6 +13,7 @@ interface Teacher {
   email: string
   role: string
   signature_url: string | null
+  signature_signed_url?: string | null
   teacher_assignments: Assignment[]
 }
 
@@ -31,6 +33,7 @@ interface Props {
 }
 
 export default function TeacherManager({ teachers, classes, subjects }: Props) {
+  const tx = useTx('auto.componentsSettingsTeacherManager')
   const [isAdding, setIsAdding] = useState(false)
   const [selectedTeacher, setSelectedTeacher] = useState<string>('')
   const [selectedClass, setSelectedClass] = useState<string>('')
@@ -56,7 +59,10 @@ export default function TeacherManager({ teachers, classes, subjects }: Props) {
     const supabase = createClient()
     try {
       const ext = file.name.split('.').pop()
-      const path = `signatures/staff/${teacherId}-${Date.now()}.${ext}`
+      const { data: { user: authUser } } = await supabase.auth.getUser()
+      const { data: me } = await supabase.from('users').select('organization_id').eq('id', authUser?.id ?? '').single()
+      if (!me?.organization_id) throw new Error('No organisation for this account')
+      const path = `${me.organization_id}/staff/${teacherId}-${Date.now()}.${ext}`
       const { error: uploadError } = await supabase.storage
         .from('signatures')
         .upload(path, file, { upsert: true })
@@ -69,25 +75,25 @@ export default function TeacherManager({ teachers, classes, subjects }: Props) {
       formData.append('signature_url', path) // Now storing the path
       await updateTeacherSignature(formData)
 
-      toast.success('Signature updated')
+      toast.success(tx('signatureUpdated'))
       window.location.reload()
     } catch (err) {
       console.error('Signature upload error:', err)
-      toast.error('Failed to upload signature')
+      toast.error(tx('failedToUploadSignature'))
     }
   }
 
   async function handleAssign(e: React.FormEvent) {
     e.preventDefault()
     
-    if (!selectedTeacher) return toast.error('Select a teacher')
+    if (!selectedTeacher) return toast.error(tx('selectATeacher'))
 
     if (role === 'class_teacher' && !selectedClass) {
-      return toast.error('Class teacher must be assigned to a class')
+      return toast.error(tx('classTeacherMustBeAssigned'))
     }
 
     if (role === 'subject_teacher' && !selectedSubject) {
-      return toast.error('Subject teacher must be assigned to a subject')
+      return toast.error(tx('subjectTeacherMustBeAssigned'))
     }
 
     setLoading(true)
@@ -102,7 +108,7 @@ export default function TeacherManager({ teachers, classes, subjects }: Props) {
       const { assignTeacher } = await import('@/app/(dashboard)/settings/teachers/actions')
       await assignTeacher(formData)
       
-      toast.success('Teacher assigned successfully!')
+      toast.success(tx('teacherAssignedSuccessfully'))
       
       // ✅ Refresh the page to show updated assignments
       window.location.reload()
@@ -114,14 +120,14 @@ export default function TeacherManager({ teachers, classes, subjects }: Props) {
       setRole('subject_teacher')
     } catch (error) {
       console.error('Assignment error:', error)
-      toast.error('Failed to assign teacher')
+      toast.error(tx('failedToAssignTeacher'))
     } finally {
       setLoading(false)
     }
   }
 
   async function handleRemoveAssignment(assignmentId: string) {
-    if (!confirm('Remove this assignment?')) return
+    if (!confirm(tx('removeThisAssignment'))) return
 
     try {
       const formData = new FormData()
@@ -131,13 +137,13 @@ export default function TeacherManager({ teachers, classes, subjects }: Props) {
       const { removeAssignment } = await import('@/app/(dashboard)/settings/teachers/actions')
       await removeAssignment(formData)
       
-      toast.success('Assignment removed')
+      toast.success(tx('assignmentRemoved'))
       
       // ✅ Refresh to show updated assignments
       window.location.reload()
     } catch (error) {
       console.error('Remove assignment error:', error)
-      toast.error('Failed to remove assignment')
+      toast.error(tx('failedToRemoveAssignment'))
     }
   }
 
@@ -154,14 +160,14 @@ export default function TeacherManager({ teachers, classes, subjects }: Props) {
       const { uploadTeachers } = await import('@/app/(dashboard)/settings/teachers/actions')
       await uploadTeachers(formData)
       
-      toast.success('Teachers uploaded successfully!')
+      toast.success(tx('teachersUploadedSuccessfully'))
       setShowUpload(false)
       
       // ✅ Refresh to show new teachers
       window.location.reload()
     } catch (error) {
       console.error('Upload error:', error)
-      toast.error('Failed to upload teachers')
+      toast.error(tx('failedToUploadTeachers'))
     } finally {
       setUploading(false)
     }
@@ -179,10 +185,10 @@ export default function TeacherManager({ teachers, classes, subjects }: Props) {
       a.click()
       document.body.removeChild(a)
       URL.revokeObjectURL(url)
-      toast.success('Template downloaded')
+      toast.success(tx('templateDownloaded'))
     } catch (error) {
       console.error('Template download error:', error)
-      toast.error('Failed to download template')
+      toast.error(tx('failedToDownloadTemplate'))
     }
   }
 
@@ -208,28 +214,28 @@ export default function TeacherManager({ teachers, classes, subjects }: Props) {
     <div className="card">
       <div className="card-header flex items-center justify-between flex-wrap gap-2">
         <div>
-          <h2 className="font-semibold text-sm text-ink">All Teachers</h2>
-          <p className="text-xs text-ink-muted">{localTeachers.length} teacher{localTeachers.length !== 1 ? 's' : ''}</p>
+          <h2 className="font-semibold text-sm text-ink">{tx('allTeachers')}</h2>
+          <p className="text-xs text-ink-muted">{localTeachers.length} {tx('teacher2')}{localTeachers.length !== 1 ? 's' : ''}</p>
         </div>
         <div className="flex gap-2 flex-wrap">
           <button
             onClick={handleDownloadTemplate}
             className="btn-secondary btn-sm btn"
           >
-            <Download size={13} /> Template
+            <Download size={13} /> {tx('template')}
           </button>
           <button
             onClick={() => setShowUpload(!showUpload)}
             className="btn-secondary btn-sm btn"
           >
-            <Upload size={13} /> Upload CSV
+            <Upload size={13} /> {tx('uploadCsv')}
           </button>
-          <Link href="/settings/staff-invitations" className="btn-secondary btn-sm btn">Staff invitations</Link>
+          <Link href="/settings/staff-invitations" className="btn-secondary btn-sm btn">{tx('staffInvitations')}</Link>
           <Link href="/settings/teachers/new" className="btn-primary btn-sm btn">
-            <Plus size={13} /> Add Teacher
+            <Plus size={13} /> {tx('addTeacher')}
           </Link>
           <button onClick={() => setIsAdding(!isAdding)} className="btn-primary btn-sm btn">
-            <Plus size={13} /> {isAdding ? 'Cancel' : 'Assign Teacher'}
+            <Plus size={13} /> {isAdding ? tx('cancel') : tx('assignTeacher')}
           </button>
         </div>
       </div>
@@ -238,14 +244,14 @@ export default function TeacherManager({ teachers, classes, subjects }: Props) {
       {showUpload && (
         <div className="border-b border-surface-200 p-5 bg-surface-50">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="text-sm font-semibold text-ink">Upload Teachers from CSV</h3>
+            <h3 className="text-sm font-semibold text-ink">{tx('uploadTeachersFromCsv')}</h3>
             <button onClick={() => setShowUpload(false)} className="text-ink-faint hover:text-ink">
               <X size={16} />
             </button>
           </div>
           <div className="flex items-center gap-4">
             <label className="btn-primary btn-sm btn cursor-pointer">
-              {uploading ? 'Uploading...' : 'Choose CSV File'}
+              {uploading ? tx('uploading') : tx('chooseCsvFile')}
               <input
                 type="file"
                 accept=".csv"
@@ -255,7 +261,7 @@ export default function TeacherManager({ teachers, classes, subjects }: Props) {
               />
             </label>
             <span className="text-xs text-ink-muted">
-              Max 500 teachers at once. Download template for format.
+              {tx('max500TeachersAtOnce')}
             </span>
           </div>
         </div>
@@ -264,43 +270,43 @@ export default function TeacherManager({ teachers, classes, subjects }: Props) {
       {/* Assignment Form */}
       {isAdding && (
         <div className="border-b border-surface-200 p-5 bg-brand-50">
-          <h3 className="text-sm font-semibold text-brand-700 mb-3">Assign Teacher to Class or Subject</h3>
+          <h3 className="text-sm font-semibold text-brand-700 mb-3">{tx('assignTeacherToClassOr')}</h3>
           <form onSubmit={handleAssign} className="grid grid-cols-1 md:grid-cols-5 gap-3">
             <div>
-              <label className="block text-xs font-medium text-ink mb-1">Teacher *</label>
+              <label className="block text-xs font-medium text-ink mb-1">{tx('teacher')}</label>
               <select
                 className="input"
                 value={selectedTeacher}
                 onChange={e => setSelectedTeacher(e.target.value)}
                 required
               >
-                <option value="">Select teacher…</option>
+                <option value="">{tx('selectTeacher')}</option>
                 {localTeachers.map(t => (
                   <option key={t.id} value={t.id}>{t.name}</option>
                 ))}
               </select>
               {localTeachers.length === 0 && (
-                <p className="text-xs text-amber-600 mt-1">⚠️ No teachers found. Add a teacher first.</p>
+                <p className="text-xs text-amber-600 mt-1">{tx('noTeachersFoundAddA')}</p>
               )}
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-ink mb-1">Role *</label>
+              <label className="block text-xs font-medium text-ink mb-1">{tx('role')}</label>
               <select
                 className="input"
                 value={role}
                 onChange={e => setRole(e.target.value)}
                 required
               >
-                <option value="subject_teacher">Subject Teacher</option>
-                <option value="class_teacher">Class Teacher</option>
-                <option value="assistant">Assistant</option>
+                <option value="subject_teacher">{tx('subjectTeacher')}</option>
+                <option value="class_teacher">{tx('classTeacher')}</option>
+                <option value="assistant">{tx('assistant')}</option>
               </select>
             </div>
 
             <div>
               <label className="block text-xs font-medium text-ink mb-1">
-                {role === 'class_teacher' ? 'Class *' : 'Class (optional)'}
+                {role === 'class_teacher' ? tx('class') : tx('classOptional')}
               </label>
               <select
                 className="input"
@@ -316,7 +322,7 @@ export default function TeacherManager({ teachers, classes, subjects }: Props) {
                 }}
                 required={role === 'class_teacher'}
               >
-                <option value="">{role === 'class_teacher' ? 'Select class…' : 'No class'}</option>
+                <option value="">{role === 'class_teacher' ? tx('selectClass') : tx('noClass')}</option>
                 {classes.map(c => (
                   <option key={c.id} value={c.id}>{c.name}</option>
                 ))}
@@ -325,7 +331,7 @@ export default function TeacherManager({ teachers, classes, subjects }: Props) {
 
             <div>
               <label className="block text-xs font-medium text-ink mb-1">
-                {role === 'subject_teacher' ? 'Subject *' : 'Subject (optional)'}
+                {role === 'subject_teacher' ? tx('subject2') : tx('subjectOptional')}
               </label>
               <select
                 className="input"
@@ -335,7 +341,7 @@ export default function TeacherManager({ teachers, classes, subjects }: Props) {
                 disabled={!selectedClass && role === 'subject_teacher'}
               >
                 <option value="">
-                  {role === 'subject_teacher' ? 'Select subject…' : 'No subject'}
+                  {role === 'subject_teacher' ? tx('selectSubject') : tx('noSubject')}
                 </option>
                 {selectedClass ? (
                   getClassSubjects(selectedClass).map(s => (
@@ -351,14 +357,14 @@ export default function TeacherManager({ teachers, classes, subjects }: Props) {
               </select>
               {role === 'subject_teacher' && !selectedClass && (
                 <p className="text-xs text-amber-600 mt-1">
-                  Tip: Select a class first to see its subjects
+                  {tx('tipSelectAClassFirst')}
                 </p>
               )}
             </div>
 
             <div className="flex items-end gap-2">
               <button type="submit" disabled={loading} className="btn-primary btn-sm btn w-full">
-                {loading ? 'Assigning...' : 'Assign'}
+                {loading ? tx('assigning') : tx('assign')}
               </button>
               <button
                 type="button"
@@ -371,7 +377,7 @@ export default function TeacherManager({ teachers, classes, subjects }: Props) {
                 }}
                 className="btn-secondary btn-sm btn"
               >
-                Cancel
+                {tx('cancel')}
               </button>
             </div>
           </form>
@@ -383,9 +389,9 @@ export default function TeacherManager({ teachers, classes, subjects }: Props) {
         {localTeachers.length === 0 ? (
           <div className="px-5 py-12 text-center">
             <User size={40} className="text-surface-200 mx-auto mb-3" />
-            <p className="text-sm text-ink-muted mb-2">No teachers added yet</p>
+            <p className="text-sm text-ink-muted mb-2">{tx('noTeachersAddedYet')}</p>
             <p className="text-xs text-ink-faint">
-              Upload a CSV file or add teachers manually using the "Add Teacher" button.
+              {tx('uploadACsvFileOr')}
             </p>
           </div>
         ) : (
@@ -398,20 +404,17 @@ export default function TeacherManager({ teachers, classes, subjects }: Props) {
               <div key={teacher.id} className="px-5 py-4 hover:bg-surface-50 transition-colors">
                 <div className="flex items-center gap-3 mb-2">
                   {/* ✅ Signature display with upload overlay */}
-                  <div className="w-10 h-10 rounded overflow-hidden flex-shrink-0 relative group/sig">
-                    {teacher.signature_url ? (
-                      // The signature_url now stores a path; the UI will need to use signed URLs
-                      // For now, we show a placeholder; this will be updated to use getSignedSignatureUrl
-                      <div className="w-10 h-10 rounded bg-brand-100 text-brand-700 font-bold text-xs flex items-center justify-center">
-                        {teacher.name.slice(0, 2).toUpperCase()}
-                      </div>
-                    ) : (
-                      <div className="w-10 h-10 rounded bg-brand-100 text-brand-700 font-bold text-xs flex items-center justify-center">
-                        {teacher.name.slice(0, 2).toUpperCase()}
-                      </div>
-                    )}
-                    <label className="absolute inset-0 bg-black/50 opacity-0 group-hover/sig:opacity-100 transition-opacity flex items-center justify-center cursor-pointer rounded">
-                      <Upload size={12} className="text-white" />
+                  <div className="flex flex-col items-center gap-1 flex-shrink-0">
+                    <div className="w-24 h-10 rounded border border-surface-200 bg-white flex items-center justify-center overflow-hidden">
+                      {teacher.signature_signed_url ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={teacher.signature_signed_url} alt={`Signature of ${teacher.name}`} className="max-h-full max-w-full object-contain" />
+                      ) : (
+                        <span className="text-[10px] text-ink-faint">{tx('noSignature')}</span>
+                      )}
+                    </div>
+                    <label className="text-[10px] text-brand-700 hover:underline cursor-pointer flex items-center gap-1">
+                      <Upload size={10} /> {teacher.signature_url ? tx('replace') : tx('upload')}
                       <input
                         type="file"
                         accept="image/*"
@@ -430,12 +433,12 @@ export default function TeacherManager({ teachers, classes, subjects }: Props) {
                   <div className="flex flex-wrap gap-1.5">
                     {classTeacherAssignment && (
                       <span className="badge badge-amber text-[10px] flex items-center gap-1">
-                        <Crown size={10} /> Class Teacher
+                        <Crown size={10} /> {tx('classTeacher')}
                       </span>
                     )}
                     {subjectAssignments.length > 0 && (
                       <span className="badge badge-blue text-[10px] flex items-center gap-1">
-                        <BookOpen size={10} /> {subjectAssignments.length} Subject{subjectAssignments.length > 1 ? 's' : ''}
+                        <BookOpen size={10} /> {subjectAssignments.length} {tx('subject')}{subjectAssignments.length > 1 ? 's' : ''}
                       </span>
                     )}
                     <span className="badge badge-gray text-[10px]">{teacher.role}</span>
@@ -474,12 +477,12 @@ export default function TeacherManager({ teachers, classes, subjects }: Props) {
                             <span>{subjectName}</span>
                           )}
                           {assignment.role === 'class_teacher' && (
-                            <span className="text-[10px] text-amber-600 font-medium ml-1">(Class Teacher)</span>
+                            <span className="text-[10px] text-amber-600 font-medium ml-1">{tx('classTeacher2')}</span>
                           )}
                           <button
                             onClick={() => handleRemoveAssignment(assignment.id)}
                             className="ml-1 p-0.5 text-ink-faint hover:text-red-500 transition-colors"
-                            title="Remove assignment"
+                            title={tx('removeAssignment')}
                           >
                             <Trash2 size={11} />
                           </button>
@@ -489,7 +492,7 @@ export default function TeacherManager({ teachers, classes, subjects }: Props) {
                   </div>
                 ) : (
                   <div className="ml-13 text-xs text-ink-faint italic">
-                    No assignments yet. Click "Assign Teacher" to add.
+                    {tx('noAssignmentsYetClickAssign')}
                   </div>
                 )}
               </div>

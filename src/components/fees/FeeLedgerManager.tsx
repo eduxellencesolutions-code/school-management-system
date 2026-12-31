@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { Loader2, Plus, CreditCard, Ban } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
+import { useTranslations as useTx } from 'next-intl'
 
 interface ClassOption { id: string; name: string }
 interface Learner { id: string; first_name: string; last_name: string }
@@ -12,6 +13,7 @@ interface Payment { id: string; amount: number; method: string; reference: strin
 interface Balance { totalCharged: number; totalAdjusted: number; totalPaid: number; outstanding: number }
 
 export default function FeeLedgerManager({ classes, termId }: { classes: ClassOption[]; termId: string | null }) {
+  const tx = useTx('auto.componentsFeesFeeLedgerManager')
   const supabase = createClient()
   const [groupId, setGroupId] = useState(classes[0]?.id ?? '')
   const [learners, setLearners] = useState<Learner[]>([])
@@ -79,7 +81,7 @@ export default function FeeLedgerManager({ classes, termId }: { classes: ClassOp
       setChargeDesc(''); setChargeAmount('')
       await refreshLedger()
     } else {
-      setError(data.error ?? 'Failed to add charge.')
+      setError(data.error ?? tx('failedToAddCharge'))
     }
     setSaving(false)
   }
@@ -104,7 +106,7 @@ export default function FeeLedgerManager({ classes, termId }: { classes: ClassOp
       setPaymentAmount(''); setPaymentRef('')
       await refreshLedger()
     } else {
-      setError(data.error ?? 'Failed to record payment.')
+      setError(data.error ?? tx('failedToRecordPayment'))
     }
     setSaving(false)
   }
@@ -119,11 +121,11 @@ export default function FeeLedgerManager({ classes, termId }: { classes: ClassOp
     })
     const data = await res.json()
     if (data.success) await refreshLedger()
-    else setError(data.error ?? 'Failed to void payment.')
+    else setError(data.error ?? tx('failedToVoidPayment'))
   }
 
   if (!termId) {
-    return <div className="card p-8 text-center text-sm text-ink-muted">No current academic term is set.</div>
+    return <div className="card p-8 text-center text-sm text-ink-muted">{tx('noCurrentAcademicTermIs')}</div>
   }
 
   return (
@@ -138,9 +140,9 @@ export default function FeeLedgerManager({ classes, termId }: { classes: ClassOp
 
       <div className="grid lg:grid-cols-3 gap-4">
         <div className="card">
-          <div className="card-header"><h2 className="font-semibold text-sm text-ink">Students</h2></div>
+          <div className="card-header"><h2 className="font-semibold text-sm text-ink">{tx('students')}</h2></div>
           {loadingLearners ? (
-            <div className="p-8 text-center text-sm text-ink-muted flex items-center justify-center gap-2"><Loader2 size={16} className="animate-spin" /> Loading...</div>
+            <div className="p-8 text-center text-sm text-ink-muted flex items-center justify-center gap-2"><Loader2 size={16} className="animate-spin" /> {tx('loading')}</div>
           ) : (
             <div className="divide-y divide-surface-100 max-h-[500px] overflow-y-auto">
               {learners.map((l) => (
@@ -155,52 +157,52 @@ export default function FeeLedgerManager({ classes, termId }: { classes: ClassOp
 
         <div className="lg:col-span-2 flex flex-col gap-4">
           {!selectedLearnerId ? (
-            <div className="card p-8 text-center text-sm text-ink-muted">Select a student to view their fee ledger.</div>
+            <div className="card p-8 text-center text-sm text-ink-muted">{tx('selectAStudentToView')}</div>
           ) : loadingLedger ? (
-            <div className="card p-8 text-center text-sm text-ink-muted flex items-center justify-center gap-2"><Loader2 size={16} className="animate-spin" /> Loading ledger...</div>
+            <div className="card p-8 text-center text-sm text-ink-muted flex items-center justify-center gap-2"><Loader2 size={16} className="animate-spin" /> {tx('loadingLedger')}</div>
           ) : (
             <>
               {balance && (
                 <div className="card p-4 grid grid-cols-4 gap-2 text-center">
-                  <div><p className="text-base font-bold text-ink font-mono">₦{balance.totalCharged.toLocaleString('en-NG')}</p><p className="text-[10px] text-ink-faint">Charged</p></div>
-                  <div><p className="text-base font-bold text-ink font-mono">₦{balance.totalAdjusted.toLocaleString('en-NG')}</p><p className="text-[10px] text-ink-faint">Adjusted</p></div>
-                  <div><p className="text-base font-bold text-green-600 font-mono">₦{balance.totalPaid.toLocaleString('en-NG')}</p><p className="text-[10px] text-ink-faint">Paid</p></div>
-                  <div><p className={`text-base font-bold font-mono ${balance.outstanding > 0 ? 'text-red-600' : 'text-green-600'}`}>₦{balance.outstanding.toLocaleString('en-NG')}</p><p className="text-[10px] text-ink-faint">Outstanding</p></div>
+                  <div><p className="text-base font-bold text-ink font-mono">₦{balance.totalCharged.toLocaleString('en-NG')}</p><p className="text-[10px] text-ink-faint">{tx('charged')}</p></div>
+                  <div><p className="text-base font-bold text-ink font-mono">₦{balance.totalAdjusted.toLocaleString('en-NG')}</p><p className="text-[10px] text-ink-faint">{tx('adjusted')}</p></div>
+                  <div><p className="text-base font-bold text-green-600 font-mono">₦{balance.totalPaid.toLocaleString('en-NG')}</p><p className="text-[10px] text-ink-faint">{tx('paid')}</p></div>
+                  <div><p className={`text-base font-bold font-mono ${balance.outstanding > 0 ? 'text-red-600' : 'text-green-600'}`}>₦{balance.outstanding.toLocaleString('en-NG')}</p><p className="text-[10px] text-ink-faint">{tx('outstanding')}</p></div>
                 </div>
               )}
 
               <div className="card p-4 flex flex-col gap-2">
-                <p className="text-xs font-semibold text-ink-muted">Add Charge</p>
+                <p className="text-xs font-semibold text-ink-muted">{tx('addCharge')}</p>
                 <div className="flex gap-2">
-                  <input type="text" placeholder="Description (e.g. Tuition)" value={chargeDesc} onChange={(e) => setChargeDesc(e.target.value)}
+                  <input type="text" placeholder={tx('descriptionEGTuition')} value={chargeDesc} onChange={(e) => setChargeDesc(e.target.value)}
                     className="flex-1 border border-surface-200 rounded px-2 py-1.5 text-sm" />
-                  <input type="number" placeholder="Amount" value={chargeAmount} onChange={(e) => setChargeAmount(e.target.value)}
+                  <input type="number" placeholder={tx('amount')} value={chargeAmount} onChange={(e) => setChargeAmount(e.target.value)}
                     className="w-32 border border-surface-200 rounded px-2 py-1.5 text-sm" />
-                  <button onClick={addCharge} disabled={saving} className="btn-secondary btn-sm btn flex items-center gap-1"><Plus size={13} /> Add</button>
+                  <button onClick={addCharge} disabled={saving} className="btn-secondary btn-sm btn flex items-center gap-1"><Plus size={13} /> {tx('add')}</button>
                 </div>
               </div>
 
               <div className="card p-4 flex flex-col gap-2">
-                <p className="text-xs font-semibold text-ink-muted">Record Payment</p>
+                <p className="text-xs font-semibold text-ink-muted">{tx('recordPayment')}</p>
                 <div className="flex gap-2 flex-wrap">
-                  <input type="number" placeholder="Amount" value={paymentAmount} onChange={(e) => setPaymentAmount(e.target.value)}
+                  <input type="number" placeholder={tx('amount')} value={paymentAmount} onChange={(e) => setPaymentAmount(e.target.value)}
                     className="w-28 border border-surface-200 rounded px-2 py-1.5 text-sm" />
                   <select value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value)} className="border border-surface-200 rounded px-2 py-1.5 text-sm">
-                    <option value="cash">Cash</option>
-                    <option value="bank_transfer">Bank Transfer</option>
-                    <option value="card">Card</option>
+                    <option value="cash">{tx('cash')}</option>
+                    <option value="bank_transfer">{tx('bankTransfer')}</option>
+                    <option value="card">{tx('card')}</option>
                   </select>
-                  <input type="text" placeholder="Reference (optional)" value={paymentRef} onChange={(e) => setPaymentRef(e.target.value)}
+                  <input type="text" placeholder={tx('referenceOptional')} value={paymentRef} onChange={(e) => setPaymentRef(e.target.value)}
                     className="flex-1 border border-surface-200 rounded px-2 py-1.5 text-sm" />
-                  <button onClick={addPayment} disabled={saving} className="btn-primary btn-sm btn flex items-center gap-1"><CreditCard size={13} /> Record</button>
+                  <button onClick={addPayment} disabled={saving} className="btn-primary btn-sm btn flex items-center gap-1"><CreditCard size={13} /> {tx('record')}</button>
                 </div>
               </div>
 
               <div className="card">
-                <div className="card-header"><h2 className="font-semibold text-sm text-ink">Payment History</h2></div>
+                <div className="card-header"><h2 className="font-semibold text-sm text-ink">{tx('paymentHistory')}</h2></div>
                 <div className="divide-y divide-surface-100">
                   {payments.length === 0 ? (
-                    <p className="p-4 text-sm text-ink-muted text-center">No payments recorded yet.</p>
+                    <p className="p-4 text-sm text-ink-muted text-center">{tx('noPaymentsRecordedYet')}</p>
                   ) : payments.map((p) => (
                     <div key={p.id} className={`px-4 py-2.5 flex items-center justify-between ${p.voided ? 'opacity-50' : ''}`}>
                       <div>
@@ -208,7 +210,7 @@ export default function FeeLedgerManager({ classes, termId }: { classes: ClassOp
                         <p className="text-xs text-ink-faint">{new Date(p.paid_date).toLocaleDateString('en-NG')} {p.reference && `· ${p.reference}`} {p.voided && '· VOIDED'}</p>
                       </div>
                       {!p.voided && (
-                        <button onClick={() => voidPayment(p.id)} className="text-ink-faint hover:text-red-600" title="Void payment">
+                        <button onClick={() => voidPayment(p.id)} className="text-ink-faint hover:text-red-600" title={tx('voidPayment')}>
                           <Ban size={14} />
                         </button>
                       )}

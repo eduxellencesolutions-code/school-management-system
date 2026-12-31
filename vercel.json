@@ -63,6 +63,10 @@
     {
       "path": "/api/cron/refresh-usd-prices",
       "schedule": "0 4 * * *"
+    },
+    {
+      "path": "/api/cron/eudor-reconcile",
+      "schedule": "30 8 * * *"
     }
   ]
 }

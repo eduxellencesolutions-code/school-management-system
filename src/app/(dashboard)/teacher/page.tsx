@@ -4,8 +4,10 @@ import Link from 'next/link'
 import { getTeacherDashboardData } from '@/lib/teacher-utils'
 import { BookOpen, Users, ClipboardList, Crown } from 'lucide-react'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
+import { getTranslations as getTx } from 'next-intl/server'
 
 export default async function TeacherDashboardPage() {
+  const tx = await getTx('auto.dashboardTeacherPage')
   const supabase = await createClient()
   const { user: authUser } = await getAuthenticatedUser(supabase)
   if (!authUser) redirect('/login')
@@ -19,7 +21,7 @@ export default async function TeacherDashboardPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="page-title">Welcome, {user?.name} 👋</h1>
+        <h1 className="page-title">{tx('welcome')} {user?.name} 👋</h1>
         <p className="page-subtitle">
           {context.isClassTeacher && `You are the class teacher of ${classes.find(c => c.id === context.classTeacherOf)?.name || 'your class'}`}
           {context.isClassTeacher && context.subjectTeacherOf.length > 0 && ' and '}
@@ -33,11 +35,11 @@ export default async function TeacherDashboardPage() {
           <div className="card-header flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Users size={16} className="text-brand-500" />
-              <h2 className="font-semibold text-sm text-ink">My Classes</h2>
+              <h2 className="font-semibold text-sm text-ink">{tx('myClasses')}</h2>
             </div>
             {context.classTeacherOf && (
               <span className="badge badge-amber text-[10px] flex items-center gap-1">
-                <Crown size={10} /> Class Teacher
+                <Crown size={10} /> {tx('classTeacher')}
               </span>
             )}
           </div>
@@ -48,22 +50,22 @@ export default async function TeacherDashboardPage() {
                   <div>
                     <p className="font-medium text-sm text-ink">{cls.name}</p>
                     <p className="text-xs text-ink-muted">
-                      {cls.learner_count?.[0]?.count || 0} students
+                      {cls.learner_count?.[0]?.count || 0} {tx('students')}
                     </p>
                   </div>
                   <div className="flex gap-2">
                     <Link href={`/scores?class=${cls.id}`} className="btn-secondary btn-sm btn">
-                      Scores
+                      {tx('scores')}
                     </Link>
                     <Link href={`/classes/${cls.id}`} className="btn-primary btn-sm btn">
-                      View
+                      {tx('view')}
                     </Link>
                   </div>
                 </div>
               ))
             ) : (
               <div className="px-4 py-8 text-center text-sm text-ink-muted">
-                No classes assigned yet
+                {tx('noClassesAssignedYet')}
               </div>
             )}
           </div>
@@ -74,7 +76,7 @@ export default async function TeacherDashboardPage() {
           <div className="card-header">
             <div className="flex items-center gap-2">
               <BookOpen size={16} className="text-green-500" />
-              <h2 className="font-semibold text-sm text-ink">My Subjects</h2>
+              <h2 className="font-semibold text-sm text-ink">{tx('mySubjects')}</h2>
             </div>
           </div>
           <div className="divide-y divide-surface-200">
@@ -84,19 +86,19 @@ export default async function TeacherDashboardPage() {
                   <div>
                     <p className="font-medium text-sm text-ink">{subj.name}</p>
                     <p className="text-xs text-ink-muted">
-                      {(Array.isArray(subj.group) ? (subj.group as any[])[0]?.name : (subj.group as any)?.name) || 'No class'} {subj.code && `· ${subj.code}`}
+                      {(Array.isArray(subj.group) ? (subj.group as any[])[0]?.name : (subj.group as any)?.name) || tx('noClass')} {subj.code && `· ${subj.code}`}
                     </p>
                   </div>
                   <div className="flex gap-2">
                     <Link href={`/scores?subject=${subj.id}`} className="btn-secondary btn-sm btn">
-                      <ClipboardList size={12} /> Scores
+                      <ClipboardList size={12} /> {tx('scores')}
                     </Link>
                   </div>
                 </div>
               ))
             ) : (
               <div className="px-4 py-8 text-center text-sm text-ink-muted">
-                No subjects assigned yet
+                {tx('noSubjectsAssignedYet')}
               </div>
             )}
           </div>
@@ -107,21 +109,21 @@ export default async function TeacherDashboardPage() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="stat-card">
           <div className="stat-value">{classes.length}</div>
-          <div className="stat-label">Classes</div>
+          <div className="stat-label">{tx('classes')}</div>
         </div>
         <div className="stat-card">
           <div className="stat-value">{subjects.length}</div>
-          <div className="stat-label">Subjects</div>
+          <div className="stat-label">{tx('subjects')}</div>
         </div>
         <div className="stat-card">
           <div className="stat-value">
-            {context.isClassTeacher ? 'Class Teacher' : 'Subject Teacher'}
+            {context.isClassTeacher ? tx('classTeacher') : tx('subjectTeacher')}
           </div>
-          <div className="stat-label">Role</div>
+          <div className="stat-label">{tx('role')}</div>
         </div>
         <div className="stat-card">
           <div className="stat-value">{context.allAssignments.length}</div>
-          <div className="stat-label">Total Assignments</div>
+          <div className="stat-label">{tx('totalAssignments')}</div>
         </div>
       </div>
     </div>

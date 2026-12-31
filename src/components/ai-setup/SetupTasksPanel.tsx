@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { useTranslations } from 'next-intl'
 
 type Res = Record<string, any>
 
@@ -20,6 +21,7 @@ const btn2 = 'rounded-md border border-blue-300 px-3 py-1.5 text-sm text-blue-80
 const inp = 'w-full rounded border border-surface-200 px-2 py-1.5 text-sm'
 
 export default function SetupTasksPanel() {
+  const t = useTranslations('setupTasksPanel')
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<string | null>(null)
   const [err, setErr] = useState<string | null>(null)
@@ -53,7 +55,7 @@ export default function SetupTasksPanel() {
     try {
       await fn()
       if (done) { setMsg(done); window.dispatchEvent(new Event('setupflow:save')) }
-    } catch (e) { setErr(e instanceof Error ? e.message : 'Something went wrong.') }
+    } catch (e) { setErr(e instanceof Error ? e.message : t('errorSomethingWrong')) }
     finally { setBusy(false) }
   }
 
@@ -69,76 +71,76 @@ export default function SetupTasksPanel() {
       {err && <div className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{err}</div>}
 
       <div className={box}>
-        <h3 className="text-sm font-semibold">Free web address</h3>
-        <p className="mt-1 text-xs text-ink-muted">Adding an address makes it live immediately.</p>
-        <button className={`${btn2} mt-2`} disabled={busy} onClick={() => run(async () => setDomain(await call('domain', 'suggest')))}>Suggest addresses</button>
-        {domain?.status === 'already_done' && <p className="mt-2 text-sm">You already have an active address: {domain.hostname}</p>}
+        <h3 className="text-sm font-semibold">{t('freeWebAddress')}</h3>
+        <p className="mt-1 text-xs text-ink-muted">{t('addingMakesLive')}</p>
+        <button className={`${btn2} mt-2`} disabled={busy} onClick={() => run(async () => setDomain(await call('domain', 'suggest')))}>{t('suggestAddresses')}</button>
+        {domain?.status === 'already_done' && <p className="mt-2 text-sm">{t('alreadyActiveAddress')} {domain.hostname}</p>}
         {domain?.status === 'suggested' && (
           <div className="mt-2 flex flex-col gap-1">
-            {domain.available.length === 0 && <p className="text-sm">No suggestions were free. Try a custom name on the domains page.</p>}
+            {domain.available.length === 0 && <p className="text-sm">{t('noSuggestionsFree')}</p>}
             {domain.available.map((h: string) => (
               <div key={h} className="flex items-center justify-between text-sm">
                 <span>{h}</span>
-                <button className={btn} disabled={busy} onClick={() => run(async () => { const r = await call('domain', 'apply', { hostname: h }, true); setDomain(r) }, `Added ${h}.`)}>Add this address</button>
+                <button className={btn} disabled={busy} onClick={() => run(async () => { const r = await call('domain', 'apply', { hostname: h }, true); setDomain(r) }, t('addedHostname', { host: h }))}>{t('addThisAddress')}</button>
               </div>
             ))}
           </div>
         )}
-        {domain?.status === 'created' && domain.dry_run === false && <p className="mt-2 text-sm">{domain.hostname} is live.</p>}
+        {domain?.status === 'created' && domain.dry_run === false && <p className="mt-2 text-sm">{domain.hostname} {t('isLive')}</p>}
         {domain?.status === 'unavailable' && <p className="mt-2 text-sm text-red-700">{domain.reason}</p>}
       </div>
 
       <div className={box}>
-        <h3 className="text-sm font-semibold">Recommended roles</h3>
-        <button className={`${btn2} mt-2`} disabled={busy} onClick={() => run(async () => setRoles(await call('roles', 'preview')))}>Preview roles</button>
+        <h3 className="text-sm font-semibold">{t('recommendedRoles')}</h3>
+        <button className={`${btn2} mt-2`} disabled={busy} onClick={() => run(async () => setRoles(await call('roles', 'preview')))}>{t('previewRoles')}</button>
         {roles?.status === 'preview' && (
           <div className="mt-2">
             <ul className="space-y-1 text-sm">
               {roles.recommended.map((r: any) => (
-                <li key={r.name}><b>{r.name}</b>{r.exists ? ' (already exists)' : ''}: {r.permissions.join(', ')}</li>
+                <li key={r.name}><b>{r.name}</b>{r.exists ? ` ${t('alreadyExists')}` : ''}: {r.permissions.join(', ')}</li>
               ))}
             </ul>
-            <p className="mt-2 text-xs text-ink-muted">This only creates roles. It does not give them to anyone.</p>
-            <button className={`${btn} mt-2`} disabled={busy} onClick={() => run(async () => setRoles(await call('roles', 'apply', {}, true)), 'Recommended roles are ready. Review them, then mark the step as reviewed.')}>Create recommended roles</button>
+            <p className="mt-2 text-xs text-ink-muted">{t('rolesCreatesOnly')}</p>
+            <button className={`${btn} mt-2`} disabled={busy} onClick={() => run(async () => setRoles(await call('roles', 'apply', {}, true)), t('rolesReady'))}>{t('createRecommendedRoles')}</button>
           </div>
         )}
       </div>
 
       <div className={box}>
-        <h3 className="text-sm font-semibold">Profile and colours</h3>
+        <h3 className="text-sm font-semibold">{t('profileAndColours')}</h3>
         <div className="mt-2 grid gap-2 md:grid-cols-2">
-          {pfInput('motto', 'Motto')}{pfInput('address', 'Address')}{pfInput('phone', 'Phone', 'tel')}{pfInput('email', 'Email', 'email')}
-          {pfInput('website', 'Website')}{pfInput('principal_name', 'Head of institution')}{pfInput('primary_color', 'Primary colour (#1a56db)')}{pfInput('secondary_color', 'Secondary colour (#0f766e)')}
-          {pfInput('established_year', 'Year established', 'number')}
+          {pfInput('motto', t('fieldMotto'))}{pfInput('address', t('fieldAddress'))}{pfInput('phone', t('fieldPhone'), 'tel')}{pfInput('email', t('fieldEmail'), 'email')}
+          {pfInput('website', t('fieldWebsite'))}{pfInput('principal_name', t('fieldPrincipal'))}{pfInput('primary_color', t('fieldPrimaryColor'))}{pfInput('secondary_color', t('fieldSecondaryColor'))}
+          {pfInput('established_year', t('fieldEstablished'), 'number')}
         </div>
-        <button className={`${btn2} mt-2`} disabled={busy} onClick={() => run(async () => setProfile(await call('profile', 'preview', pf)))}>Preview changes</button>
+        <button className={`${btn2} mt-2`} disabled={busy} onClick={() => run(async () => setProfile(await call('profile', 'preview', pf)))}>{t('previewChanges')}</button>
         {profile?.status === 'preview' && (
           <div className="mt-2">
-            {profile.changes.length === 0 ? <p className="text-sm">Nothing would change.</p> : (
-              <ul className="space-y-1 text-sm">{profile.changes.map((c: any) => <li key={c.field}>{c.field}: {JSON.stringify(c.from)} to {JSON.stringify(c.to)}</li>)}</ul>
+            {profile.changes.length === 0 ? <p className="text-sm">{t('nothingWouldChange')}</p> : (
+              <ul className="space-y-1 text-sm">{profile.changes.map((c: any) => <li key={c.field}>{c.field}: {JSON.stringify(c.from)} {t('to')} {JSON.stringify(c.to)}</li>)}</ul>
             )}
-            {profile.changes.length > 0 && <button className={`${btn} mt-2`} disabled={busy} onClick={() => run(async () => setProfile(await call('profile', 'apply', pf, true)), 'Profile saved.')}>Save these changes</button>}
+            {profile.changes.length > 0 && <button className={`${btn} mt-2`} disabled={busy} onClick={() => run(async () => setProfile(await call('profile', 'apply', pf, true)), t('profileSaved'))}>{t('saveTheseChanges')}</button>}
           </div>
         )}
       </div>
 
       <div className={box}>
-        <h3 className="text-sm font-semibold">Website draft</h3>
-        <p className="mt-1 text-xs text-ink-muted">Only empty fields are filled. Nothing is published.</p>
+        <h3 className="text-sm font-semibold">{t('websiteDraft')}</h3>
+        <p className="mt-1 text-xs text-ink-muted">{t('onlyEmptyFilled')}</p>
         <div className="mt-2 grid gap-2">
-          <label className="block text-xs text-ink-muted">Welcome message (optional)
+          <label className="block text-xs text-ink-muted">{t('welcomeMessageOptional')}
             <textarea className={inp} rows={3} value={welcome.welcomeBody} onChange={(e) => setWelcome({ ...welcome, welcomeBody: e.target.value })} />
           </label>
           <div className="grid gap-2 md:grid-cols-2">
-            <label className="block text-xs text-ink-muted">Written by<input className={inp} value={welcome.welcomeAuthor} onChange={(e) => setWelcome({ ...welcome, welcomeAuthor: e.target.value })} /></label>
-            <label className="block text-xs text-ink-muted">Their role<input className={inp} value={welcome.welcomeRole} onChange={(e) => setWelcome({ ...welcome, welcomeRole: e.target.value })} /></label>
+            <label className="block text-xs text-ink-muted">{t('writtenBy')}<input className={inp} value={welcome.welcomeAuthor} onChange={(e) => setWelcome({ ...welcome, welcomeAuthor: e.target.value })} /></label>
+            <label className="block text-xs text-ink-muted">{t('theirRole')}<input className={inp} value={welcome.welcomeRole} onChange={(e) => setWelcome({ ...welcome, welcomeRole: e.target.value })} /></label>
           </div>
         </div>
-        <button className={`${btn2} mt-2`} disabled={busy} onClick={() => run(async () => setSite(await call('website', 'preview', welcome)))}>Preview draft</button>
+        <button className={`${btn2} mt-2`} disabled={busy} onClick={() => run(async () => setSite(await call('website', 'preview', welcome)))}>{t('previewDraft')}</button>
         {site?.status === 'preview' && (
           <div className="mt-2">
-            {site.changes.length === 0 ? <p className="text-sm">Your draft already has all of these fields.</p> : <p className="text-sm">Fields to fill: {site.changes.join(', ')}</p>}
-            {site.changes.length > 0 && <button className={`${btn} mt-2`} disabled={busy} onClick={() => run(async () => setSite(await call('website', 'apply', welcome, true)), 'Draft saved. Review and publish it from the website page.')}>Save draft</button>}
+            {site.changes.length === 0 ? <p className="text-sm">{t('draftHasAll')}</p> : <p className="text-sm">{t('fieldsToFill')} {site.changes.join(', ')}</p>}
+            {site.changes.length > 0 && <button className={`${btn} mt-2`} disabled={busy} onClick={() => run(async () => setSite(await call('website', 'apply', welcome, true)), t('draftSaved'))}>{t('saveDraft')}</button>}
           </div>
         )}
       </div>

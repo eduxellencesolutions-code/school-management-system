@@ -1,3 +1,4 @@
+import { PDF_EN, type PdfLabels } from '@/lib/pdf/pdfLabels'
 import { Document, Page, Text, View, Image } from '@react-pdf/renderer'
 import type { CertDoc } from './CertificatePdf'
 import { fitFontSize, pdfFont } from './certificateFields'
@@ -18,9 +19,12 @@ const n = (v: unknown): string => {
   if (!Number.isFinite(x)) return String(v)
   return Number.isInteger(x) ? String(x) : x.toFixed(1)
 }
-const dt = (v: unknown): string => (v ? new Date(String(v)).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '')
+let DATE_LOCALE = 'en-GB'
+const dt = (v: unknown): string => (v ? new Date(String(v)).toLocaleDateString(DATE_LOCALE, { day: 'numeric', month: 'long', year: 'numeric' }) : '')
 
-export function TemplatedTranscript({ doc, layout, bg, assets, preview, verifyHost }: { doc: CertDoc; layout: TranscriptLayout; bg: string | null; assets: TTAssets; preview: boolean; verifyHost: string }) {
+export function TemplatedTranscript({ doc, layout, bg, assets, preview, verifyHost, labels }: { doc: CertDoc; layout: TranscriptLayout; bg: string | null; assets: TTAssets; preview: boolean; verifyHost: string; labels?: Partial<PdfLabels> }) {
+  const PL = { ...PDF_EN, ...(labels ?? {}) }
+  DATE_LOCALE = PL.dateLocale || 'en-GB'
   const W = layout.page.width
   const H = layout.page.height
   const t = layout.table
@@ -64,10 +68,10 @@ export function TemplatedTranscript({ doc, layout, bg, assets, preview, verifyHo
 
         {hist.length > 0 ? (
           <View wrap={false} style={{ marginBottom: 8 }}>
-            <Text style={{ fontSize: 9, fontFamily: 'Helvetica-Bold', marginBottom: 3 }}>Class and promotion history</Text>
+            <Text style={{ fontSize: 9, fontFamily: 'Helvetica-Bold', marginBottom: 3 }}>{PL.classHistory}</Text>
             <View style={{ flexDirection: 'row', backgroundColor: SOFT, paddingVertical: 3, paddingHorizontal: 4 }}>
-              <Text style={[th, { width: '22%' }]}>Session</Text><Text style={[th, { width: '18%' }]}>Term</Text><Text style={[th, { width: '22%' }]}>Class</Text>
-              <Text style={[th, { width: '12%' }]}>Average</Text><Text style={[th, { width: '10%' }]}>Position</Text><Text style={[th, { width: '16%' }]}>Outcome</Text>
+              <Text style={[th, { width: '22%' }]}>{PL.session}</Text><Text style={[th, { width: '18%' }]}>{PL.term}</Text><Text style={[th, { width: '22%' }]}>{PL.classLabel}</Text>
+              <Text style={[th, { width: '12%' }]}>{PL.average}</Text><Text style={[th, { width: '10%' }]}>{PL.position}</Text><Text style={[th, { width: '16%' }]}>{PL.outcome}</Text>
             </View>
             {hist.map((h, i) => (
               <View key={i} style={{ flexDirection: 'row', paddingVertical: 2.5, paddingHorizontal: 4, borderBottomWidth: 0.5, borderBottomColor: LINE }}>
@@ -88,9 +92,9 @@ export function TemplatedTranscript({ doc, layout, bg, assets, preview, verifyHo
                 <Text style={{ color: '#FFFFFF', fontFamily: 'Helvetica-Bold', fontSize: 8.5 }}>Average {n(tm.average)}{tm.position ? `   |   Position ${n(tm.position)}${tm.class_size ? ' of ' + tm.class_size : ''}` : ''}</Text>
               </View>
               <View wrap={false} style={{ flexDirection: 'row', backgroundColor: SOFT, paddingVertical: 3, paddingHorizontal: 4 }}>
-                <Text style={[th, { width: '34%' }]}>Subject</Text><Text style={[th, { width: '11%', textAlign: 'center' }]}>Total</Text>
-                <Text style={[th, { width: '11%', textAlign: 'center' }]}>Out of</Text><Text style={[th, { width: '11%', textAlign: 'center' }]}>%</Text>
-                <Text style={[th, { width: '10%', textAlign: 'center' }]}>Grade</Text><Text style={[th, { width: '23%' }]}>Remark</Text>
+                <Text style={[th, { width: '34%' }]}>{PL.subject}</Text><Text style={[th, { width: '11%', textAlign: 'center' }]}>{PL.total}</Text>
+                <Text style={[th, { width: '11%', textAlign: 'center' }]}>{PL.outOf}</Text><Text style={[th, { width: '11%', textAlign: 'center' }]}>%</Text>
+                <Text style={[th, { width: '10%', textAlign: 'center' }]}>{PL.grade}</Text><Text style={[th, { width: '23%' }]}>{PL.remark}</Text>
               </View>
               {subs.map((x, j) => (
                 <View key={j} wrap={false} style={{ flexDirection: 'row', paddingVertical: 2.5, paddingHorizontal: 4, borderBottomWidth: 0.5, borderBottomColor: LINE }}>

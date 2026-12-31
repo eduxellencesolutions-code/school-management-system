@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { Loader2, Plus, Trash2 } from 'lucide-react'
+import { useTranslations as useTx } from 'next-intl'
 
 interface Announcement {
   id: string
@@ -14,6 +15,7 @@ interface Announcement {
 }
 
 export default function AnnouncementsManager() {
+  const tx = useTx('auto.componentsAnnouncementsAnnouncementsManager')
   const [announcements, setAnnouncements] = useState<Announcement[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -58,23 +60,23 @@ export default function AnnouncementsManager() {
       setIsPlatformWide(false) // ✅ NEW
       load()
     } else {
-      setError(data.error ?? 'Failed to post announcement.')
+      setError(data.error ?? tx('failedToPostAnnouncement'))
     }
     setSaving(false)
   }
 
   async function remove(id: string) {
-    if (!confirm('Delete this announcement?')) return
+    if (!confirm(tx('deleteThisAnnouncement'))) return
     const res = await fetch(`/api/admin/announcements/${id}`, { method: 'DELETE' })
     const data = await res.json()
     if (data.success) load()
-    else setError(data.error ?? 'Failed to delete.')
+    else setError(data.error ?? tx('failedToDelete'))
   }
 
   return (
     <div className="flex flex-col gap-4">
       <button onClick={() => setShowForm(!showForm)} className="btn-primary btn-sm btn flex items-center gap-1.5 w-fit">
-        <Plus size={14} /> New Announcement
+        <Plus size={14} /> {tx('newAnnouncement')}
       </button>
 
       {error && <div className="card p-4 text-sm text-red-600 bg-red-50 border-red-100">{error}</div>}
@@ -82,24 +84,24 @@ export default function AnnouncementsManager() {
       {showForm && (
         <div className="card p-5 flex flex-col gap-3 max-w-lg">
           <input
-            type="text" placeholder="Title" value={title}
+            type="text" placeholder={tx('title')} value={title}
             onChange={(e) => setTitle(e.target.value)}
             className="border border-surface-200 rounded px-3 py-2 text-sm"
           />
           <textarea
-            placeholder="Message" value={content} rows={4}
+            placeholder={tx('message')} value={content} rows={4}
             onChange={(e) => setContent(e.target.value)}
             className="border border-surface-200 rounded px-3 py-2 text-sm resize-none"
           />
           <div className="flex gap-3">
             <select value={audience} onChange={(e) => setAudience(e.target.value)}
               className="border border-surface-200 rounded px-3 py-2 text-sm">
-              <option value="all">Everyone</option>
-              <option value="parents">Parents only</option>
-              <option value="staff">Staff only</option>
+              <option value="all">{tx('everyone')}</option>
+              <option value="parents">{tx('parentsOnly')}</option>
+              <option value="staff">{tx('staffOnly')}</option>
             </select>
             <input type="date" value={expiresAt} onChange={(e) => setExpiresAt(e.target.value)}
-              className="border border-surface-200 rounded px-3 py-2 text-sm" placeholder="Expires (optional)" />
+              className="border border-surface-200 rounded px-3 py-2 text-sm" placeholder={tx('expiresOptional')} />
           </div>
           {/* ✅ NEW: Platform-wide checkbox */}
           <div className="flex items-center gap-2">
@@ -111,11 +113,11 @@ export default function AnnouncementsManager() {
               className="rounded border-surface-300 text-brand-500 focus:ring-brand-500"
             />
             <label htmlFor="isPlatformWide" className="text-sm text-ink">
-              Platform-wide announcement (visible to all schools)
+              {tx('platformWideAnnouncementVisibleTo')}
             </label>
           </div>
           <button onClick={create} disabled={saving} className="btn-primary btn-sm btn w-fit">
-            {saving ? 'Posting...' : 'Post Announcement'}
+            {saving ? tx('posting') : tx('postAnnouncement')}
           </button>
         </div>
       )}
@@ -123,10 +125,10 @@ export default function AnnouncementsManager() {
       <div className="card">
         {loading ? (
           <div className="p-8 text-center text-sm text-ink-muted flex items-center justify-center gap-2">
-            <Loader2 size={16} className="animate-spin" /> Loading...
+            <Loader2 size={16} className="animate-spin" /> {tx('loading')}
           </div>
         ) : announcements.length === 0 ? (
-          <div className="p-8 text-center text-sm text-ink-muted">No announcements yet.</div>
+          <div className="p-8 text-center text-sm text-ink-muted">{tx('noAnnouncementsYet')}</div>
         ) : (
           <div className="divide-y divide-surface-100">
             {announcements.map((a) => (
@@ -142,7 +144,7 @@ export default function AnnouncementsManager() {
                     {/* ✅ NEW: Show platform-wide badge */}
                     {a.organization_id === null && (
                       <span className="text-[10px] font-medium text-brand-600 bg-brand-50 px-1.5 py-0.5 rounded">
-                        Platform-wide
+                        {tx('platformWide')}
                       </span>
                     )}
                   </div>

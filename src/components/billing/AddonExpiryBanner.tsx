@@ -1,6 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
+import { getTranslations } from 'next-intl/server'
 
-const LABEL: Record<string, string> = { custom_domain: 'Custom Domain', white_label: 'White-Label' }
 const fmt = (s: string) => new Date(s).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
 
 const TONE: Record<string, string> = {
@@ -10,23 +10,30 @@ const TONE: Record<string, string> = {
 }
 
 export default async function AddonExpiryBanner() {
+  const t = await getTranslations('addonBanner')
   const supabase: any = await createClient()
   const { data } = await supabase.rpc('get_my_addons')
   const rows: any[] = data ?? []
   const now = Date.now()
   const notes: { tone: string; text: string }[] = []
 
+  const labelFor = (addon: string) => {
+    if (addon === 'custom_domain') return t('addon_custom_domain')
+    if (addon === 'white_label') return t('addon_white_label')
+    return addon
+  }
+
   for (const r of rows) {
     if (r.included_via || !r.expires_at) continue
-    const label = LABEL[r.addon] ?? r.addon
+    const label = labelFor(r.addon)
     const expires = new Date(r.expires_at).getTime()
     if (r.status === 'active') {
       const days = Math.ceil((expires - now) / 86400000)
-      if (days <= 30) notes.push({ tone: 'info', text: `Your ${label} add-on expires on ${fmt(r.expires_at)} (${days} day${days === 1 ? '' : 's'} left).` })
+      if (days <= 30) notes.push({ tone: 'info', text: t('activeExpiring', { label, date: fmt(r.expires_at), days }) })
     } else if (r.status === 'grace') {
-      notes.push({ tone: 'warn', text: `Your ${label} add-on expired on ${fmt(r.expires_at)}. It stays active until ${fmt(r.grace_ends_at)}, then switches off.` })
+      notes.push({ tone: 'warn', text: t('grace', { label, expired: fmt(r.expires_at), grace: fmt(r.grace_ends_at) }) })
     } else if (r.status === 'expired' && now - expires < 90 * 86400000) {
-      notes.push({ tone: 'expired', text: `Your ${label} add-on has expired and is switched off. Your saved settings are kept and return when you renew.` })
+      notes.push({ tone: 'expired', text: t('expired', { label }) })
     }
   }
 
@@ -37,7 +44,7 @@ export default async function AddonExpiryBanner() {
       {notes.map((n) => (
         <div key={n.text} className={`border rounded-lg px-4 py-2 text-sm flex flex-wrap items-center justify-between gap-2 ${TONE[n.tone]}`}>
           <span>{n.text}</span>
-          <a href="/settings/billing/addons" className="underline font-medium">Renew</a>
+          <a href="/settings/billing/addons" className="underline font-medium">{t('renew')}</a>
         </div>
       ))}
     </div>

@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from 'react'
 import { Loader2, TrendingUp, TrendingDown, Users, Wallet, AlertCircle, CheckCircle2 } from 'lucide-react'
-import FinanceTrendsCharts from './FinanceTrendsCharts'  // ✅ NEW
+import FinanceTrendsCharts from './FinanceTrendsCharts'
+import { useTranslations as useTx } from 'next-intl'  // ✅ NEW
 
 interface Snapshot {
   expected: number
@@ -44,6 +45,7 @@ function ChangeBadge({ current, previous }: { current: number; previous: number 
 }
 
 export default function FinanceExecutiveDashboard() {
+  const tx = useTx('auto.componentsFeesFinanceExecutiveDashboard')
   const [data, setData] = useState<OverviewData | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -55,7 +57,7 @@ export default function FinanceExecutiveDashboard() {
         if (d.error) setError(d.error)
         else setData(d)
       })
-      .catch(() => setError('Failed to load financial overview'))
+      .catch(() => setError(tx('failedToLoadFinancialOverview')))
       .finally(() => setLoading(false))
   }, [])
 
@@ -73,20 +75,20 @@ export default function FinanceExecutiveDashboard() {
   const avgPerStudent = payingStudents > 0 ? snapshot.collected / payingStudents : 0
 
   const kpis = [
-    { label: 'Total Students', value: totalStudents.toLocaleString('en-NG'), icon: Users, color: 'text-blue-600', bg: 'bg-blue-50' },
-    { label: 'Paying Students', value: payingStudents.toLocaleString('en-NG'), icon: CheckCircle2, color: 'text-green-600', bg: 'bg-green-50' },
-    { label: 'Fully Paid Students', value: fullyPaidStudents.toLocaleString('en-NG'), icon: CheckCircle2, color: 'text-green-600', bg: 'bg-green-50' },
-    { label: 'Students with Outstanding', value: studentsWithOutstanding.toLocaleString('en-NG'), icon: AlertCircle, color: 'text-amber-600', bg: 'bg-amber-50' },
-    { label: 'Total Revenue', value: naira(snapshot.collected), icon: Wallet, color: 'text-brand-600', bg: 'bg-brand-50' },
-    { label: 'Outstanding Revenue', value: naira(Math.max(snapshot.outstanding, 0)), icon: AlertCircle, color: 'text-red-600', bg: 'bg-red-50' },
-    { label: 'Collection Rate', value: `${snapshot.collectionRate}%`, icon: TrendingUp, color: 'text-teal-600', bg: 'bg-teal-50' },
-    { label: 'Avg. Payment / Student', value: naira(avgPerStudent), icon: Wallet, color: 'text-purple-600', bg: 'bg-purple-50' },
+    { label: tx('totalStudents'), value: totalStudents.toLocaleString('en-NG'), icon: Users, color: 'text-blue-600', bg: 'bg-blue-50' },
+    { label: tx('payingStudents'), value: payingStudents.toLocaleString('en-NG'), icon: CheckCircle2, color: 'text-green-600', bg: 'bg-green-50' },
+    { label: tx('fullyPaidStudents'), value: fullyPaidStudents.toLocaleString('en-NG'), icon: CheckCircle2, color: 'text-green-600', bg: 'bg-green-50' },
+    { label: tx('studentsWithOutstanding'), value: studentsWithOutstanding.toLocaleString('en-NG'), icon: AlertCircle, color: 'text-amber-600', bg: 'bg-amber-50' },
+    { label: tx('totalRevenue'), value: naira(snapshot.collected), icon: Wallet, color: 'text-brand-600', bg: 'bg-brand-50' },
+    { label: tx('outstandingRevenue'), value: naira(Math.max(snapshot.outstanding, 0)), icon: AlertCircle, color: 'text-red-600', bg: 'bg-red-50' },
+    { label: tx('collectionRate'), value: `${snapshot.collectionRate}%`, icon: TrendingUp, color: 'text-teal-600', bg: 'bg-teal-50' },
+    { label: tx('avgPaymentStudent'), value: naira(avgPerStudent), icon: Wallet, color: 'text-purple-600', bg: 'bg-purple-50' },
   ]
 
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-xl font-bold text-ink">Executive Financial Dashboard</h1>
+        <h1 className="text-xl font-bold text-ink">{tx('executiveFinancialDashboard')}</h1>
         <p className="text-sm text-ink-muted mt-1">
           {data.session ? `${data.session.name} · ${data.term.name}` : data.term.name}
         </p>
@@ -107,31 +109,31 @@ export default function FinanceExecutiveDashboard() {
       <div className="grid md:grid-cols-2 gap-4">
         <div className="card p-5">
           <h2 className="font-semibold text-sm text-ink mb-3">
-            Term-over-Term
+            {tx('termOverTerm')}
             {data.termOverTerm.previous && (
               <span className="text-xs font-normal text-ink-faint ml-2">
-                vs {data.termOverTerm.previous.term.name}
+                {tx('vs')} {data.termOverTerm.previous.term.name}
               </span>
             )}
           </h2>
           {data.termOverTerm.previous ? (
             <div className="flex flex-col gap-2 text-sm">
               <div className="flex justify-between items-center">
-                <span className="text-ink-muted">Revenue</span>
+                <span className="text-ink-muted">{tx('revenue')}</span>
                 <span className="flex items-center gap-2">
                   {naira(snapshot.collected)}
                   <ChangeBadge current={snapshot.collected} previous={data.termOverTerm.previous.stats.snapshot.collected} />
                 </span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-ink-muted">Collection Rate</span>
+                <span className="text-ink-muted">{tx('collectionRate')}</span>
                 <span className="flex items-center gap-2">
                   {snapshot.collectionRate}%
                   <ChangeBadge current={snapshot.collectionRate} previous={data.termOverTerm.previous.stats.snapshot.collectionRate} />
                 </span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-ink-muted">Outstanding</span>
+                <span className="text-ink-muted">{tx('outstanding')}</span>
                 <span className="flex items-center gap-2">
                   {naira(Math.max(snapshot.outstanding, 0))}
                   <ChangeBadge current={snapshot.outstanding} previous={data.termOverTerm.previous.stats.snapshot.outstanding} />
@@ -139,23 +141,23 @@ export default function FinanceExecutiveDashboard() {
               </div>
             </div>
           ) : (
-            <p className="text-xs text-ink-faint">No prior term to compare against yet.</p>
+            <p className="text-xs text-ink-faint">{tx('noPriorTermToCompare')}</p>
           )}
         </div>
 
         <div className="card p-5">
           <h2 className="font-semibold text-sm text-ink mb-3">
-            Session-over-Session
+            {tx('sessionOverSession')}
             {data.sessionOverSession.previous && (
               <span className="text-xs font-normal text-ink-faint ml-2">
-                vs {data.sessionOverSession.previous.session.name}
+                {tx('vs')} {data.sessionOverSession.previous.session.name}
               </span>
             )}
           </h2>
           {data.sessionOverSession.previous ? (
             <div className="flex flex-col gap-2 text-sm">
               <div className="flex justify-between items-center">
-                <span className="text-ink-muted">Revenue</span>
+                <span className="text-ink-muted">{tx('revenue')}</span>
                 <span className="flex items-center gap-2">
                   {naira(data.sessionOverSession.current.snapshot.collected)}
                   <ChangeBadge
@@ -165,7 +167,7 @@ export default function FinanceExecutiveDashboard() {
                 </span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-ink-muted">Collection Rate</span>
+                <span className="text-ink-muted">{tx('collectionRate')}</span>
                 <span className="flex items-center gap-2">
                   {data.sessionOverSession.current.snapshot.collectionRate}%
                   <ChangeBadge
@@ -176,7 +178,7 @@ export default function FinanceExecutiveDashboard() {
               </div>
             </div>
           ) : (
-            <p className="text-xs text-ink-faint">No prior academic session to compare against yet.</p>
+            <p className="text-xs text-ink-faint">{tx('noPriorAcademicSessionTo')}</p>
           )}
         </div>
       </div>
@@ -184,10 +186,10 @@ export default function FinanceExecutiveDashboard() {
       {data.sameTermAcrossSessions && (
         <div className="card p-5">
           <h2 className="font-semibold text-sm text-ink mb-3">
-            {data.term.name} — This Session vs {data.sameTermAcrossSessions.term.name} Last Session
+            {data.term.name} {tx('thisSessionVs')} {data.sameTermAcrossSessions.term.name} {tx('lastSession')}
           </h2>
           <div className="flex justify-between items-center text-sm">
-            <span className="text-ink-muted">Revenue</span>
+            <span className="text-ink-muted">{tx('revenue')}</span>
             <span className="flex items-center gap-2">
               {naira(snapshot.collected)}
               <ChangeBadge current={snapshot.collected} previous={data.sameTermAcrossSessions.stats.snapshot.collected} />

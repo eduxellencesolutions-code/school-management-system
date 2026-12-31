@@ -7,8 +7,10 @@ import Link from 'next/link'
 import { getUpgradeOptions } from '@/lib/plans/downgrade'
 import MySignatureUpload from '@/components/settings/MySignatureUpload'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
+import { getTranslations as getTx } from 'next-intl/server'
 
 export default async function SettingsPage() {
+  const tx = await getTx('auto.dashboardSettingsPage')
   const t = await getTranslations('settingsPage')
   const tb = await getTranslations('billing')
   const tn = await getTranslations('nav')
@@ -77,7 +79,7 @@ export default async function SettingsPage() {
 
   const bold = (chunks: React.ReactNode) => <strong>{chunks}</strong>
   const instLink = (chunks: React.ReactNode) => (
-    <Link href="/settings/institution" className="text-brand-500 hover:underline">{chunks}</Link>
+    <Link href="/settings/school-profile" className="text-brand-500 hover:underline">{chunks}</Link>
   )
 
   return (
@@ -153,7 +155,7 @@ export default async function SettingsPage() {
                 <Signature size={16} className="text-brand-500" />
                 <h3 className="font-medium text-sm text-ink">{t('sigTitle')}</h3>
               </div>
-              <p className="text-xs text-ink-muted mb-3"><Link href="/settings/account" className="text-sm text-brand-500 hover:underline">Your signature is managed under Settings, then Account</Link></p>
+              <p className="text-xs text-ink-muted mb-3"><Link href="/settings/account" className="text-sm text-brand-500 hover:underline">{tx('yourSignatureIsManagedUnder')}</Link></p>
               
             </div>
           )}
@@ -289,14 +291,14 @@ export default async function SettingsPage() {
               <Crown size={16} className="text-brand-500" />
               {t('billing')}
             </h2>
-            <span className="badge badge-green">All features included</span>
+            <span className="badge badge-green">{tx('allFeaturesIncluded')}</span>
           </div>
           <div className="card-body flex flex-col gap-3">
             <p className="text-sm text-ink">
-              Enrol as many students as you need and use every feature. You pay per active student when you generate results each term.
+              {tx('enrolAsManyStudentsAs')}
             </p>
             <Link href="/settings/billing/upgrade" className="btn-primary btn-sm btn w-fit">
-              View billing and pay
+              {tx('viewBillingAndPay')}
             </Link>
           </div>
         </div>

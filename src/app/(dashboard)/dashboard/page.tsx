@@ -21,12 +21,14 @@ import OrgAttention from '@/components/dashboard/OrgAttention'
 
 function pickOne<T>(v: T | T[] | null | undefined): T | null { return Array.isArray(v) ? (v[0] ?? null) : (v ?? null) }
 import { getTranslations, getLocale } from 'next-intl/server'
+import { getTranslations as getTx } from 'next-intl/server'
 
 // Real feature_key values used by FeatureCards, kept here so the required-plan
 // lookup only fetches what it needs. Must match the keys used in FeatureCards.tsx.
 const FEATURE_CARD_KEYS = ['basic_attendance', 'affective_psychomotor', 'homework', 'fees', 'promotion_wizard']
 
 export default async function DashboardPage() {
+  const tx = await getTx('auto.dashboardDashboardPage')
   const t = await getTranslations('dash')
   const locale = await getLocale()
   const supabase = await createClient()
@@ -612,7 +614,7 @@ export default async function DashboardPage() {
                 <span className="text-xs font-semibold text-brand-700 uppercase tracking-wider">{t('freePlan')}</span>
               </div>
               <p className="text-xs text-brand-700 leading-relaxed mb-3">{t('upgradeText')}</p>
-              <PlanUpgradeCard plan="solo_teacher_pro" label="Solo Teacher Pro" />
+              <PlanUpgradeCard plan="solo_teacher_pro" label={tx('soloTeacherPro')} />
             </div>
           )}
         </div>

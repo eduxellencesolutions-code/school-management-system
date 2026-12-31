@@ -89,3 +89,36 @@ export function verifyFlutterwaveSignature(
   if (a.length !== b.length) return false;
   return crypto.timingSafeEqual(a, b);
 }
+
+export type FlutterwaveVerifyResult =
+  | { ok: true; status: string; txRef: string; amount: number; currency: string }
+  | { ok: false; error: string; transient: boolean };
+
+export async function flutterwaveVerifyTransaction(id: number | string): Promise<FlutterwaveVerifyResult> {
+  const secret = process.env.FLUTTERWAVE_SECRET_KEY;
+  if (!secret) return { ok: false, error: "FLUTTERWAVE_SECRET_KEY missing", transient: true };
+  try {
+    const res = await fetch(`${FLW_API_BASE}/transactions/${encodeURIComponent(String(id))}/verify`, {
+      method: "GET",
+      headers: { Authorization: `Bearer ${secret}`, "Content-Type": "application/json" },
+      cache: "no-store",
+    });
+    if (res.status >= 500 || res.status === 429) {
+      return { ok: false, error: `HTTP ${res.status}`, transient: true };
+    }
+    const json = await res.json().catch(() => null);
+    if (!res.ok || !json || json.status !== "success" || !json.data) {
+      return { ok: false, error: json?.message ?? `HTTP ${res.status}`, transient: false };
+    }
+    const d = json.data;
+    return {
+      ok: true,
+      status: String(d.status ?? ""),
+      txRef: String(d.tx_ref ?? ""),
+      amount: Number(d.amount),
+      currency: String(d.currency ?? "").toUpperCase(),
+    };
+  } catch (e) {
+    return { ok: false, error: String(e), transient: true };
+  }
+}

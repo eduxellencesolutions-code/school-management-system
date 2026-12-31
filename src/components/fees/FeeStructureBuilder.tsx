@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { Loader2, Plus, ChevronDown, ChevronUp, Trash2, Lock } from 'lucide-react'
+import { useTranslations as useTx } from 'next-intl'
 
 interface Term { id: string; name: string; sessionName: string }
 interface Group { id: string; name: string }
@@ -40,6 +41,7 @@ export default function FeeStructureBuilder({
   categories: Category[]
   defaultTermId: string | null
 }) {
+  const tx = useTx('auto.componentsFeesFeeStructureBuilder')
   const [structures, setStructures] = useState<Structure[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -83,17 +85,17 @@ export default function FeeStructureBuilder({
       await loadStructures()
       setExpandedId(data.structureId)
     } else {
-      setError(data.error ?? 'Failed to create fee structure.')
+      setError(data.error ?? tx('failedToCreateFeeStructure'))
     }
     setCreating(false)
   }
 
   async function deleteStructure(id: string) {
-    if (!confirm('Delete this fee structure? This cannot be undone.')) return
+    if (!confirm(tx('deleteThisFeeStructureThis'))) return
     const res = await fetch(`/api/admin/finance/fee-structures/${id}`, { method: 'DELETE' })
     const data = await res.json()
     if (data.success) await loadStructures()
-    else setError(data.error ?? 'Failed to delete fee structure.')
+    else setError(data.error ?? tx('failedToDeleteFeeStructure'))
   }
 
   function getItemForm(structureId: string): ItemForm {
@@ -125,7 +127,7 @@ export default function FeeStructureBuilder({
       setItemForms((prev) => ({ ...prev, [structureId]: { categoryId: categories[0]?.id ?? '', description: '', amount: '', dueDate: '' } }))
       await loadStructures()
     } else {
-      setError(data.error ?? 'Failed to add line item.')
+      setError(data.error ?? tx('failedToAddLineItem'))
     }
     setSavingItem(null)
   }
@@ -134,13 +136,13 @@ export default function FeeStructureBuilder({
     const res = await fetch(`/api/admin/finance/fee-structures/${structureId}/items?itemId=${itemId}`, { method: 'DELETE' })
     const data = await res.json()
     if (data.success) await loadStructures()
-    else setError(data.error ?? 'Failed to remove line item.')
+    else setError(data.error ?? tx('failedToRemoveLineItem'))
   }
 
   if (loading) {
     return (
       <div className="p-8 text-center text-sm text-ink-muted flex items-center justify-center gap-2">
-        <Loader2 size={16} className="animate-spin" /> Loading...
+        <Loader2 size={16} className="animate-spin" /> {tx('loading')}
       </div>
     )
   }
@@ -151,7 +153,7 @@ export default function FeeStructureBuilder({
 
       <div>
         <button onClick={() => setShowNewForm(!showNewForm)} className="btn-primary btn-sm btn flex items-center gap-1.5">
-          <Plus size={14} /> New Fee Structure
+          <Plus size={14} /> {tx('newFeeStructure')}
         </button>
       </div>
 
@@ -159,7 +161,7 @@ export default function FeeStructureBuilder({
         <div className="card p-5 flex flex-col gap-3 max-w-lg">
           <input
             type="text"
-            placeholder="Structure name (e.g. JSS1 Term 1 Fees)"
+            placeholder={tx('structureNameEGJss1')}
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
             className="border border-surface-200 rounded px-3 py-2 text-sm"
@@ -171,14 +173,14 @@ export default function FeeStructureBuilder({
               ))}
             </select>
             <select value={newGroupId} onChange={(e) => setNewGroupId(e.target.value)} className="flex-1 border border-surface-200 rounded px-2 py-1.5 text-sm">
-              <option value="">All Classes</option>
+              <option value="">{tx('allClasses')}</option>
               {groups.map((g) => (
                 <option key={g.id} value={g.id}>{g.name}</option>
               ))}
             </select>
           </div>
           <button onClick={createStructure} disabled={creating || !newName || !newTermId} className="btn-primary btn-sm btn w-fit">
-            {creating ? 'Creating...' : 'Create Structure'}
+            {creating ? tx('creating') : tx('createStructure')}
           </button>
         </div>
       )}
@@ -186,7 +188,7 @@ export default function FeeStructureBuilder({
       <div className="flex flex-col gap-2">
         {structures.length === 0 ? (
           <div className="card p-8 text-center text-sm text-ink-muted">
-            No fee structures yet. Create one to start issuing invoices.
+            {tx('noFeeStructuresYetCreate')}
           </div>
         ) : (
           structures.map((s) => (
@@ -197,12 +199,12 @@ export default function FeeStructureBuilder({
                     {s.name}
                     {s.hasBeenIssued && (
                       <span className="badge badge-gray text-[9px] flex items-center gap-1">
-                        <Lock size={9} /> Issued
+                        <Lock size={9} /> {tx('issued')}
                       </span>
                     )}
                   </p>
                   <p className="text-xs text-ink-faint">
-                    {s.sessionName} · {s.termName} · {s.groupName} · {s.items.length} items · ₦{s.totalAmount.toLocaleString('en-NG')}
+                    {s.sessionName} · {s.termName} · {s.groupName} · {s.items.length} {tx('items')}{s.totalAmount.toLocaleString('en-NG')}
                   </p>
                 </div>
                 {expandedId === s.id ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
@@ -212,7 +214,7 @@ export default function FeeStructureBuilder({
                 <div className="px-5 pb-5 border-t border-surface-100 pt-4 flex flex-col gap-4">
                   <div className="flex flex-col gap-1.5">
                     {s.items.length === 0 ? (
-                      <p className="text-sm text-ink-muted">No line items yet.</p>
+                      <p className="text-sm text-ink-muted">{tx('noLineItemsYet')}</p>
                     ) : (
                       s.items.map((item) => (
                         <div key={item.id} className="flex items-center justify-between text-sm border-b border-surface-100 py-1.5 last:border-0">
@@ -225,7 +227,7 @@ export default function FeeStructureBuilder({
                           <div className="flex items-center gap-3">
                             <span className="font-mono text-ink">₦{item.amount.toLocaleString('en-NG')}</span>
                             {!s.hasBeenIssued && (
-                              <button onClick={() => removeItem(s.id, item.id)} className="text-ink-faint hover:text-red-600" title="Remove item">
+                              <button onClick={() => removeItem(s.id, item.id)} className="text-ink-faint hover:text-red-600" title={tx('removeItem')}>
                                 <Trash2 size={13} />
                               </button>
                             )}
@@ -248,14 +250,14 @@ export default function FeeStructureBuilder({
                       </select>
                       <input
                         type="text"
-                        placeholder="Description (e.g. Tuition)"
+                        placeholder={tx('descriptionEGTuition')}
                         value={getItemForm(s.id).description}
                         onChange={(e) => updateItemForm(s.id, { description: e.target.value })}
                         className="flex-1 min-w-[140px] border border-surface-200 rounded px-2 py-1.5 text-sm"
                       />
                       <input
                         type="number"
-                        placeholder="Amount"
+                        placeholder={tx('amount')}
                         value={getItemForm(s.id).amount}
                         onChange={(e) => updateItemForm(s.id, { amount: e.target.value })}
                         className="w-28 border border-surface-200 rounded px-2 py-1.5 text-sm"
@@ -267,18 +269,18 @@ export default function FeeStructureBuilder({
                         className="border border-surface-200 rounded px-2 py-1.5 text-sm"
                       />
                       <button onClick={() => addItem(s.id)} disabled={savingItem === s.id} className="btn-secondary btn-sm btn flex items-center gap-1">
-                        <Plus size={13} /> Add
+                        <Plus size={13} /> {tx('add')}
                       </button>
                     </div>
                   ) : (
                     <p className="text-xs text-ink-faint italic">
-                      This structure has been issued to students and is now locked. Create a new structure for further changes.
+                      {tx('thisStructureHasBeenIssued')}
                     </p>
                   )}
 
                   {!s.hasBeenIssued && s.items.length === 0 && (
                     <button onClick={() => deleteStructure(s.id)} className="text-xs text-red-600 hover:underline w-fit flex items-center gap-1">
-                      <Trash2 size={12} /> Delete this structure
+                      <Trash2 size={12} /> {tx('deleteThisStructure')}
                     </button>
                   )}
                 </div>

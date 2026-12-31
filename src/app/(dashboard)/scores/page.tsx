@@ -7,6 +7,7 @@ import { getTranslations } from 'next-intl/server'
 import { BookOpen } from 'lucide-react'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 import { getCurrentTerm } from '@/lib/academic/currentTerm'
+import { getTranslations as getTx } from 'next-intl/server'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
@@ -16,6 +17,7 @@ interface Props {
 }
 
 export default async function ScoresPage({ searchParams }: Props) {
+  const tx = await getTx('auto.dashboardScoresPage')
   const t = await getTranslations('scoresPage')
   const params = await searchParams
 
@@ -178,13 +180,13 @@ export default async function ScoresPage({ searchParams }: Props) {
 
       {!current.termId && (
         <div className="rounded border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
-          No current term is set. Ask your administrator to set one in Settings, Academic Periods, then come back to enter scores.
+          {tx('noCurrentTermIsSet')}
         </div>
       )}
       {current.termId && (
         <p className="text-sm text-ink-muted">
-          Entering scores for <strong>{current.termName}</strong>{current.sessionName ? ` (${current.sessionName})` : ''}.
-          {current.readOnly ? ' This term is closed, so scores are read-only.' : ''}
+          {tx('enteringScoresFor')} <strong>{current.termName}</strong>{current.sessionName ? ` (${current.sessionName})` : ''}.
+          {current.readOnly ? tx('thisTermIsClosedSo') : ''}
         </p>
       )}
 
@@ -216,8 +218,8 @@ export default async function ScoresPage({ searchParams }: Props) {
         )
       ) : selectedGroupId && selectedSubjectId && selectedSubject && (!components || components.length === 0) ? (
         <div className="rounded border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
-          This subject has no score columns yet (CA 1, CA 2, Exam). Open it in Settings, Subjects and choose a template.{' '}
-          <Link href={`/settings/subjects/${selectedSubjectId}`} className="underline">Edit this subject</Link>
+          {tx('thisSubjectHasNoScore')}{' '}
+          <Link href={`/settings/subjects/${selectedSubjectId}`} className="underline">{tx('editThisSubject')}</Link>
         </div>
       ) : selectedGroupId && subjects?.length === 0 ? (
         <div className="card py-12 flex flex-col items-center text-center">

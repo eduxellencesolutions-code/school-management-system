@@ -12,6 +12,7 @@ import { hasFeature } from '@/lib/plans/gating'
 import { getPlanConfig, effectivePlanFor } from '@/lib/plans/config'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 import { getReportAccess } from '@/app/(dashboard)/reports/actions'
+import { getTranslations as getTx } from 'next-intl/server'
 
 interface Props { params: Promise<{ id: string }> }
 
@@ -60,6 +61,7 @@ interface Subject {
 }
 
 export default async function ReportDetailPage({ params }: Props) {
+  const tx = await getTx('auto.dashboardReportsIdPage')
   const { id } = await params
   const t = await getTranslations('reportDetail')
   const tr = await getTranslations('reportsPage')
@@ -230,10 +232,10 @@ export default async function ReportDetailPage({ params }: Props) {
           />
           {data.preview && (
             <div className="rounded border border-brand-200 bg-brand-50 px-3 py-2 text-sm flex flex-wrap items-center justify-between gap-2">
-              <span>Free preview: showing the first {learners.length} of {data.summary?.total_learners ?? learners.length} students, ranked against the whole class. Pay to unlock all students and downloads.</span>
+              <span>{tx('freePreviewShowingTheFirst')} {learners.length} {tx('of')} {data.summary?.total_learners ?? learners.length} {tx('studentsRankedAgainstTheWhole')}</span>
               <span className="flex gap-2">
-                <a href={unlockUrl} className="btn-primary btn btn-sm">Unlock all {data.summary?.total_learners ?? learners.length} students</a>
-                <a href={`/reports/generate?class=${report.group_id}`} className="btn btn-sm">Already paid? Regenerate</a>
+                <a href={unlockUrl} className="btn-primary btn btn-sm">{tx('unlockAll')} {data.summary?.total_learners ?? learners.length} {tx('students')}</a>
+                <a href={`/reports/generate?class=${report.group_id}`} className="btn btn-sm">{tx('alreadyPaidRegenerate')}</a>
               </span>
             </div>
           )}

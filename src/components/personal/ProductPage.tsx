@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { getPersonalT } from '@/lib/personal/i18n'
 import LocaleSwitch from '@/components/personal/LocaleSwitch'
+import { getTranslations as getTx } from 'next-intl/server'
 
 type Faq = { q: string; a: string }
 export type ProductConfig = {
@@ -22,6 +23,7 @@ export type ProductConfig = {
 const SYMBOL: Record<string, string> = { NGN: '\u20a6', USD: '$' }
 
 export default async function ProductPage({ cfg }: { cfg: ProductConfig }) {
+  const tx = await getTx('auto.componentsPersonalProductPage')
   const supabase = await createClient()
   const { text, list } = await getPersonalT()
   const { data } = await (supabase as unknown as { rpc: (n: string) => Promise<{ data: any }> }).rpc('get_personal_site_content')
@@ -47,7 +49,7 @@ export default async function ProductPage({ cfg }: { cfg: ProductConfig }) {
     <main className="bg-white text-slate-900">
       <header className="border-b border-slate-200">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-3">
-          <Link href="/" className="text-base font-bold">Eduxellence Results</Link>
+          <Link href="/" className="text-base font-bold">{tx('eduxellenceResults')}</Link>
           <nav className="flex flex-wrap gap-4 text-xs font-medium text-slate-600">{others.map(([h, l]) => <Link key={h} href={h} className="hover:text-slate-900">{l}</Link>)}</nav>
           <div className="flex items-center gap-3"><LocaleSwitch /><Link href={signup} className="rounded-lg bg-blue-700 px-4 py-2 text-xs font-bold text-white">{text('product.getStarted', 'GET STARTED')}</Link></div>
         </div>

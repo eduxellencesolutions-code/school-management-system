@@ -1,0 +1,145 @@
+﻿== middleware lines 55-100
+  if (
+    pathname.startsWith('/_next') ||
+    pathname.startsWith('/api') ||
+    pathname.startsWith('/auth') ||
+    pathname.startsWith('/login') ||
+    pathname.startsWith('/signup') ||
+    pathname.startsWith('/forgot-password') ||
+    pathname.startsWith('/reset-password') ||
+    pathname.startsWith('/parent') ||
+    pathname.startsWith('/access') ||
+    pathname.startsWith('/founding-institutions') ||
+    pathname.startsWith('/pricing') ||
+    pathname.startsWith('/verify') ||
+    pathname.startsWith('/o/') ||
+    pathname.startsWith('/staff/activate') ||
+    pathname.startsWith('/products/') ||
+    pathname.startsWith('/join/') ||
+    pathname === '/activate' ||
+    pathname.startsWith('/api/learner/activate') ||
+    pathname.startsWith('/site/') ||
+    pathname === '/founding-500' ||
+    pathname === '/' ||
+    pathname.includes('.')
+  ) {
+    return response
+  }
+
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        getAll() { return request.cookies.getAll() },
+        setAll(cookiesToSet: { name: string; value: string; options?: Record<string, unknown> }[]) {
+          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
+          response = NextResponse.next({ request })
+          cookiesToSet.forEach(({ name, value, options }) =>
+            response.cookies.set(name, value, options)
+          )
+        },
+      },
+    }
+  )
+
+  // Use getClaims() instead of getUser() to avoid refresh token issues
+  const { data: claimsData, error: claimsError } = await supabase.auth.getClaims()
+== verify: sign-in or rpc calls
+src\app\verify\page.tsx:32: const { data, error } = await supabase.rpc('verify_tertiary_transcript', { p_reference: r, p_code: c })
+src\app\verify\certificate\page.tsx:14: const { data } = await (supabase as any).rpc('verify_graduation_certificate', { p_reference: ref })
+src\app\verify\document\page.tsx:14: const { data } = await (supabase as any).rpc('verify_document', { p_reference: ref })
+== join page
+import Link from 'next/link'
+import { createClient } from '@/lib/supabase/server'
+import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
+import { joinCourseAction } from '../actions'
+
+export const dynamic = 'force-dynamic'
+
+export default async function JoinPage({ params, searchParams }: { params: Promise<{ code: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const { code } = await params
+  const sp = await searchParams
+  const err = typeof sp.err === 'string' ? sp.err : ''
+  const supabase = await createClient()
+  const { user } = await getAuthenticatedUser(supabase)
+  const { data } = await (supabase as unknown as { rpc: (n: string, a: object) => Promise<{ data: any }> }).rpc('personal_invite_preview', { p_code: code })
+  const p = (data ?? {}) as { valid?: boolean; course_code?: string; course_title?: string; lecturer_name?: string; institution?: string }
+  return (
+    <main className="min-h-screen flex items-center justify-center p-4 bg-surface-50">
+      <div className="card p-6 w-full max-w-md flex flex-col gap-4">
+        <h1 className="text-lg font-semibold text-ink">Join a class on Eduxellence Results</h1>
+        {!p.valid ? (
+          <p className="text-sm text-ink-muted">This invitation is not valid. It may have expired, been closed, or reached its limit. Ask your lecturer for a new one.</p>
+        ) : (
+          <>
+            <div className="text-sm text-ink-muted">
+              <p className="text-ink font-medium">{p.course_code}: {p.course_title}</p>
+              <p>Lecturer: {p.lecturer_name}{p.institution ? `, ${p.institution}` : ''}</p>
+            </div>
+            {err && <p className="text-sm text-red-600">{err}</p>}
+            {user ? (
+              <form action={joinCourseAction} className="flex flex-col gap-3">
+                <input type="hidden" name="code" value={code} /><input type="hidden" name="from" value="join" />
+                <div className="flex flex-col gap-1"><label className="text-xs text-ink-faint">Your matriculation or registration number</label><input name="matric" required className="input" /></div>
+                <button type="submit" className="btn-primary btn">Join this class</button>
+                <p className="text-xs text-ink-faint">You need a Student account. Your lecturer may need to approve the request. Joining lets the lecturer send you results, which you choose whether to
+              </form>
+            ) : (
+              <div className="flex flex-col gap-2 text-sm">
+                <p className="text-ink-muted">Sign in or create a Student account, then open this link again.</p>
+                <div className="flex gap-2"><Link href="/login" className="btn-primary btn-sm btn">Sign in</Link><Link href="/signup" className="btn-secondary btn-sm btn">Create a Student account</Lin
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </main>
+  )
+}
+== join actions
+'use server'
+
+import { redirect } from 'next/navigation'
+import { createClient } from '@/lib/supabase/server'
+import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
+import type { Loose } from '@/lib/personal/ctx'
+
+const s = (f: FormData, k: string) => String(f.get(k) ?? '').trim()
+
+export async function joinCourseAction(f: FormData) {
+  const code = s(f, 'code')
+  const from = s(f, 'from') === 'courses' ? 'courses' : 'join'
+  const fail = (msg: string): never => {
+    const base = from === 'courses' ? '/my-academics/courses' : `/join/${encodeURIComponent(code)}`
+    redirect(`${base}?err=${encodeURIComponent(msg.slice(0, 240))}`)
+  }
+  const supabase = await createClient()
+  const { user } = await getAuthenticatedUser(supabase)
+  if (!user) redirect('/login')
+  const c = supabase as unknown as Loose
+  const { data, error } = await c.rpc('personal_join_course', { p_code: code, p_matric: s(f, 'matric') })
+  if (error) fail(error.message)
+  const r = (data ?? {}) as { status?: string; message?: string; course_code?: string }
+  if (r.status === 'invalid') fail(r.message ?? 'This invitation is not valid.')
+  const msg = r.status === 'joined'
+    ? `You have joined ${r.course_code}. Results your lecturer releases will appear under Released results.`
+    : `Request sent for ${r.course_code}. Your lecturer must approve it before results can reach you.`
+  redirect(`/my-academics/courses?ok=${encodeURIComponent(msg)}`)
+}
+== connect page
+15: const { data: gb, error: gbErr } = await c.rpc('personal_course_gradebook', { p_course_id: id })
+18: const { data, error } = await c.rpc('personal_course_connections', { p_course_id: id })
+31: <Link href={`/solo-lecturer/courses/${id}`} className="text-sm text-ink-muted hover:text-ink flex items-center gap-1"><ArrowLeft size={13} /> {course.code}</Link>
+32: <div><h1 className="page-title">Class connection: {course.code}</h1><p className="page-subtitle">Invite students to join, approve who is who, and release finalised results to their own accounts. R
+35: <Section title="Invitations" hint="Students open the link (or enter the code), sign in or register as a Student, and give their matric number. Students whose verified account email matches the ema
+38: <div className="flex flex-col gap-1"><label className="text-xs text-ink-faint">Maximum uses (optional)</label><input name="max_uses" type="number" min={1} className="input input-sm w-32" /></div>
+44: const link = `${origin}/join/${i.code}`
+45: const text = `Join my ${course.code} class on Eduxellence Results: ${link} (code ${i.code})`
+48: <code className="text-xs bg-surface-100 px-1.5 py-0.5 rounded">{i.code}</code>
+49: <Pill tone={i.usable ? 'green' : 'gray'}>{i.status === 'revoked' ? 'Closed' : i.usable ? 'Active' : 'Used up or expired'}</Pill>
+50: <span className="text-xs text-ink-faint">{i.uses}{i.max_uses ? ` / ${i.max_uses}` : ''} use(s){i.expires_at ? `, expires ${new Date(i.expires_at).toLocaleDateString('en-NG')}` : ''}</span>
+53: <a href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noreferrer" className="text-xs text-brand-600 hover:underline">Share on WhatsApp</a>
+63: <Section title={`Join requests (${(d.requests as any[]).length})`} hint="Check the name and matric number against your class list before approving. Approving links that student account to the rost
+67: <p className="text-xs text-ink-muted">{r.on_roster ? `Your class list has ${r.roster_name} with this number${r.enrolled ? '.' : ', but not on this course. Approving will add them.'}` : 'No student
+71: <button type="submit" name="decision" value="approve" className="btn-primary btn-sm btn">Approve</button>

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useTranslations as useTx } from 'next-intl'
 
 export default function PayForPeriodButton({ periodKey, amount, provider, label }: {
   periodKey: string
@@ -8,6 +9,7 @@ export default function PayForPeriodButton({ periodKey, amount, provider, label 
   provider: 'paystack' | 'flutterwave'
   label: string
 }) {
+  const tx = useTx('auto.componentsPersonalPayForPeriodButton')
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
 
@@ -24,13 +26,13 @@ export default function PayForPeriodButton({ periodKey, amount, provider, label 
       window.location.href = json.paymentLink
       return
     }
-    setMessage(json.error ?? 'The payment could not be started.')
+    setMessage(json.error ?? tx('thePaymentCouldNotBe'))
     setBusy(false)
   }
 
   return (
     <div>
-      <button type="button" onClick={pay} disabled={busy} className="btn-primary btn-sm btn">{busy ? 'Starting payment...' : label}</button>
+      <button type="button" onClick={pay} disabled={busy} className="btn-primary btn-sm btn">{busy ? tx('startingPayment') : label}</button>
       {message && <p className="text-xs text-red-600 mt-1">{message}</p>}
     </div>
   )

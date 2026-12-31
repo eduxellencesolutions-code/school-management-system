@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import * as api from './api';
 import { AmendmentPanel } from './AmendmentPanel';
 import './registration.css';
+import { useTranslations as useTx } from 'next-intl'
 
 type Props = { learnerId: string; isStaff?: boolean };
 
@@ -20,6 +21,7 @@ function windowText(w: api.Options['registration_window'], exception: boolean) {
 }
 
 export function RegistrationPage({ learnerId, isStaff = false }: Props) {
+  const tx = useTx('auto.featuresRegistrationRegistrationPage')
   const [opts, setOpts] = useState<api.Options | null>(null);
   const [status, setStatus] = useState<api.RegStatus | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -83,8 +85,8 @@ export function RegistrationPage({ learnerId, isStaff = false }: Props) {
   }
 
   if (loadError) return <div className="reg-banner bad">{loadError}</div>;
-  if (!opts) return <p>Loading registration…</p>;
-  if (opts.error) return <div className="reg-banner warn">{opts.message ?? 'Registration is not available yet.'}</div>;
+  if (!opts) return <p>{tx('loadingRegistration')}</p>;
+  if (opts.error) return <div className="reg-banner warn">{opts.message ?? tx('registrationIsNotAvailableYet')}</div>;
 
   const needsOverride = isStaff && windowClosed;
   const canSubmit = !busy && newIds.length > 0 && (!needsOverride || override.trim().length > 0);
@@ -94,24 +96,24 @@ export function RegistrationPage({ learnerId, isStaff = false }: Props) {
       {win && <div className={`reg-banner ${win.tone}`}>{win.text}</div>}
 
       <div className="reg-units">
-        <strong>{units}</strong> units selected
-        {minUnits != null && <> · minimum {minUnits}</>}
-        {maxUnits != null && <> · maximum {maxUnits}{status?.extra_units ? ` (includes ${status.extra_units} approved extra)` : ''}</>}
-        {(maxUnits != null && units > maxUnits) && <span className="bad"> · over the limit</span>}
-        {(minUnits != null && units < minUnits) && <span className="bad"> · below the minimum</span>}
+        <strong>{units}</strong> {tx('unitsSelected')}
+        {minUnits != null && <> {tx('minimum')} {minUnits}</>}
+        {maxUnits != null && <> {tx('maximum')} {maxUnits}{status?.extra_units ? ` (includes ${status.extra_units} approved extra)` : ''}</>}
+        {(maxUnits != null && units > maxUnits) && <span className="bad"> {tx('overTheLimit')}</span>}
+        {(minUnits != null && units < minUnits) && <span className="bad"> {tx('belowTheMinimum')}</span>}
       </div>
 
-      <h3>Compulsory courses</h3>
+      <h3>{tx('compulsoryCourses')}</h3>
       <table className="reg-table">
-        <thead><tr><th></th><th>Code</th><th>Title</th><th>Units</th><th>Status</th><th></th></tr></thead>
+        <thead><tr><th></th><th>{tx('code')}</th><th>{tx('title')}</th><th>{tx('units')}</th><th>{tx('status')}</th><th></th></tr></thead>
         <tbody>
           {opts.compulsory_courses.map((c) => (
             <tr key={c.id}>
               <td><input type="checkbox" checked disabled /></td>
               <td>{c.code}</td><td>{c.name}</td><td>{c.credit_unit}</td>
-              <td>{c.already_registered ? 'Registered' : c.is_carryover ? 'Carryover: must retake' : 'Required'}
-                {c.prerequisite_satisfied === false && <span className="bad"> · prerequisite not met</span>}</td>
-              <td>{isStaff && c.already_registered && <button disabled={busy} onClick={() => drop(c)}>Drop (override)</button>}</td>
+              <td>{c.already_registered ? tx('registered') : c.is_carryover ? tx('carryoverMustRetake') : tx('required')}
+                {c.prerequisite_satisfied === false && <span className="bad"> {tx('prerequisiteNotMet')}</span>}</td>
+              <td>{isStaff && c.already_registered && <button disabled={busy} onClick={() => drop(c)}>{tx('dropOverride')}</button>}</td>
             </tr>
           ))}
         </tbody>
@@ -124,15 +126,15 @@ export function RegistrationPage({ learnerId, isStaff = false }: Props) {
         const count = g.courses.filter((c) => selected.has(c.id)).length;
         return (
           <div key={g.id}>
-            <h3>{g.name} <small>({rule}; {count} selected)</small></h3>
+            <h3>{g.name} <small>({rule}; {count} {tx('selected')}</small></h3>
             <table className="reg-table">
               <tbody>
                 {g.courses.map((c) => (
                   <tr key={c.id}>
                     <td><input type="checkbox" checked={selected.has(c.id)} disabled={busy || (c.prerequisite_satisfied === false && !c.already_registered)} onChange={() => toggle(c.id)} /></td>
                     <td>{c.code}</td><td>{c.name}</td><td>{c.credit_unit}</td>
-                    <td>{c.already_registered ? 'Registered' : c.prerequisite_satisfied === false ? <span className="bad">Prerequisite not met</span> : ''}</td>
-                    <td>{c.already_registered && <button disabled={busy} onClick={() => drop(c)}>Drop</button>}</td>
+                    <td>{c.already_registered ? tx('registered') : c.prerequisite_satisfied === false ? <span className="bad">{tx('prerequisiteNotMet2')}</span> : ''}</td>
+                    <td>{c.already_registered && <button disabled={busy} onClick={() => drop(c)}>{tx('drop')}</button>}</td>
                   </tr>
                 ))}
               </tbody>
@@ -142,21 +144,21 @@ export function RegistrationPage({ learnerId, isStaff = false }: Props) {
       })}
 
       {needsOverride && (
-        <label className="reg-override">Registry reason (required, registration is closed)
-          <input value={override} onChange={(e) => setOverride(e.target.value)} placeholder="Why is this registration being made outside the window?" />
+        <label className="reg-override">{tx('registryReasonRequiredRegistrationIs')}
+          <input value={override} onChange={(e) => setOverride(e.target.value)} placeholder={tx('whyIsThisRegistrationBeing')} />
         </label>
       )}
 
-      <button className="reg-submit" disabled={!canSubmit} onClick={submit}>{busy ? 'Working…' : `Register ${newIds.length} new course(s)`}</button>
+      <button className="reg-submit" disabled={!canSubmit} onClick={submit}>{busy ? tx('working') : `Register ${newIds.length} new course(s)`}</button>
 
       {notice && <div className="reg-banner ok">{notice}</div>}
       {result && !result.success && (
         <div className="reg-banner bad">
-          <strong>Registration was not saved.</strong>
+          <strong>{tx('registrationWasNotSaved')}</strong>
           <ul>{(result.errors ?? []).map((e, i) => <li key={i}>{e}</li>)}</ul>
-          {!!result.prerequisite_problems?.length && <p>Prerequisites missing: {result.prerequisite_problems.map((p: any) => `${p.code} needs ${p.requires}`).join(', ')}</p>}
-          {!!result.corequisite_problems?.length && <p>Co-requisites missing: {result.corequisite_problems.map((p: any) => `${p.code} needs ${p.requires}`).join(', ')}</p>}
-          {!!result.missing_compulsory?.length && <p>Missing: {result.missing_compulsory.map((m: any) => `${m.code}${m.is_carryover ? ' (carryover)' : ''}`).join(', ')}</p>}
+          {!!result.prerequisite_problems?.length && <p>{tx('prerequisitesMissing')} {result.prerequisite_problems.map((p: any) => `${p.code} needs ${p.requires}`).join(', ')}</p>}
+          {!!result.corequisite_problems?.length && <p>{tx('coRequisitesMissing')} {result.corequisite_problems.map((p: any) => `${p.code} needs ${p.requires}`).join(', ')}</p>}
+          {!!result.missing_compulsory?.length && <p>{tx('missing')} {result.missing_compulsory.map((m: any) => `${m.code}${m.is_carryover ? ' (carryover)' : ''}`).join(', ')}</p>}
         </div>
       )}
 

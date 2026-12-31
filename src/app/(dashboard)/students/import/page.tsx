@@ -13,6 +13,7 @@ import { gateText } from '@/lib/subscription/gateText'
 import { Upload, Download, CheckCircle2, XCircle, AlertCircle, Loader2 } from 'lucide-react'
 import { importStudents } from './actions'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
+import { useTranslations as useTx } from 'next-intl'
 
 interface CSVRow {
   first_name: string
@@ -64,6 +65,7 @@ function normalizeDate(value: unknown): string | null {
 }
 
 export default function ImportStudentsPage() {
+  const tx = useTx('auto.dashboardStudentsImportPage')
   const router = useRouter()
   const tg = useTranslations('gate')
   const supabase = createClient()
@@ -148,8 +150,8 @@ export default function ImportStudentsPage() {
   }
 
   function processRows(rows: CSVRow[]) {
-    if (rows.length === 0) { toast.error('File is empty'); return }
-    if (rows.length > 500) { toast.error('Maximum 500 students per import'); return }
+    if (rows.length === 0) { toast.error(tx('fileIsEmpty')); return }
+    if (rows.length > 500) { toast.error(tx('maximum500StudentsPerImport')); return }
 
     const admNums = rows.map(r => r.admission_number).filter(Boolean)
     const dupSet = new Set(admNums.filter((v, i, a) => a.indexOf(v) !== i))
@@ -181,7 +183,7 @@ export default function ImportStudentsPage() {
           const rows = XLSX.utils.sheet_to_json<CSVRow>(ws, { defval: '' })
           processRows(rows)
         } catch {
-          toast.error('Failed to parse Excel file')
+          toast.error(tx('failedToParseExcelFile'))
         }
       }
       reader.readAsArrayBuffer(file)
@@ -194,12 +196,12 @@ export default function ImportStudentsPage() {
         header: true,
         skipEmptyLines: true,
         complete: (results) => processRows(results.data),
-        error: () => toast.error('Failed to parse CSV file'),
+        error: () => toast.error(tx('failedToParseCsvFile')),
       })
       return
     }
 
-    toast.error('Please upload a .csv, .xlsx, or .xls file')
+    toast.error(tx('pleaseUploadACsvXlsx'))
   }
 
   function onFileChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -215,9 +217,9 @@ export default function ImportStudentsPage() {
   }
 
   async function runImport() {
-    if (!selectedGroup) { toast.error('Select a class first'); return }
+    if (!selectedGroup) { toast.error(tx('selectAClassFirst')); return }
     const validRows = parsed.filter(r => r._status === 'valid')
-    if (validRows.length === 0) { toast.error('No valid rows to import'); return }
+    if (validRows.length === 0) { toast.error(tx('noValidRowsToImport')); return }
 
     setImporting(true)
 
@@ -231,7 +233,7 @@ export default function ImportStudentsPage() {
     )
     setImporting(false)
     if (!result.success) {
-      toast.error(gateText(tg, result) || result.error || 'Import failed')
+      toast.error(gateText(tg, result) || result.error || tx('importFailed'))
       return
     }
 
@@ -253,14 +255,14 @@ export default function ImportStudentsPage() {
   return (
     <div className="max-w-4xl flex flex-col gap-6">
       <div className="flex items-center gap-2 text-sm">
-        <Link href="/students" className="text-ink-muted hover:text-ink">Students</Link>
+        <Link href="/students" className="text-ink-muted hover:text-ink">{tx('students')}</Link>
         <span className="text-ink-faint">/</span>
-        <span className="text-ink font-medium">Import</span>
+        <span className="text-ink font-medium">{tx('import')}</span>
       </div>
 
       <div>
-        <h1 className="page-title mb-1">Import students</h1>
-        <p className="page-subtitle">Upload a CSV or Excel file to enrol multiple students at once.</p>
+        <h1 className="page-title mb-1">{tx('importStudents')}</h1>
+        <p className="page-subtitle">{tx('uploadACsvOrExcel')}</p>
       </div>
 
       {/* Step 1 */}
@@ -269,14 +271,14 @@ export default function ImportStudentsPage() {
           <div>
             <div className="flex items-center gap-2 mb-1">
               <span className="w-5 h-5 rounded-full bg-brand-500 text-white text-xs font-bold flex items-center justify-center flex-shrink-0">1</span>
-              <h2 className="font-semibold text-sm text-ink">Download the template</h2>
+              <h2 className="font-semibold text-sm text-ink">{tx('downloadTheTemplate')}</h2>
             </div>
             <p className="text-xs text-ink-muted ml-7">
-              Required columns: <code>first_name</code>, <code>last_name</code>. Optional: <code>other_names</code>, <code>admission_number</code>, <code>gender</code>, <code>date_of_birth</code>, <code>guardian_name</code>, <code>guardian_phone</code>, <code>email</code>.
+              {tx('requiredColumns')} <code>{tx('firstName')}</code>, <code>{tx('lastName')}</code>{tx('optional')} <code>{tx('otherNames')}</code>, <code>{tx('admissionNumber')}</code>, <code>{tx('gender')}</code>, <code>{tx('dateOfBirth')}</code>, <code>{tx('guardianName')}</code>, <code>{tx('guardianPhone')}</code>, <code>{tx('email')}</code>.
             </p>
           </div>
           <button onClick={downloadTemplate} className="btn-secondary btn-sm btn shrink-0">
-            <Download size={13} /> Download template
+            <Download size={13} /> {tx('downloadTemplate')}
           </button>
         </div>
       </div>
@@ -285,10 +287,10 @@ export default function ImportStudentsPage() {
       <div className="card p-5">
         <div className="flex items-center gap-2 mb-3">
           <span className="w-5 h-5 rounded-full bg-brand-500 text-white text-xs font-bold flex items-center justify-center flex-shrink-0">2</span>
-          <h2 className="font-semibold text-sm text-ink">Select destination class</h2>
+          <h2 className="font-semibold text-sm text-ink">{tx('selectDestinationClass')}</h2>
         </div>
         <select className="input max-w-xs ml-7" value={selectedGroup} onChange={e => setSelectedGroup(e.target.value)}>
-          <option value="">Select class…</option>
+          <option value="">{tx('selectClass')}</option>
           {groups.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
         </select>
       </div>
@@ -297,7 +299,7 @@ export default function ImportStudentsPage() {
       <div className="card p-5">
         <div className="flex items-center gap-2 mb-3">
           <span className="w-5 h-5 rounded-full bg-brand-500 text-white text-xs font-bold flex items-center justify-center flex-shrink-0">3</span>
-          <h2 className="font-semibold text-sm text-ink">Upload your file</h2>
+          <h2 className="font-semibold text-sm text-ink">{tx('uploadYourFile')}</h2>
         </div>
 
         <div
@@ -311,8 +313,8 @@ export default function ImportStudentsPage() {
           onDrop={onDrop}
         >
           <Upload size={24} className="mx-auto mb-2 text-ink-faint" />
-          <p className="text-sm font-medium text-ink mb-1">Drop your file here or click to browse</p>
-          <p className="text-xs text-ink-muted">Accepts <strong>.csv</strong>, <strong>.xlsx</strong>, <strong>.xls</strong> — max 500 students</p>
+          <p className="text-sm font-medium text-ink mb-1">{tx('dropYourFileHereOr')}</p>
+          <p className="text-xs text-ink-muted">{tx('accepts')} <strong>{tx('csv')}</strong>, <strong>{tx('xlsx')}</strong>, <strong>{tx('xls')}</strong> {tx('max500Students')}</p>
           <input
             ref={fileInputRef}
             type="file"
@@ -328,10 +330,10 @@ export default function ImportStudentsPage() {
         <div className="card overflow-hidden">
           <div className="card-header flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <h2 className="font-semibold text-sm text-ink">Preview — {parsed.length} rows</h2>
-              <span className="badge badge-green">{validCount} valid</span>
-              {errorCount > 0 && <span className="badge badge-red">{errorCount} errors</span>}
-              {dupCount > 0 && <span className="badge badge-amber">{dupCount} duplicates</span>}
+              <h2 className="font-semibold text-sm text-ink">{tx('preview')} {parsed.length} {tx('rows')}</h2>
+              <span className="badge badge-green">{validCount} {tx('valid')}</span>
+              {errorCount > 0 && <span className="badge badge-red">{errorCount} {tx('errors')}</span>}
+              {dupCount > 0 && <span className="badge badge-amber">{dupCount} {tx('duplicates')}</span>}
             </div>
             <button
               onClick={runImport}
@@ -339,8 +341,8 @@ export default function ImportStudentsPage() {
               className="btn-primary btn-sm btn"
             >
               {importing
-                ? <><Loader2 size={12} className="animate-spin" /> Importing…</>
-                : <><Upload size={12} /> Import {validCount} student{validCount !== 1 ? 's' : ''}</>
+                ? <><Loader2 size={12} className="animate-spin" /> {tx('importing')}</>
+                : <><Upload size={12} /> {tx('import')} {validCount} {tx('student')}{validCount !== 1 ? 's' : ''}</>
               }
             </button>
           </div>
@@ -349,8 +351,8 @@ export default function ImportStudentsPage() {
             <table className="table">
               <thead>
                 <tr>
-                  <th>Row</th><th>Status</th><th>Last Name</th><th>First Name</th>
-                  <th>Adm. No</th><th>Gender</th><th>Guardian Phone</th><th>Issues</th>
+                  <th>{tx('row')}</th><th>{tx('status')}</th><th>{tx('lastName2')}</th><th>{tx('firstName2')}</th>
+                  <th>{tx('admNo')}</th><th>{tx('gender2')}</th><th>{tx('guardianPhone2')}</th><th>{tx('issues')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -380,7 +382,7 @@ export default function ImportStudentsPage() {
             </table>
             {parsed.length > 100 && (
               <div className="px-4 py-2 text-xs text-ink-muted bg-surface-50 border-t border-surface-200">
-                Showing first 100 of {parsed.length} rows. All valid rows will be imported.
+                {tx('showingFirst100Of')} {parsed.length} {tx('rowsAllValidRowsWill')}
               </div>
             )}
           </div>
@@ -395,13 +397,13 @@ export default function ImportStudentsPage() {
         )}>
           <CheckCircle2 size={24} className="text-green-500 shrink-0" />
           <div>
-            <p className="font-semibold text-ink">{importResults.success} students imported successfully</p>
+            <p className="font-semibold text-ink">{importResults.success} {tx('studentsImportedSuccessfully')}</p>
             {importResults.failed > 0 && (
-              <p className="text-sm text-amber-700">{importResults.failed} row{importResults.failed !== 1 ? 's' : ''} failed. Check the server logs for the exact reason.</p>
+              <p className="text-sm text-amber-700">{importResults.failed} {tx('row2')}{importResults.failed !== 1 ? 's' : ''} {tx('failedCheckTheServerLogs')}</p>
             )}
           </div>
           <Link href={`/students?class=${selectedGroup}`} className="btn-primary btn-sm btn ml-auto">
-            View students →
+            {tx('viewStudents')}
           </Link>
         </div>
       )}

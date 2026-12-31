@@ -1,3 +1,4 @@
+import { loadOrgPdfLabels } from '@/lib/pdf/pdfLabels'
 import { createClient } from '@/lib/supabase/client'
 import type { CertDoc } from './CertificatePdf'
 import type { TranscriptLayout } from './transcriptFields'
@@ -19,7 +20,7 @@ export async function renderTemplatedTranscriptPdf(a: Args): Promise<Blob> {
   const isPdf = a.bgMime === 'application/pdf'
   let bg: string | null = null
   if (!isPdf && a.bgBytes) bg = await blobToDataUrl(new Blob([a.bgBytes as unknown as BlobPart], { type: a.bgMime ?? 'image/png' }))
-  const overlay = await pdf(<TemplatedTranscript doc={a.doc} layout={a.layout} bg={bg} assets={a.assets} preview={a.preview} verifyHost={a.verifyHost} />).toBlob()
+  const overlay = await pdf(<TemplatedTranscript doc={a.doc} layout={a.layout} bg={bg} assets={a.assets} preview={a.preview} verifyHost={a.verifyHost} labels={await loadOrgPdfLabels()} />).toBlob()
   if (!isPdf || !a.bgBytes) return overlay
   const { PDFDocument } = await import('pdf-lib')
   const out = await PDFDocument.create()

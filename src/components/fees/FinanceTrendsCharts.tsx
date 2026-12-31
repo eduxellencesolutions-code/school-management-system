@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { useTranslations } from 'next-intl'
 import { Loader2, TrendingUp } from 'lucide-react'
 
 interface TermlyPoint {
@@ -13,7 +14,7 @@ interface TermlyPoint {
 }
 
 interface MonthlyPoint {
-  month: string // YYYY-MM
+  month: string
   collected: number
 }
 
@@ -29,9 +30,9 @@ function monthLabel(monthKey: string) {
   return date.toLocaleDateString('en-NG', { month: 'short', year: '2-digit' })
 }
 
-function TermlyBarChart({ data }: { data: TermlyPoint[] }) {
+function TermlyBarChart({ data, emptyText }: { data: TermlyPoint[]; emptyText: string }) {
   if (data.length === 0) {
-    return <p className="text-sm text-ink-faint text-center py-12">No term data yet.</p>
+    return <p className="text-sm text-ink-faint text-center py-12">{emptyText}</p>
   }
 
   const width = 700
@@ -49,7 +50,6 @@ function TermlyBarChart({ data }: { data: TermlyPoint[] }) {
 
   return (
     <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-auto">
-      {/* Y-axis gridlines + labels */}
       {yTickValues.map((val, i) => {
         const y = padding.top + chartHeight - (val / maxValue) * chartHeight
         return (
@@ -62,47 +62,16 @@ function TermlyBarChart({ data }: { data: TermlyPoint[] }) {
         )
       })}
 
-      {/* Bars */}
       {data.map((d, i) => {
         const groupX = padding.left + i * groupWidth + groupWidth / 2
         const expectedHeight = (d.expected / maxValue) * chartHeight
         const collectedHeight = (d.collected / maxValue) * chartHeight
         return (
           <g key={d.termId}>
-            <rect
-              x={groupX - barWidth - 2}
-              y={padding.top + chartHeight - expectedHeight}
-              width={barWidth}
-              height={expectedHeight}
-              fill="#CBD5E1"
-              rx={2}
-            />
-            <rect
-              x={groupX + 2}
-              y={padding.top + chartHeight - collectedHeight}
-              width={barWidth}
-              height={collectedHeight}
-              fill="#1C6EF2"
-              rx={2}
-            />
-            <text
-              x={groupX}
-              y={height - padding.bottom + 16}
-              textAnchor="middle"
-              fontSize={9}
-              fill="#6B7280"
-            >
-              {d.termName}
-            </text>
-            <text
-              x={groupX}
-              y={height - padding.bottom + 28}
-              textAnchor="middle"
-              fontSize={8}
-              fill="#9CA3AF"
-            >
-              {d.sessionName ?? ''}
-            </text>
+            <rect x={groupX - barWidth - 2} y={padding.top + chartHeight - expectedHeight} width={barWidth} height={expectedHeight} fill="#CBD5E1" rx={2} />
+            <rect x={groupX + 2} y={padding.top + chartHeight - collectedHeight} width={barWidth} height={collectedHeight} fill="#1C6EF2" rx={2} />
+            <text x={groupX} y={height - padding.bottom + 16} textAnchor="middle" fontSize={9} fill="#6B7280">{d.termName}</text>
+            <text x={groupX} y={height - padding.bottom + 28} textAnchor="middle" fontSize={8} fill="#9CA3AF">{d.sessionName ?? ''}</text>
           </g>
         )
       })}
@@ -110,9 +79,9 @@ function TermlyBarChart({ data }: { data: TermlyPoint[] }) {
   )
 }
 
-function MonthlyLineChart({ data }: { data: MonthlyPoint[] }) {
+function MonthlyLineChart({ data, emptyText }: { data: MonthlyPoint[]; emptyText: string }) {
   if (data.length === 0) {
-    return <p className="text-sm text-ink-faint text-center py-12">No payments recorded in the last 12 months.</p>
+    return <p className="text-sm text-ink-faint text-center py-12">{emptyText}</p>
   }
 
   const width = 700
@@ -166,6 +135,7 @@ function MonthlyLineChart({ data }: { data: MonthlyPoint[] }) {
 }
 
 export default function FinanceTrendsCharts() {
+  const t = useTranslations('financeTrends')
   const [termlyTrend, setTermlyTrend] = useState<TermlyPoint[]>([])
   const [monthlyTrend, setMonthlyTrend] = useState<MonthlyPoint[]>([])
   const [loading, setLoading] = useState(true)
@@ -181,7 +151,7 @@ export default function FinanceTrendsCharts() {
           setMonthlyTrend(d.monthlyTrend ?? [])
         }
       })
-      .catch(() => setError('Failed to load trends'))
+      .catch(() => setError(t('loadFail')))
       .finally(() => setLoading(false))
   }, [])
 
@@ -193,19 +163,19 @@ export default function FinanceTrendsCharts() {
       <div className="card p-5">
         <div className="flex items-center gap-2 mb-1">
           <TrendingUp size={16} className="text-brand-600" />
-          <h2 className="font-semibold text-sm text-ink">Expected vs Collected — by Term</h2>
+          <h2 className="font-semibold text-sm text-ink">{t('expectedVsCollected')}</h2>
         </div>
         <div className="flex items-center gap-4 mb-3 text-xs text-ink-muted">
-          <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-[#CBD5E1] inline-block" /> Expected</span>
-          <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-brand-500 inline-block" /> Collected</span>
+          <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-[#CBD5E1] inline-block" /> {t('expected')}</span>
+          <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-brand-500 inline-block" /> {t('collected')}</span>
         </div>
-        <TermlyBarChart data={termlyTrend} />
+        <TermlyBarChart data={termlyTrend} emptyText={t('noTermData')} />
       </div>
 
       <div className="card p-5">
-        <h2 className="font-semibold text-sm text-ink mb-3">Monthly Collection Trend</h2>
-        <p className="text-xs text-ink-faint mb-3">Based on actual payment dates over the last 12 months.</p>
-        <MonthlyLineChart data={monthlyTrend} />
+        <h2 className="font-semibold text-sm text-ink mb-3">{t('monthlyTitle')}</h2>
+        <p className="text-xs text-ink-faint mb-3">{t('monthlySub')}</p>
+        <MonthlyLineChart data={monthlyTrend} emptyText={t('noMonthlyPayments')} />
       </div>
     </div>
   )

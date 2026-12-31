@@ -4,8 +4,10 @@ import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import { LogOut } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslations as useTx } from 'next-intl'
 
 export default function WorkspaceLogoutButton() {
+  const tx = useTx('auto.componentsAuthWorkspaceLogoutButton')
   const supabase = createClient()
   const router = useRouter()
   const [loading, setLoading] = useState(false)
@@ -24,7 +26,7 @@ export default function WorkspaceLogoutButton() {
       className="flex items-center gap-1.5 text-xs text-ink-muted hover:text-ink transition-colors mx-auto"
     >
       <LogOut size={13} />
-      {loading ? 'Signing out…' : 'Sign out'}
+      {loading ? tx('signingOut') : tx('signOut')}
     </button>
   )
 }

@@ -359,10 +359,11 @@ export default function InstitutionSettings({ organization, userId }: Props) {
         {!isTertiary && <SignatoryPicker organizationId={organization.id} />}
         {isTertiary && (
           <p className="text-sm text-ink-muted mb-3">
-            Transcripts and certificates are signed by the signatories you set up under{' '}
-            <Link href="/alumni/certificates/signatories" className="underline">Signatures and seal</Link>.
-            The registrar's name and email are under{' '}
-            <Link href="/settings/structure" className="underline">Structure and qualifications</Link>.
+            {t('tertiaryNote_pre')}
+            <Link href="/alumni/certificates/signatories" className="underline">{t('tertiaryNote_link1')}</Link>
+            {t('tertiaryNote_mid')}
+            <Link href="/settings/structure" className="underline">{t('tertiaryNote_link2')}</Link>
+            {t('tertiaryNote_post')}
           </p>
         )}
           <div className="hidden">
@@ -437,7 +438,7 @@ export default function InstitutionSettings({ organization, userId }: Props) {
 
         <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-medium text-ink mb-1">{isTertiary ? 'Authorised signatory name (for transcripts and certificates)' : t('principalNameLabel')}</label>
+            <label className="block text-xs font-medium text-ink mb-1">{isTertiary ? t('authorisedSignatoryLabel') : t('principalNameLabel')}</label>
             <input type="text" name="principal_name" value={formData.principal_name} onChange={handleChange} className="input" placeholder={t('principalNamePh')} />
           </div>
           <div className={isTertiary ? 'hidden' : ''}>

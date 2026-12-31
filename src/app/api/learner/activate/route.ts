@@ -1,3 +1,4 @@
+import { rateLimit } from '@/lib/security/rateLimit'
 // FILE: src/app/api/learner/activate/route.ts
 import { NextResponse } from 'next/server'
 import { createClient as createServiceClient } from '@supabase/supabase-js'
@@ -6,6 +7,8 @@ import { getPortalContext } from '@/lib/domains/portalContext'
 export const dynamic = 'force-dynamic'
 
 export async function POST(request: Request) {
+  const __rl = await rateLimit(request, 'learner-activate', 30, 900)
+  if (!__rl.ok) return __rl.response
   let body: any
   try { body = await request.json() } catch { return NextResponse.json({ error: 'Invalid request.' }, { status: 400 }) }
 

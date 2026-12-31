@@ -2,12 +2,14 @@
 'use client'
 import { useState, useEffect } from 'react'
 import { Loader2 } from 'lucide-react'
+import { useTranslations as useTx } from 'next-intl'
 
 const SEVERITY_STYLE: Record<string, string> = {
   red: 'bg-red-500', amber: 'bg-amber-500', yellow: 'bg-yellow-400',
 }
 
 export default function NeedsAttentionPanel() {
+  const tx = useTx('auto.componentsExecutiveNeedsAttentionPanel')
   const [items, setItems] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
 
@@ -20,11 +22,11 @@ export default function NeedsAttentionPanel() {
   return (
     <div className="card p-5">
       <div className="flex items-center gap-2 mb-3">
-        <h2 className="font-semibold text-sm text-ink">🔔 Needs Your Attention</h2>
-        <span className="text-xs text-ink-faint ml-auto">{items.length} item{items.length !== 1 ? 's' : ''}</span>
+        <h2 className="font-semibold text-sm text-ink">{tx('needsYourAttention')}</h2>
+        <span className="text-xs text-ink-faint ml-auto">{items.length} {tx('item')}{items.length !== 1 ? 's' : ''}</span>
       </div>
       {items.length === 0 ? (
-        <p className="text-xs text-ink-faint text-center py-4">All clear — no issues need your attention right now.</p>
+        <p className="text-xs text-ink-faint text-center py-4">{tx('allClearNoIssuesNeed')}</p>
       ) : (
         <div className="divide-y divide-surface-100">
           {items.map((item, i) => (

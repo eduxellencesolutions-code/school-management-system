@@ -2,10 +2,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import toast from 'react-hot-toast'
 import { createClient } from '@/lib/supabase/client'
+import { useTranslations as useTx } from 'next-intl'
 
 type Row = Record<string, any>
 
 export default function LevelCoordinatorsPage() {
+  const tx = useTx('auto.dashboardSettingsLevelCoordinatorsPage')
   const supabase = useMemo(() => createClient() as any, [])
   const [rows, setRows] = useState<Row[]>([])
   const [staff, setStaff] = useState<Row[]>([])
@@ -34,63 +36,63 @@ export default function LevelCoordinatorsPage() {
   useEffect(() => { void load() }, [load])
 
   async function assign() {
-    if (!userId || !deptId || !level) { toast.error('Choose the person, the department and the level.'); return }
+    if (!userId || !deptId || !level) { toast.error(tx('chooseThePersonTheDepartment')); return }
     setBusy(true)
     const { error: e } = await supabase.rpc('assign_level_coordinator', { p_user_id: userId, p_department_id: deptId, p_programme_id: progId || null, p_level: level })
     setBusy(false)
     if (e) { toast.error(e.message); return }
-    toast.success('Level coordinator assigned')
+    toast.success(tx('levelCoordinatorAssigned'))
     setProgId(''); setLevel('')
     void load()
   }
   async function end(id: string) {
-    if (!window.confirm('End this assignment? The person keeps their account but loses access to this level.')) return
+    if (!window.confirm(tx('endThisAssignmentThePerson'))) return
     const { error: e } = await supabase.rpc('end_level_coordinator_assignment', { p_id: id })
-    if (e) toast.error(e.message); else { toast.success('Assignment ended'); void load() }
+    if (e) toast.error(e.message); else { toast.success(tx('assignmentEnded')); void load() }
   }
 
   const deptProgs = progs.filter(p => p.department_id === deptId)
   return (
     <div className="flex flex-col gap-5 max-w-4xl">
       <div>
-        <h1 className="page-title mb-1">Level coordinators</h1>
-        <p className="page-subtitle">A level coordinator sees the consolidated approved results, GPA and CGPA for the level and department assigned here, and nothing else. They cannot change scores or approve results.</p>
+        <h1 className="page-title mb-1">{tx('levelCoordinators')}</h1>
+        <p className="page-subtitle">{tx('aLevelCoordinatorSeesThe')}</p>
       </div>
       {error && <p className="text-sm text-red-600">{error}</p>}
 
       <section className="card p-4 flex flex-col gap-3">
-        <h2 className="font-semibold text-ink">Assign a level coordinator</h2>
+        <h2 className="font-semibold text-ink">{tx('assignALevelCoordinator')}</h2>
         <div className="grid gap-2 md:grid-cols-2">
           <select className="input input-sm" value={userId} onChange={e => setUserId(e.target.value)}>
-            <option value="">Choose a staff member</option>
+            <option value="">{tx('chooseAStaffMember')}</option>
             {staff.map(s => <option key={s.id} value={s.id}>{s.name} ({s.email})</option>)}
           </select>
           <select className="input input-sm" value={deptId} onChange={e => { setDeptId(e.target.value); setProgId('') }}>
-            <option value="">Choose a department</option>
+            <option value="">{tx('chooseADepartment')}</option>
             {depts.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
           </select>
           <select className="input input-sm" value={progId} onChange={e => setProgId(e.target.value)} disabled={!deptId}>
-            <option value="">All programmes in the department</option>
+            <option value="">{tx('allProgrammesInTheDepartment')}</option>
             {deptProgs.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select>
           <select className="input input-sm" value={level} onChange={e => setLevel(e.target.value)}>
-            <option value="">Choose a level</option>
+            <option value="">{tx('chooseALevel')}</option>
             {levels.map(l => <option key={l} value={l}>{l}</option>)}
           </select>
         </div>
-        <div><button disabled={busy} onClick={assign} className="btn-primary btn-sm btn">{busy ? 'Saving...' : 'Assign'}</button></div>
-        {levels.length === 0 && <p className="text-xs text-ink-muted">No student levels are recorded yet, so there is nothing to choose from.</p>}
+        <div><button disabled={busy} onClick={assign} className="btn-primary btn-sm btn">{busy ? tx('saving') : tx('assign')}</button></div>
+        {levels.length === 0 && <p className="text-xs text-ink-muted">{tx('noStudentLevelsAreRecorded')}</p>}
       </section>
 
       <section className="card p-4 flex flex-col gap-2">
-        <h2 className="font-semibold text-ink">Current assignments</h2>
-        {rows.length === 0 ? <p className="text-sm text-ink-muted">No level coordinators yet.</p> : (
+        <h2 className="font-semibold text-ink">{tx('currentAssignments')}</h2>
+        {rows.length === 0 ? <p className="text-sm text-ink-muted">{tx('noLevelCoordinatorsYet')}</p> : (
           <ul className="divide-y divide-surface-100">
             {rows.map(r => (
               <li key={String(r.id)} className="py-2 text-sm flex flex-wrap items-center justify-between gap-2">
                 <span><strong>{String(r.name ?? '')}</strong> <span className="text-xs text-ink-muted">{String(r.email ?? '')}</span><br />
-                  {String(r.department)}{r.programme ? ` - ${String(r.programme)}` : ' - all programmes'} - level {String(r.level)}</span>
-                <button onClick={() => end(String(r.id))} className="text-xs text-red-600 hover:underline">End assignment</button>
+                  {String(r.department)}{r.programme ? ` - ${String(r.programme)}` : ' - all programmes'} {tx('level')} {String(r.level)}</span>
+                <button onClick={() => end(String(r.id))} className="text-xs text-red-600 hover:underline">{tx('endAssignment')}</button>
               </li>))}
           </ul>
         )}

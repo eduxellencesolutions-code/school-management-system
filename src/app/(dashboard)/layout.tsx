@@ -62,6 +62,16 @@ export default async function DashboardLayout({ children }: { children: React.Re
         .single()
     : { data: null }
 
+  const blockedAccountStatuses = ['locked', 'suspended', 'cancelled', 'deactivated', 'disabled']
+  if (user && !(user as any).is_super_admin) {
+    if ((user as any).is_active === false || blockedAccountStatuses.includes(String((user as any).account_status))) {
+      redirect('/account-locked')
+    }
+    if (org && ['suspended', 'cancelled'].includes(String((org as any).subscription_status))) {
+      redirect('/account-suspended')
+    }
+  }
+
   // ---- Custom-domain portal context ---------------------------------------
   const portal = await getPortalContext()
   const portalMatch = comparePortalToSession(portal, user?.organization_id ?? null)

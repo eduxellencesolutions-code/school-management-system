@@ -2,38 +2,42 @@
 'use client'
 import { useState, useEffect } from 'react'
 import { Loader2 } from 'lucide-react'
+import { useTranslations as useTx } from 'next-intl'
 
-const CATEGORIES = [
+const buildCATEGORIES = (tx: (key: any) => string) => ([
   { group: 'Attendance', items: [
-    { type: 'attendance_5day_absence', label: 'Student absent for 5 consecutive school days' },
-    { type: 'attendance_below_80', label: 'Attendance below 80%' },
-    { type: 'attendance_class_below_85', label: 'Class attendance below 85%' },
+    { type: 'attendance_5day_absence', label: tx('studentAbsentFor5Consecutive') },
+    { type: 'attendance_below_80', label: tx('attendanceBelow80') },
+    { type: 'attendance_class_below_85', label: tx('classAttendanceBelow85') },
   ]},
   { group: 'Fees', items: [
-    { type: 'fees_collection_below_target', label: 'Fee collection falls below target' },
-    { type: 'fees_outstanding_beyond_period', label: 'Student has outstanding balance beyond configured period' },
-    { type: 'fees_class_high_defaulters', label: 'Class has high concentration of fee defaulters' },
+    { type: 'fees_collection_below_target', label: tx('feeCollectionFallsBelowTarget') },
+    { type: 'fees_outstanding_beyond_period', label: tx('studentHasOutstandingBalanceBeyond') },
+    { type: 'fees_class_high_defaulters', label: tx('classHasHighConcentrationOf') },
   ]},
   { group: 'Student Population', items: [
-    { type: 'student_withdrawal', label: 'Student withdrawal' },
-    { type: 'student_transfer', label: 'Student transfer' },
-    { type: 'student_enrolment_drop', label: 'Significant drop in enrolment' },
+    { type: 'student_withdrawal', label: tx('studentWithdrawal') },
+    { type: 'student_transfer', label: tx('studentTransfer') },
+    { type: 'student_enrolment_drop', label: tx('significantDropInEnrolment') },
   ]},
   { group: 'School Operations', items: [
-    { type: 'results_not_completed', label: 'Results not completed by deadline' },
-    { type: 'results_awaiting_approval', label: 'Results awaiting approval' },
-    { type: 'promotion_pending', label: 'Promotion process pending' },
-    { type: 'announcement', label: 'Important announcement' },
+    { type: 'results_not_completed', label: tx('resultsNotCompletedByDeadline') },
+    { type: 'results_awaiting_approval', label: tx('resultsAwaitingApproval') },
+    { type: 'promotion_pending', label: tx('promotionProcessPending') },
+    { type: 'announcement', label: tx('importantAnnouncement') },
   ]},
-]
+])
 
-const CHANNELS = [
-  { value: 'daily_summary', label: 'Daily summary' },
-  { value: 'weekly_summary', label: 'Weekly summary' },
-  { value: 'immediate', label: 'Immediate alerts' },
-]
+const buildCHANNELS = (tx: (key: any) => string) => ([
+  { value: 'daily_summary', label: tx('dailySummary') },
+  { value: 'weekly_summary', label: tx('weeklySummary') },
+  { value: 'immediate', label: tx('immediateAlerts') },
+])
 
 export default function NotificationSettings() {
+  const tx = useTx('auto.componentsExecutiveNotificationSettings')
+  const CATEGORIES = buildCATEGORIES(tx)
+  const CHANNELS = buildCHANNELS(tx)
   const [prefs, setPrefs] = useState<Record<string, { channel: string; enabled: boolean }>>({})
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState<string | null>(null)

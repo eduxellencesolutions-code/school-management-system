@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import { useTranslations as useTx } from 'next-intl'
 
 type Campaign = {
   campaign_key: string
@@ -13,6 +14,7 @@ type Campaign = {
 } | null
 
 export default function ApplyClient({ campaign, initialReferralCode }: { campaign: Campaign; initialReferralCode: string }) {
+  const tx = useTx('auto.foundingInstitutionsApplyApplyClient')
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState(false)
@@ -25,8 +27,8 @@ export default function ApplyClient({ campaign, initialReferralCode }: { campaig
   if (!campaign) {
     return (
       <div className="max-w-xl mx-auto py-16 text-center">
-        <h1 className="text-2xl font-bold">Founding 50 Higher Institutions isn't currently open</h1>
-        <p className="text-ink-muted mt-2">Applications aren't open yet. Please check back soon.</p>
+        <h1 className="text-2xl font-bold">{tx('founding50HigherInstitutionsIsn')}</h1>
+        <p className="text-ink-muted mt-2">{tx('applicationsArenTOpenYet')}</p>
       </div>
     )
   }
@@ -34,8 +36,8 @@ export default function ApplyClient({ campaign, initialReferralCode }: { campaig
   if (success) {
     return (
       <div className="max-w-xl mx-auto py-16 text-center">
-        <h1 className="text-2xl font-bold">Application received</h1>
-        <p className="text-ink-muted mt-2">Thank you — our team will review your application and reach out to {form.contactEmail}.</p>
+        <h1 className="text-2xl font-bold">{tx('applicationReceived')}</h1>
+        <p className="text-ink-muted mt-2">{tx('thankYouOurTeamWill')} {form.contactEmail}.</p>
       </div>
     )
   }
@@ -51,7 +53,7 @@ export default function ApplyClient({ campaign, initialReferralCode }: { campaig
     })
     const data = await res.json()
     if (!res.ok) {
-      setError(data.error ?? 'Could not submit application')
+      setError(data.error ?? tx('couldNotSubmitApplication'))
       setSubmitting(false)
       return
     }
@@ -62,7 +64,7 @@ export default function ApplyClient({ campaign, initialReferralCode }: { campaig
     <div className="max-w-2xl mx-auto py-16">
       <div className="text-center mb-8">
         <span className="inline-block text-xs font-bold tracking-wide bg-amber-100 text-amber-800 px-3 py-1 rounded-full">
-          FOUNDING {campaign.max_institutions ?? ''}
+          {tx('founding')} {campaign.max_institutions ?? ''}
         </span>
         <h1 className="text-3xl font-bold mt-4">{campaign.name}</h1>
         {campaign.description && <p className="text-ink-muted mt-2">{campaign.description}</p>}
@@ -83,42 +85,42 @@ export default function ApplyClient({ campaign, initialReferralCode }: { campaig
       {error && <p className="text-sm text-red-600 mb-4">{error}</p>}
 
       <form onSubmit={submit} className="space-y-4">
-        <input required placeholder="Institution name" value={form.institutionName}
+        <input required placeholder={tx('institutionName')} value={form.institutionName}
           onChange={e => setForm({ ...form, institutionName: e.target.value })}
           className="w-full border rounded-lg px-3 py-2" />
         <select value={form.institutionType} onChange={e => setForm({ ...form, institutionType: e.target.value })}
           className="w-full border rounded-lg px-3 py-2">
-          <option value="university">University</option>
-          <option value="polytechnic">Polytechnic</option>
-          <option value="college_of_education">College of Education</option>
-          <option value="other">Other</option>
+          <option value="university">{tx('university')}</option>
+          <option value="polytechnic">{tx('polytechnic')}</option>
+          <option value="college_of_education">{tx('collegeOfEducation')}</option>
+          <option value="other">{tx('other')}</option>
         </select>
-        <input required placeholder="Your name" value={form.contactName}
+        <input required placeholder={tx('yourName')} value={form.contactName}
           onChange={e => setForm({ ...form, contactName: e.target.value })}
           className="w-full border rounded-lg px-3 py-2" />
-        <input required type="email" placeholder="Your email" value={form.contactEmail}
+        <input required type="email" placeholder={tx('yourEmail')} value={form.contactEmail}
           onChange={e => setForm({ ...form, contactEmail: e.target.value })}
           className="w-full border rounded-lg px-3 py-2" />
-        <input placeholder="Phone (optional)" value={form.contactPhone}
+        <input placeholder={tx('phoneOptional')} value={form.contactPhone}
           onChange={e => setForm({ ...form, contactPhone: e.target.value })}
           className="w-full border rounded-lg px-3 py-2" />
-        <input type="number" min={0} placeholder="Estimated student count (optional)" value={form.estimatedStudentCount}
+        <input type="number" min={0} placeholder={tx('estimatedStudentCountOptional')} value={form.estimatedStudentCount}
           onChange={e => setForm({ ...form, estimatedStudentCount: e.target.value })}
           className="w-full border rounded-lg px-3 py-2" />
-        <textarea placeholder="Programmes offered (optional)" value={form.programmesOffered}
+        <textarea placeholder={tx('programmesOfferedOptional')} value={form.programmesOffered}
           onChange={e => setForm({ ...form, programmesOffered: e.target.value })}
           className="w-full border rounded-lg px-3 py-2" rows={2} />
-        <textarea placeholder="Anything else we should know? (optional)" value={form.applicationNotes}
+        <textarea placeholder={tx('anythingElseWeShouldKnow')} value={form.applicationNotes}
           onChange={e => setForm({ ...form, applicationNotes: e.target.value })}
           className="w-full border rounded-lg px-3 py-2" rows={3} />
         <div>
-          <input placeholder="Referral code (optional)" value={form.referralCode} maxLength={40}
+          <input placeholder={tx('referralCodeOptional')} value={form.referralCode} maxLength={40}
             onChange={e => setForm({ ...form, referralCode: e.target.value })}
             className="w-full border rounded-lg px-3 py-2" />
-          <p className="text-xs text-ink-faint mt-1">Referred by an Eduxellence representative? Enter their code.</p>
+          <p className="text-xs text-ink-faint mt-1">{tx('referredByAnEduxellenceRepresentative')}</p>
         </div>
         <button disabled={submitting} className="w-full bg-brand-600 text-white rounded-lg py-3 font-semibold disabled:opacity-50">
-          {submitting ? 'Submitting…' : 'Apply'}
+          {submitting ? tx('submitting') : tx('apply')}
         </button>
       </form>
     </div>

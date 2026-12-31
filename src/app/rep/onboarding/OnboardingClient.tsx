@@ -2,10 +2,12 @@
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
+import { useTranslations as useTx } from 'next-intl'
 
 type Steps = { profile_completed: boolean; passport_uploaded: boolean; passport_approved: boolean; agreement_accepted: boolean }
 
 export default function OnboardingClient() {
+  const tx = useTx('auto.repOnboardingOnboardingClient')
   const [status, setStatus] = useState<{ steps: Steps; percent: number; fullyOnboarded: boolean } | null>(null)
   const [passport, setPassport] = useState<{ photoStatus: string; rejectionReason: string | null; signedUrl: string | null } | null>(null)
   const [agreement, setAgreement] = useState<{ version: number; content: string; accepted: boolean; acceptedAt: string | null } | null>(null)
@@ -22,7 +24,7 @@ export default function OnboardingClient() {
       fetch('/api/representatives/agreement').then(r => r.json()),
     ])
     if (s.error || p.error || a.error) {
-      setError(s.error ?? p.error ?? a.error ?? 'Something went wrong loading your onboarding status')
+      setError(s.error ?? p.error ?? a.error ?? tx('somethingWentWrongLoadingYour'))
       return
     }
     setStatus(s); setPassport(p); setAgreement(a)
@@ -56,7 +58,7 @@ export default function OnboardingClient() {
 
       await loadAll()
     } catch (err: any) {
-      setError(err.message ?? 'Upload failed')
+      setError(err.message ?? tx('uploadFailed'))
     } finally {
       setUploading(false)
     }
@@ -76,42 +78,42 @@ export default function OnboardingClient() {
     setAccepting(false)
   }
 
-  if (!status || !passport || !agreement) return <div className="p-8 text-gray-500">Loading…</div>
+  if (!status || !passport || !agreement) return <div className="p-8 text-gray-500">{tx('loading')}</div>
 
   return (
     <div className="max-w-2xl mx-auto p-6 space-y-8">
       <div>
-        <h1 className="text-2xl font-semibold text-gray-900">Representative Onboarding</h1>
-        <p className="text-gray-600 mt-1">{status.percent}% complete</p>
+        <h1 className="text-2xl font-semibold text-gray-900">{tx('representativeOnboarding')}</h1>
+        <p className="text-gray-600 mt-1">{status.percent}{tx('complete')}</p>
         <div className="w-full bg-gray-200 rounded-full h-2.5 mt-2">
           <div className="bg-blue-600 h-2.5 rounded-full transition-all duration-300" style={{ width: `${status.percent}%` }} />
         </div>
         <ul className="mt-4 space-y-1 text-sm">
-          <li>{status.steps.profile_completed ? '✅' : '⬜'} Profile completed</li>
-          <li>{status.steps.passport_uploaded ? '✅' : '⬜'} Passport uploaded</li>
-          <li>{status.steps.passport_approved ? '✅' : status.steps.passport_uploaded ? '⏳' : '⬜'} Passport approved</li>
-          <li>{status.steps.agreement_accepted ? '✅' : '⬜'} Agreement accepted</li>
+          <li>{status.steps.profile_completed ? '✅' : '⬜'} {tx('profileCompleted')}</li>
+          <li>{status.steps.passport_uploaded ? '✅' : '⬜'} {tx('passportUploaded')}</li>
+          <li>{status.steps.passport_approved ? '✅' : status.steps.passport_uploaded ? '⏳' : '⬜'} {tx('passportApproved')}</li>
+          <li>{status.steps.agreement_accepted ? '✅' : '⬜'} {tx('agreementAccepted')}</li>
         </ul>
       </div>
 
       {error && <p className="text-sm text-red-600">{error}</p>}
 
       <div className="border rounded-lg p-5">
-        <h2 className="font-semibold text-gray-900 mb-2">Passport Photo</h2>
+        <h2 className="font-semibold text-gray-900 mb-2">{tx('passportPhoto')}</h2>
         {passport.signedUrl && (
-          <img src={passport.signedUrl} alt="Passport" className="w-32 h-32 object-cover rounded mb-3 border" />
+          <img src={passport.signedUrl} alt={tx('passport')} className="w-32 h-32 object-cover rounded mb-3 border" />
         )}
         <p className="text-sm mb-3">
-          Status:{' '}
-          {passport.photoStatus === 'approved' && <span className="text-green-600 font-medium">Approved</span>}
-          {passport.photoStatus === 'pending_review' && <span className="text-amber-600 font-medium">Pending approval</span>}
-          {passport.photoStatus === 'rejected' && <span className="text-red-600 font-medium">Rejected — {passport.rejectionReason}</span>}
-          {passport.photoStatus === 'not_submitted' && <span className="text-gray-500">Not submitted</span>}
+          {tx('status')}{' '}
+          {passport.photoStatus === 'approved' && <span className="text-green-600 font-medium">{tx('approved')}</span>}
+          {passport.photoStatus === 'pending_review' && <span className="text-amber-600 font-medium">{tx('pendingApproval')}</span>}
+          {passport.photoStatus === 'rejected' && <span className="text-red-600 font-medium">{tx('rejected')} {passport.rejectionReason}</span>}
+          {passport.photoStatus === 'not_submitted' && <span className="text-gray-500">{tx('notSubmitted')}</span>}
         </p>
         {passport.photoStatus !== 'approved' && (
           <label className="inline-block">
             <span className="btn-sm btn bg-blue-50 text-blue-600 cursor-pointer">
-              {uploading ? 'Uploading…' : passport.photoStatus === 'rejected' ? 'Re-upload Photo' : 'Upload Photo'}
+              {uploading ? tx('uploading') : passport.photoStatus === 'rejected' ? tx('reUploadPhoto') : tx('uploadPhoto')}
             </span>
             <input type="file" accept="image/*" className="hidden" onChange={handleUpload} disabled={uploading} />
           </label>
@@ -119,9 +121,9 @@ export default function OnboardingClient() {
       </div>
 
       <div className="border rounded-lg p-5">
-        <h2 className="font-semibold text-gray-900 mb-2">Representative Agreement (v{agreement.version})</h2>
+        <h2 className="font-semibold text-gray-900 mb-2">{tx('representativeAgreementV')}{agreement.version})</h2>
         {agreement.accepted ? (
-          <p className="text-sm text-green-600 font-medium">Accepted on {new Date(agreement.acceptedAt!).toLocaleDateString()}</p>
+          <p className="text-sm text-green-600 font-medium">{tx('acceptedOn')} {new Date(agreement.acceptedAt!).toLocaleDateString()}</p>
         ) : (
           <>
             <div className="text-sm text-gray-700 whitespace-pre-wrap border rounded p-3 max-h-60 overflow-y-auto mb-3">
@@ -129,14 +131,14 @@ export default function OnboardingClient() {
             </div>
             <label className="flex items-center gap-2 text-sm mb-3">
               <input type="checkbox" checked={checked} onChange={e => setChecked(e.target.checked)} />
-              I have read and accept this agreement
+              {tx('iHaveReadAndAccept')}
             </label>
             <button
               disabled={!checked || accepting}
               onClick={handleAcceptAgreement}
               className="btn-primary btn-sm btn disabled:opacity-50"
             >
-              {accepting ? 'Submitting…' : 'Accept Agreement'}
+              {accepting ? tx('submitting') : tx('acceptAgreement')}
             </button>
           </>
         )}

@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
+import { getTranslations } from 'next-intl/server'
 import { getStaffAccess, hasPermission } from '@/lib/auth/getStaffAccess'
 import AnnouncementsManager from '@/components/announcements/AnnouncementsManager'
 import SchoolAnnouncementsManager from '@/components/announcements/SchoolAnnouncementsManager'
@@ -8,6 +9,7 @@ import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 export const dynamic = 'force-dynamic'
 
 export default async function AnnouncementsPage() {
+  const t = await getTranslations('announcementsPage')
   const supabase = await createClient()
   const { user: authUser } = await getAuthenticatedUser(supabase)
   if (!authUser) redirect('/login')
@@ -27,8 +29,8 @@ export default async function AnnouncementsPage() {
     return (
       <div className="flex flex-col gap-6">
         <div>
-          <h1 className="page-title">Announcements</h1>
-          <p className="page-subtitle">Post platform-wide announcements visible to all schools and parents.</p>
+          <h1 className="page-title">{t('title')}</h1>
+          <p className="page-subtitle">{t('platformSubtitle')}</p>
         </div>
         <AnnouncementsManager />
       </div>
@@ -36,12 +38,12 @@ export default async function AnnouncementsPage() {
   }
 
   // ── School Admin → School-specific announcements ──
-  if (user?.organization_id && user?.role === 'admin') {
+  if (user?.organization_id && (user?.role === 'admin' || (await supabase.rpc('has_permission', { p_user_id: authUser.id, p_permission_key: 'announcements.post' })).data)) {
     return (
       <div className="flex flex-col gap-6">
         <div>
-          <h1 className="page-title">Announcements</h1>
-          <p className="page-subtitle">Post school-wide updates visible to parents.</p>
+          <h1 className="page-title">{t('title')}</h1>
+          <p className="page-subtitle">{t('schoolSubtitle')}</p>
         </div>
         <SchoolAnnouncementsManager organizationId={user.organization_id} />
       </div>

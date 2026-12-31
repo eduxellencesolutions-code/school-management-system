@@ -9,6 +9,7 @@ import { Download, CheckCircle2, Loader2 } from 'lucide-react'
 import * as XLSX from 'xlsx'
 import Papa from 'papaparse'
 import { buildWorkbook, buildCsv, contentChecksum, gradingFingerprint, gradeFor, fileBaseName, DEFAULT_BANDS, FORMAT_ID, FORMAT_VERSION, type SubjectFileMeta, type SubjectFileRow } from '@/lib/classTeacher/subjectFile'
+import { useTranslations as useTx } from 'next-intl'
 
 interface Learner { id: string; first_name: string; last_name: string; admission_number?: string }
 interface Component { id: string; name: string; max_score: number; sequence: number }
@@ -31,6 +32,7 @@ interface Props {
 }
 
 export default function ScoreGrid({ groupId, subjectId, learners, components, subject, existingScores, canImport = false, termId, readOnly = false, groupName = '', termName = '', sessionName = '' }: Props) {
+  const tx = useTx('auto.componentsScoresScoreGrid')
   const t = useTranslations('grid')
   const supabase = createClient()
   const [scores, setScores] = useState<ScoreMap>(() => {
@@ -147,7 +149,7 @@ export default function ScoreGrid({ groupId, subjectId, learners, components, su
   }
 
   async function exportStandard(kind: 'xlsx' | 'csv') {
-    if (!groupName || !termName) { toast.error('Class or term is missing, so the file cannot be built.'); return }
+    if (!groupName || !termName) { toast.error(tx('classOrTermIsMissing')); return }
     const maxTotal = getMaxTotal()
     const built = learners.map(l => {
       const comps: Record<string, number | null> = {}

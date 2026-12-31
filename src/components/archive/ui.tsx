@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { CheckCircle2, AlertTriangle, MinusCircle, Circle } from 'lucide-react'
+import { useTranslations as useTx } from 'next-intl'
 
 export type Tone = 'green' | 'amber' | 'gray' | 'blue'
 
@@ -38,14 +39,16 @@ export function termBadges(t: { status?: string; is_current?: boolean; had_excep
   return out
 }
 
-const STATUS_LABEL: Record<string, string> = {
-  complete: 'Completed',
-  incomplete: 'Incomplete',
-  attention: 'Attention required',
-  not_applicable: 'Not applicable',
-}
+const buildSTATUS_LABEL = (tx: (key: any) => string): Record<string, string> => ({
+  complete: tx('completed'),
+  incomplete: tx('incomplete'),
+  attention: tx('attentionRequired'),
+  not_applicable: tx('notApplicable'),
+})
 
 export function ReadinessRow({ item }: { item: { key: string; label: string; status: string; detail?: string } }) {
+  const tx = useTx('auto.componentsArchiveUi')
+  const STATUS_LABEL = buildSTATUS_LABEL(tx)
   const icon =
     item.status === 'complete' ? <CheckCircle2 size={16} className="text-green-600 shrink-0" /> :
     item.status === 'incomplete' ? <AlertTriangle size={16} className="text-amber-600 shrink-0" /> :

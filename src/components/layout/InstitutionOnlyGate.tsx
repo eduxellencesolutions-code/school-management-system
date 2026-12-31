@@ -3,8 +3,10 @@ import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import { useTranslations as useTx } from 'next-intl'
 
 export default function InstitutionOnlyGate({ children }: { children: ReactNode }) {
+  const tx = useTx('auto.componentsLayoutInstitutionOnlyGate')
   const router = useRouter()
   const [ok, setOk] = useState(false)
   useEffect(() => {
@@ -20,6 +22,6 @@ export default function InstitutionOnlyGate({ children }: { children: ReactNode 
     })()
     return () => { alive = false }
   }, [router])
-  if (!ok) return <p className="text-sm text-ink-faint p-4">Loading...</p>
+  if (!ok) return <p className="text-sm text-ink-faint p-4">{tx('loading')}</p>
   return <>{children}</>
 }

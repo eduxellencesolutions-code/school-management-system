@@ -3,20 +3,23 @@
 import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { createClient } from '@/lib/supabase/client'
+import { useTranslations as useTx } from 'next-intl'
 
 type Cls = { id: string; name: string }
 type Done = { class: string; term: string; active_students: number; notified: boolean }
 type Existing = { status: string; count: number }
 
-const STATUS: Record<string, string> = {
-  submitted: 'Submitted. Waiting for school administration',
-  returned: 'Returned for correction',
-  paid: 'Payment confirmed',
-  generated: 'Results generated',
-  cancelled: 'Cancelled',
-}
+const buildSTATUS = (tx: (key: any) => string): Record<string, string> => ({
+  submitted: tx('submittedWaitingForSchoolAdministration'),
+  returned: tx('returnedForCorrection'),
+  paid: tx('paymentConfirmed'),
+  generated: tx('resultsGenerated'),
+  cancelled: tx('cancelled'),
+})
 
 export default function SubmitClassPanel({ classes }: { classes: Cls[] }) {
+  const tx = useTx('auto.componentsReportsSubmitClassPanel')
+  const STATUS = buildSTATUS(tx)
   const supabase: any = createClient()
   const [busyId, setBusyId] = useState<string | null>(null)
   const [done, setDone] = useState<Record<string, Done>>({})
@@ -42,10 +45,10 @@ export default function SubmitClassPanel({ classes }: { classes: Cls[] }) {
     const { data, error } = await supabase.rpc('submit_class_for_generation', { p_group_id: c.id })
     setBusyId(null)
     if (error) { toast.error(error.message); return }
-    if (!data?.ok) { toast.error(data?.message ?? 'Could not submit this class'); return }
+    if (!data?.ok) { toast.error(data?.message ?? tx('couldNotSubmitThisClass')); return }
     setDone((prev) => ({ ...prev, [c.id]: data as Done }))
     setExisting((prev) => ({ ...prev, [c.id]: { status: 'submitted', count: data.active_students } }))
-    toast.success('Your school administration has been notified')
+    toast.success(tx('yourSchoolAdministrationHasBeen'))
   }
 
   if (classes.length === 0) return null
@@ -53,9 +56,9 @@ export default function SubmitClassPanel({ classes }: { classes: Cls[] }) {
   return (
     <div className="card p-4 space-y-3">
       <div>
-        <h2 className="text-sm font-semibold text-ink">Submit your class for result generation</h2>
+        <h2 className="text-sm font-semibold text-ink">{tx('submitYourClassForResult')}</h2>
         <p className="text-xs text-ink-muted mt-0.5">
-          Your school administration pays for result generation. When your class results are ready, submit the class and they will be notified. You do not need to pay.
+          {tx('yourSchoolAdministrationPaysFor')}
         </p>
       </div>
       {classes.map((c) => {
@@ -66,21 +69,21 @@ export default function SubmitClassPanel({ classes }: { classes: Cls[] }) {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <span className="font-medium text-ink">{c.name}</span>
-                {ex && <span className="block text-xs text-ink-muted">{STATUS[ex.status] ?? ex.status}. Eligible active students: {ex.count}</span>}
+                {ex && <span className="block text-xs text-ink-muted">{STATUS[ex.status] ?? ex.status}{tx('eligibleActiveStudents')} {ex.count}</span>}
               </div>
               {(!ex || ex.status === 'returned' || ex.status === 'cancelled') && (
                 <button type="button" onClick={() => submit(c)} disabled={busyId === c.id} className="btn-primary btn btn-sm">
-                  {busyId === c.id ? 'Submitting...' : 'Submit class for result generation'}
+                  {busyId === c.id ? tx('submitting') : tx('submitClassForResultGeneration')}
                 </button>
               )}
             </div>
             {d && (
               <div className="mt-2 text-xs text-green-800 bg-green-50 border border-green-200 rounded p-2 space-y-0.5">
-                <p className="font-medium">Your class has been submitted for result generation.</p>
-                <p>Class: {d.class}</p>
-                <p>Academic term: {d.term}</p>
-                <p>Eligible active students: {d.active_students}</p>
-                <p>Administration notification: {d.notified ? 'Sent' : 'Already sent earlier'}</p>
+                <p className="font-medium">{tx('yourClassHasBeenSubmitted')}</p>
+                <p>{tx('class')} {d.class}</p>
+                <p>{tx('academicTerm')} {d.term}</p>
+                <p>{tx('eligibleActiveStudents2')} {d.active_students}</p>
+                <p>{tx('administrationNotification')} {d.notified ? tx('sent') : tx('alreadySentEarlier')}</p>
               </div>
             )}
           </div>

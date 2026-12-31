@@ -2,11 +2,13 @@
 
 import { useState } from 'react'
 import { useSearchParams } from 'next/navigation'
+import { useTranslations as useTx } from 'next-intl'
 
 const AMOUNTS = [1000, 2000, 5000, 10000]
 const naira = (n: number) => `₦${n.toLocaleString('en-NG')}`
 
 export default function TopUpForm() {
+  const tx = useTx('auto.dashboardMessagingWalletTopUpForm')
   const params = useSearchParams()
   const returned = params.get('topup')
   const [amount, setAmount] = useState<number>(2000)
@@ -29,13 +31,13 @@ export default function TopUpForm() {
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok || !data.checkout_url) {
-        setError(data.error ?? 'Could not start the payment. Please try again.')
+        setError(data.error ?? tx('couldNotStartThePayment'))
         setBusy(false)
         return
       }
       window.location.href = data.checkout_url
     } catch {
-      setError('Could not start the payment. Please check your connection and try again.')
+      setError(tx('couldNotStartThePayment2'))
       setBusy(false)
     }
   }
@@ -44,7 +46,7 @@ export default function TopUpForm() {
     <div className="mt-2 space-y-3">
       {returned && (
         <p className="rounded-lg bg-blue-50 px-3 py-2 text-sm text-blue-800">
-          Thank you. We are confirming your payment. Your balance updates as soon as it is confirmed, usually within a minute. Refresh this page to see it.
+          {tx('thankYouWeAreConfirming')}
         </p>
       )}
       <div className="flex flex-wrap gap-2">
@@ -62,8 +64,8 @@ export default function TopUpForm() {
           inputMode="numeric"
           value={custom}
           onChange={(e) => setCustom(e.target.value.replace(/[^0-9]/g, ''))}
-          placeholder="Other amount"
-          aria-label="Other amount in naira"
+          placeholder={tx('otherAmount')}
+          aria-label={tx('otherAmountInNaira')}
           className="w-36 rounded-lg border border-gray-300 px-3 py-1.5 text-sm"
         />
       </div>
@@ -71,11 +73,11 @@ export default function TopUpForm() {
         <select
           value={gateway}
           onChange={(e) => setGateway(e.target.value as 'paystack' | 'flutterwave')}
-          aria-label="Payment method"
+          aria-label={tx('paymentMethod')}
           className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm"
         >
-          <option value="paystack">Pay with Paystack</option>
-          <option value="flutterwave">Pay with Flutterwave</option>
+          <option value="paystack">{tx('payWithPaystack')}</option>
+          <option value="flutterwave">{tx('payWithFlutterwave')}</option>
         </select>
         <button
           type="button"
@@ -83,10 +85,10 @@ export default function TopUpForm() {
           disabled={busy || !valid}
           className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
         >
-          {busy ? 'Opening checkout…' : `Add ${valid ? naira(value) : 'credit'}`}
+          {busy ? tx('openingCheckout') : `Add ${valid ? naira(value) : 'credit'}`}
         </button>
       </div>
-      <p className="text-xs text-ink-faint">Minimum ₦1,000, maximum ₦500,000 per top-up.</p>
+      <p className="text-xs text-ink-faint">{tx('minimum1000Maximum500')}</p>
       {error && <p className="text-sm text-red-600">{error}</p>}
     </div>
   )

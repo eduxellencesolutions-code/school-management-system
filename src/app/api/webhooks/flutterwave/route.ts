@@ -1,7 +1,7 @@
 // src/app/api/webhooks/flutterwave/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import { applyWebhookPayment } from "@/lib/billing/engine";
-import { verifyFlutterwaveSignature } from "@/lib/billing/flutterwave";
+import { verifyFlutterwaveSignature, flutterwaveVerifyTransaction } from "@/lib/billing/flutterwave";
 import { isWalletTopupReference, confirmWalletTopup } from "@/lib/messaging/topup";
 import { recordUnmatchedRefundEvent } from "@/lib/billing/refunds";
 
@@ -56,13 +56,26 @@ export async function POST(request: NextRequest) {
       }
     }
     if (event.event === "charge.completed" && event.data.status === "successful") {
+      const verified = await flutterwaveVerifyTransaction(event.data.id);
+      if (!verified.ok) {
+        console.error("[flutterwave webhook] verify call failed:", verified.error);
+        if (verified.transient) {
+          return NextResponse.json({ received: false, error: "verification unavailable" }, { status: 500 });
+        }
+        console.warn("[flutterwave webhook] transaction not found at Flutterwave, ignoring:", event.data.id);
+        return NextResponse.json({ received: true, ignored: "unverified" });
+      }
+      if (verified.status !== "successful" || verified.txRef !== event.data.tx_ref) {
+        console.warn("[flutterwave webhook] verification mismatch:", { id: event.data.id, status: verified.status });
+        return NextResponse.json({ received: true, ignored: "mismatch" });
+      }
       if (isWalletTopupReference(event.data.tx_ref)) {
         const topup = await confirmWalletTopup({
           reference: event.data.tx_ref,
           gateway: "flutterwave",
           gatewayRef: String(event.data.id),
-          amount: event.data.amount,
-          currency: event.data.currency.toUpperCase(),
+          amount: verified.amount,
+          currency: verified.currency,
         });
         console.log("[flutterwave webhook] wallet top-up:", { reference: event.data.tx_ref, ok: topup.ok, duplicate: topup.duplicate, error: topup.error });
         return NextResponse.json({ received: true });
@@ -73,8 +86,8 @@ export async function POST(request: NextRequest) {
         eventId: `flw-${event.data.id}`,
         eventType: "charge.completed",
         gatewayReference: event.data.tx_ref,
-        amount: event.data.amount,
-        currency: event.data.currency.toUpperCase(),
+        amount: verified.amount,
+        currency: verified.currency,
         payload: event as unknown as Record<string, unknown>,
       });
 

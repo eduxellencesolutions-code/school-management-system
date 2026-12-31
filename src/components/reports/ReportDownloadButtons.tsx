@@ -10,6 +10,7 @@ import { Download, FileSpreadsheet, FileDown, Loader2 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { StudentReportCard } from './StudentReportCard'
 import { getReportLabels } from '@/lib/pdf/reportLabels'
+import { useTranslations as useTx } from 'next-intl'
 
 interface School { name: string; motto?: string; logo_url?: string; address?: string }
 
@@ -55,6 +56,7 @@ export default function ReportDownloadButtons({
   studentRemarks, generatedDate, canDownloadPdf, isSolo, reportCardSettings,
   subjectComponentsMap, reportLanguage,
 }: Props) {
+  const tx = useTx('auto.componentsReportsReportDownloadButtons')
   const t = useTranslations('reportDl')
   const viewerLocale = useLocale()
   const L = getReportLabels(reportLanguage ?? viewerLocale)
@@ -202,7 +204,7 @@ export default function ReportDownloadButtons({
         <Download size={13} /> CSV
       </button>
       <button onClick={downloadExcel} className="btn-secondary btn-sm btn flex items-center gap-1.5">
-        <FileSpreadsheet size={13} /> Excel
+        <FileSpreadsheet size={13} /> {tx('excel')}
       </button>
       {canDownloadPdf && (
         <button onClick={downloadPDF} disabled={generatingPdf} className="btn-primary btn-sm btn flex items-center gap-1.5 disabled:opacity-50">

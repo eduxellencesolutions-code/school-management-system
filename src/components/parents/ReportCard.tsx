@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { useTranslations, useLocale } from 'next-intl'
 import { Loader2, ArrowLeft } from 'lucide-react'
+import { useTranslations as useTx } from 'next-intl'
 
 interface ComponentScore {
   name: string
@@ -53,6 +54,7 @@ function gradeColor(grade: string): string {
 }
 
 export default function ReportCard({ learnerId }: { learnerId: string }) {
+  const tx = useTx('auto.componentsParentsReportCard')
   const t = useTranslations('parentReport')
   const locale = useLocale()
   const [data, setData] = useState<any>(null)
@@ -281,7 +283,7 @@ export default function ReportCard({ learnerId }: { learnerId: string }) {
                 <p className="text-[10px] mb-1" style={{ color: MUTED }}>{t('classTeacherSig')}</p>
                 {signatories?.teacherSignatureUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={signatories.teacherSignatureUrl} alt="Signature" className="h-8 object-contain mb-1" />
+                  <img src={signatories.teacherSignatureUrl} alt={tx('signature')} className="h-8 object-contain mb-1" />
                 ) : (
                   <div className="h-8 w-24 border border-dashed flex items-center justify-center mb-1" style={{ borderColor: BORDER }}>
                     <span className="text-[9px] italic" style={{ color: MUTED }}>{t('notSigned')}</span>
@@ -296,7 +298,7 @@ export default function ReportCard({ learnerId }: { learnerId: string }) {
                 <p className="text-[10px] mb-1" style={{ color: MUTED }}>{t('titleSig', { title: signatories?.principalTitle ?? t('headTeacher') })}</p>
                 {signatories?.principalSignatureUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={signatories.principalSignatureUrl} alt="Signature" className="h-8 object-contain mb-1" />
+                  <img src={signatories.principalSignatureUrl} alt={tx('signature')} className="h-8 object-contain mb-1" />
                 ) : (
                   <div className="h-8 w-24 border border-dashed flex items-center justify-center mb-1" style={{ borderColor: BORDER }}>
                     <span className="text-[9px] italic" style={{ color: MUTED }}>{t('notSigned')}</span>
@@ -304,7 +306,7 @@ export default function ReportCard({ learnerId }: { learnerId: string }) {
                 )}
                 <div className="w-24 border-b" style={{ borderColor: DARK }} />
                 <p className="text-[11px] mt-1" style={{ color: DARK }}>{signatories?.principalName ?? '—'}</p>
-                <p className="text-[9px] italic" style={{ color: MUTED }}>{signatories?.principalTitle ?? 'Head Teacher'}</p>
+                <p className="text-[9px] italic" style={{ color: MUTED }}>{signatories?.principalTitle ?? tx('headTeacher')}</p>
               </div>
             </div>
 

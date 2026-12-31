@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { Loader2, ArrowLeft, TrendingUp, TrendingDown, Minus } from 'lucide-react'
+import { useTranslations as useTx } from 'next-intl'
 
 interface HistoryEntry {
   id: string
@@ -20,6 +21,7 @@ const MUTED = '#6B6456'
 const BORDER = '#E2D9C8'
 
 function ProgressChart({ entries }: { entries: HistoryEntry[] }) {
+  const tx = useTx('auto.componentsParentsAcademicHistory')
   // Chronological order (oldest first), only entries with a real average
   const points = [...entries]
     .reverse()
@@ -28,7 +30,7 @@ function ProgressChart({ entries }: { entries: HistoryEntry[] }) {
   if (points.length === 0) {
     return (
       <div className="card p-6 text-center text-sm text-ink-muted">
-        No completed terms with results yet — the progress chart will appear once results are available.
+        {tx('noCompletedTermsWithResults')}
       </div>
     )
   }
@@ -36,13 +38,13 @@ function ProgressChart({ entries }: { entries: HistoryEntry[] }) {
   if (points.length === 1) {
     return (
       <div className="card p-6 text-center">
-        <p className="text-xs text-ink-muted mb-2">Progress Trend</p>
+        <p className="text-xs text-ink-muted mb-2">{tx('progressTrend')}</p>
         <p className="text-3xl font-bold" style={{ color: GOLD }}>{points[0].average}%</p>
         <p className="text-xs text-ink-faint mt-1">
           {points[0].sessionName ?? '—'} · {points[0].className ?? '—'}
         </p>
         <p className="text-[11px] text-ink-faint mt-3 italic">
-          Only one completed term on record — a trend will appear once more terms are available.
+          {tx('onlyOneCompletedTermOn')}
         </p>
       </div>
     )
@@ -71,7 +73,7 @@ function ProgressChart({ entries }: { entries: HistoryEntry[] }) {
 
   return (
     <div className="card p-4">
-      <p className="text-xs font-semibold text-ink-muted mb-2 px-2">Progress Trend</p>
+      <p className="text-xs font-semibold text-ink-muted mb-2 px-2">{tx('progressTrend')}</p>
       <div className="overflow-x-auto">
         <svg
           viewBox={`0 0 ${width} ${height}`}
@@ -122,6 +124,7 @@ function trendIcon(chronological: HistoryEntry[], idx: number) {
 }
 
 export default function AcademicHistory({ learnerId }: { learnerId: string }) {
+  const tx = useTx('auto.componentsParentsAcademicHistory')
   const [history, setHistory] = useState<HistoryEntry[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -133,14 +136,14 @@ export default function AcademicHistory({ learnerId }: { learnerId: string }) {
         if (data.error) setError(data.error)
         else setHistory(data.history ?? [])
       })
-      .catch(() => setError('Could not load academic history.'))
+      .catch(() => setError(tx('couldNotLoadAcademicHistory')))
       .finally(() => setLoading(false))
   }, [learnerId])
 
   if (loading) {
     return (
       <div className="p-8 text-center text-sm text-ink-muted flex items-center justify-center gap-2">
-        <Loader2 size={16} className="animate-spin" /> Loading history...
+        <Loader2 size={16} className="animate-spin" /> {tx('loadingHistory')}
       </div>
     )
   }
@@ -154,19 +157,19 @@ export default function AcademicHistory({ learnerId }: { learnerId: string }) {
   return (
     <div className="flex flex-col gap-4">
       <Link href="/parent/dashboard" className="text-sm text-brand-500 hover:underline flex items-center gap-1 w-fit">
-        <ArrowLeft size={14} /> Back to dashboard
+        <ArrowLeft size={14} /> {tx('backToDashboard')}
       </Link>
 
       <div>
-        <h1 className="page-title">Academic History</h1>
-        <p className="page-subtitle">Every past term and class on record.</p>
+        <h1 className="page-title">{tx('academicHistory')}</h1>
+        <p className="page-subtitle">{tx('everyPastTermAndClass')}</p>
       </div>
 
       <ProgressChart entries={history} />
 
       {history.length === 0 ? (
         <div className="card p-8 text-center text-sm text-ink-muted">
-          No academic history recorded yet.
+          {tx('noAcademicHistoryRecordedYet')}
         </div>
       ) : (
         <div className="card divide-y divide-surface-100">
@@ -197,7 +200,7 @@ export default function AcademicHistory({ learnerId }: { learnerId: string }) {
                       {trendIcon(chronological, chronoIdx)}
                       <div>
                         <p className="text-sm font-bold text-ink font-mono">{h.average}%</p>
-                        {h.position && <p className="text-xs text-ink-faint">Position {h.position}</p>}
+                        {h.position && <p className="text-xs text-ink-faint">{tx('position')} {h.position}</p>}
                       </div>
                     </>
                   )}

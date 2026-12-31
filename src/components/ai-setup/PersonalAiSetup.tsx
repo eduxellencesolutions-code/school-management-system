@@ -1,7 +1,9 @@
-'use client'
+'use client'import { useTranslations } from 'next-intl'
+
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
+import { useTranslations as useTx } from 'next-intl'
 
 type Flow = 'solo_lecturer' | 'student' | 'solo_teacher'
 type Msg = { role: 'user' | 'assistant'; content: string }
@@ -117,6 +119,9 @@ function ResultList({ results, titles }: { results: any[]; titles: Record<string
 }
 
 export default function PersonalAiSetup({ flow }: { flow: Flow }) {
+  const tx = useTx('auto.componentsAiSetupPersonalAiSetup')
+  const t = useTranslations('personalAiSetup')
+
   const copy = COPY[flow]
   const [loading, setLoading] = useState(true)
   const [disabled, setDisabled] = useState(false)
@@ -136,11 +141,11 @@ export default function PersonalAiSetup({ flow }: { flow: Flow }) {
       const res = await fetch('/api/ai-setup/session', { cache: 'no-store' })
       if (res.status === 404) { setDisabled(true); return }
       const j = await res.json()
-      if (!j.ok) { setError(j.error ?? 'Could not load your setup.'); return }
+      if (!j.ok) { setError(j.error ?? tx('couldNotLoadYourSetup')); return }
       setState(j.session ? { ...j.session, planItems: j.session.planItems ?? [] } : null)
       setReviewing(Boolean(j.session?.planId) && (j.session?.planItems ?? []).length > 0)
     } catch {
-      setError('Could not reach the server.')
+      setError(tx('couldNotReachTheServer'))
     } finally {
       setLoading(false)
     }
@@ -152,15 +157,15 @@ export default function PersonalAiSetup({ flow }: { flow: Flow }) {
   async function start() {
     setError(null); setResults(null); setDone(false); setReviewing(false)
     const { j } = await post('/api/ai-setup/session', { action: 'start' })
-    if (!j.ok) { setError(j.error ?? 'Could not start a new setup.'); return }
+    if (!j.ok) { setError(j.error ?? tx('couldNotStartANew')); return }
     setState({ ...j.session, planItems: [] })
   }
 
   async function startOver() {
     if (!state) return
-    if (!window.confirm('Close this setup conversation and start a new one? Nothing already applied to your records is affected.')) return
+    if (!window.confirm(t('confirmClose'))) return
     const { j } = await post('/api/ai-setup/session', { action: 'abandon', sessionId: state.id })
-    if (!j.ok) { setError(j.error ?? 'Could not close this setup.'); return }
+    if (!j.ok) { setError(j.error ?? tx('couldNotCloseThisSetup')); return }
     await start()
   }
 
@@ -173,7 +178,7 @@ export default function PersonalAiSetup({ flow }: { flow: Flow }) {
     if (!j.ok) {
       setState((s) => (s ? { ...s, messages: s.messages.slice(0, -1) } : s))
       setInput(text)
-      setError(j.error ?? 'Something went wrong.')
+      setError(j.error ?? tx('somethingWentWrong'))
     } else {
       setState((s) => (s ? { ...s, messages: [...s.messages, { role: 'assistant', content: j.reply }], draft: j.draft, gaps: j.gaps } : s))
     }
@@ -185,7 +190,7 @@ export default function PersonalAiSetup({ flow }: { flow: Flow }) {
     setBusy(true); setError(null)
     const { j } = await post('/api/ai-setup/chat', { sessionId: state.id, finalize: true })
     if (!j.ok) {
-      setError(j.error ?? 'Could not create the plan.')
+      setError(j.error ?? tx('couldNotCreateThePlan'))
       if (Array.isArray(j.gaps) && j.gaps.length) setState((s) => (s ? { ...s, gaps: j.gaps } : s))
     } else {
       setState((s) => (s ? { ...s, status: 'plan_ready', planId: j.planId, planItems: j.items ?? [] } : s))
@@ -196,25 +201,25 @@ export default function PersonalAiSetup({ flow }: { flow: Flow }) {
 
   async function apply() {
     if (!state?.planId || busy) return
-    if (!window.confirm('Approve this plan and apply it to your records now? Nothing existing is deleted or changed.')) return
+    if (!window.confirm(t('confirmApprove'))) return
     setBusy(true); setError(null)
     const { j } = await post('/api/ai-setup/personal/apply', { planId: state.planId })
     setBusy(false)
-    if (!j.ok) { setError(j.error ?? 'Could not apply the plan.'); return }
+    if (!j.ok) { setError(j.error ?? tx('couldNotApplyThePlan')); return }
     setResults(j.results ?? [])
     if (j.allOk) setDone(true)
-    else setError('One section stopped. Sections already applied were kept. Fix the problem below, go back to the chat, change the answer and create the plan again.')
+    else setError(tx('oneSectionStoppedSectionsAlready'))
   }
 
-  if (disabled) return <p className="text-sm text-ink-muted">Setup assistance is not available for your account yet.</p>
-  if (loading) return <p className="text-sm text-ink-muted">Loading...</p>
+  if (disabled) return <p className="text-sm text-ink-muted">{t('notAvailable')}</p>
+  if (loading) return <p className="text-sm text-ink-muted">{t('loading')}</p>
 
   if (done) {
     return (
       <div className="max-w-xl flex flex-col gap-3">
-        <h1 className="page-title">Your setup has been applied</h1>
+        <h1 className="page-title">{t('applied')}</h1>
         {results && <ResultList results={results} titles={copy.titles} />}
-        <Link href={copy.home} className="btn-primary btn-sm btn w-fit">Go to my dashboard</Link>
+        <Link href={copy.home} className="btn-primary btn-sm btn w-fit">{t('goDashboard')}</Link>
       </div>
     )
   }
@@ -222,10 +227,10 @@ export default function PersonalAiSetup({ flow }: { flow: Flow }) {
   if (!state) {
     return (
       <div className="max-w-xl flex flex-col gap-4">
-        <h1 className="page-title">Set up with AI</h1>
+        <h1 className="page-title">{t('setupWithAI')}</h1>
         <p className="page-subtitle">{copy.lead}</p>
         {error && <p role="alert" className="text-sm rounded px-3 py-2 bg-red-50 text-red-700">{error}</p>}
-        <div><button type="button" className={btn} onClick={start}>Start setup</button></div>
+        <div><button type="button" className={btn} onClick={start}>{t('startSetup')}</button></div>
       </div>
     )
   }
@@ -234,8 +239,8 @@ export default function PersonalAiSetup({ flow }: { flow: Flow }) {
     const items = copy.order.map((k) => state.planItems.find((i) => i.stage_key === k)).filter(Boolean) as Item[]
     return (
       <div className="max-w-3xl flex flex-col gap-4">
-        <h1 className="page-title">Review your setup</h1>
-        <p className="page-subtitle">Check each section. Nothing is saved until you press Approve and apply. Anything that already exists is skipped.</p>
+        <h1 className="page-title">{t('reviewTitle')}</h1>
+        <p className="page-subtitle">{t('reviewNote')}</p>
         {error && <p role="alert" className="text-sm rounded px-3 py-2 bg-red-50 text-red-700">{error}</p>}
         <ol className="flex flex-col gap-3">
           {items.map((it, i) => (
@@ -247,10 +252,10 @@ export default function PersonalAiSetup({ flow }: { flow: Flow }) {
             </li>
           ))}
         </ol>
-        {results && <div className="card p-5"><h2 className="text-sm font-semibold text-ink mb-2">What happened</h2><ResultList results={results} titles={copy.titles} /></div>}
+        {results && <div className="card p-5"><h2 className="text-sm font-semibold text-ink mb-2">{t('whatHappened')}</h2><ResultList results={results} titles={copy.titles} /></div>}
         <div className="flex items-center gap-3">
-          <button type="button" className={btn} disabled={busy} onClick={apply}>{busy ? 'Applying...' : 'Approve and apply'}</button>
-          <button type="button" className={btn2} disabled={busy} onClick={() => { setReviewing(false); setResults(null); setError(null) }}>Change something</button>
+          <button type="button" className={btn} disabled={busy} onClick={apply}>{busy ? tx('applying') : tx('approveAndApply')}</button>
+          <button type="button" className={btn2} disabled={busy} onClick={() => { setReviewing(false); setResults(null); setError(null) }}>{t('changeSomething')}</button>
         </div>
       </div>
     )
@@ -263,10 +268,10 @@ export default function PersonalAiSetup({ flow }: { flow: Flow }) {
     <div className="flex flex-col gap-4">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h1 className="page-title">Set up with AI</h1>
-          <p className="page-subtitle">Describe your setup. Do not enter passwords or keys, or other people's details. Nothing is saved until you approve the plan.</p>
+          <h1 className="page-title">{t('setupWithAI')}</h1>
+          <p className="page-subtitle">{t('describeSetup')}</p>
         </div>
-        <button type="button" className={btn2} onClick={startOver} disabled={busy}>Start over</button>
+        <button type="button" className={btn2} onClick={startOver} disabled={busy}>{t('startOver')}</button>
       </div>
 
       {error && <p role="alert" className="text-sm rounded px-3 py-2 bg-red-50 text-red-700">{error}</p>}
@@ -280,7 +285,7 @@ export default function PersonalAiSetup({ flow }: { flow: Flow }) {
                 {m.content}
               </div>
             ))}
-            {busy && <div className="self-start text-xs text-ink-muted">Thinking...</div>}
+            {busy && <div className="self-start text-xs text-ink-muted">{t('thinking')}</div>}
             <div ref={endRef} />
           </div>
           <div className="border-t border-surface-200 p-3 flex flex-col gap-2">
@@ -288,23 +293,23 @@ export default function PersonalAiSetup({ flow }: { flow: Flow }) {
               className="w-full border border-surface-200 rounded px-2.5 py-2 text-sm bg-white"
               rows={3}
               maxLength={4000}
-              placeholder="Type your answer. Press Enter to send, Shift+Enter for a new line."
+              placeholder={t('typeAnswerPh')}
               value={input}
               disabled={busy}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void send() } }}
             />
             <div className="flex items-center gap-2">
-              <button type="button" className={btn} disabled={busy || !input.trim()} onClick={send}>Send</button>
-              <button type="button" className={btn2} disabled={busy || !ready} onClick={createPlan}>Create plan for review</button>
+              <button type="button" className={btn} disabled={busy || !input.trim()} onClick={send}>{t('send')}</button>
+              <button type="button" className={btn2} disabled={busy || !ready} onClick={createPlan}>{t('createPlan')}</button>
             </div>
           </div>
         </div>
 
         <div className="flex flex-col gap-4 text-sm">
           <div className="card p-4 flex flex-col gap-3">
-            <h2 className="font-semibold text-ink">What I have so far</h2>
-            {summary.length === 0 && <p className="text-ink-muted text-xs">Nothing recorded yet.</p>}
+            <h2 className="font-semibold text-ink">{t('whatSoFar')}</h2>
+            {summary.length === 0 && <p className="text-ink-muted text-xs">{t('nothingRecorded')}</p>}
             {summary.map((s) => (
               <div key={s.title}>
                 <p className="font-medium">{s.title}</p>
@@ -313,12 +318,12 @@ export default function PersonalAiSetup({ flow }: { flow: Flow }) {
             ))}
           </div>
           <div className="card p-4 flex flex-col gap-2">
-            <h2 className="font-semibold text-ink">Still needed</h2>
+            <h2 className="font-semibold text-ink">{t('stillNeeded')}</h2>
             {state.gaps.length === 0 ? (
-              <p className="text-xs text-green-700">Nothing is missing. You can create the plan for review.</p>
+              <p className="text-xs text-green-700">{t('nothingMissing')}</p>
             ) : (
               state.gaps.map((g, i) => (
-                <p key={i} className={`text-xs ${g.kind === 'conflict' ? 'text-amber-700' : 'text-ink-muted'}`}>{g.kind === 'conflict' ? 'Check: ' : ''}{g.question}</p>
+                <p key={i} className={`text-xs ${g.kind === 'conflict' ? 'text-amber-700' : 'text-ink-muted'}`}>{g.kind === 'conflict' ? tx('check') : ''}{g.question}</p>
               ))
             )}
           </div>

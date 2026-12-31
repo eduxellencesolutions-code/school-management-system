@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { useParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import Link from 'next/link'
+import { useTranslations as useTx } from 'next-intl'
 
 interface StudentRow {
   first_name: string; last_name: string; other_names?: string
@@ -40,6 +41,7 @@ function parseCsv(text: string): StudentRow[] {
 }
 
 export default function UploadStudentsPage() {
+  const tx = useTx('auto.dashboardCohortsGroupIdUploadStudentsPage')
   const { groupId } = useParams<{ groupId: string }>()
   const supabase = createClient()
 
@@ -95,46 +97,46 @@ export default function UploadStudentsPage() {
   return (
     <div className="max-w-2xl">
       <div className="flex items-center gap-2 mb-6">
-        <Link href="/cohorts" className="text-sm text-ink-muted hover:text-ink">Cohorts</Link>
+        <Link href="/cohorts" className="text-sm text-ink-muted hover:text-ink">{tx('cohorts')}</Link>
         <span className="text-ink-faint">/</span>
-        <span className="text-sm text-ink font-medium">Bulk Upload Students</span>
+        <span className="text-sm text-ink font-medium">{tx('bulkUploadStudents')}</span>
       </div>
-      <h1 className="page-title mb-1">Bulk Upload Students</h1>
+      <h1 className="page-title mb-1">{tx('bulkUploadStudents')}</h1>
       <p className="page-subtitle mb-6">
-        CSV columns: first_name, last_name, other_names, admission_number, email, phone, date_of_birth, gender, level
+        {tx('csvColumnsFirstNameLast')}
       </p>
 
       <div className="card p-6 flex flex-col gap-4">
-        <button type="button" className="mb-2 block text-xs text-brand-600 hover:underline" onClick={() => { const csv = 'first_name,last_name,other_names,admission_number,email,phone,date_of_birth,gender,level\r\n'; const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); const a = document.createElement('a'); a.href = url; a.download = 'students_template.csv'; a.click(); URL.revokeObjectURL(url) }}>Download template (CSV)</button>
+        <button type="button" className="mb-2 block text-xs text-brand-600 hover:underline" onClick={() => { const csv = 'first_name,last_name,other_names,admission_number,email,phone,date_of_birth,gender,level\r\n'; const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); const a = document.createElement('a'); a.href = url; a.download = 'students_template.csv'; a.click(); URL.revokeObjectURL(url) }}>{tx('downloadTemplateCsv')}</button>
         <input type="file" accept=".csv" onChange={handleFile} className="input" />
 
         {checked && (
           <div className="grid grid-cols-3 gap-3 text-sm">
             <div className="bg-green-50 border border-green-200 rounded-lg p-3 text-center">
               <p className="font-semibold text-green-700">{validCount - dupCount}</p>
-              <p className="text-xs text-green-700">Ready to import</p>
+              <p className="text-xs text-green-700">{tx('readyToImport')}</p>
             </div>
             <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-center">
               <p className="font-semibold text-amber-700">{dupCount}</p>
-              <p className="text-xs text-amber-700">Duplicate matric — will be skipped</p>
+              <p className="text-xs text-amber-700">{tx('duplicateMatricWillBeSkipped')}</p>
             </div>
             <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-center">
               <p className="font-semibold text-red-700">{invalidCount}</p>
-              <p className="text-xs text-red-700">Missing name — will fail</p>
+              <p className="text-xs text-red-700">{tx('missingNameWillFail')}</p>
             </div>
           </div>
         )}
 
         {checked && rows.length > 0 && (
           <button onClick={handleUpload} disabled={isSubmitting} className="btn-primary btn">
-            {isSubmitting ? 'Uploading…' : `Import ${rows.length} row(s)`}
+            {isSubmitting ? tx('uploading') : `Import ${rows.length} row(s)`}
           </button>
         )}
 
         {result && (
           <div className="bg-surface-50 border border-surface-200 rounded-lg p-4 text-sm">
-            <p className="font-medium text-ink mb-1">Import complete</p>
-            <p className="text-ink-muted">{result.students_created} created · {result.skipped_duplicates} duplicates skipped · {result.failed} failed</p>
+            <p className="font-medium text-ink mb-1">{tx('importComplete')}</p>
+            <p className="text-ink-muted">{result.students_created} {tx('created')} {result.skipped_duplicates} {tx('duplicatesSkipped')} {result.failed} {tx('failed')}</p>
             {result.failed_details?.length > 0 && (
               <ul className="mt-2 text-xs text-red-600 list-disc list-inside">
                 {result.failed_details.map((f: any, i: number) => <li key={i}>{f.error} — {JSON.stringify(f.row)}</li>)}

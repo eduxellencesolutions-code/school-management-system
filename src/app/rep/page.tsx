@@ -7,8 +7,10 @@ import RepDashboard from '@/components/representatives/RepDashboard'
 import LogoutButton from '@/components/super-admin/LogoutButton'
 import NotificationBell from '@/components/notifications/NotificationBell'
 import AnnouncementBanner from '@/components/announcements/AnnouncementBanner'
+import { getTranslations as getTx } from 'next-intl/server'
 
 export default async function RepPage() {
+  const tx = await getTx('auto.repPage')
   const supabase = await createClient()
   const { data: { user } } = await getCachedUser()
   if (!user) redirect('/login')
@@ -46,19 +48,19 @@ export default async function RepPage() {
       {/* ✅ Header with Support Link + Notification Bell + Logout */}
       <div className="flex justify-end items-center gap-2 max-w-4xl mx-auto mb-4 flex-wrap">
         <Link href="/rep/onboarding" className="btn-secondary btn-sm btn flex items-center gap-1.5">
-          <GraduationCap size={14} /> Onboarding
+          <GraduationCap size={14} /> {tx('onboarding')}
         </Link>
         <Link href="/rep/schools" className="btn-secondary btn-sm btn flex items-center gap-1.5">
-          <Building2 size={14} /> My School Portfolio
+          <Building2 size={14} /> {tx('mySchoolPortfolio')}
         </Link>
         <Link href="/rep/resources" className="btn-secondary btn-sm btn flex items-center gap-1.5">
-          <BookOpen size={14} /> Resource Centre
+          <BookOpen size={14} /> {tx('resourceCentre')}
         </Link>
         <Link href="/rep/id-card" className="btn-secondary btn-sm btn flex items-center gap-1.5">
-          <CreditCard size={14} /> My ID Card
+          <CreditCard size={14} /> {tx('myIdCard')}
         </Link>
         <Link href="/school-support" className="btn-secondary btn-sm btn flex items-center gap-1.5">
-          <TicketIcon size={14} /> Support
+          <TicketIcon size={14} /> {tx('support')}
         </Link>
         <NotificationBell />
         <LogoutButton />

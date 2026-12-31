@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { createClient } from '@/lib/supabase/client'
+import { useTranslations as useTx } from 'next-intl'
 
 const TYPES: Record<string, string> = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' }
 
@@ -14,6 +15,7 @@ async function looksLikeImage(file: File): Promise<boolean> {
 }
 
 export default function SignatoryManager() {
+  const tx = useTx('auto.componentsAlumniSignatoryManager')
   const supabase = createClient() as any
   const [rows, setRows] = useState<any[]>([])
   const [urls, setUrls] = useState<Record<string, string>>({})
@@ -42,11 +44,11 @@ export default function SignatoryManager() {
   useEffect(() => { load() }, [load])
 
   async function upload(f: File, folder: 'signatures' | 'seals'): Promise<string | null> {
-    if (!TYPES[f.type]) { toast.error('Use a PNG, JPEG or WebP image.'); return null }
-    if (f.size > 1_000_000) { toast.error('The image must be under 1 MB.'); return null }
-    if (!(await looksLikeImage(f))) { toast.error('That file is not a valid image.'); return null }
+    if (!TYPES[f.type]) { toast.error(tx('useAPngJpegOr')); return null }
+    if (f.size > 1_000_000) { toast.error(tx('theImageMustBeUnder')); return null }
+    if (!(await looksLikeImage(f))) { toast.error(tx('thatFileIsNotA')); return null }
     const { data: scope } = await supabase.rpc('my_document_scope')
-    if (!scope) { toast.error('Your account is not set up for documents.'); return null }
+    if (!scope) { toast.error(tx('yourAccountIsNotSet')); return null }
     const path = `${scope}/${folder}/${crypto.randomUUID()}.${TYPES[f.type]}`
     const { error } = await supabase.storage.from('document-assets').upload(path, f, { contentType: f.type, upsert: false })
     if (error) { toast.error(error.message); return null }
@@ -64,7 +66,7 @@ export default function SignatoryManager() {
       p_is_seal: false, p_sequence: Number(order) || 1, p_is_active: true,
     })
     setBusy(false)
-    if (error) toast.error(error.message); else { toast.success('Saved'); reset(); load() }
+    if (error) toast.error(error.message); else { toast.success(tx('saved')); reset(); load() }
   }
   async function setActive(r: any, active: boolean) {
     const { error } = await supabase.rpc('save_signatory', {
@@ -82,7 +84,7 @@ export default function SignatoryManager() {
         p_id: null, p_role_label: 'Official seal', p_holder_name: null, p_holder_title: null, p_signature_path: path,
         p_is_seal: true, p_sequence: 1, p_is_active: true,
       })
-      if (error) toast.error(error.message); else { toast.success('Seal saved'); load() }
+      if (error) toast.error(error.message); else { toast.success(tx('sealSaved')); load() }
     }
     setBusy(false)
   }
@@ -95,53 +97,53 @@ export default function SignatoryManager() {
   return (
     <div className="flex flex-col gap-6">
       <div className="card p-4 flex flex-col gap-3">
-        <h2 className="font-semibold text-sm text-ink">{editId ? 'Edit signatory' : 'Add a signatory'}</h2>
+        <h2 className="font-semibold text-sm text-ink">{editId ? tx('editSignatory') : tx('addASignatory')}</h2>
         <div className="grid gap-2 md:grid-cols-2">
-          <label className="flex flex-col gap-1 text-xs text-ink-muted">Role (for example Principal, Registrar)
+          <label className="flex flex-col gap-1 text-xs text-ink-muted">{tx('roleForExamplePrincipalRegistrar')}
             <input value={role} onChange={e => setRole(e.target.value)} className="input input-sm" maxLength={80} />
           </label>
-          <label className="flex flex-col gap-1 text-xs text-ink-muted">Full name
+          <label className="flex flex-col gap-1 text-xs text-ink-muted">{tx('fullName')}
             <input value={name} onChange={e => setName(e.target.value)} className="input input-sm" maxLength={120} />
           </label>
-          <label className="flex flex-col gap-1 text-xs text-ink-muted">Title shown under the name (optional)
+          <label className="flex flex-col gap-1 text-xs text-ink-muted">{tx('titleShownUnderTheName')}
             <input value={title} onChange={e => setTitle(e.target.value)} className="input input-sm" maxLength={120} />
           </label>
-          <label className="flex flex-col gap-1 text-xs text-ink-muted">Position on the certificate (1 is first)
+          <label className="flex flex-col gap-1 text-xs text-ink-muted">{tx('positionOnTheCertificate1')}
             <input value={order} onChange={e => setOrder(e.target.value)} type="number" min={1} max={9} className="input input-sm" />
           </label>
         </div>
-        <label className="flex flex-col gap-1 text-xs text-ink-muted">Signature image (PNG, JPEG or WebP, under 1 MB){editId ? ' - leave empty to keep the current one' : ''}
+        <label className="flex flex-col gap-1 text-xs text-ink-muted">{tx('signatureImagePngJpegOr')}{editId ? ' - leave empty to keep the current one' : ''}
           <input type="file" accept="image/png,image/jpeg,image/webp" onChange={e => setFile(e.target.files?.[0] ?? null)} />
         </label>
         <div className="flex gap-2">
-          <button disabled={busy} onClick={saveSignatory} className="btn-primary btn-sm btn">{editId ? 'Save changes' : 'Add signatory'}</button>
-          {editId && <button onClick={reset} className="text-xs text-ink-muted hover:underline">Cancel</button>}
+          <button disabled={busy} onClick={saveSignatory} className="btn-primary btn-sm btn">{editId ? tx('saveChanges') : tx('addSignatory')}</button>
+          {editId && <button onClick={reset} className="text-xs text-ink-muted hover:underline">{tx('cancel')}</button>}
         </div>
-        <p className="text-xs text-ink-faint">A certificate shows up to four active signatories. If you add none, the principal from your school profile is used.</p>
+        <p className="text-xs text-ink-faint">{tx('aCertificateShowsUpTo')}</p>
       </div>
 
       <div className="card divide-y divide-surface-100">
-        {signers.length === 0 && <p className="p-4 text-sm text-ink-muted">No signatories added yet.</p>}
+        {signers.length === 0 && <p className="p-4 text-sm text-ink-muted">{tx('noSignatoriesAddedYet')}</p>}
         {signers.map(r => (
           <div key={r.id} className="p-3 flex flex-wrap items-center justify-between gap-3 text-sm">
             <div className="flex items-center gap-3">
-              {urls[r.id] ? <img src={urls[r.id]} alt="" className="h-10 w-24 object-contain border border-surface-200 rounded bg-white" /> : <div className="h-10 w-24 border border-dashed border-surface-200 rounded text-[10px] text-ink-faint flex items-center justify-center">No image</div>}
+              {urls[r.id] ? <img src={urls[r.id]} alt="" className="h-10 w-24 object-contain border border-surface-200 rounded bg-white" /> : <div className="h-10 w-24 border border-dashed border-surface-200 rounded text-[10px] text-ink-faint flex items-center justify-center">{tx('noImage')}</div>}
               <div>
-                <p className="font-medium">{r.holder_name || '(no name)'} <span className="text-xs text-ink-faint">position {r.sequence}</span></p>
+                <p className="font-medium">{r.holder_name || '(no name)'} <span className="text-xs text-ink-faint">{tx('position')} {r.sequence}</span></p>
                 <p className="text-xs text-ink-muted">{r.role_label}{r.holder_title ? ` - ${r.holder_title}` : ''}{r.is_active ? '' : ' - inactive'}</p>
               </div>
             </div>
             <div className="flex gap-2">
-              <button onClick={() => edit(r)} className="btn-secondary btn-sm btn">Edit</button>
-              <button onClick={() => setActive(r, !r.is_active)} className="btn-secondary btn-sm btn">{r.is_active ? 'Deactivate' : 'Activate'}</button>
+              <button onClick={() => edit(r)} className="btn-secondary btn-sm btn">{tx('edit')}</button>
+              <button onClick={() => setActive(r, !r.is_active)} className="btn-secondary btn-sm btn">{r.is_active ? tx('deactivate') : tx('activate')}</button>
             </div>
           </div>))}
       </div>
 
       <div className="card p-4 flex flex-col gap-3">
-        <h2 className="font-semibold text-sm text-ink">Official seal</h2>
-        {activeSeal && urls[activeSeal.id] ? <img src={urls[activeSeal.id]} alt="" className="h-20 w-20 object-contain border border-surface-200 rounded bg-white" /> : <p className="text-xs text-ink-muted">No seal uploaded. Certificates show an empty seal area.</p>}
-        <label className="flex flex-col gap-1 text-xs text-ink-muted">Upload a seal or stamp image (PNG with a transparent background works best)
+        <h2 className="font-semibold text-sm text-ink">{tx('officialSeal')}</h2>
+        {activeSeal && urls[activeSeal.id] ? <img src={urls[activeSeal.id]} alt="" className="h-20 w-20 object-contain border border-surface-200 rounded bg-white" /> : <p className="text-xs text-ink-muted">{tx('noSealUploadedCertificatesShow')}</p>}
+        <label className="flex flex-col gap-1 text-xs text-ink-muted">{tx('uploadASealOrStamp')}
           <input type="file" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={e => uploadSeal(e.target.files?.[0] ?? null)} />
         </label>
       </div>

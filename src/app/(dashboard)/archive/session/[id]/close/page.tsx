@@ -5,18 +5,21 @@ import { requireSolo } from '@/lib/archive/solo'
 import { archiveRpc } from '@/lib/archive/rpc'
 import { Badge, fmtDate, termBadges } from '@/components/archive/ui'
 import { closeSessionAction } from '../../../actions'
+import { getTranslations as getTx } from 'next-intl/server'
 
 export const dynamic = 'force-dynamic'
 
 type SP = Record<string, string | string[] | undefined>
 
-const ERRORS: Record<string, string> = {
-  confirm: 'Please tick the confirmation box to close this session.',
-  open_terms: 'Every term in this session must be closed first.',
-  failed: 'The session could not be closed. Please try again.',
-}
+const buildERRORS = (tx: (key: any) => string): Record<string, string> => ({
+  confirm: tx('pleaseTickTheConfirmationBox'),
+  open_terms: tx('everyTermInThisSession'),
+  failed: tx('theSessionCouldNotBe'),
+})
 
 export default async function CloseSessionPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<SP> }) {
+  const tx = await getTx('auto.dashboardArchiveSessionIdClosePage')
+  const ERRORS = buildERRORS(tx)
   const { id } = await params
   const sp = await searchParams
   const err = Array.isArray(sp.error) ? sp.error[0] : sp.error
@@ -31,16 +34,16 @@ export default async function CloseSessionPage({ params, searchParams }: { param
 
   return (
     <div className="flex flex-col gap-6 max-w-3xl">
-      <Link href="/archive" className="text-sm text-ink-muted hover:text-ink flex items-center gap-1"><ArrowLeft size={13} /> Academic Records Archive</Link>
+      <Link href="/archive" className="text-sm text-ink-muted hover:text-ink flex items-center gap-1"><ArrowLeft size={13} /> {tx('academicRecordsArchive')}</Link>
       <div>
-        <h1 className="page-title">Close academic session: {session.name}</h1>
-        <p className="page-subtitle">All terms, students and results stay preserved. You can then start a new session.</p>
+        <h1 className="page-title">{tx('closeAcademicSession')} {session.name}</h1>
+        <p className="page-subtitle">{tx('allTermsStudentsAndResults')}</p>
       </div>
 
       {err && ERRORS[err] && <p className="text-sm text-red-600">{ERRORS[err]}</p>}
 
       <div className="card p-5">
-        <h2 className="font-semibold text-sm text-ink mb-2">Terms in this session</h2>
+        <h2 className="font-semibold text-sm text-ink mb-2">{tx('termsInThisSession')}</h2>
         <ul className="divide-y divide-surface-100">
           {terms.map((t: any) => (
             <li key={t.id} className="py-2 flex items-center justify-between text-sm">
@@ -51,16 +54,16 @@ export default async function CloseSessionPage({ params, searchParams }: { param
               </span>
             </li>
           ))}
-          {terms.length === 0 && <li className="py-2 text-sm text-ink-faint">This session has no terms.</li>}
+          {terms.length === 0 && <li className="py-2 text-sm text-ink-faint">{tx('thisSessionHasNoTerms')}</li>}
         </ul>
       </div>
 
       {openTerms.length > 0 ? (
         <div className="rounded border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
-          Close these terms first: {openTerms.map((t: any) => t.name).join(', ')}.
+          {tx('closeTheseTermsFirst')} {openTerms.map((t: any) => t.name).join(', ')}.
           <div className="mt-2 flex flex-wrap gap-3">
             {openTerms.map((t: any) => (
-              <Link key={t.id} href={`/archive/term/${t.id}/close`} className="underline">Close {t.name}</Link>
+              <Link key={t.id} href={`/archive/term/${t.id}/close`} className="underline">{tx('close')} {t.name}</Link>
             ))}
           </div>
         </div>
@@ -68,16 +71,16 @@ export default async function CloseSessionPage({ params, searchParams }: { param
         <form action={closeSessionAction} className="card p-5 flex flex-col gap-3">
           <input type="hidden" name="session_id" value={id} />
           <div className="flex flex-col gap-1">
-            <label className="text-xs text-ink-faint" htmlFor="reason">Note (optional)</label>
+            <label className="text-xs text-ink-faint" htmlFor="reason">{tx('noteOptional')}</label>
             <textarea id="reason" name="reason" rows={2} className="input" />
           </div>
           <label className="flex items-start gap-2 text-sm text-ink">
             <input type="checkbox" name="confirm" className="mt-1" />
-            <span>I confirm that I want to close this academic session. It will no longer be the active session and its records will be kept in the archive.</span>
+            <span>{tx('iConfirmThatIWant')}</span>
           </label>
           <div className="flex items-center justify-end gap-3">
-            <Link href="/archive" className="text-sm text-ink-muted hover:underline">Cancel</Link>
-            <button type="submit" className="btn-primary btn-sm btn">Close academic session</button>
+            <Link href="/archive" className="text-sm text-ink-muted hover:underline">{tx('cancel')}</Link>
+            <button type="submit" className="btn-primary btn-sm btn">{tx('closeAcademicSession2')}</button>
           </div>
         </form>
       )}

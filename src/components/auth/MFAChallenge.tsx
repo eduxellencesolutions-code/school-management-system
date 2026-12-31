@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import toast from 'react-hot-toast'
+import { useTranslations as useTx } from 'next-intl'
 
 export default function MFAChallenge({
   factorId,
@@ -11,6 +12,7 @@ export default function MFAChallenge({
   factorId: string
   onVerified: () => void
 }) {
+  const tx = useTx('auto.componentsAuthMFAChallenge')
   const supabase = createClient()
   const [code, setCode] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -32,7 +34,7 @@ export default function MFAChallenge({
 
       onVerified()
     } catch (err: any) {
-      toast.error(err.message ?? 'Invalid code. Try again.')
+      toast.error(err.message ?? tx('invalidCodeTryAgain'))
       setCode('')
     } finally {
       setSubmitting(false)
@@ -42,9 +44,9 @@ export default function MFAChallenge({
   return (
     <div className="card p-8 max-w-md mx-auto flex flex-col gap-4">
       <div>
-        <h2 className="text-lg font-semibold text-ink mb-1">Enter your 2FA code</h2>
+        <h2 className="text-lg font-semibold text-ink mb-1">{tx('enterYour2faCode')}</h2>
         <p className="text-sm text-ink-muted">
-          Open your authenticator app and enter the 6-digit code.
+          {tx('openYourAuthenticatorAppAnd')}
         </p>
       </div>
       <input
@@ -63,7 +65,7 @@ export default function MFAChallenge({
         onClick={verify}
         disabled={submitting || code.length !== 6}
       >
-        {submitting ? 'Verifying…' : 'Verify'}
+        {submitting ? tx('verifying') : tx('verify')}
       </button>
     </div>
   )

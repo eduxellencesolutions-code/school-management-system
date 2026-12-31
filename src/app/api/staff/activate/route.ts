@@ -1,3 +1,4 @@
+import { rateLimit } from '@/lib/security/rateLimit'
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { timingSafeEqual } from 'crypto'
@@ -16,6 +17,8 @@ function fail(error: string, status = 400) {
 }
 
 export async function POST(req: Request) {
+  const __rl = await rateLimit(req, 'staff-activate', 30, 900)
+  if (!__rl.ok) return __rl.response
   let body: { staffNumber?: string; code?: string; password?: string }
   try { body = await req.json() } catch { return fail('Invalid request') }
 

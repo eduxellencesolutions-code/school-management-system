@@ -1,8 +1,10 @@
 'use client'
+import { useTranslations } from 'next-intl'
 
 import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import '../registration/registration.css'
+import { useTranslations as useTx } from 'next-intl'
 
 const sb = () => createClient() as any
 
@@ -20,6 +22,9 @@ async function rows(q: any): Promise<any[]> {
 type Msg = { kind: 'ok' | 'bad'; text: string } | null
 
 export default function AdmissionsConsole() {
+  const tx = useTx('auto.featuresAdmissionsAdmissionsConsole')
+  const t = useTranslations('admissionsConsole')
+
   const [apps, setApps] = useState<any[]>([])
   const [intakes, setIntakes] = useState<any[]>([])
   const [programmes, setProgrammes] = useState<any[]>([])
@@ -89,33 +94,33 @@ export default function AdmissionsConsole() {
     <div className="reg">
       {msg && <div className={`reg-banner ${msg.kind === 'ok' ? 'ok' : 'bad'}`}>{msg.text}</div>}
 
-      <h3>New application</h3>
+      <h3>{t('newApplication')}</h3>
       <div className="reg-form">
         <select value={form.intake_id} onChange={(e) => setForm({ ...form, intake_id: e.target.value })}>
-          <option value="">Intake…</option>
+          <option value="">{t('intakeOption')}</option>
           {intakes.map((i) => <option key={i.id} value={i.id}>{i.name} {i.status ? `(${i.status})` : ''}</option>)}
         </select>
-        <input placeholder="First name" value={form.first_name} onChange={(e) => setForm({ ...form, first_name: e.target.value })} />
-        <input placeholder="Last name" value={form.last_name} onChange={(e) => setForm({ ...form, last_name: e.target.value })} />
-        <input placeholder="Email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+        <input placeholder={t('firstNamePh')} value={form.first_name} onChange={(e) => setForm({ ...form, first_name: e.target.value })} />
+        <input placeholder={t('lastNamePh')} value={form.last_name} onChange={(e) => setForm({ ...form, last_name: e.target.value })} />
+        <input placeholder={t('emailPh')} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
         <input type="date" value={form.date_of_birth} onChange={(e) => setForm({ ...form, date_of_birth: e.target.value })} />
         <select value={form.gender} onChange={(e) => setForm({ ...form, gender: e.target.value })}>
-          <option value="">Gender…</option><option value="F">Female</option><option value="M">Male</option>
+          <option value="">{t('genderOption')}</option><option value="F">{t('female')}</option><option value="M">{t('male')}</option>
         </select>
-        <button disabled={busy || !form.intake_id || !form.first_name || !form.last_name} onClick={createApplication}>Create application</button>
+        <button disabled={busy || !form.intake_id || !form.first_name || !form.last_name} onClick={createApplication}>{t('createApplication')}</button>
       </div>
 
-      <h3>Applications</h3>
+      <h3>{t('applicationsTitle')}</h3>
       <table className="reg-table">
-        <thead><tr><th>Name</th><th>Email</th><th>Admission no.</th><th>Status</th><th></th></tr></thead>
+        <thead><tr><th>{t('colName')}</th><th>{t('colEmail')}</th><th>{t('colAdmissionNo')}</th><th>{t('colStatus')}</th><th></th></tr></thead>
         <tbody>
           {apps.map((a) => (
             <tr key={a.id}>
               <td>{a.first_name} {a.last_name}</td><td>{a.email}</td><td>{a.admission_number}</td><td>{label(a.status)}</td>
-              <td><button onClick={() => openApp(a)}>Open</button></td>
+              <td><button onClick={() => openApp(a)}>{t('open')}</button></td>
             </tr>
           ))}
-          {!apps.length && <tr><td colSpan={5}>No applications yet.</td></tr>}
+          {!apps.length && <tr><td colSpan={5}>{t('noApplications')}</td></tr>}
         </tbody>
       </table>
 
@@ -123,25 +128,25 @@ export default function AdmissionsConsole() {
         <section className="reg-amend">
           <h3>{selected.first_name} {selected.last_name} <small>({label(selected.status)})</small></h3>
 
-          <h4>Offers</h4>
+          <h4>{t('offersTitle')}</h4>
           {offers.map((o) => (
             <div key={o.id} className="reg-banner">
-              <strong>Offer: {label(o.status)}</strong>
+              <strong>{tx('offer')} {label(o.status)}</strong>
               {o.level ? ` · level ${o.level}` : ''}{o.expires_at ? ` · expires ${new Date(o.expires_at).toLocaleDateString()}` : ''}
               <div className="reg-form">
-                <button disabled={busy} onClick={() => run('Offer accepted.', () => rpc('respond_admission_offer', { p_offer_id: o.id, p_accept: true }))}>Record acceptance</button>
-                <button disabled={busy} onClick={() => run('Offer declined.', () => rpc('respond_admission_offer', { p_offer_id: o.id, p_accept: false }))}>Record decline</button>
+                <button disabled={busy} onClick={() => run('Offer accepted.', () => rpc('respond_admission_offer', { p_offer_id: o.id, p_accept: true }))}>{t('recordAcceptance')}</button>
+                <button disabled={busy} onClick={() => run('Offer declined.', () => rpc('respond_admission_offer', { p_offer_id: o.id, p_accept: false }))}>{t('recordDecline')}</button>
               </div>
               <table className="reg-table">
                 <tbody>
                   {(conditions[o.id] ?? []).map((c) => (
                     <tr key={c.id}>
                       <td>{c.description ?? c.condition_type ?? c.type}</td>
-                      <td>{(c.is_mandatory ?? c.mandatory) ? 'Mandatory' : 'Optional'}</td>
+                      <td>{(c.is_mandatory ?? c.mandatory) ? tx('mandatory') : tx('optional')}</td>
                       <td>{label(c.status)}</td>
                       <td>
-                        <button disabled={busy} onClick={() => run('Condition verified.', () => rpc('set_offer_condition_status', { p_condition_id: c.id, p_status: 'verified', p_reason: null }))}>Verify</button>{' '}
-                        <button disabled={busy} onClick={() => { const r = window.prompt('Reason for waiving this condition:'); if (r) void run('Condition waived.', () => rpc('set_offer_condition_status', { p_condition_id: c.id, p_status: 'waived', p_reason: r })) }}>Waive</button>
+                        <button disabled={busy} onClick={() => run('Condition verified.', () => rpc('set_offer_condition_status', { p_condition_id: c.id, p_status: 'verified', p_reason: null }))}>{t('verify')}</button>{' '}
+                        <button disabled={busy} onClick={() => { const r = window.prompt(t('promptWaiveReason')); if (r) void run('Condition waived.', () => rpc('set_offer_condition_status', { p_condition_id: c.id, p_status: 'waived', p_reason: r })) }}>{t('waive')}</button>
                       </td>
                     </tr>
                   ))}
@@ -149,42 +154,42 @@ export default function AdmissionsConsole() {
               </table>
             </div>
           ))}
-          {!offers.length && <p>No offer yet.</p>}
+          {!offers.length && <p>{t('noOfferYet')}</p>}
 
-          <h4>Issue an offer</h4>
+          <h4>{t('issueAnOffer')}</h4>
           <div className="reg-form">
             <select value={offer.programme_id} onChange={(e) => setOffer({ ...offer, programme_id: e.target.value })}>
-              <option value="">Programme…</option>{programmes.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+              <option value="">{t('programmeOption')}</option>{programmes.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
             </select>
-            <input placeholder="Level" value={offer.level} onChange={(e) => setOffer({ ...offer, level: e.target.value })} style={{ width: 80 }} />
-            <label>Expires <input type="date" value={offer.expires} onChange={(e) => setOffer({ ...offer, expires: e.target.value })} /></label>
+            <input placeholder={t('levelPh')} value={offer.level} onChange={(e) => setOffer({ ...offer, level: e.target.value })} style={{ width: 80 }} />
+            <label>{t('expires')}<input type="date" value={offer.expires} onChange={(e) => setOffer({ ...offer, expires: e.target.value })} /></label>
           </div>
           {offer.conds.map((c, idx) => (
             <div className="reg-form" key={idx}>
-              <input placeholder="Type (for example document)" value={c.type} onChange={(e) => setOffer({ ...offer, conds: offer.conds.map((x, i) => i === idx ? { ...x, type: e.target.value } : x) })} />
-              <input placeholder="Condition description" value={c.description} onChange={(e) => setOffer({ ...offer, conds: offer.conds.map((x, i) => i === idx ? { ...x, description: e.target.value } : x) })} />
-              <label><input type="checkbox" checked={c.mandatory} onChange={(e) => setOffer({ ...offer, conds: offer.conds.map((x, i) => i === idx ? { ...x, mandatory: e.target.checked } : x) })} /> Mandatory</label>
+              <input placeholder={t('condTypePh')} value={c.type} onChange={(e) => setOffer({ ...offer, conds: offer.conds.map((x, i) => i === idx ? { ...x, type: e.target.value } : x) })} />
+              <input placeholder={t('condDescPh')} value={c.description} onChange={(e) => setOffer({ ...offer, conds: offer.conds.map((x, i) => i === idx ? { ...x, description: e.target.value } : x) })} />
+              <label><input type="checkbox" checked={c.mandatory} onChange={(e) => setOffer({ ...offer, conds: offer.conds.map((x, i) => i === idx ? { ...x, mandatory: e.target.checked } : x) })} /> {t('mandatory')}</label>
             </div>
           ))}
           <div className="reg-form">
-            <button onClick={() => setOffer({ ...offer, conds: [...offer.conds, { type: 'document', description: '', mandatory: true }] })}>Add condition</button>
+            <button onClick={() => setOffer({ ...offer, conds: [...offer.conds, { type: 'document', description: '', mandatory: true }] })}>{t('addCondition')}</button>
             <button disabled={busy || !offer.programme_id} onClick={() => run('Offer issued.', () => rpc('issue_admission_offer', {
               p_application_id: selected.id, p_programme_id: offer.programme_id, p_level: offer.level || null,
               p_expires_at: offer.expires ? new Date(offer.expires).toISOString() : null,
               p_conditions: offer.conds.filter((c) => c.description.trim()),
-            }))}>Issue offer</button>
+            }))}>{t('issueOfferBtn')}</button>
           </div>
 
           <div className="reg-form">
-            <button disabled={busy} onClick={() => run('Application converted to a student.', () => rpc('convert_admission_to_student', { p_application_id: selected.id }))}>Convert to student</button>
-            <button disabled={busy} onClick={() => { const r = window.prompt('Reason for rejecting this application:'); if (r) void run('Application rejected.', () => rpc('reject_admission_application', { p_application_id: selected.id, p_reason: r })) }}>Reject application</button>
+            <button disabled={busy} onClick={() => run('Application converted to a student.', () => rpc('convert_admission_to_student', { p_application_id: selected.id }))}>{t('convertToStudent')}</button>
+            <button disabled={busy} onClick={() => { const r = window.prompt(t('promptRejectReason')); if (r) void run('Application rejected.', () => rpc('reject_admission_application', { p_application_id: selected.id, p_reason: r })) }}>{t('rejectApplication')}</button>
           </div>
         </section>
       )}
 
-      <h3>Students: enrolment, matriculation and curriculum</h3>
+      <h3>{t('studentsSectionTitle')}</h3>
       <table className="reg-table">
-        <thead><tr><th>Student</th><th>Admission no.</th><th>Level</th><th>Status</th><th>Matric no.</th><th></th></tr></thead>
+        <thead><tr><th>{t('colStudent')}</th><th>{t('colAdmissionNo2')}</th><th>{t('colLevel')}</th><th>{t('colStatus2')}</th><th>{t('colMatricNo')}</th><th></th></tr></thead>
         <tbody>
           {students.map((s) => (
             <tr key={s.id}>
@@ -192,25 +197,25 @@ export default function AdmissionsConsole() {
               <td>{label(s.academic_status)}</td><td>{s.matriculation_number}</td>
               <td>
                 {s.academic_status === 'pending_enrolment' && (
-                  <button disabled={busy} onClick={() => run('Enrolment completed.', () => rpc('complete_student_enrolment', { p_student_record_id: s.id, p_issue_activation: true }))}>Complete enrolment</button>
+                  <button disabled={busy} onClick={() => run('Enrolment completed.', () => rpc('complete_student_enrolment', { p_student_record_id: s.id, p_issue_activation: true }))}>{t('completeEnrolment')}</button>
                 )}{' '}
                 {s.academic_status === 'active' && !s.matriculation_number && (
-                  <button disabled={busy} onClick={() => run('Student matriculated.', () => rpc('matriculate_student', { p_student_record_id: s.id, p_existing_number: null, p_reason: null }))}>Matriculate</button>
+                  <button disabled={busy} onClick={() => run('Student matriculated.', () => rpc('matriculate_student', { p_student_record_id: s.id, p_existing_number: null, p_reason: null }))}>{t('matriculate')}</button>
                 )}{' '}
                 {s.academic_status === 'active' && (
                   <button disabled={busy} onClick={() => {
                     const names = versions.map((v, i) => `${i + 1}. ${v.label ?? v.version_year}`).join('\n')
-                    const pick = window.prompt(`Move this student to which curriculum version?\n${names}`)
+                    const pick = window.prompt(t('promptMoveCurriculum', { names }))
                     const v = versions[Number(pick) - 1]
                     if (!v) return
-                    const reason = window.prompt('Reason (required):')
+                    const reason = window.prompt(t('promptReasonRequired'))
                     if (reason) void run('Curriculum version changed.', () => rpc('assign_student_curriculum', { p_student_record_id: s.id, p_override_version_id: v.id, p_reason: reason }))
-                  }}>Change curriculum</button>
+                  }}>{t('changeCurriculum')}</button>
                 )}
               </td>
             </tr>
           ))}
-          {!students.length && <tr><td colSpan={6}>No students to show.</td></tr>}
+          {!students.length && <tr><td colSpan={6}>{t('noStudents')}</td></tr>}
         </tbody>
       </table>
     </div>

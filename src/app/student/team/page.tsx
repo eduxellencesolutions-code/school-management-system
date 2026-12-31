@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { archiveRpc } from '@/lib/archive/rpc'
 import DirectoryCard from '@/components/hr/DirectoryCard'
+import { getTranslations as getTx } from 'next-intl/server'
 
 export const dynamic = 'force-dynamic'
 
@@ -13,6 +14,7 @@ function level(c: any): number {
 }
 
 export default async function StudentTeamPage({ searchParams }: { searchParams: Promise<SP> }) {
+  const tx = await getTx('auto.studentTeamPage')
   const sp = await searchParams
   const one = (k: string): string => { const v = sp[k]; return (Array.isArray(v) ? v[0] : v) ?? '' }
   const q = one('q').trim()
@@ -31,10 +33,10 @@ export default async function StudentTeamPage({ searchParams }: { searchParams: 
   const academic = cards.filter((c: any) => c.group === 'academic')
   const nonAcademic = cards.filter((c: any) => c.group === 'non_academic')
   const groups = [
-    { title: 'University academic leadership', items: academic.filter((c: any) => level(c) === 3) },
-    { title: 'Faculty leadership', items: academic.filter((c: any) => level(c) === 2) },
-    { title: 'Departmental leadership', items: academic.filter((c: any) => level(c) === 1) },
-    { title: 'Teaching and academic staff', items: academic.filter((c: any) => level(c) === 0) },
+    { title: tx('universityAcademicLeadership'), items: academic.filter((c: any) => level(c) === 3) },
+    { title: tx('facultyLeadership'), items: academic.filter((c: any) => level(c) === 2) },
+    { title: tx('departmentalLeadership'), items: academic.filter((c: any) => level(c) === 1) },
+    { title: tx('teachingAndAcademicStaff'), items: academic.filter((c: any) => level(c) === 0) },
   ]
   const units = new Map<string, any[]>()
   for (const c of nonAcademic) {
@@ -46,28 +48,28 @@ export default async function StudentTeamPage({ searchParams }: { searchParams: 
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-xl font-semibold text-ink">My institutional team</h1>
-        <p className="text-sm text-ink-muted">The people who lead, teach and support you. {data?.my_department ? `Showing staff for ${data.my_department}${data?.my_faculty ? `, ${data.my_faculty}` : ''} and the whole institution.` : ''}</p>
+        <h1 className="text-xl font-semibold text-ink">{tx('myInstitutionalTeam')}</h1>
+        <p className="text-sm text-ink-muted">{tx('thePeopleWhoLeadTeach')} {data?.my_department ? `Showing staff for ${data.my_department}${data?.my_faculty ? `, ${data.my_faculty}` : ''} and the whole institution.` : ''}</p>
       </div>
 
       <form method="get" className="flex flex-wrap gap-2 items-end">
-        <input name="q" defaultValue={q} placeholder="Search by name, office, department or rank" className="input input-sm flex-1 min-w-[12rem]" />
-        <select name="kind" defaultValue={kind} className="input input-sm"><option value="">Academic and non-academic</option><option value="academic">Academic staff</option><option value="non_academic">Non-academic staff</option></select>
-        <select name="department" defaultValue={dept} className="input input-sm"><option value="">All departments</option>{departments.map(d => <option key={d} value={d}>{d}</option>)}</select>
-        <button type="submit" className="btn-primary btn-sm btn">Search</button>
+        <input name="q" defaultValue={q} placeholder={tx('searchByNameOfficeDepartment')} className="input input-sm flex-1 min-w-[12rem]" />
+        <select name="kind" defaultValue={kind} className="input input-sm"><option value="">{tx('academicAndNonAcademic')}</option><option value="academic">{tx('academicStaff')}</option><option value="non_academic">{tx('nonAcademicStaff')}</option></select>
+        <select name="department" defaultValue={dept} className="input input-sm"><option value="">{tx('allDepartments')}</option>{departments.map(d => <option key={d} value={d}>{d}</option>)}</select>
+        <button type="submit" className="btn-primary btn-sm btn">{tx('search')}</button>
       </form>
 
       {courses.length > 0 && (
         <section className="flex flex-col gap-2">
-          <h2 className="font-semibold text-ink">My courses and lecturers</h2>
+          <h2 className="font-semibold text-ink">{tx('myCoursesAndLecturers')}</h2>
           <div className="card divide-y divide-surface-100">
             {courses.map((c: any, i: number) => (
               <div key={i} className="p-3 text-sm">
                 <p className="font-medium text-ink">{c.course_code ? `${c.course_code}: ` : ''}{c.course}</p>
                 {c.lecturer ? (
-                  <p className="text-ink-muted">Lecturer: {c.lecturer.name}{c.lecturer.grade ? `, ${c.lecturer.grade}` : ''}{c.lecturer.department ? `, ${c.lecturer.department}` : ''}{c.lecturer.email ? ` \u00b7 ${c.lecturer.email}` : ''}</p>
+                  <p className="text-ink-muted">{tx('lecturer')} {c.lecturer.name}{c.lecturer.grade ? `, ${c.lecturer.grade}` : ''}{c.lecturer.department ? `, ${c.lecturer.department}` : ''}{c.lecturer.email ? ` \u00b7 ${c.lecturer.email}` : ''}</p>
                 ) : (
-                  <p className="text-xs text-ink-faint">{c.lecturer_assigned ? 'Lecturer details have not been published yet.' : 'No lecturer assigned yet.'}</p>
+                  <p className="text-xs text-ink-faint">{c.lecturer_assigned ? tx('lecturerDetailsHaveNotBeen') : tx('noLecturerAssignedYet')}</p>
                 )}
               </div>
             ))}
@@ -89,7 +91,7 @@ export default async function StudentTeamPage({ searchParams }: { searchParams: 
         </section>
       ))}
 
-      {cards.length === 0 && <p className="text-sm text-ink-faint">No staff are listed yet.</p>}
+      {cards.length === 0 && <p className="text-sm text-ink-faint">{tx('noStaffAreListedYet')}</p>}
     </div>
   )
 }

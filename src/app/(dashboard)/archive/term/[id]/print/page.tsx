@@ -3,10 +3,12 @@ import { requireSolo } from '@/lib/archive/solo'
 import { archiveRpc } from '@/lib/archive/rpc'
 import { fmtDate } from '@/components/archive/ui'
 import PrintButton from '@/components/archive/PrintButton'
+import { getTranslations as getTx } from 'next-intl/server'
 
 export const dynamic = 'force-dynamic'
 
 export default async function TermPrintPage({ params }: { params: Promise<{ id: string }> }) {
+  const tx = await getTx('auto.dashboardArchiveTermIdPrintPage')
   const { id } = await params
   const { supabase, user } = await requireSolo()
   const { data, error } = await archiveRpc(supabase, 'solo_archive_term', { p_term_id: id })
@@ -22,10 +24,10 @@ export default async function TermPrintPage({ params }: { params: Promise<{ id: 
       <style>{'@media print { aside, nav { display: none !important; } main { overflow: visible !important; } }'}</style>
       <div className="flex justify-between items-start mb-4">
         <div>
-          <h1 className="text-lg font-bold">Term Result Sheet</h1>
+          <h1 className="text-lg font-bold">{tx('termResultSheet')}</h1>
           <p>{data.term.session} / {data.term.name}</p>
-          <p className="text-xs text-gray-600">Teacher: {profile?.name ?? ''} &middot; Generated {fmtDate(new Date().toISOString())}</p>
-          <p className="text-xs text-gray-600">Status: {status}{corrected ? ' \u00b7 includes corrected results' : ''}</p>
+          <p className="text-xs text-gray-600">{tx('teacher')} {profile?.name ?? ''} {tx('generated')} {fmtDate(new Date().toISOString())}</p>
+          <p className="text-xs text-gray-600">{tx('status')} {status}{corrected ? ' \u00b7 includes corrected results' : ''}</p>
         </div>
         <PrintButton />
       </div>
@@ -37,11 +39,11 @@ export default async function TermPrintPage({ params }: { params: Promise<{ id: 
             <table className="w-full border-collapse text-xs">
               <thead>
                 <tr>
-                  <th className="border px-2 py-1 text-left">Pos.</th>
-                  <th className="border px-2 py-1 text-left">Student</th>
+                  <th className="border px-2 py-1 text-left">{tx('pos')}</th>
+                  <th className="border px-2 py-1 text-left">{tx('student')}</th>
                   {subjects.map(sj => <th key={sj} className="border px-2 py-1">{sj}</th>)}
-                  <th className="border px-2 py-1">Total</th>
-                  <th className="border px-2 py-1">Average</th>
+                  <th className="border px-2 py-1">{tx('total')}</th>
+                  <th className="border px-2 py-1">{tx('average')}</th>
                 </tr>
               </thead>
               <tbody>

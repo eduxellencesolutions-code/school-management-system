@@ -43,8 +43,10 @@ export default function NotificationBell() {
   useEffect(() => {
     fetchNotifications()
 
+    // Each subscription needs its own channel name. Reusing one returns an
+    // already-subscribed channel, and adding a listener to it throws.
     const channel = supabase
-      .channel('notifications')
+      .channel(`notifications-${Math.random().toString(36).slice(2)}`)
       .on(
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'notifications' },
@@ -64,7 +66,7 @@ export default function NotificationBell() {
     document.addEventListener('mousedown', handleClickOutside)
 
     return () => {
-      channel.unsubscribe()
+      supabase.removeChannel(channel)
       document.removeEventListener('mousedown', handleClickOutside)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

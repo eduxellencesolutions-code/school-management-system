@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { Loader2, ArrowLeft, Wallet } from 'lucide-react'
+import { useTranslations as useTx } from 'next-intl'
 
 interface Payment {
   id: string
@@ -19,6 +20,7 @@ interface Account {
 }
 
 export default function FeesView({ learnerId }: { learnerId: string }) {
+  const tx = useTx('auto.componentsParentsFeesView')
   const [accounts, setAccounts] = useState<Account[]>([])
   const [featureDisabled, setFeatureDisabled] = useState(false)
   const [loading, setLoading] = useState(true)
@@ -35,14 +37,14 @@ export default function FeesView({ learnerId }: { learnerId: string }) {
           setFeatureDisabled(!!data.featureDisabled)
         }
       })
-      .catch(() => setError('Could not load fee information.'))
+      .catch(() => setError(tx('couldNotLoadFeeInformation')))
       .finally(() => setLoading(false))
   }, [learnerId])
 
   if (loading) {
     return (
       <div className="p-8 text-center text-sm text-ink-muted flex items-center justify-center gap-2">
-        <Loader2 size={16} className="animate-spin" /> Loading fees...
+        <Loader2 size={16} className="animate-spin" /> {tx('loadingFees')}
       </div>
     )
   }
@@ -54,21 +56,21 @@ export default function FeesView({ learnerId }: { learnerId: string }) {
   return (
     <div className="flex flex-col gap-4">
       <Link href="/parent/dashboard" className="text-sm text-brand-500 hover:underline flex items-center gap-1 w-fit">
-        <ArrowLeft size={14} /> Back to dashboard
+        <ArrowLeft size={14} /> {tx('backToDashboard')}
       </Link>
 
       <div>
-        <h1 className="page-title">Fees</h1>
-        <p className="page-subtitle">Fee balance and payment history by term.</p>
+        <h1 className="page-title">{tx('fees')}</h1>
+        <p className="page-subtitle">{tx('feeBalanceAndPaymentHistory')}</p>
       </div>
 
       {featureDisabled ? (
         <div className="card p-8 text-center text-sm text-ink-muted">
-          Fee tracking is not enabled for this school.
+          {tx('feeTrackingIsNotEnabled')}
         </div>
       ) : accounts.length === 0 ? (
         <div className="card p-8 text-center text-sm text-ink-muted">
-          No fee records available yet.
+          {tx('noFeeRecordsAvailableYet')}
         </div>
       ) : (
         <div className="flex flex-col gap-3">
@@ -79,23 +81,23 @@ export default function FeesView({ learnerId }: { learnerId: string }) {
             return (
               <div key={i} className="card p-5">
                 <p className="text-sm font-semibold text-ink flex items-center gap-2 mb-3">
-                  <Wallet size={15} className="text-brand-500" /> {acc.termName ?? 'Term'}
+                  <Wallet size={15} className="text-brand-500" /> {acc.termName ?? tx('term')}
                 </p>
 
                 <div className="grid grid-cols-3 gap-3 text-center mb-3">
                   <div>
                     <p className="text-sm font-bold text-ink font-mono">₦{totalCharged.toLocaleString('en-NG')}</p>
-                    <p className="text-[10px] text-ink-faint">Total Fee</p>
+                    <p className="text-[10px] text-ink-faint">{tx('totalFee')}</p>
                   </div>
                   <div>
                     <p className="text-sm font-bold text-green-600 font-mono">₦{totalPaid.toLocaleString('en-NG')}</p>
-                    <p className="text-[10px] text-ink-faint">Paid</p>
+                    <p className="text-[10px] text-ink-faint">{tx('paid')}</p>
                   </div>
                   <div>
                     <p className={`text-sm font-bold font-mono ${outstanding > 0 ? 'text-red-600' : 'text-green-600'}`}>
                       ₦{outstanding.toLocaleString('en-NG')}
                     </p>
-                    <p className="text-[10px] text-ink-faint">Outstanding</p>
+                    <p className="text-[10px] text-ink-faint">{tx('outstanding')}</p>
                   </div>
                 </div>
 
@@ -105,7 +107,7 @@ export default function FeesView({ learnerId }: { learnerId: string }) {
 
                 {acc.payments.length > 0 && (
                   <div className="border-t border-surface-100 pt-3">
-                    <p className="text-xs font-semibold text-ink-muted mb-2">Payment History</p>
+                    <p className="text-xs font-semibold text-ink-muted mb-2">{tx('paymentHistory')}</p>
                     <div className="flex flex-col gap-2">
                       {acc.payments.map((p) => (
                         <div key={p.id} className="flex items-center justify-between text-sm">

@@ -1,3 +1,4 @@
+import { PDF_EN, type PdfLabels } from '@/lib/pdf/pdfLabels'
 import { Document, Page, Text, View, Image } from '@react-pdf/renderer'
 import type { CertDoc } from './CertificatePdf'
 
@@ -23,28 +24,34 @@ const n = (v: unknown): string => {
   if (!Number.isFinite(x)) return String(v)
   return Number.isInteger(x) ? String(x) : x.toFixed(1)
 }
-const dt = (v: unknown): string => (v ? new Date(String(v)).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '')
+let DATE_LOCALE = 'en-GB'
+const dt = (v: unknown): string => (v ? new Date(String(v)).toLocaleDateString(DATE_LOCALE, { day: 'numeric', month: 'long', year: 'numeric' }) : '')
 
 const LABELS: Record<string, { title: string; mark: string | null }> = {
-  official: { title: 'OFFICIAL ACADEMIC TRANSCRIPT', mark: null },
-  student_copy: { title: 'STUDENT COPY - ACADEMIC TRANSCRIPT', mark: 'STUDENT COPY' },
-  provisional: { title: 'PROVISIONAL ACADEMIC TRANSCRIPT', mark: 'PROVISIONAL' },
+  official: { title: 'officialTitle', mark: null },
+  student_copy: { title: 'studentCopyTitle', mark: 'markStudentCopy' },
+  provisional: { title: 'provisionalTitle', mark: 'markProvisional' },
 }
 
 const th = { fontSize: 7.5, fontFamily: 'Helvetica-Bold' } as const
 
-export function TranscriptPdf({ doc, qr, logo, sigs, seal, preview, verifyHost }: Props) {
+export function TranscriptPdf({ doc, qr, logo, sigs, seal, preview, verifyHost, labels }: Props & { labels?: Partial<PdfLabels> }) {
+  const PL = { ...PDF_EN, ...(labels ?? {}) }
+  DATE_LOCALE = PL.dateLocale || 'en-GB'
   const s = doc.snapshot ?? {}
   const lab = LABELS[String(s.label)] ?? LABELS.official
   const terms: any[] = Array.isArray(s.terms) ? s.terms : []
   const hist: any[] = Array.isArray(s.history) ? s.history : []
   const missing: any[] = Array.isArray(s.missing_terms) ? s.missing_terms : []
   const signatories: any[] = Array.isArray(s.signatories) ? s.signatories.slice(0, 4) : []
-  const mark = preview ? 'PREVIEW' : doc.status === 'revoked' ? 'REVOKED' : doc.status === 'superseded' ? 'SUPERSEDED' : lab.mark
+  const markKey = preview ? 'markPreview' : doc.status === 'revoked' ? 'markRevoked' : doc.status === 'superseded' ? 'markSuperseded' : lab.mark
+  const plr = PL as Record<string, string>
+  const mark = markKey ? (plr[markKey] ?? '').toUpperCase() : null
+  const titleText = (plr[lab.title] ?? lab.title).toUpperCase()
   const grad = s.graduation as any
 
   return (
-    <Document title={`${lab.title} - ${s.name ?? ''}`} subject={`Reference ${doc.reference}`} author={s.institution ?? 'Eduxellence Results'}>
+    <Document title={`${titleText} - ${s.name ?? ''}`} subject={`${PL.reference} ${doc.reference}`} author={s.institution ?? 'Eduxellence Results'}>
       <Page size="A4" style={{ paddingTop: 58, paddingBottom: 54, paddingHorizontal: 34, fontFamily: 'Helvetica', fontSize: 9, color: INK }}>
         {mark ? <Text fixed style={{ position: 'absolute', top: 340, left: 70, fontSize: 80, color: '#F1D5D5', transform: 'rotate(-30deg)', fontFamily: 'Helvetica-Bold' }}>{mark}</Text> : null}
 
@@ -61,7 +68,7 @@ export function TranscriptPdf({ doc, qr, logo, sigs, seal, preview, verifyHost }
           <Text style={{ fontSize: 16, fontFamily: 'Helvetica-Bold', textAlign: 'center' }}>{s.institution ?? ''}</Text>
           {s.address ? <Text style={{ fontSize: 8, color: MUTED, textAlign: 'center', marginTop: 2 }}>{s.address}</Text> : null}
         </View>
-        <Text style={{ fontSize: 11, fontFamily: 'Helvetica-Bold', textAlign: 'center', backgroundColor: SOFT, paddingVertical: 5, marginBottom: 10 }}>{lab.title}</Text>
+        <Text style={{ fontSize: 11, fontFamily: 'Helvetica-Bold', textAlign: 'center', backgroundColor: SOFT, paddingVertical: 5, marginBottom: 10 }}>{titleText}</Text>
 
         <View style={{ borderWidth: 1, borderColor: LINE, borderRadius: 3, padding: 8, marginBottom: 10, flexDirection: 'row', flexWrap: 'wrap' }}>
           {[
@@ -77,10 +84,10 @@ export function TranscriptPdf({ doc, qr, logo, sigs, seal, preview, verifyHost }
 
         {hist.length > 0 ? (
           <View wrap={false} style={{ marginBottom: 10 }}>
-            <Text style={{ fontSize: 9, fontFamily: 'Helvetica-Bold', marginBottom: 3 }}>Class and promotion history</Text>
+            <Text style={{ fontSize: 9, fontFamily: 'Helvetica-Bold', marginBottom: 3 }}>{PL.classHistory}</Text>
             <View style={{ flexDirection: 'row', backgroundColor: SOFT, paddingVertical: 3, paddingHorizontal: 4 }}>
-              <Text style={[th, { width: '22%' }]}>Session</Text><Text style={[th, { width: '18%' }]}>Term</Text><Text style={[th, { width: '22%' }]}>Class</Text>
-              <Text style={[th, { width: '12%' }]}>Average</Text><Text style={[th, { width: '10%' }]}>Position</Text><Text style={[th, { width: '16%' }]}>Outcome</Text>
+              <Text style={[th, { width: '22%' }]}>{PL.session}</Text><Text style={[th, { width: '18%' }]}>{PL.term}</Text><Text style={[th, { width: '22%' }]}>{PL.classLabel}</Text>
+              <Text style={[th, { width: '12%' }]}>{PL.average}</Text><Text style={[th, { width: '10%' }]}>{PL.position}</Text><Text style={[th, { width: '16%' }]}>{PL.outcome}</Text>
             </View>
             {hist.map((h, i) => (
               <View key={i} style={{ flexDirection: 'row', paddingVertical: 2.5, paddingHorizontal: 4, borderBottomWidth: 0.5, borderBottomColor: LINE }}>
@@ -103,9 +110,9 @@ export function TranscriptPdf({ doc, qr, logo, sigs, seal, preview, verifyHost }
                 </Text>
               </View>
               <View wrap={false} style={{ flexDirection: 'row', backgroundColor: SOFT, paddingVertical: 3, paddingHorizontal: 4 }}>
-                <Text style={[th, { width: '34%' }]}>Subject</Text><Text style={[th, { width: '11%', textAlign: 'center' }]}>Total</Text>
-                <Text style={[th, { width: '11%', textAlign: 'center' }]}>Out of</Text><Text style={[th, { width: '11%', textAlign: 'center' }]}>%</Text>
-                <Text style={[th, { width: '10%', textAlign: 'center' }]}>Grade</Text><Text style={[th, { width: '23%' }]}>Remark</Text>
+                <Text style={[th, { width: '34%' }]}>{PL.subject}</Text><Text style={[th, { width: '11%', textAlign: 'center' }]}>{PL.total}</Text>
+                <Text style={[th, { width: '11%', textAlign: 'center' }]}>{PL.outOf}</Text><Text style={[th, { width: '11%', textAlign: 'center' }]}>%</Text>
+                <Text style={[th, { width: '10%', textAlign: 'center' }]}>{PL.grade}</Text><Text style={[th, { width: '23%' }]}>{PL.remark}</Text>
               </View>
               {subs.map((x, j) => (
                 <View key={j} wrap={false} style={{ flexDirection: 'row', paddingVertical: 2.5, paddingHorizontal: 4, borderBottomWidth: 0.5, borderBottomColor: LINE }}>

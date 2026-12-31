@@ -10,6 +10,7 @@ import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { createStudent } from '../actions'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
+import { useTranslations as useTx } from 'next-intl'
 
 function makeSchema(t: (key: string) => string) {
   return z.object({
@@ -31,6 +32,7 @@ type FormData = z.infer<ReturnType<typeof makeSchema>>
 interface Group { id: string; name: string }
 
 export default function NewStudentPage() {
+  const tx = useTx('auto.dashboardStudentsNewPage')
   const t = useTranslations('studentNew')
   const te = useTranslations('actionErr')
   const searchParams = useSearchParams()
@@ -146,12 +148,12 @@ export default function NewStudentPage() {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-medium text-ink mb-1">{t('lastName')} <span className="text-red-500">*</span></label>
-              <input type="text" placeholder="Okafor" className="input" {...register('last_name')} />
+              <input type="text" placeholder={tx('okafor')} className="input" {...register('last_name')} />
               {errors.last_name && <p className="text-xs text-red-500 mt-1">{errors.last_name.message}</p>}
             </div>
             <div>
               <label className="block text-sm font-medium text-ink mb-1">{t('firstName')} <span className="text-red-500">*</span></label>
-              <input type="text" placeholder="Amara" className="input" {...register('first_name')} />
+              <input type="text" placeholder={tx('amara')} className="input" {...register('first_name')} />
               {errors.first_name && <p className="text-xs text-red-500 mt-1">{errors.first_name.message}</p>}
             </div>
           </div>
@@ -164,7 +166,7 @@ export default function NewStudentPage() {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-medium text-ink mb-1">{t('admission')}</label>
-              <input type="text" placeholder="SS1/2026/001" className="input font-mono" {...register('admission_number')} />
+              <input type="text" placeholder={tx('ss12026001')} className="input font-mono" {...register('admission_number')} />
             </div>
             <div>
               <label className="block text-sm font-medium text-ink mb-1">{t('gender')}</label>
@@ -188,7 +190,7 @@ export default function NewStudentPage() {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-medium text-ink mb-1">{t('guardianName')}</label>
-              <input type="text" placeholder="Mr Okafor James" className="input" {...register('guardian_name')} />
+              <input type="text" placeholder={tx('mrOkaforJames')} className="input" {...register('guardian_name')} />
             </div>
             <div>
               <label className="block text-sm font-medium text-ink mb-1">{t('guardianPhone')}</label>

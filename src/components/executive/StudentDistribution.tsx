@@ -1,13 +1,10 @@
-// src/components/executive/StudentDistribution.tsx
 'use client'
 import { useState, useEffect } from 'react'
+import { useTranslations } from 'next-intl'
 import { Loader2 } from 'lucide-react'
 
-const SECTION_LABELS: Record<string, string> = {
-  nursery: 'Nursery / Early Years', primary: 'Primary', jss: 'Junior Secondary (JSS)', sss: 'Senior Secondary (SSS)', secondary: 'Secondary (level not set)', unassigned: 'Unassigned Section',
-}
-
 export default function StudentDistribution() {
+  const t = useTranslations('studentDist')
   const [data, setData] = useState<any>(null)
   const [loading, setLoading] = useState(true)
   const [expandedSection, setExpandedSection] = useState<string | null>(null)
@@ -19,9 +16,14 @@ export default function StudentDistribution() {
   if (loading) return <div className="p-8 flex justify-center"><Loader2 className="animate-spin" size={20} /></div>
   if (!data || data.error) return null
 
+  const sectionLabel = (key: string) => {
+    const known = ['nursery', 'primary', 'jss', 'sss', 'secondary', 'unassigned']
+    return known.includes(key) ? t(`sections.${key}` as any) : key
+  }
+
   return (
     <div className="card p-5">
-      <h2 className="font-semibold text-sm text-ink mb-3">Student Distribution</h2>
+      <h2 className="font-semibold text-sm text-ink mb-3">{t('heading')}</h2>
       <div className="flex flex-col gap-2">
         {data.by_section.map((s: any) => (
           <div key={s.section}>
@@ -29,7 +31,7 @@ export default function StudentDistribution() {
               onClick={() => setExpandedSection(expandedSection === s.section ? null : s.section)}
               className="w-full flex items-center justify-between px-3 py-2 bg-surface-50 rounded text-sm hover:bg-surface-100"
             >
-              <span>{SECTION_LABELS[s.section] ?? s.section}</span>
+              <span>{sectionLabel(s.section)}</span>
               <span className="font-mono font-semibold">{s.count}</span>
             </button>
             {expandedSection === s.section && (
@@ -46,7 +48,7 @@ export default function StudentDistribution() {
             )}
           </div>
         ))}
-        {data.by_section.length === 0 && <p className="text-xs text-ink-faint text-center py-4">No students enrolled yet.</p>}
+        {data.by_section.length === 0 && <p className="text-xs text-ink-faint text-center py-4">{t('empty')}</p>}
       </div>
     </div>
   )

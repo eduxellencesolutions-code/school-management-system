@@ -3,19 +3,22 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 import { createSuggestedClasses } from './actions'
+import { getTranslations as getTx } from 'next-intl/server'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
 
 const ORDER = ['nursery', 'primary', 'jss', 'sss']
-const SUGGEST: Record<string, { title: string; names: string[] }> = {
-  nursery: { title: 'Nursery / Early Years', names: ['Nursery 1', 'Nursery 2', 'Nursery 3'] },
-  primary: { title: 'Primary', names: ['Primary 1', 'Primary 2', 'Primary 3', 'Primary 4', 'Primary 5', 'Primary 6'] },
-  jss: { title: 'Junior Secondary (JSS)', names: ['JSS 1', 'JSS 2', 'JSS 3'] },
-  sss: { title: 'Senior Secondary (SSS)', names: ['SSS 1', 'SSS 2', 'SSS 3'] },
-}
+const buildSUGGEST = (tx: (key: any) => string): Record<string, { title: string; names: string[] }> => ({
+  nursery: { title: tx('nurseryEarlyYears'), names: ['Nursery 1', 'Nursery 2', 'Nursery 3'] },
+  primary: { title: tx('primary'), names: ['Primary 1', 'Primary 2', 'Primary 3', 'Primary 4', 'Primary 5', 'Primary 6'] },
+  jss: { title: tx('juniorSecondaryJss'), names: ['JSS 1', 'JSS 2', 'JSS 3'] },
+  sss: { title: tx('seniorSecondarySss'), names: ['SSS 1', 'SSS 2', 'SSS 3'] },
+})
 
 export default async function SuggestedClassesPage({ searchParams }: { searchParams: Promise<{ err?: string }> }) {
+  const tx = await getTx('auto.dashboardSettingsSchoolLevelsClassesPage')
+  const SUGGEST = buildSUGGEST(tx)
   const sp = await searchParams
   const supabase = await createClient()
   const { user } = await getAuthenticatedUser(supabase)
@@ -32,11 +35,11 @@ export default async function SuggestedClassesPage({ searchParams }: { searchPar
   if (active.length === 0) {
     return (
       <div className="flex flex-col gap-4 max-w-2xl">
-        <h1 className="page-title">Suggested classes</h1>
-        <p className="text-sm text-ink-muted">Suggested classes depend on the levels your school offers, so we need those first. It only takes a moment, and you can create classes without it if you prefer.</p>
+        <h1 className="page-title">{tx('suggestedClasses')}</h1>
+        <p className="text-sm text-ink-muted">{tx('suggestedClassesDependOnThe')}</p>
         <div className="flex gap-3">
-          <Link href="/settings/school-levels" className="btn-primary btn btn-sm">Choose school levels</Link>
-          <Link href="/classes/new" className="btn-secondary btn btn-sm">Create a class manually</Link>
+          <Link href="/settings/school-levels" className="btn-primary btn btn-sm">{tx('chooseSchoolLevels')}</Link>
+          <Link href="/classes/new" className="btn-secondary btn btn-sm">{tx('createAClassManually')}</Link>
         </div>
       </div>
     )
@@ -45,8 +48,8 @@ export default async function SuggestedClassesPage({ searchParams }: { searchPar
   return (
     <div className="flex flex-col gap-5 max-w-3xl">
       <div>
-        <h1 className="page-title">Suggested classes</h1>
-        <p className="page-subtitle">These are only suggestions. Tick the classes you want, rename any of them, or add your own. Nothing is created until you press the button.</p>
+        <h1 className="page-title">{tx('suggestedClasses')}</h1>
+        <p className="page-subtitle">{tx('theseAreOnlySuggestionsTick')}</p>
       </div>
       {sp.err && <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{sp.err}</p>}
       <form action={createSuggestedClasses} className="flex flex-col gap-4">
@@ -59,21 +62,21 @@ export default async function SuggestedClassesPage({ searchParams }: { searchPar
               {rows.map((name, i) => (
                 <label key={i} className="flex items-center gap-3 text-sm">
                   <input type="checkbox" name="pick" value={level + '|' + i} defaultChecked={name !== '' && !have.has(name.toLowerCase())} />
-                  <input type="text" name={'n_' + level + '_' + i} defaultValue={name} placeholder="Add your own class" className="input input-sm max-w-xs" />
-                  {name !== '' && have.has(name.toLowerCase()) && <span className="text-xs text-ink-faint">Already exists</span>}
+                  <input type="text" name={'n_' + level + '_' + i} defaultValue={name} placeholder={tx('addYourOwnClass')} className="input input-sm max-w-xs" />
+                  {name !== '' && have.has(name.toLowerCase()) && <span className="text-xs text-ink-faint">{tx('alreadyExists')}</span>}
                 </label>
               ))}
             </div>
           )
         })}
         <div className="card p-5 flex flex-col gap-2">
-          <label className="text-sm font-medium text-ink">Class arms (optional)</label>
+          <label className="text-sm font-medium text-ink">{tx('classArmsOptional')}</label>
           <input type="text" name="arms" placeholder="e.g. A, B, C or Gold, Blue" className="input max-w-xs" />
-          <p className="text-xs text-ink-muted">If you enter arms, each ticked class is created once per arm, for example Primary 4 A and Primary 4 B. Leave this empty for one class each. Arms are not levels and not classes.</p>
+          <p className="text-xs text-ink-muted">{tx('ifYouEnterArmsEach')}</p>
         </div>
         <div className="flex items-center gap-3">
-          <button type="submit" className="btn-primary btn btn-sm">Create selected classes</button>
-          <Link href="/classes/new" className="text-sm underline">Create one class manually instead</Link>
+          <button type="submit" className="btn-primary btn btn-sm">{tx('createSelectedClasses')}</button>
+          <Link href="/classes/new" className="text-sm underline">{tx('createOneClassManuallyInstead')}</Link>
         </div>
       </form>
     </div>

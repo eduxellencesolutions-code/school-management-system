@@ -1,15 +1,6 @@
-const LABEL: Record<string, string> = { custom_domain: 'Custom Domain', white_label: 'White-Label' }
+import { createTranslator } from 'next-intl'
 
-const FALLBACK: Record<string, string> = {
-  custom_domain: 'Your portal will return to your free Eduxellence address (schoolname.eduxellence.org).',
-  white_label: 'Eduxellence branding will return to your portal and reports.',
-}
-
-const fmt = (iso: string) =>
-  new Date(iso).toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' })
-
-const esc = (s: string) =>
-  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+type Lang = 'en' | 'fr' | 'es'
 
 export interface AddonReminderInput {
   stage: string
@@ -18,38 +9,59 @@ export interface AddonReminderInput {
   recipientName: string | null
   expiresAt: string
   graceEndsAt: string
+  language?: string | null
 }
 
-export function addonReminderEmail(i: AddonReminderInput): { subject: string; html: string } {
-  const label = LABEL[i.addon] ?? i.addon
+const pickLang = (l?: string | null): Lang => (l === 'fr' || l === 'es' ? l : 'en')
+const DATE_LOCALE: Record<Lang, string> = { en: 'en-GB', fr: 'fr-FR', es: 'es-ES' }
+
+const esc = (s: string) =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+
+async function translator(lang: Lang) {
+  const messages = (await import(`../../../messages/${lang}.json`)).default
+  return createTranslator({ locale: lang, messages, namespace: 'auto.addonReminder' } as any) as unknown as (key: string, values?: Record<string, string>) => string
+}
+
+export async function addonReminderEmail(i: AddonReminderInput): Promise<{ subject: string; html: string }> {
+  const lang = pickLang(i.language)
+  const t = await translator(lang)
+  const fmt = (iso: string) =>
+    new Date(iso).toLocaleDateString(DATE_LOCALE[lang], { day: '2-digit', month: 'long', year: 'numeric' })
+
+  const label = i.addon === 'custom_domain' ? t('labelCustomDomain') : i.addon === 'white_label' ? t('labelWhiteLabel') : i.addon
+  const fallback = i.addon === 'custom_domain' ? t('fallbackCustomDomain') : i.addon === 'white_label' ? t('fallbackWhiteLabel') : ''
   const expires = fmt(i.expiresAt)
   const graceEnds = fmt(i.graceEndsAt)
   const link = `${process.env.NEXT_PUBLIC_APP_URL || 'https://results.eduxellence.org'}/settings/billing/addons`
+  const strong = (s: string) => `<strong>${s}</strong>`
+  const org = esc(i.orgName)
 
   let subject: string
   let lead: string
   if (i.stage === 'pre_30' || i.stage === 'pre_14' || i.stage === 'pre_7') {
-    const days = i.stage === 'pre_30' ? '30 days' : i.stage === 'pre_14' ? '14 days' : '7 days'
-    subject = `Your ${label} add-on expires in ${days}`
-    lead = `Your ${label} add-on for ${esc(i.orgName)} expires on <strong>${expires}</strong>. Renew before then to keep it running without a break.`
+    const days = i.stage === 'pre_30' ? '30' : i.stage === 'pre_14' ? '14' : '7'
+    subject = t('subjectPre', { label, days })
+    lead = t('leadPre', { label, org, expires: strong(expires) })
   } else if (i.stage === 'expired') {
-    subject = `Your ${label} add-on has expired`
-    lead = `Your ${label} add-on for ${esc(i.orgName)} expired on <strong>${expires}</strong>. It stays active until <strong>${graceEnds}</strong> so you have time to renew.`
+    subject = t('subjectExpired', { label })
+    lead = t('leadExpired', { label, org, expires: strong(expires), graceEnds: strong(graceEnds) })
   } else if (i.stage === 'grace_mid') {
-    subject = `Your ${label} add-on switches off on ${graceEnds}`
-    lead = `Your ${label} add-on for ${esc(i.orgName)} is in its grace period and switches off on <strong>${graceEnds}</strong> unless you renew.`
+    subject = t('subjectGraceMid', { label, graceEnds })
+    lead = t('leadGraceMid', { label, org, graceEnds: strong(graceEnds) })
   } else {
-    subject = `Final reminder: ${label} switches off on ${graceEnds}`
-    lead = `This is the last reminder. Your ${label} add-on for ${esc(i.orgName)} switches off on <strong>${graceEnds}</strong> unless you renew.`
+    subject = t('subjectFinal', { label, graceEnds })
+    lead = t('leadFinal', { label, org, graceEnds: strong(graceEnds) })
   }
 
+  const hello = i.recipientName ? t('helloNamed', { name: esc(i.recipientName) }) : t('helloPlain')
   const html = `
     <div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;color:#1f2937">
-      <p>Hello${i.recipientName ? ` ${esc(i.recipientName)}` : ''},</p>
+      <p>${hello}</p>
       <p>${lead}</p>
-      <p>If it switches off: ${FALLBACK[i.addon] ?? ''} Nothing you have set up is deleted. Your logo, colours and domain settings are kept and return as soon as you renew.</p>
-      <p><a href="${link}" style="display:inline-block;background:#1a56db;color:#ffffff;padding:10px 18px;border-radius:6px;text-decoration:none">Renew your add-on</a></p>
-      <p style="font-size:12px;color:#6b7280">Renewals are never automatic. You choose when to pay.</p>
+      <p>${t('ifSwitchesOff', { fallback })}</p>
+      <p><a href="${link}" style="display:inline-block;background:#1a56db;color:#ffffff;padding:10px 18px;border-radius:6px;text-decoration:none">${esc(t('renewButton'))}</a></p>
+      <p style="font-size:12px;color:#6b7280">${t('footerNote')}</p>
     </div>`
   return { subject, html }
 }

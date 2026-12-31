@@ -24,6 +24,13 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'claim failed' }, { status: 500 })
   }
 
+  const orgIds = [...new Set(((data ?? []) as any[]).map((r) => r.r_org_id))]
+  const langByOrg = new Map<string, string>()
+  if (orgIds.length) {
+    const { data: orgs } = await admin.from('organizations').select('id, report_language').in('id', orgIds)
+    for (const o of (orgs ?? []) as any[]) langByOrg.set(o.id, o.report_language)
+  }
+  
   const byReminder = new Map<string, any[]>()
   for (const row of (data ?? []) as any[]) {
     const list = byReminder.get(row.r_reminder_id) ?? []
@@ -39,13 +46,14 @@ export async function GET(req: NextRequest) {
     let lastError = ''
     for (const r of rows) {
       try {
-        const { subject, html } = addonReminderEmail({
+        const { subject, html } = await addonReminderEmail({
           stage: r.r_stage,
           addon: r.r_addon,
           orgName: r.r_org_name,
           recipientName: r.r_name,
           expiresAt: r.r_expires_at,
           graceEndsAt: r.r_grace_ends_at,
+          language: langByOrg.get(r.r_org_id) ?? null,
         })
         const res: any = await sendEmail({ to: r.r_email, subject, html })
         if (res && (res.error || res.success === false)) {

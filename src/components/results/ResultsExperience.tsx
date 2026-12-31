@@ -13,6 +13,7 @@ import { SemesterView, YearView, FinalView, CARD, fmt } from './Views'
 import { useCountUp } from './useCountUp'
 import { downloadStatementPdf, downloadStatementXlsx, recordExport } from '@/lib/results/statementExports'
 import type { ResultsBundle } from '@/lib/results/bundleTypes'
+import { useTranslations as useTx } from 'next-intl'
 
 type View = 'semester' | 'year' | 'final'
 type Theme = 'auto' | 'light' | 'dark'
@@ -58,6 +59,7 @@ function buildInsights(b: ResultsBundle, t: (k: string, v?: any) => string): str
 }
 
 function Hero({ bundle, showMatric, onToggleMatric }: { bundle: ResultsBundle; showMatric: boolean; onToggleMatric: () => void }) {
+  const tx = useTx('auto.componentsResultsResultsExperience')
   const t = useTranslations('results')
   const p = bundle.profile
   const tot = bundle.totals
@@ -119,7 +121,7 @@ function Hero({ bundle, showMatric, onToggleMatric }: { bundle: ResultsBundle; s
           <p className="text-[var(--r-muted)]">{t('semsDone', { count: tot.semesters_completed })}</p>
           {pct !== null ? (
             <>
-              <div className="h-1.5 rounded bg-[var(--r-line)]" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Credits earned toward the programme requirement">
+              <div className="h-1.5 rounded bg-[var(--r-line)]" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={tx('creditsEarnedTowardTheProgramme')}>
                 <div className="h-1.5 rounded bg-[var(--r-accent)]" style={{ width: `${pct}%` }} />
               </div>
               <p className="text-xs text-[var(--r-muted)]">{t('pctOf', { pct, total: tot.credits_required ?? 0 })}</p>
@@ -134,6 +136,7 @@ function Hero({ bundle, showMatric, onToggleMatric }: { bundle: ResultsBundle; s
 }
 
 export default function ResultsExperience({ learnerId }: { learnerId?: string }) {
+  const tx = useTx('auto.componentsResultsResultsExperience')
   const t = useTranslations('results')
   const locale = useLocale()
   void locale
@@ -265,7 +268,7 @@ export default function ResultsExperience({ learnerId }: { learnerId?: string })
       <Hero bundle={bundle} showMatric={showMatric} onToggleMatric={() => setShowMatric(v => !v)} />
 
       {hasPublished && (
-        <section className="flex flex-wrap items-center gap-2" aria-label="Statement and sharing">
+        <section className="flex flex-wrap items-center gap-2" aria-label={tx('statementAndSharing')}>
           <button type="button" className="btn-secondary btn btn-sm" disabled={busy !== null} onClick={() => void runExport('statement_pdf')}>
             {busy === 'statement_pdf' ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />} {t('pdf')}
           </button>
@@ -302,7 +305,7 @@ export default function ResultsExperience({ learnerId }: { learnerId?: string })
           </section>
 
           {insights.length > 0 && (
-            <section className={CARD} aria-label="Insights from the record">
+            <section className={CARD} aria-label={tx('insightsFromTheRecord')}>
               <p className="font-medium text-[var(--r-ink)] mb-1">{t('fromRecord')}</p>
               <ul className="text-sm text-[var(--r-muted)] list-disc pl-5 space-y-1">
                 {insights.map((line, i) => <li key={i}>{line}</li>)}
@@ -311,7 +314,7 @@ export default function ResultsExperience({ learnerId }: { learnerId?: string })
           )}
 
           <AttemptHistory learnerId={bundle.profile.learner_id} />
-          <div className="hidden md:flex gap-2" role="tablist" aria-label="Results views">
+          <div className="hidden md:flex gap-2" role="tablist" aria-label={tx('resultsViews')}>
             {tabs.map(tab => (
               <button
                 key={tab.id}
@@ -332,7 +335,7 @@ export default function ResultsExperience({ learnerId }: { learnerId?: string })
             {view === 'final' && <FinalView bundle={bundle} />}
           </div>
 
-          <nav className="md:hidden fixed bottom-0 left-0 right-0 z-30 border-t border-[var(--r-line)] bg-[var(--r-card)] grid grid-cols-3" aria-label="Results views">
+          <nav className="md:hidden fixed bottom-0 left-0 right-0 z-30 border-t border-[var(--r-line)] bg-[var(--r-card)] grid grid-cols-3" aria-label={tx('resultsViews')}>
             {tabs.map(tab => (
               <button
                 key={tab.id}

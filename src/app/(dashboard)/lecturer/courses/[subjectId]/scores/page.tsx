@@ -5,11 +5,13 @@ import { useState, useEffect } from 'react'
 import { useParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import Link from 'next/link'
+import { useTranslations as useTx } from 'next-intl'
 
 interface Component { id: string; name: string; max_score: number; sequence: number }
 interface Student { id: string; first_name: string; last_name: string; admission_number: string | null }
 
 export default function ScoreEntryPage() {
+  const tx = useTx('auto.dashboardLecturerCoursesSubjectIdScoresPage')
   const { subjectId } = useParams<{ subjectId: string }>()
   const supabase = createClient()
 
@@ -105,13 +107,13 @@ export default function ScoreEntryPage() {
   return (
     <div className="max-w-3xl">
       <div className="flex items-center gap-2 mb-6">
-        <Link href="/lecturer/courses" className="text-sm text-ink-muted hover:text-ink">My Courses</Link>
+        <Link href="/lecturer/courses" className="text-sm text-ink-muted hover:text-ink">{tx('myCourses')}</Link>
         <span className="text-ink-faint">/</span>
         <span className="text-sm text-ink font-medium">{courseName}</span>
       </div>
       <h1 className="page-title mb-1">{courseName}</h1>
       <p className="page-subtitle mb-6">
-        {locked ? 'Scores are locked — this result has been submitted for review.' : 'Enter scores for each registered student, then submit for review.'}
+        {locked ? tx('scoresAreLockedThisResult') : tx('enterScoresForEachRegistered')}
       </p>
 
       {message && (
@@ -121,17 +123,17 @@ export default function ScoreEntryPage() {
       )}
 
       {loading ? (
-        <p className="text-sm text-ink-faint">Loading…</p>
+        <p className="text-sm text-ink-faint">{tx('loading')}</p>
       ) : students.length === 0 ? (
-        <p className="text-sm text-ink-faint">No students registered for this course yet.</p>
+        <p className="text-sm text-ink-faint">{tx('noStudentsRegisteredForThis')}</p>
       ) : (
         <div className="card p-4 overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="text-left text-xs text-ink-faint uppercase tracking-wider">
-                <th className="pb-2 pr-3">Student</th>
+                <th className="pb-2 pr-3">{tx('student')}</th>
                 {components.map(c => <th key={c.id} className="pb-2 pr-3">{c.name} (/{c.max_score})</th>)}
-                <th className="pb-2">Total</th>
+                <th className="pb-2">{tx('total')}</th>
               </tr>
             </thead>
             <tbody>
@@ -157,8 +159,8 @@ export default function ScoreEntryPage() {
 
           {!locked && (
             <div className="flex gap-3 mt-4">
-              <button onClick={handleSave} disabled={isSaving} className="btn-secondary btn">{isSaving ? 'Saving…' : 'Save Scores'}</button>
-              <button onClick={handleSubmit} disabled={isSubmitting} className="btn-primary btn">{isSubmitting ? 'Submitting…' : 'Submit for Review'}</button>
+              <button onClick={handleSave} disabled={isSaving} className="btn-secondary btn">{isSaving ? tx('saving') : tx('saveScores')}</button>
+              <button onClick={handleSubmit} disabled={isSubmitting} className="btn-primary btn">{isSubmitting ? tx('submitting') : tx('submitForReview')}</button>
             </div>
           )}
         </div>

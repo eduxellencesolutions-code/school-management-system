@@ -6,6 +6,7 @@ import WithdrawalPanel from './WithdrawalPanel'
 import GrowthLevelCard from './GrowthLevelCard'
 import SchoolPortfolioSummaryCard from './SchoolPortfolioSummaryCard'
 import LeaderboardCard from './LeaderboardCard'
+import { useTranslations as useTx } from 'next-intl'
 
 function displayLocation(rep: any): string {
   if (!rep) return '—'
@@ -14,6 +15,7 @@ function displayLocation(rep: any): string {
 }
 
 export default function RepDashboard() {
+  const tx = useTx('auto.componentsRepresentativesRepDashboard')
   const [data, setData] = useState<any>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -36,9 +38,9 @@ export default function RepDashboard() {
   return (
     <div className="max-w-4xl mx-auto flex flex-col gap-4">
       <div className="card p-5">
-        <p className="text-sm text-ink-muted">Welcome, {rep.full_name}</p>
-        <p className="text-xs text-ink-faint">Territory: {displayLocation(rep)}</p>
-        <p className="text-xs text-ink-faint font-mono mt-1">Referral code: {rep.referral_code}</p>
+        <p className="text-sm text-ink-muted">{tx('welcome')} {rep.full_name}</p>
+        <p className="text-xs text-ink-faint">{tx('territory')} {displayLocation(rep)}</p>
+        <p className="text-xs text-ink-faint font-mono mt-1">{tx('referralCode')} {rep.referral_code}</p>
       </div>
 
       <GrowthLevelCard />
@@ -50,10 +52,10 @@ export default function RepDashboard() {
       <SchoolPortfolioSummaryCard />
 
       <div className="card">
-        <div className="card-header font-semibold text-sm">Solo Teacher Referrals</div>
+        <div className="card-header font-semibold text-sm">{tx('soloTeacherReferrals')}</div>
         <div className="divide-y divide-surface-100">
           {referrals.filter((r: any) => r.targetType !== 'school').length === 0 ? (
-            <p className="p-4 text-sm text-ink-muted text-center">No solo teacher referrals yet.</p>
+            <p className="p-4 text-sm text-ink-muted text-center">{tx('noSoloTeacherReferralsYet')}</p>
           ) : referrals.filter((r: any) => r.targetType !== 'school').map((r: any) => (
             <div key={r.id} className="p-3 flex justify-between items-center text-sm">
               <span>{r.targetName}</span>
@@ -64,10 +66,10 @@ export default function RepDashboard() {
       </div>
 
       <div className="card">
-        <div className="card-header font-semibold text-sm">Commissions</div>
+        <div className="card-header font-semibold text-sm">{tx('commissions')}</div>
         <div className="divide-y divide-surface-100">
           {commissions.length === 0 ? (
-            <p className="p-4 text-sm text-ink-muted text-center">No commissions yet.</p>
+            <p className="p-4 text-sm text-ink-muted text-center">{tx('noCommissionsYet')}</p>
           ) : commissions.map((c: any) => (
             <div key={c.id} className="p-3 flex justify-between items-center text-sm">
               <span>{c.subscription_plan} · ₦{Number(c.amount).toLocaleString()}</span>

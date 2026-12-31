@@ -1,10 +1,12 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useTranslations } from 'next-intl'
 import toast from 'react-hot-toast'
 import { Loader2 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { levelRank } from '@/lib/classes/order'
+import { useTranslations as useTx } from 'next-intl'
 
 type Row = Record<string, any>
 
@@ -33,10 +35,8 @@ function suggestNext(classes: Row[], from: Row): string | null {
   return (first.find((c) => sameArm(c, from)) ?? first[0]).id
 }
 
-const REC_LABEL: Record<string, string> = { promote: 'Promote', repeat: 'Repeat', insufficient_data: 'Not enough data' }
-const DEC_LABEL: Record<string, string> = { promoted: 'Promoted', repeated: 'Repeats', graduated: 'Graduates' }
-
 function GraduationRulesForm() {
+  const t = useTranslations('promotionBatchPanel')
   const supabase = createClient()
   const [rules, setRules] = useState({ avg: '', failed: '', att: '' })
   const [msg, setMsg] = useState<string | null>(null)
@@ -49,17 +49,17 @@ function GraduationRulesForm() {
   async function save() {
     const n = (v: string | number) => (v === '' || v === null ? null : Number(v))
     const { error } = await supabase.rpc('set_graduation_rules', { p_min_average: n(rules.avg), p_max_failed: n(rules.failed), p_min_attendance: n(rules.att) })
-    setMsg(error ? error.message : 'Graduation requirements saved')
+    setMsg(error ? error.message : t('requirementsSaved'))
   }
   return (
     <div className="flex flex-col gap-2 text-sm border-t border-surface-200 pt-3 mt-2">
-      <p className="font-medium">Graduation requirements for the graduating class</p>
-      <p className="text-xs text-ink-muted">Leave a box empty to ignore that requirement. If all are empty, the normal promotion rules decide who is proposed to graduate. Students who do not qualify stay pending for your decision.</p>
+      <p className="font-medium">{t('graduationTitle')}</p>
+      <p className="text-xs text-ink-muted">{t('graduationHint')}</p>
       <div className="flex flex-wrap gap-3">
-        <label className="flex items-center gap-1">Minimum average <input className="border border-surface-200 rounded px-2 py-1 w-20" value={rules.avg} onChange={(e) => setRules({ ...rules, avg: e.target.value })} /></label>
-        <label className="flex items-center gap-1">Maximum failed subjects <input className="border border-surface-200 rounded px-2 py-1 w-20" value={rules.failed} onChange={(e) => setRules({ ...rules, failed: e.target.value })} /></label>
-        <label className="flex items-center gap-1">Minimum attendance % <input className="border border-surface-200 rounded px-2 py-1 w-20" value={rules.att} onChange={(e) => setRules({ ...rules, att: e.target.value })} /></label>
-        <button className="btn-secondary btn btn-sm" onClick={save}>Save requirements</button>
+        <label className="flex items-center gap-1">{t('minAverage')} <input className="border border-surface-200 rounded px-2 py-1 w-20" value={rules.avg} onChange={(e) => setRules({ ...rules, avg: e.target.value })} /></label>
+        <label className="flex items-center gap-1">{t('maxFailedSubjects')} <input className="border border-surface-200 rounded px-2 py-1 w-20" value={rules.failed} onChange={(e) => setRules({ ...rules, failed: e.target.value })} /></label>
+        <label className="flex items-center gap-1">{t('minAttendancePct')} <input className="border border-surface-200 rounded px-2 py-1 w-20" value={rules.att} onChange={(e) => setRules({ ...rules, att: e.target.value })} /></label>
+        <button className="btn-secondary btn btn-sm" onClick={save}>{t('saveRequirements')}</button>
       </div>
       {msg && <p className="text-xs">{msg}</p>}
     </div>
@@ -67,6 +67,8 @@ function GraduationRulesForm() {
 }
 
 export default function PromotionBatchPanel({ transitionId }: { transitionId?: string }) {
+  const tx = useTx('auto.componentsPromotionPromotionBatchPanel')
+  const t = useTranslations('promotionBatchPanel')
   const supabase = createClient()
   const [classes, setClasses] = useState<Row[]>([])
   const [edits, setEdits] = useState<Record<string, { next: string; terminal: boolean }>>({})
@@ -81,6 +83,9 @@ export default function PromotionBatchPanel({ transitionId }: { transitionId?: s
   const [ack, setAck] = useState(false)
   const [skipBlocked, setSkipBlocked] = useState(false)
   const [leavePending, setLeavePending] = useState(false)
+
+  const REC_LABEL: Record<string, string> = { promote: t('recLabelPromote'), repeat: t('recLabelRepeat'), insufficient_data: t('recLabelInsufficient') }
+  const DEC_LABEL: Record<string, string> = { promoted: t('decLabelPromoted'), repeated: t('decLabelRepeated'), graduated: t('decLabelGraduated') }
 
   const load = useCallback(async () => {
     if (!transitionId) return
@@ -129,7 +134,7 @@ export default function PromotionBatchPanel({ transitionId }: { transitionId?: s
 
   async function saveProgression() {
     const moves = classes.map((c) => ({ group_id: c.id, next_group_id: edits[c.id]?.next || null, is_terminal: !!edits[c.id]?.terminal }))
-    const d = await act(() => supabase.rpc('set_class_progression', { p_moves: moves }), 'Class order saved')
+    const d = await act(() => supabase.rpc('set_class_progression', { p_moves: moves }), t('classOrderSaved'))
     if (d) await load()
   }
 
@@ -142,8 +147,8 @@ export default function PromotionBatchPanel({ transitionId }: { transitionId?: s
         body: JSON.stringify({ transitionId, rebuild }),
       })
       const j = await res.json()
-      if (!res.ok) { setError(j.error ?? 'Could not build proposals'); return }
-      toast.success('Proposals ready')
+      if (!res.ok) { setError(j.error ?? tx('couldNotBuildProposals')); return }
+      toast.success(t('proposalsReady'))
       await load()
     } finally { setBusy(false) }
   }
@@ -151,24 +156,24 @@ export default function PromotionBatchPanel({ transitionId }: { transitionId?: s
   async function saveOverride(itemId: string) {
     const d = await act(() => supabase.rpc('override_promotion_item', {
       p_item: itemId, p_decision: form.decision, p_to_group: form.decision === 'promoted' ? form.to || null : null, p_reason: form.reason,
-    }), 'Decision saved')
+    }), t('decisionSaved'))
     if (d) { setEditing(null); await load() }
   }
 
   async function bulk(decision: 'promoted' | 'repeated') {
     if (!batch) return
-    const d = await act(() => supabase.rpc('bulk_decide_undecided', { p_batch: batch.id, p_decision: decision, p_reason: bulkReason }), 'Decisions saved')
+    const d = await act(() => supabase.rpc('bulk_decide_undecided', { p_batch: batch.id, p_decision: decision, p_reason: bulkReason }), t('decisionsSaved'))
     if (d) { setBulkReason(''); await load() }
   }
 
   async function apply() {
     if (!batch) return
-    const d = await act(() => supabase.rpc('apply_promotion_batch', { p_batch: batch.id, p_skip_blocked: skipBlocked, p_leave_pending: leavePending }), 'Promotion applied')
+    const d = await act(() => supabase.rpc('apply_promotion_batch', { p_batch: batch.id, p_skip_blocked: skipBlocked, p_leave_pending: leavePending }), t('promotionApplied'))
     if (d) await load()
   }
 
   if (!transitionId) return null
-  if (loading) return <div className="text-sm text-ink-muted flex items-center gap-2"><Loader2 size={14} className="animate-spin" /> Loading promotion...</div>
+  if (loading) return <div className="text-sm text-ink-muted flex items-center gap-2"><Loader2 size={14} className="animate-spin" /> {t('loadingPromotion')}</div>
 
   const draft = batch?.status === 'draft'
   const applied = batch?.status === 'applied'
@@ -188,7 +193,7 @@ export default function PromotionBatchPanel({ transitionId }: { transitionId?: s
       {error && <div className="text-sm text-red-700 bg-red-50 border border-red-200 rounded p-3">{error}</div>}
 
       <details className="border border-surface-200 rounded p-3" open={noNext.length > 0 && !batch}>
-        <summary className="text-sm font-medium cursor-pointer">Class order (where each class moves up to)</summary>
+        <summary className="text-sm font-medium cursor-pointer">{t('classOrderTitle')}</summary>
         <div className="flex flex-col gap-2 mt-3">
           <GraduationRulesForm />
           {classes.map((c) => (
@@ -198,20 +203,20 @@ export default function PromotionBatchPanel({ transitionId }: { transitionId?: s
                 className="border border-surface-200 rounded px-2 py-1" disabled={!!edits[c.id]?.terminal || applied}
                 value={edits[c.id]?.next ?? ''} onChange={(e) => setEdits((p) => ({ ...p, [c.id]: { ...p[c.id], next: e.target.value } }))}
               >
-                <option value="">No next class set</option>
+                <option value="">{t('noNextClassSet')}</option>
                 {classes.filter((o) => o.id !== c.id).map((o) => <option key={o.id} value={o.id}>{classLabel(o)}</option>)}
               </select>
               <label className="flex items-center gap-1 text-xs">
                 <input type="checkbox" disabled={applied} checked={!!edits[c.id]?.terminal}
                   onChange={(e) => setEdits((p) => ({ ...p, [c.id]: { next: e.target.checked ? '' : p[c.id]?.next ?? '', terminal: e.target.checked } }))} />
-                Graduating class
+                {t('graduatingClass')}
               </label>
             </div>
           ))}
           {!applied && (
             <div className="flex gap-2 mt-1">
-              <button className="btn-secondary btn btn-sm" onClick={suggestAll} disabled={busy}>Suggest from class names</button>
-              <button className="btn-primary btn btn-sm" onClick={saveProgression} disabled={busy || !progressionDirty}>Save class order</button>
+              <button className="btn-secondary btn btn-sm" onClick={suggestAll} disabled={busy}>{t('suggestFromNames')}</button>
+              <button className="btn-primary btn btn-sm" onClick={saveProgression} disabled={busy || !progressionDirty}>{t('saveClassOrder')}</button>
             </div>
           )}
         </div>
@@ -219,40 +224,40 @@ export default function PromotionBatchPanel({ transitionId }: { transitionId?: s
 
       {!batch && (
         <div className="flex flex-col gap-2">
-          {noNext.length > 0 && <p className="text-sm text-amber-800">These classes have no next class yet: {noNext.map(classLabel).join(', ')}. Students recommended for promotion in them will wait for your decision.</p>}
+          {noNext.length > 0 && <p className="text-sm text-amber-800">{t('classesWithNoNext')} {noNext.map(classLabel).join(', ')}{t('studentsWait')}</p>}
           <div><button className="btn-primary btn btn-sm" onClick={() => build(false)} disabled={busy || progressionDirty}>
-            {busy ? <Loader2 size={13} className="animate-spin" /> : 'Build promotion proposals'}
-          </button>{progressionDirty && <span className="text-xs text-ink-faint ml-2">Save the class order first.</span>}</div>
+            {busy ? <Loader2 size={13} className="animate-spin" /> : t('buildProposals')}
+          </button>{progressionDirty && <span className="text-xs text-ink-faint ml-2">{t('saveClassOrderFirst')}</span>}</div>
         </div>
       )}
 
       {batch && (
         <div className="flex flex-col gap-3">
           <div className="text-sm">
-            <b>{counts.promoted}</b> promoted, <b>{counts.repeated}</b> repeating, <b>{counts.graduated}</b> graduating (marked graduated and removed from active classes)
-            {undecided.length > 0 && <>, <b className="text-amber-800">{undecided.length}</b> waiting for a decision</>}
+            <b>{counts.promoted}</b> {t('promotedCount')}, <b>{counts.repeated}</b> {t('repeatingCount')}, <b>{counts.graduated}</b> {t('graduatingCount')}
+            {undecided.length > 0 && <>, <b className="text-amber-800">{undecided.length}</b> {t('waitingCount')}</>}
           </div>
 
           {blocked.length > 0 && (
             <div className="text-sm bg-amber-50 border border-amber-200 rounded p-3">
-              <p className="font-medium">Not included in this batch:</p>
+              <p className="font-medium">{t('notIncludedInBatch')}</p>
               <ul className="list-disc ml-5">{blocked.map((b) => <li key={b.id}>{b.name}: {b.reason}</li>)}</ul>
-              {draft && <label className="flex items-center gap-2 mt-2"><input type="checkbox" checked={skipBlocked} onChange={(e) => setSkipBlocked(e.target.checked)} /> Apply without these classes (their students stay where they are)</label>}
+              {draft && <label className="flex items-center gap-2 mt-2"><input type="checkbox" checked={skipBlocked} onChange={(e) => setSkipBlocked(e.target.checked)} /> {t('applyWithoutClasses')}</label>}
             </div>
           )}
 
           {draft && undecided.length > 0 && (
             <div className="flex flex-wrap items-center gap-2 text-sm border border-surface-200 rounded p-3">
-              <span>Decide for all {undecided.length} waiting students:</span>
-              <input className="border border-surface-200 rounded px-2 py-1 flex-1 min-w-[200px]" placeholder="Reason (required)" value={bulkReason} onChange={(e) => setBulkReason(e.target.value)} />
-              <button className="btn-secondary btn btn-sm" disabled={busy || !bulkReason.trim()} onClick={() => bulk('promoted')}>Promote all</button>
-              <button className="btn-secondary btn btn-sm" disabled={busy || !bulkReason.trim()} onClick={() => bulk('repeated')}>Repeat all</button>
+              <span>{t('decideForAll')} {undecided.length} {t('waitingStudents')}</span>
+              <input className="border border-surface-200 rounded px-2 py-1 flex-1 min-w-[200px]" placeholder={t('reasonRequiredPh')} value={bulkReason} onChange={(e) => setBulkReason(e.target.value)} />
+              <button className="btn-secondary btn btn-sm" disabled={busy || !bulkReason.trim()} onClick={() => bulk('promoted')}>{t('promoteAll')}</button>
+              <button className="btn-secondary btn btn-sm" disabled={busy || !bulkReason.trim()} onClick={() => bulk('repeated')}>{t('repeatAll')}</button>
             </div>
           )}
 
           {Object.entries(byClass).map(([cls, rows]) => (
             <details key={cls} className="border border-surface-200 rounded" open={rows.some((r) => !r.decision)}>
-              <summary className="px-3 py-2 text-sm font-medium cursor-pointer">{cls} ({rows.length})</summary>
+              <summary className="px-3 py-2 text-sm font-medium cursor-pointer">{t('byClass', { cls, n: rows.length })}</summary>
               <div className="divide-y divide-surface-100">
                 {rows.map((r) => (
                   <div key={r.id} className="px-3 py-2 text-sm">
@@ -261,30 +266,30 @@ export default function PromotionBatchPanel({ transitionId }: { transitionId?: s
                         <span className="font-medium">{r.name}</span>
                         {r.admission_number && <span className="text-xs text-ink-faint font-mono ml-2">{r.admission_number}</span>}
                         <p className="text-xs text-ink-muted">
-                          {r.average !== null && r.average !== undefined ? `Average ${Number(r.average).toFixed(1)}. ` : ''}Recommended: {REC_LABEL[r.recommended]}. {r.reason}
+                          {r.average !== null && r.average !== undefined ? `${t('average')} ${Number(r.average).toFixed(1)}. ` : ''}{t('recommend')} {REC_LABEL[r.recommended]}. {r.reason}
                         </p>
-                        {r.overridden && <p className="text-xs text-amber-800">Changed by admin: {r.override_reason}</p>}
+                        {r.overridden && <p className="text-xs text-amber-800">{t('changedByAdmin')} {r.override_reason}</p>}
                       </div>
                       <div className="flex items-center gap-2">
                         <span className={`badge text-[10px] ${r.decision ? 'badge-green' : 'badge-gray'}`}>
-                          {r.decision ? DEC_LABEL[r.decision] + (r.to_class ? ' to ' + r.to_class : '') + (r.applied ? ' (applied)' : '') : 'Pending'}
+                          {r.decision ? DEC_LABEL[r.decision] + (r.to_class ? t('toSuffix') + r.to_class : '') + (r.applied ? t('appliedSuffix') : '') : t('pending')}
                         </span>
-                        {draft && !r.applied && <button className="btn-secondary btn btn-sm" onClick={() => { setEditing(editing === r.id ? null : r.id); setForm({ decision: r.decision ?? 'repeated', to: r.to_group_id ?? '', reason: '' }) }}>Change</button>}
+                        {draft && !r.applied && <button className="btn-secondary btn btn-sm" onClick={() => { setEditing(editing === r.id ? null : r.id); setForm({ decision: r.decision ?? 'repeated', to: r.to_group_id ?? '', reason: '' }) }}>{t('change')}</button>}
                       </div>
                     </div>
                     {editing === r.id && (
                       <div className="flex flex-wrap items-center gap-2 mt-2">
                         <select className="border border-surface-200 rounded px-2 py-1" value={form.decision} onChange={(e) => setForm({ ...form, decision: e.target.value })}>
-                          <option value="promoted">Promote</option><option value="repeated">Repeat</option><option value="graduated">Graduating</option>
+                          <option value="promoted">{t('promote')}</option><option value="repeated">{t('repeat')}</option><option value="graduated">{t('graduating')}</option>
                         </select>
                         {form.decision === 'promoted' && (
                           <select className="border border-surface-200 rounded px-2 py-1" value={form.to} onChange={(e) => setForm({ ...form, to: e.target.value })}>
-                            <option value="">Choose class</option>
+                            <option value="">{t('chooseClass')}</option>
                             {classes.filter((o) => o.id !== r.from_group_id).map((o) => <option key={o.id} value={o.id}>{classLabel(o)}</option>)}
                           </select>
                         )}
-                        <input className="border border-surface-200 rounded px-2 py-1 flex-1 min-w-[200px]" placeholder="Reason (required)" value={form.reason} onChange={(e) => setForm({ ...form, reason: e.target.value })} />
-                        <button className="btn-primary btn btn-sm" disabled={busy || !form.reason.trim()} onClick={() => saveOverride(r.id)}>Save</button>
+                        <input className="border border-surface-200 rounded px-2 py-1 flex-1 min-w-[200px]" placeholder={t('reasonRequiredPh')} value={form.reason} onChange={(e) => setForm({ ...form, reason: e.target.value })} />
+                        <button className="btn-primary btn btn-sm" disabled={busy || !form.reason.trim()} onClick={() => saveOverride(r.id)}>{t('save')}</button>
                       </div>
                     )}
                   </div>
@@ -297,23 +302,23 @@ export default function PromotionBatchPanel({ transitionId }: { transitionId?: s
             <div className="flex flex-col gap-2 border-t border-surface-200 pt-3">
               <label className="flex items-start gap-2 text-sm">
                 <input type="checkbox" className="mt-1" checked={ack} onChange={(e) => setAck(e.target.checked)} />
-                <span>I have reviewed these decisions. Applying moves students to their new classes, and marks graduating students as graduated: they leave active classes and billing, and their full history is kept. Both are recorded in the audit trail.</span>
+                <span>{t('ackApply')}</span>
               </label>
               {undecided.length > 0 && (
                 <label className="flex items-start gap-2 text-sm">
                   <input type="checkbox" className="mt-1" checked={leavePending} onChange={(e) => setLeavePending(e.target.checked)} />
-                  <span>Apply only the {toApply} decided students. The {undecided.length} pending students stay in their current classes until you decide.</span>
+                  <span>{t('applyOnly')} {toApply} {t('decidedStudents')} {undecided.length} {t('pendingStudentsStay')}</span>
                 </label>
               )}
               <div className="flex gap-2">
                 <button className="btn-primary btn btn-sm" disabled={busy || !ack || toApply === 0 || (undecided.length > 0 && !leavePending) || (blocked.length > 0 && !skipBlocked)} onClick={apply}>
-                  {busy ? <Loader2 size={13} className="animate-spin" /> : 'Apply promotion'}
+                  {busy ? <Loader2 size={13} className="animate-spin" /> : t('applyPromotion')}
                 </button>
-                <button className="btn-secondary btn btn-sm" disabled={busy} onClick={() => { if (window.confirm('Rebuilding discards all changes you made to the proposals. Continue?')) void build(true) }}>Rebuild proposals</button>
+                <button className="btn-secondary btn btn-sm" disabled={busy} onClick={() => { if (window.confirm(t('confirmRebuild'))) void build(true) }}>{t('rebuildProposals')}</button>
               </div>
             </div>
           )}
-          {applied && <p className="text-sm text-green-700">Promotion was applied. {batch.summary?.promoted ?? 0} promoted, {batch.summary?.repeated ?? 0} repeating, {batch.summary?.graduated ?? 0} graduated. See the alumni records for graduates.</p>}
+          {applied && <p className="text-sm text-green-700">{t('promotionApplied')} {batch.summary?.promoted ?? 0} {t('promotedCount')}, {batch.summary?.repeated ?? 0} {t('repeatingCount')}, {batch.summary?.graduated ?? 0} {t('graduatingCount')}. {t('seeAlumni')}</p>}
         </div>
       )}
     </div>

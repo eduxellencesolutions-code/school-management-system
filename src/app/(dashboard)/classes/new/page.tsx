@@ -10,6 +10,7 @@ import { createGroup } from '../actions'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
+import { useTranslations as useTx } from 'next-intl'
 
 function makeSchema(t: (key: string) => string) {
   return z.object({
@@ -27,14 +28,16 @@ type FormData = z.infer<ReturnType<typeof makeSchema>>
 
 interface SessionOption { id: string; name: string }
 interface TermOption { id: string; name: string; session_id: string }
-const LEVEL_OPTIONS = [
-  { key: 'nursery', label: 'Nursery / Early Years' },
-  { key: 'primary', label: 'Primary' },
-  { key: 'jss', label: 'Junior Secondary (JSS)' },
-  { key: 'sss', label: 'Senior Secondary (SSS)' },
-]
+const buildLEVEL_OPTIONS = (tx: (key: any) => string) => ([
+  { key: 'nursery', label: tx('nurseryEarlyYears') },
+  { key: 'primary', label: tx('primary') },
+  { key: 'jss', label: tx('juniorSecondaryJss') },
+  { key: 'sss', label: tx('seniorSecondarySss') },
+])
 
 export default function NewClassPage() {
+  const tx = useTx('auto.dashboardClassesNewPage')
+  const LEVEL_OPTIONS = buildLEVEL_OPTIONS(tx)
   const t = useTranslations('newClass')
   const te = useTranslations('actionErr')
   const supabase = createClient()
@@ -159,17 +162,17 @@ export default function NewClassPage() {
       <form id="class-form" onSubmit={handleSubmit(onValidSubmit, onInvalidSubmit)} className="card p-6 flex flex-col gap-4">
         {isSchoolOrg && levelsLoaded && levels.length === 0 && (
           <div className="rounded border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
-            Your school levels are not set yet. Setting them lets this form show only the levels you offer and suggest the right classes. <Link href="/settings/school-levels" className="font-medium underline">Set school levels</Link>. You can still create this class now using Section below.
+            {tx('yourSchoolLevelsAreNot')} <Link href="/settings/school-levels" className="font-medium underline">{tx('setSchoolLevels')}</Link>{tx('youCanStillCreateThis')}
           </div>
         )}
         {levels.length > 0 && (
           <div>
-            <label className="block text-sm font-medium text-ink mb-1">Level</label>
+            <label className="block text-sm font-medium text-ink mb-1">{tx('level')}</label>
             <select className="input" {...register('school_level')}>
-              <option value="">Not set</option>
+              <option value="">{tx('notSet')}</option>
               {LEVEL_OPTIONS.filter((o) => levels.includes(o.key)).map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}
             </select>
-            <p className="mt-1 text-xs text-ink-faint">Only the levels your school offers are shown. The Section below follows the level you pick. <Link href="/settings/school-levels" className="underline">Change school levels</Link></p>
+            <p className="mt-1 text-xs text-ink-faint">{tx('onlyTheLevelsYourSchool')} <Link href="/settings/school-levels" className="underline">{tx('changeSchoolLevels')}</Link></p>
           </div>
         )}
         <div>

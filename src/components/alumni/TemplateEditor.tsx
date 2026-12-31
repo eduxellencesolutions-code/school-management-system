@@ -1,4 +1,5 @@
 'use client'
+import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -8,6 +9,7 @@ import { createClient } from '@/lib/supabase/client'
 import { FIELD_DEFS, SAMPLE_SNAPSHOT, defaultField, textValue, type LayoutField } from '@/lib/documents/certificateFields'
 import { readPdfFirstPage, renderTemplatedPdf } from '@/lib/documents/templateRender'
 import { qrDataUrl } from '@/lib/documents/certificateFiles'
+import { useTranslations as useTx } from 'next-intl'
 
 const PAPERS: Record<string, [number, number]> = { A4: [595.28, 841.89], Letter: [612, 792] }
 const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi)
@@ -22,6 +24,9 @@ async function sniff(file: File): Promise<'pdf' | 'png' | 'jpeg' | null> {
 }
 
 export default function TemplateEditor({ templateId }: { templateId: string | null }) {
+  const tx = useTx('auto.componentsAlumniTemplateEditor')
+  const t = useTranslations('templateEditor')
+
   const supabase = createClient() as any
   const router = useRouter()
   const [id, setId] = useState<string | null>(templateId)
@@ -57,13 +62,13 @@ export default function TemplateEditor({ templateId }: { templateId: string | nu
 
   const showBackground = useCallback(async (path: string, mime: string | null) => {
     const { data } = await supabase.storage.from('document-templates').createSignedUrl(path, 300)
-    if (!data?.signedUrl) { toast.error('The design could not be loaded.'); return }
+    if (!data?.signedUrl) { toast.error(t('toastDesignLoadFail')); return }
     if (mime === 'application/pdf') {
       try {
         const res = await fetch(data.signedUrl)
         const r = await readPdfFirstPage(await res.arrayBuffer())
         setBgUrl(r.dataUrl)
-      } catch { toast.error('The PDF design could not be displayed.') }
+      } catch { toast.error(t('toastDesignDisplayFail')) }
     } else setBgUrl(data.signedUrl)
   }, [])
 
@@ -114,14 +119,14 @@ export default function TemplateEditor({ templateId }: { templateId: string | nu
 
   async function onFile(file: File | null) {
     if (!file) return
-    if (file.size > 10 * 1024 * 1024) { toast.error('The design must be under 10 MB.'); return }
+    if (file.size > 10 * 1024 * 1024) { toast.error(t('toastFileTooLarge')); return }
     const kind = await sniff(file)
-    if (!kind) { toast.error('Use a PDF, PNG or JPEG file. Word files must be saved as PDF first.'); return }
+    if (!kind) { toast.error(t('toastFileTypeFail')); return }
     if (kind === 'pdf') {
       try {
         const r = await readPdfFirstPage(await file.arrayBuffer())
         setBgUrl(r.dataUrl); setPage({ width: r.width, height: r.height }); setNatural(null)
-      } catch { toast.error('That PDF could not be read. Export it again or use a PNG or JPEG.'); return }
+      } catch { toast.error(t('toastPdfReadFail')); return }
       setBgMime('application/pdf')
     } else {
       const url = URL.createObjectURL(file)
@@ -144,16 +149,16 @@ export default function TemplateEditor({ templateId }: { templateId: string | nu
   const patch = (key: string, p: Partial<LayoutField>) => setFields(prev => prev.map(f => f.key === key ? { ...f, ...p } : f))
 
   async function save() {
-    if (!name.trim()) { toast.error('Enter a template name.'); return }
-    if (!bgFile && !bgPath) { toast.error('Upload your certificate design first.'); return }
-    if (!fields.some(f => f.key === 'student_name')) { toast.error('Add the student name field.'); return }
-    if (!fields.some(f => f.key === 'verification_qr')) toast('Tip: add the verification QR code so the certificate can be checked online.')
+    if (!name.trim()) { toast.error(t('toastNameRequired')); return }
+    if (!bgFile && !bgPath) { toast.error(t('toastUploadDesignFirst')); return }
+    if (!fields.some(f => f.key === 'student_name')) { toast.error(t('toastStudentNameFieldMissing')); return }
+    if (!fields.some(f => f.key === 'verification_qr')) toast(tx('tipAddTheVerificationQr'))
     setBusy(true)
     let path: string | null = null
     let mime: string | null = null
     if (bgFile) {
       const { data: scope } = await supabase.rpc('my_document_scope')
-      if (!scope) { setBusy(false); toast.error('Your account is not set up for documents.'); return }
+      if (!scope) { setBusy(false); toast.error(t('toastAccountNotSetUp')); return }
       const ext = bgMime === 'application/pdf' ? 'pdf' : bgMime === 'image/png' ? 'png' : 'jpg'
       path = `${scope}/templates/${crypto.randomUUID()}.${ext}`
       const up = await supabase.storage.from('document-templates').upload(path, bgFile, { contentType: bgMime ?? undefined, upsert: false })
@@ -166,14 +171,14 @@ export default function TemplateEditor({ templateId }: { templateId: string | nu
     })
     setBusy(false)
     if (error) { toast.error(error.message); return }
-    toast.success(`Saved as version ${data?.version_no}`)
+    toast.success(t('toastSavedAsVersion', { n: data?.version_no }))
     setBgFile(null)
     if (!id && data?.template_id) { setId(data.template_id); router.replace(`/alumni/templates/editor?id=${data.template_id}`) }
     else router.refresh()
   }
 
   async function previewPdf() {
-    if (!bgFile && !bgPath) { toast.error('Upload your certificate design first.'); return }
+    if (!bgFile && !bgPath) { toast.error(t('toastUploadDesignFirst2')); return }
     setBusy(true)
     try {
       let bytes: Uint8Array | null = null
@@ -188,18 +193,18 @@ export default function TemplateEditor({ templateId }: { templateId: string | nu
         layout: { page, fields }, bgBytes: bytes, bgMime, assets: { qr, logo: null, sigs: [null, null, null, null], seal: null }, preview: true,
       })
       if (!window.open(URL.createObjectURL(blob), '_blank')) saveAs(blob, 'Template_Preview.pdf')
-    } catch { toast.error('The preview could not be built.') }
+    } catch { toast.error(t('toastPreviewFail')) }
     setBusy(false)
   }
   async function setTplStatus(s: string) {
     if (!id) return
     const { error } = await supabase.rpc('set_template_status', { p_template_id: id, p_status: s })
-    if (error) toast.error(error.message); else { setStatus(s); toast.success(s === 'active' ? 'Template activated' : 'Template updated') }
+    if (error) toast.error(error.message); else { setStatus(s); toast.success(s === 'active' ? tx('templateActivated') : tx('templateUpdated')) }
   }
   async function restore(vid: string) {
     if (!id || !vid) return
     const { error } = await supabase.rpc('restore_template_version', { p_template_id: id, p_version_id: vid })
-    if (error) toast.error(error.message); else { toast.success('Version restored as the newest version'); router.refresh(); window.location.reload() }
+    if (error) toast.error(error.message); else { toast.success(t('toastVersionRestored')); router.refresh(); window.location.reload() }
   }
 
   const scale = boxW / page.width
@@ -211,39 +216,35 @@ export default function TemplateEditor({ templateId }: { templateId: string | nu
     <div className="flex flex-col gap-4">
       <div className="card p-4 flex flex-col gap-3">
         <div className="grid gap-2 md:grid-cols-2">
-          <label className="flex flex-col gap-1 text-xs text-ink-muted">Template name
-            <input value={name} onChange={e => setName(e.target.value)} className="input input-sm" maxLength={120} placeholder="e.g. Official graduation certificate" />
+          <label className="flex flex-col gap-1 text-xs text-ink-muted">{t('fieldTemplateName')}<input value={name} onChange={e => setName(e.target.value)} className="input input-sm" maxLength={120} placeholder={t('fieldTemplateNamePh')} />
           </label>
-          <label className="flex flex-col gap-1 text-xs text-ink-muted">Applies to a qualification (optional)
-            <select value={qualId} onChange={e => setQualId(e.target.value)} className="input input-sm">
-              <option value="">All certificates</option>
+          <label className="flex flex-col gap-1 text-xs text-ink-muted">{t('fieldQualification')}<select value={qualId} onChange={e => setQualId(e.target.value)} className="input input-sm">
+              <option value="">{t('allCertificates')}</option>
               {quals.map(q => <option key={q.id} value={q.id}>{q.label}</option>)}
             </select>
           </label>
         </div>
-        <label className="flex flex-col gap-1 text-xs text-ink-muted">Your certificate design (PDF, PNG or JPEG, under 10 MB). A high-resolution PDF gives the best print result.
-          <input type="file" accept="application/pdf,image/png,image/jpeg" onChange={e => onFile(e.target.files?.[0] ?? null)} />
+        <label className="flex flex-col gap-1 text-xs text-ink-muted">{t('designUploadHint')}<input type="file" accept="application/pdf,image/png,image/jpeg" onChange={e => onFile(e.target.files?.[0] ?? null)} />
         </label>
         {natural && (
-          <label className="flex flex-col gap-1 text-xs text-ink-muted max-w-xs">Paper size
-            <select value={paper} onChange={e => { setPaper(e.target.value); applyPaper(e.target.value, natural.w, natural.h) }} className="input input-sm">
-              <option value="A4">A4</option><option value="Letter">Letter</option>
+          <label className="flex flex-col gap-1 text-xs text-ink-muted max-w-xs">{t('fieldPaperSize')}<select value={paper} onChange={e => { setPaper(e.target.value); applyPaper(e.target.value, natural.w, natural.h) }} className="input input-sm">
+              <option value="A4">A4</option><option value="Letter">{t('paperSizeLetter')}</option>
             </select>
           </label>
         )}
         <div className="flex flex-wrap gap-2 items-center">
-          <button disabled={busy} onClick={save} className="btn-primary btn-sm btn">Save as new version</button>
-          <button disabled={busy} onClick={previewPdf} className="btn-secondary btn-sm btn">Preview with sample student</button>
-          {id && status !== 'active' && <button onClick={() => setTplStatus('active')} className="btn-secondary btn-sm btn">Activate</button>}
-          {id && status === 'active' && <button onClick={() => setTplStatus('inactive')} className="btn-secondary btn-sm btn">Deactivate</button>}
+          <button disabled={busy} onClick={save} className="btn-primary btn-sm btn">{t('btnSaveAsNewVersion')}</button>
+          <button disabled={busy} onClick={previewPdf} className="btn-secondary btn-sm btn">{t('btnPreviewSample')}</button>
+          {id && status !== 'active' && <button onClick={() => setTplStatus('active')} className="btn-secondary btn-sm btn">{t('btnActivate')}</button>}
+          {id && status === 'active' && <button onClick={() => setTplStatus('inactive')} className="btn-secondary btn-sm btn">{t('btnDeactivate')}</button>}
           {id && versions.length > 1 && (
             <select defaultValue="" onChange={e => restore(e.target.value)} className="input input-sm max-w-[180px]">
-              <option value="">Restore a version</option>
-              {versions.map(v => <option key={v.id} value={v.id}>Version {v.version_no}</option>)}
+              <option value="">{t('btnRestoreVersion')}</option>
+              {versions.map(v => <option key={v.id} value={v.id}>{t('versionNumber', { n: v.version_no })}</option>)}
             </select>
           )}
-          <span className="text-xs text-ink-muted">Status: {status}</span>
-          <Link href="/alumni/templates" className="text-xs text-ink-muted hover:underline">Back to templates</Link>
+          <span className="text-xs text-ink-muted">{t('statusPrefix')} {status}</span>
+          <Link href="/alumni/templates" className="text-xs text-ink-muted hover:underline">{t('btnBackToTemplates')}</Link>
         </div>
       </div>
 
@@ -270,64 +271,57 @@ export default function TemplateEditor({ templateId }: { templateId: string | nu
                 )
               })}
             </div>
-            <p className="text-xs text-ink-faint mt-1">Drag a field to move it and use the blue corner to resize. The text shown is sample data, and long text shrinks to fit when the PDF is made.</p>
+            <p className="text-xs text-ink-faint mt-1">{t('editorHint')}</p>
           </div>
 
           <div className="card p-3 flex flex-col gap-3 h-fit">
             <div className="flex gap-2">
               <select value={addKey} onChange={e => setAddKey(e.target.value)} className="input input-sm flex-1">
-                <option value="">Add a field</option>
+                <option value="">{t('btnAddField')}</option>
                 {unused.map(d => <option key={d.key} value={d.key}>{d.label}</option>)}
               </select>
-              <button onClick={addField} className="btn-secondary btn-sm btn">Add</button>
+              <button onClick={addField} className="btn-secondary btn-sm btn">{t('btnAdd')}</button>
             </div>
             {selected ? (
               <div className="flex flex-col gap-2 text-xs text-ink-muted">
                 <p className="font-medium text-ink text-sm">{selDef?.label}</p>
                 {selDef?.type === 'text' && (
                   <>
-                    <label className="flex flex-col gap-1">Font
-                      <select value={selected.fontFamily ?? 'Helvetica'} onChange={e => patch(selected.key, { fontFamily: e.target.value as LayoutField['fontFamily'] })} className="input input-sm">
-                        <option value="Helvetica">Sans-serif</option><option value="Times">Serif</option><option value="Courier">Monospace</option>
+                    <label className="flex flex-col gap-1">{t('fieldFont')}<select value={selected.fontFamily ?? 'Helvetica'} onChange={e => patch(selected.key, { fontFamily: e.target.value as LayoutField['fontFamily'] })} className="input input-sm">
+                        <option value="Helvetica">{tx('sansSerif')}</option><option value="Times">{t('fontSerif')}</option><option value="Courier">{t('fontMonospace')}</option>
                       </select>
                     </label>
-                    <label className="flex flex-col gap-1">Size (points)
-                      <input type="number" min={4} max={120} value={selected.fontSize ?? 14} onChange={e => patch(selected.key, { fontSize: clamp(Number(e.target.value) || 14, 4, 120) })} className="input input-sm" />
+                    <label className="flex flex-col gap-1">{t('fieldSizePts')}<input type="number" min={4} max={120} value={selected.fontSize ?? 14} onChange={e => patch(selected.key, { fontSize: clamp(Number(e.target.value) || 14, 4, 120) })} className="input input-sm" />
                     </label>
                     <div className="flex gap-3">
-                      <label className="flex items-center gap-1"><input type="checkbox" checked={Boolean(selected.bold)} onChange={e => patch(selected.key, { bold: e.target.checked })} /> Bold</label>
-                      <label className="flex items-center gap-1"><input type="checkbox" checked={Boolean(selected.italic)} onChange={e => patch(selected.key, { italic: e.target.checked })} /> Italic</label>
+                      <label className="flex items-center gap-1"><input type="checkbox" checked={Boolean(selected.bold)} onChange={e => patch(selected.key, { bold: e.target.checked })} /> {t('btnBold')}</label>
+                      <label className="flex items-center gap-1"><input type="checkbox" checked={Boolean(selected.italic)} onChange={e => patch(selected.key, { italic: e.target.checked })} /> {t('btnItalic')}</label>
                     </div>
-                    <label className="flex flex-col gap-1">Alignment
-                      <select value={selected.align ?? 'left'} onChange={e => patch(selected.key, { align: e.target.value as LayoutField['align'] })} className="input input-sm">
-                        <option value="left">Left</option><option value="center">Centre</option><option value="right">Right</option>
+                    <label className="flex flex-col gap-1">{t('fieldAlignment')}<select value={selected.align ?? 'left'} onChange={e => patch(selected.key, { align: e.target.value as LayoutField['align'] })} className="input input-sm">
+                        <option value="left">{t('alignLeft')}</option><option value="center">{t('alignCentre')}</option><option value="right">{t('alignRight')}</option>
                       </select>
                     </label>
-                    <label className="flex flex-col gap-1">Colour
-                      <input type="color" value={selected.color ?? '#111111'} onChange={e => patch(selected.key, { color: e.target.value })} className="h-8 w-16" />
+                    <label className="flex flex-col gap-1">{t('fieldColour')}<input type="color" value={selected.color ?? '#111111'} onChange={e => patch(selected.key, { color: e.target.value })} className="h-8 w-16" />
                     </label>
-                    <label className="flex flex-col gap-1">Line spacing
-                      <input type="number" step={0.1} min={0.8} max={3} value={selected.lineHeight ?? 1.2} onChange={e => patch(selected.key, { lineHeight: clamp(Number(e.target.value) || 1.2, 0.8, 3) })} className="input input-sm" />
+                    <label className="flex flex-col gap-1">{t('fieldLineSpacing')}<input type="number" step={0.1} min={0.8} max={3} value={selected.lineHeight ?? 1.2} onChange={e => patch(selected.key, { lineHeight: clamp(Number(e.target.value) || 1.2, 0.8, 3) })} className="input input-sm" />
                     </label>
-                    <label className="flex flex-col gap-1">Label before the text (optional)
-                      <input value={selected.prefix ?? ''} maxLength={40} onChange={e => patch(selected.key, { prefix: e.target.value })} className="input input-sm" placeholder="e.g. Serial No: " />
+                    <label className="flex flex-col gap-1">{t('fieldLabelBefore')}<input value={selected.prefix ?? ''} maxLength={40} onChange={e => patch(selected.key, { prefix: e.target.value })} className="input input-sm" placeholder={t('fieldLabelBeforePh')} />
                     </label>
                     {selected.key === 'graduation_date' && (
-                      <label className="flex flex-col gap-1">Date format
-                        <select value={selected.dateFormat ?? 'long'} onChange={e => patch(selected.key, { dateFormat: e.target.value as LayoutField['dateFormat'] })} className="input input-sm">
-                          <option value="long">18 July 2026</option><option value="short">18/07/2026</option><option value="iso">2026-07-18</option>
+                      <label className="flex flex-col gap-1">{t('fieldDateFormat')}<select value={selected.dateFormat ?? 'long'} onChange={e => patch(selected.key, { dateFormat: e.target.value as LayoutField['dateFormat'] })} className="input input-sm">
+                          <option value="long">{t('dateFormatExample')}</option><option value="short">18/07/2026</option><option value="iso">2026-07-18</option>
                         </select>
                       </label>
                     )}
                   </>
                 )}
-                <label className="flex items-center gap-1"><input type="checkbox" checked={selected.visible !== false} onChange={e => patch(selected.key, { visible: e.target.checked })} /> Show this field</label>
-                <button onClick={() => { setFields(fields.filter(f => f.key !== selected.key)); setSel(null) }} className="text-red-600 hover:underline text-left">Remove field</button>
+                <label className="flex items-center gap-1"><input type="checkbox" checked={selected.visible !== false} onChange={e => patch(selected.key, { visible: e.target.checked })} /> {t('fieldShowThis')}</label>
+                <button onClick={() => { setFields(fields.filter(f => f.key !== selected.key)); setSel(null) }} className="text-red-600 hover:underline text-left">{t('btnRemoveField')}</button>
               </div>
-            ) : <p className="text-xs text-ink-faint">Select a field on the design to style it.</p>}
+            ) : <p className="text-xs text-ink-faint">{t('hintSelectField')}</p>}
           </div>
         </div>
-      ) : <p className="text-sm text-ink-muted">Upload your certificate design above to start placing fields.</p>}
+      ) : <p className="text-sm text-ink-muted">{t('hintUploadToStart')}</p>}
     </div>
   )
 }

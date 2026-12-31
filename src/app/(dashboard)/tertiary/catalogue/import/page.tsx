@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import Papa from 'papaparse'
 import { createClient } from '@/lib/supabase/client'
+import { useTranslations as useTx } from 'next-intl'
 
 type Row = Record<string, any>
 const FIELDS = ['course_code', 'course_title', 'department', 'prerequisites', 'corequisites', 'status'] as const
@@ -19,11 +20,11 @@ const norm = (h: string) => h.normalize('NFD').replace(/[\u0300-\u036f]/g, '').t
 const HEADER: Record<string, string> = {}
 for (const f of FIELDS) for (const a of ALIASES[f]) HEADER[a] = f
 const TEMPLATE = Papa.unparse({ fields: [...FIELDS], data: [['FIC 101', 'Introduction to Fictional Studies', 'Department of Fictional Studies', '', '', 'active'], ['FIC 201', 'Advanced Fictional Studies', 'Department of Fictional Studies', 'FIC 101', '', 'active']] }) + '\n'
-const STATUS: Record<string, { text: string; cls: string }> = {
-  create: { text: 'Will be created', cls: 'bg-green-50 text-green-700' },
-  skip_existing: { text: 'Already exists', cls: 'bg-surface-100 text-ink-muted' },
-  error: { text: 'Error', cls: 'bg-red-50 text-red-700' },
-}
+const buildSTATUS = (tx: (key: any) => string): Record<string, { text: string; cls: string }> => ({
+  create: { text: tx('willBeCreated'), cls: 'bg-green-50 text-green-700' },
+  skip_existing: { text: tx('alreadyExists'), cls: 'bg-surface-100 text-ink-muted' },
+  error: { text: tx('error'), cls: 'bg-red-50 text-red-700' },
+})
 const btn = 'rounded bg-brand-500 text-white text-sm font-medium px-3 py-1.5 disabled:opacity-60'
 
 function download(name: string, text: string) {
@@ -32,6 +33,8 @@ function download(name: string, text: string) {
 }
 
 export default function CourseImportPage() {
+  const tx = useTx('auto.dashboardTertiaryCatalogueImportPage')
+  const STATUS = buildSTATUS(tx)
   const [supabase] = useState(() => createClient())
   const [rows, setRows] = useState<Row[]>([])
   const [fileName, setFileName] = useState('')
@@ -100,29 +103,29 @@ export default function CourseImportPage() {
   return (
     <div className="max-w-4xl flex flex-col gap-6">
       <div>
-        <h1 className="page-title mb-1">Import course catalogue</h1>
-        <p className="page-subtitle">Load course codes, titles, departments and prerequisites. Existing courses are never overwritten. Levels, semesters, credit units and compulsory or elective status belong to the curriculum and are set there. Back to the <Link href="/tertiary/catalogue" className="underline">catalogue</Link>.</p>
+        <h1 className="page-title mb-1">{tx('importCourseCatalogue')}</h1>
+        <p className="page-subtitle">{tx('loadCourseCodesTitlesDepartments')} <Link href="/tertiary/catalogue" className="underline">{tx('catalogue')}</Link>.</p>
       </div>
       {msg && <p role="status" className={`text-sm rounded px-3 py-2 ${msg.ok ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}>{msg.text}</p>}
 
       <section className="card p-5 flex flex-col gap-3">
         <div className="flex flex-wrap gap-3 items-center">
-          <button className="rounded border border-surface-200 text-sm px-3 py-1.5" onClick={() => download('course-catalogue-template.csv', TEMPLATE)}>Download template</button>
-          <label className="text-sm text-ink">Choose a file (.csv, .xlsx)
+          <button className="rounded border border-surface-200 text-sm px-3 py-1.5" onClick={() => download('course-catalogue-template.csv', TEMPLATE)}>{tx('downloadTemplate')}</button>
+          <label className="text-sm text-ink">{tx('chooseAFileCsvXlsx')}
             <input type="file" accept=".csv,.xlsx,.xls" className="block text-sm mt-1" onChange={(e) => onFile(e.target.files?.[0])} /></label>
         </div>
-        <p className="text-xs text-ink-muted">Separate several prerequisites with a semicolon or comma. Department can be the name or code. Status is active or inactive and defaults to active.</p>
+        <p className="text-xs text-ink-muted">{tx('separateSeveralPrerequisitesWithA')}</p>
         {problems.map((p) => <p key={p} className="text-sm text-red-700">{p}</p>)}
       </section>
 
       {result && (
         <section className="card p-5 flex flex-col gap-3">
-          <h2 className="text-sm font-semibold text-ink">{result.dry_run ? 'Preview' : 'Result'} for {fileName}</h2>
-          <p className="text-sm text-ink">{result.will_create} to create, {result.skipped_existing} already exist, <span className={result.errors > 0 ? 'text-red-700 font-medium' : ''}>{result.errors} with errors</span>.</p>
+          <h2 className="text-sm font-semibold text-ink">{result.dry_run ? tx('preview') : tx('result')} {tx('for')} {fileName}</h2>
+          <p className="text-sm text-ink">{result.will_create} {tx('toCreate')} {result.skipped_existing} {tx('alreadyExist')} <span className={result.errors > 0 ? 'text-red-700 font-medium' : ''}>{result.errors} {tx('withErrors')}</span>.</p>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <caption className="sr-only">Row-by-row validation of the uploaded file</caption>
-              <thead><tr><th scope="col" className="text-left text-xs px-2 py-1">Row</th><th scope="col" className="text-left text-xs px-2 py-1">Code</th><th scope="col" className="text-left text-xs px-2 py-1">Result</th><th scope="col" className="text-left text-xs px-2 py-1">Details</th></tr></thead>
+              <caption className="sr-only">{tx('rowByRowValidationOf')}</caption>
+              <thead><tr><th scope="col" className="text-left text-xs px-2 py-1">{tx('row')}</th><th scope="col" className="text-left text-xs px-2 py-1">{tx('code')}</th><th scope="col" className="text-left text-xs px-2 py-1">{tx('result')}</th><th scope="col" className="text-left text-xs px-2 py-1">{tx('details')}</th></tr></thead>
               <tbody>
                 {(result.rows as Row[]).slice(0, 500).map((x) => {
                   const s = STATUS[x.status] ?? STATUS.error
@@ -132,21 +135,21 @@ export default function CourseImportPage() {
               </tbody>
             </table>
           </div>
-          {(result.rows as Row[]).length > 500 && <p className="text-xs text-ink-muted">Showing the first 500 rows. Download the error report for the full list.</p>}
+          {(result.rows as Row[]).length > 500 && <p className="text-xs text-ink-muted">{tx('showingTheFirst500Rows')}</p>}
           {result.dry_run && (
             <div className="flex flex-wrap items-center gap-3">
-              {result.errors > 0 && <button className="rounded border border-surface-200 text-sm px-3 py-1.5" onClick={errorCsv}>Download error report</button>}
-              {result.errors > 0 && <label className="text-sm text-ink flex items-center gap-2"><input type="checkbox" checked={partial} onChange={(e) => setPartial(e.target.checked)} /> Import only the valid rows</label>}
-              <button className={btn} disabled={busy || result.will_create === 0 || (result.errors > 0 && !partial)} onClick={() => run(rows, false, partial, fileName)}>Import {result.will_create} course(s)</button>
+              {result.errors > 0 && <button className="rounded border border-surface-200 text-sm px-3 py-1.5" onClick={errorCsv}>{tx('downloadErrorReport')}</button>}
+              {result.errors > 0 && <label className="text-sm text-ink flex items-center gap-2"><input type="checkbox" checked={partial} onChange={(e) => setPartial(e.target.checked)} /> {tx('importOnlyTheValidRows')}</label>}
+              <button className={btn} disabled={busy || result.will_create === 0 || (result.errors > 0 && !partial)} onClick={() => run(rows, false, partial, fileName)}>{tx('import')} {result.will_create} {tx('courseS')}</button>
             </div>
           )}
         </section>
       )}
 
       <section className="card p-5 flex flex-col gap-2">
-        <h2 className="text-sm font-semibold text-ink">Import history</h2>
-        {history.length === 0 && <p className="text-sm text-ink-muted">No imports yet.</p>}
-        {history.map((h) => <p key={h.id} className="text-sm text-ink-muted">{new Date(h.created_at).toLocaleString()} - {h.filename ?? 'file'}: {h.created_count} created, {h.skipped_count} existing, {h.error_count} with errors</p>)}
+        <h2 className="text-sm font-semibold text-ink">{tx('importHistory')}</h2>
+        {history.length === 0 && <p className="text-sm text-ink-muted">{tx('noImportsYet')}</p>}
+        {history.map((h) => <p key={h.id} className="text-sm text-ink-muted">{new Date(h.created_at).toLocaleString()} - {h.filename ?? 'file'}: {h.created_count} {tx('created')} {h.skipped_count} {tx('existing')} {h.error_count} {tx('withErrors')}</p>)}
       </section>
     </div>
   )

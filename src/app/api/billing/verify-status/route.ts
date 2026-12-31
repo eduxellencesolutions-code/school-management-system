@@ -1,3 +1,4 @@
+import { rateLimit } from '@/lib/security/rateLimit'
 export const runtime = 'nodejs'
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyFlutterwaveTransaction } from '@/lib/payments/flutterwave'
@@ -5,6 +6,8 @@ import { verifyPaystackTransaction } from '@/lib/payments/paystack'
 import { applyVerifiedPayment } from '@/lib/payments/dispatch'
 
 export async function GET(req: NextRequest) {
+  const __rl = await rateLimit(req, 'verify-status', 60, 600)
+  if (!__rl.ok) return __rl.response
   const provider = req.nextUrl.searchParams.get('provider')
   const ref = req.nextUrl.searchParams.get('ref')
   const transactionId = req.nextUrl.searchParams.get('transaction_id')

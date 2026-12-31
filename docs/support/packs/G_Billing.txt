@@ -1,0 +1,54 @@
+
+## ROUTE /addons
+Grace ends
+Last paid
+Last reminder
+You do not have access to this view.
+Custom Domain and White-Label across all schools.
+Expiring within 30 days
+In grace period
+Expired
+Active
+Custom domain
+Expiring in 30 days
+Paid, last 30 days
+Last 365 days
+
+## ROUTE /billing/verify
+[strings: billingVerify]
+loading = Loading...
+
+## ROUTE /class-billing
+Class billing: refunds and adjustments
+Find a school to view its result-generation billing ledger and record a refund or adjustment.
+No school found.
+Ledger entries cannot be edited or deleted. Corrections are recorded as new refund or adjustment entries.
+Back to search
+The entry was recorded and added to the audit log.
+This school has no class billing activity yet.
+Net paid this term (USD)
+Unique students billed
+Classes on record
+Founding 500 term
+Record a refund or adjustment
+Refund (enter a positive amount)
+Adjustment (positive or negative)
+Amount in USD
+Reason (at least 10 characters)
+For a refund: I have refunded this amount to the school in the payment gateway.
+Record entry
+Classes this term
+Unlocked by
+No classes on record.
+Billing ledger
+Local amount
+Reference
+No entries.
+Search school name
+Invoice issued
+Payment confirmed
+Class unlocked
+Existing credit
+
+## ROUTE /pricing/higher-institutions
+Per-student-per-term pricing for universities, polytechnics and colleges of education on Eduxellence Results.

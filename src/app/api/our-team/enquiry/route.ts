@@ -1,3 +1,4 @@
+import { rateLimit } from '@/lib/security/rateLimit'
 export const runtime = 'nodejs'
 import { createHash } from 'node:crypto'
 import { NextRequest, NextResponse } from 'next/server'
@@ -9,6 +10,8 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 export async function POST(req: NextRequest) {
+  const __rl = await rateLimit(req, 'our-team-enquiry', 5, 3600)
+  if (!__rl.ok) return __rl.response
   const body = await req.json().catch(() => ({}))
   if (body?.website) return NextResponse.json({ ok: true })
   const portal = await getPortalContext()

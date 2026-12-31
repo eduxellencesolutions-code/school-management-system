@@ -9,12 +9,14 @@ import AttendanceIntelligence from './AttendanceIntelligence'
 import NeedsAttentionPanel from './NeedsAttentionPanel'
 import WeeklyBrief from './WeeklyBrief'
 import StudentDistribution from './StudentDistribution'
+import { useTranslations as useTx } from 'next-intl'
 
 function naira(n: number) {
   return `₦${Math.round(n).toLocaleString('en-NG')}`
 }
 
 export default function ExecutiveOverview() {
+  const tx = useTx('auto.componentsExecutiveExecutiveOverview')
   const [data, setData] = useState<any>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -35,14 +37,14 @@ export default function ExecutiveOverview() {
   const outstanding = Math.max(data.fees_expected - data.fees_collected, 0)
 
   const cards = [
-    { label: 'Total Students', value: data.total_students.toLocaleString('en-NG'), icon: Users, color: 'text-blue-600', bg: 'bg-blue-50' },
-    { label: 'New This Term', value: `+${data.new_this_term}`, icon: UserPlus, color: 'text-green-600', bg: 'bg-green-50' },
-    { label: 'Withdrawn/Transferred', value: data.withdrawn_this_term.toLocaleString('en-NG'), icon: UserMinus, color: 'text-amber-600', bg: 'bg-amber-50' },
-    { label: 'Graduated', value: data.graduated_this_term.toLocaleString('en-NG'), icon: GraduationCap, color: 'text-purple-600', bg: 'bg-purple-50' },
-    { label: 'Attendance Today', value: data.attendance_today !== null ? `${data.attendance_today}%` : 'No data', icon: CalendarCheck, color: 'text-teal-600', bg: 'bg-teal-50' },
-    { label: 'Fees Collected', value: naira(data.fees_collected), icon: Wallet, color: 'text-brand-600', bg: 'bg-brand-50' },
-    { label: 'Outstanding Fees', value: naira(outstanding), icon: Wallet, color: 'text-red-600', bg: 'bg-red-50' },
-    { label: 'Classes', value: data.total_classes.toLocaleString('en-NG'), icon: BookOpen, color: 'text-indigo-600', bg: 'bg-indigo-50' },
+    { label: tx('totalStudents'), value: data.total_students.toLocaleString('en-NG'), icon: Users, color: 'text-blue-600', bg: 'bg-blue-50' },
+    { label: tx('newThisTerm'), value: `+${data.new_this_term}`, icon: UserPlus, color: 'text-green-600', bg: 'bg-green-50' },
+    { label: tx('withdrawnTransferred'), value: data.withdrawn_this_term.toLocaleString('en-NG'), icon: UserMinus, color: 'text-amber-600', bg: 'bg-amber-50' },
+    { label: tx('graduated'), value: data.graduated_this_term.toLocaleString('en-NG'), icon: GraduationCap, color: 'text-purple-600', bg: 'bg-purple-50' },
+    { label: tx('attendanceToday'), value: data.attendance_today !== null ? `${data.attendance_today}%` : 'No data', icon: CalendarCheck, color: 'text-teal-600', bg: 'bg-teal-50' },
+    { label: tx('feesCollected'), value: naira(data.fees_collected), icon: Wallet, color: 'text-brand-600', bg: 'bg-brand-50' },
+    { label: tx('outstandingFees'), value: naira(outstanding), icon: Wallet, color: 'text-red-600', bg: 'bg-red-50' },
+    { label: tx('classes'), value: data.total_classes.toLocaleString('en-NG'), icon: BookOpen, color: 'text-indigo-600', bg: 'bg-indigo-50' },
   ]
 
   return (
@@ -62,18 +64,18 @@ export default function ExecutiveOverview() {
       </div>
 
       <div className="card p-5">
-        <h2 className="font-semibold text-sm text-ink mb-2">Fee Collection Rate</h2>
+        <h2 className="font-semibold text-sm text-ink mb-2">{tx('feeCollectionRate')}</h2>
         <div className="w-full h-3 bg-surface-100 rounded-full overflow-hidden mb-2">
           <div className="h-full bg-brand-500" style={{ width: `${Math.min(collectionRate, 100)}%` }} />
         </div>
-        <p className="text-xs text-ink-faint">{collectionRate}% of {naira(data.fees_expected)} expected this term</p>
+        <p className="text-xs text-ink-faint">{collectionRate}{tx('of')} {naira(data.fees_expected)} {tx('expectedThisTerm')}</p>
       </div>
 
       {data.students_significant_absence > 0 && (
         <div className="card p-4 bg-amber-50 border-amber-200 flex items-center gap-3">
           <AlertTriangle size={18} className="text-amber-600" />
           <p className="text-sm text-amber-800">
-            <strong>{data.students_significant_absence}</strong> student{data.students_significant_absence !== 1 ? 's' : ''} with 5+ absences in the last 30 days require attention.
+            <strong>{data.students_significant_absence}</strong> {tx('student')}{data.students_significant_absence !== 1 ? 's' : ''} {tx('with5AbsencesInThe')}
           </p>
         </div>
       )}

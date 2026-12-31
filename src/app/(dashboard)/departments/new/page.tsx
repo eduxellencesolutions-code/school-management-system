@@ -9,6 +9,7 @@ import { createClient } from '@/lib/supabase/client'
 import { createDepartment } from '../actions'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
+import { useTranslations as useTx } from 'next-intl'
 
 const schema = z.object({
   name: z.string().min(2, 'Department name is required'),
@@ -18,6 +19,7 @@ const schema = z.object({
 type FormData = z.infer<typeof schema>
 
 export default function NewDepartmentPage() {
+  const tx = useTx('auto.dashboardDepartmentsNewPage')
   const supabase = createClient()
   const searchParams = useSearchParams()
   const error = searchParams.get('error')
@@ -48,38 +50,38 @@ export default function NewDepartmentPage() {
   return (
     <div className="max-w-lg">
       <div className="flex items-center gap-2 mb-6">
-        <Link href="/departments" className="text-sm text-ink-muted hover:text-ink">Departments</Link>
+        <Link href="/departments" className="text-sm text-ink-muted hover:text-ink">{tx('departments')}</Link>
         <span className="text-ink-faint">/</span>
-        <span className="text-sm text-ink font-medium">New Department</span>
+        <span className="text-sm text-ink font-medium">{tx('newDepartment')}</span>
       </div>
-      <h1 className="page-title mb-6">Add a Department</h1>
+      <h1 className="page-title mb-6">{tx('addADepartment')}</h1>
 
       {error && <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-4"><p className="text-sm text-red-700">{decodeURIComponent(error)}</p></div>}
 
       {faculties.length === 0 ? (
-        <p className="text-sm text-ink-faint">You need to <Link href="/faculties/new" className="text-brand-500 hover:underline">add a faculty</Link> first.</p>
+        <p className="text-sm text-ink-faint">{tx('youNeedTo')} <Link href="/faculties/new" className="text-brand-500 hover:underline">{tx('addAFaculty')}</Link> {tx('first')}</p>
       ) : (
         <form onSubmit={handleSubmit(onValidSubmit)} className="card p-6 flex flex-col gap-4">
           <div>
-            <label className="block text-sm font-medium text-ink mb-1">Faculty <span className="text-red-500">*</span></label>
+            <label className="block text-sm font-medium text-ink mb-1">{tx('faculty')} <span className="text-red-500">*</span></label>
             <select className="input" {...register('faculty_id')}>
-              <option value="">Select faculty</option>
+              <option value="">{tx('selectFaculty')}</option>
               {faculties.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}
             </select>
             {errors.faculty_id && <p className="text-xs text-red-500 mt-1">{errors.faculty_id.message}</p>}
           </div>
           <div>
-            <label className="block text-sm font-medium text-ink mb-1">Department name <span className="text-red-500">*</span></label>
+            <label className="block text-sm font-medium text-ink mb-1">{tx('departmentName')} <span className="text-red-500">*</span></label>
             <input type="text" placeholder="e.g. Department of Agricultural Economics" className="input" {...register('name')} />
             {errors.name && <p className="text-xs text-red-500 mt-1">{errors.name.message}</p>}
           </div>
           <div>
-            <label className="block text-sm font-medium text-ink mb-1">Code (optional)</label>
+            <label className="block text-sm font-medium text-ink mb-1">{tx('codeOptional')}</label>
             <input type="text" placeholder="e.g. AGE" className="input" {...register('code')} />
           </div>
           <div className="flex gap-3 pt-2">
-            <button type="submit" className="btn-primary btn flex-1" disabled={isSubmitting}>{isSubmitting ? 'Creating...' : 'Create department'}</button>
-            <Link href="/departments" className="btn-secondary btn">Cancel</Link>
+            <button type="submit" className="btn-primary btn flex-1" disabled={isSubmitting}>{isSubmitting ? tx('creating') : tx('createDepartment')}</button>
+            <Link href="/departments" className="btn-secondary btn">{tx('cancel')}</Link>
           </div>
         </form>
       )}
