@@ -6,6 +6,7 @@ import { Plus, Trash2, Upload, Download, User, BookOpen, Users, Crown, X, Refres
 import toast from 'react-hot-toast'
 import { createClient } from '@/lib/supabase/client'
 import { useTranslations as useTx } from 'next-intl'
+import StaffRoleSelect from '@/components/settings/StaffRoleSelect'
 
 interface Teacher {
   id: string
@@ -441,7 +442,7 @@ export default function TeacherManager({ teachers, classes, subjects }: Props) {
                         <BookOpen size={10} /> {subjectAssignments.length} {tx('subject')}{subjectAssignments.length > 1 ? 's' : ''}
                       </span>
                     )}
-                    <span className="badge badge-gray text-[10px]">{teacher.role}</span>
+                    <StaffRoleSelect teacherId={teacher.id} teacherName={teacher.name} role={teacher.role} />
                   </div>
                 </div>
 
