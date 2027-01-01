@@ -35,6 +35,26 @@ class GenError extends Error {
   }
 }
 
+// Schools on the governed results workflow generate through the database (payment check, validation, versioning, audit).
+// The answers are mapped onto the codes the generate page already understands.
+async function generateGoverned(supabase: any, groupId: string) {
+  const { data, error } = await supabase.rpc('rw_generate', { p_group: groupId })
+  if (error) {
+    const msg = String(error.message ?? '')
+    if (msg.includes('payment_required')) {
+      const access = await getReportAccess(groupId)
+      return { success: false as const, code: 'payment_required', params: {}, message: msg, quote: null, payUrl: access.payUrl ?? '/reports/requests' }
+    }
+    if (msg.includes('Only the class teacher')) return { success: false as const, code: 'not_class_teacher', params: {}, message: msg, quote: null, payUrl: null }
+    if (msg.includes('no_term_inst')) return { success: false as const, code: 'no_term_inst', params: {}, message: msg, quote: null, payUrl: null }
+    return { success: false as const, code: 'failed', params: {}, message: msg, quote: null, payUrl: null }
+  }
+  if (!data?.ok) {
+    const items = ((data?.blocking ?? []) as any[]).map((b) => (typeof b === 'string' ? b : b?.message ?? b?.code ?? JSON.stringify(b)))
+    return { success: false as const, code: 'failed', params: {}, message: items.join('; ') || 'Some checks must be fixed first.', quote: null, payUrl: null }
+  }
+  return { success: true as const, reportId: data.report_id as string }
+}
 export async function generateReport(formData: FormData) {
   try {
     const supabase = await createClient()
@@ -52,6 +72,11 @@ export async function generateReport(formData: FormData) {
     const { data: profile } = await supabase
       .from('users').select('organization_id, role').eq('id', user.id).single()
     if (!profile) throw new GenError('no_profile')
+
+    if (profile.organization_id && type === 'broadsheet') {
+      const { data: governed } = await supabase.rpc('rw_v2_enabled', { p_org: profile.organization_id })
+      if (governed === true) return await generateGoverned(supabase, groupId)
+    }
 
     // ✅ Payment & subscription gate — shows exact quote before blocking
     if (profile.organization_id) {
