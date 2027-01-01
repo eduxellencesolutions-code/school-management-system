@@ -1,0 +1,20 @@
+-- Removes the results workflow tables and helpers. Only safe before real workflow data exists.
+begin;
+alter table public.reports drop column if exists run_id, drop column if exists version_no, drop column if exists content_hash;
+drop table if exists public.published_learner_results;
+drop table if exists public.result_workflow_events;
+drop table if exists public.result_corrections;
+drop table if exists public.result_publications;
+drop table if exists public.result_approvals;
+drop table if exists public.result_runs;
+drop table if exists public.result_role_designations;
+drop table if exists public.result_workflow_settings;
+drop function if exists public.rw_v2_enabled(uuid);
+drop function if exists public.rw_can_view_org_history(uuid);
+drop function if exists public.rw_has_capacity(uuid, uuid, text);
+drop function if exists public.rw_is_class_teacher(uuid, uuid);
+drop function if exists public.rw_block_delete();
+drop function if exists public.rw_events_append_only();
+drop function if exists public.rw_protect_approvals();
+drop function if exists public.rw_protect_publications();
+commit;
