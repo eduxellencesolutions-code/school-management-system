@@ -3,6 +3,8 @@ import { getTranslations } from 'next-intl/server'
 import { createClient } from '@/lib/supabase/server'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 import ClassPaymentPanel from './ClassPaymentPanel'
+import AutoRefresh from './AutoRefresh'
+import { hasActiveResultAccess } from '@/lib/billing/engine'
 
 export const dynamic = 'force-dynamic'
 
@@ -38,7 +40,14 @@ export default async function ResultRequestsPage({
     .select('group_id, term_id, status')
     .eq('organization_id', orgId)
   const entMap = new Map<string, string>((ents ?? []).map((e: any) => [`${e.group_id}|${e.term_id}`, e.status]))
-  const statusOf = (r: any) => entMap.get(`${r.group_id}|${r.term_id}`) ?? r.status
+  let schoolPaid = false
+  try { schoolPaid = await hasActiveResultAccess(orgId) } catch {}
+  const statusOf = (r: any) => {
+    const ent = entMap.get(`${r.group_id}|${r.term_id}`)
+    if (ent) return ent
+    if (schoolPaid && r.term_id === list[0]?.term_id && ['submitted', 'awaiting_payment'].includes(r.status)) return 'covered'
+    return r.status
+  }
 
   const { data: ledger } = await supabase
     .from('result_billing_ledger')
@@ -110,6 +119,7 @@ export default async function ResultRequestsPage({
       </div>
 
       <ClassPaymentPanel classes={payable} />
+      <AutoRefresh active={payable.length > 0} />
 
       <div className="card overflow-x-auto">
         <table className="w-full text-sm">
