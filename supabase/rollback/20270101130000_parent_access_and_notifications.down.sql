@@ -1,0 +1,24 @@
+-- Removes parent credentials and notification batches. Do not run once parents use the new codes or batches exist.
+begin;
+drop trigger if exists rw_outbox_cleanup on public.messages;
+drop function if exists public.rw_outbox_cleanup();
+drop function if exists public.rw_notification_report(uuid);
+drop function if exists public.rw_retry_notifications(uuid, uuid, numeric, text);
+drop function if exists public.rw_send_notifications(uuid, text, uuid, numeric, text);
+drop function if exists public.rw_notification_estimate(uuid, text, uuid, numeric, text);
+drop function if exists public.rw_dispatch_items(uuid, uuid, numeric, text);
+drop function if exists public.rw_sync_batch(uuid);
+drop function if exists public.rw_prepare_batch(uuid, text, uuid);
+drop function if exists public.rw_notification_segments(text);
+drop function if exists public.rw_notification_body(text, text, text, text, text);
+drop function if exists public.parent_request_replacement(text, text);
+drop function if exists public.parent_verify_login(text, text, text);
+drop function if exists public.parent_issue_code(uuid, integer, text, uuid);
+drop function if exists public.parent_new_code();
+drop table if exists public.parent_code_outbox;
+drop table if exists public.result_notification_items;
+drop table if exists public.result_notification_batches;
+drop table if exists public.parent_auth_attempts;
+drop table if exists public.parent_access_codes;
+alter table public.result_workflow_settings drop column if exists code_expiry_days, drop column if exists auto_notify_parents;
+commit;
