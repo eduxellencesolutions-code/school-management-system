@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
   const metadata: GatewayTestMetadata = { type: 'gateway_test', runReference: reference, platform_key: 'results', expected_amount: amt, expected_currency: currency }
   const input = {
     email: profile?.email ?? user.email ?? '', name: profile?.name ?? 'Super Admin', amount: amt, currency, reference,
-    redirectUrl: `${process.env.NEXT_PUBLIC_SITE_URL}/billing/verify?provider=${gateway}&ref=${reference}`, metadata,
+    redirectUrl: `${new URL(req.url).origin}/gateway-tests`, metadata,
   }
   if (gateway === 'polar') {
     const admin = createAdminClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { autoRefreshToken: false, persistSession: false } })
