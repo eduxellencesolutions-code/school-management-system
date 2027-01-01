@@ -77,6 +77,17 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ received: true });
       }
 
+      const verifiedTyped = await verifyPaystackTransaction(event.data.reference);
+      const typedMeta = (verifiedTyped.metadata as { type?: unknown } | undefined)?.type;
+      if (verifiedTyped.success && verifiedTyped.status === "successful" && typeof typedMeta === "string" && typedMeta !== "wallet_topup") {
+        const appliedTyped = await applyVerifiedPayment(verifiedTyped, "paystack", "webhook");
+        console.log("[paystack webhook] typed payment:", { reference: event.data.reference, type: typedMeta, success: appliedTyped.success, needsReview: appliedTyped.needsReview, error: appliedTyped.error });
+        if (!appliedTyped.success && appliedTyped.retryable) {
+          return NextResponse.json({ received: false, error: appliedTyped.error }, { status: 500 });
+        }
+        return NextResponse.json({ received: true });
+      }
+
       const result = await applyWebhookPayment({
         gateway: "paystack",
         eventId: `paystack-${event.data.id}`, // event.data.id is unique per transaction
