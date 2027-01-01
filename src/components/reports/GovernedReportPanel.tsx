@@ -24,7 +24,7 @@ export interface GovernedPanelProps {
   events: { id: string; type: string; from: string | null; to: string | null; actor: string; at: string }[]
 }
 
-const TOP_UP_HREF = '/messaging'
+const TOP_UP_HREF = '/messaging/wallet'
 const money = (n: unknown) => Number(n ?? 0).toLocaleString('en-NG', { maximumFractionDigits: 2 })
 const itemText = (b: any) => (typeof b === 'string' ? b : b?.message ?? b?.detail ?? b?.code ?? JSON.stringify(b))
 
