@@ -1675,7 +1675,17 @@
     "prompt": "Enter your Parent Access Code to view your children's results.",
     "verifying": "Verifying...",
     "view": "View Results",
-    "err": "Could not verify this code."
+    "err": "Could not verify this code.",
+    "identifierLabel": "Phone number or email",
+    "identifierPlaceholder": "The phone or email the school has on file",
+    "codeLabel": "Access code",
+    "locked": "Too many attempts. Please wait 15 minutes and try again.",
+    "unavailable": "Something went wrong. Please try again.",
+    "requestCode": "Send me a new code",
+    "requesting": "Sending...",
+    "requestPrompt": "Enter the phone number or email the school has on file. If it matches, a new code will be sent by SMS to the phone number on record.",
+    "requestSent": "If the details match, a new code has been sent by SMS. It can take a few minutes.",
+    "backToSignIn": "Back to sign in"
   },
   "parentDash": {
     "welcome": "Welcome, {name}",

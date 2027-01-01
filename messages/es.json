@@ -1675,7 +1675,17 @@
     "prompt": "Introduzca su código de acceso de padres para ver los resultados de sus hijos.",
     "verifying": "Verificando...",
     "view": "Ver resultados",
-    "err": "No se pudo verificar este código."
+    "err": "No se pudo verificar este código.",
+    "identifierLabel": "Número de teléfono o correo electrónico",
+    "identifierPlaceholder": "El teléfono o correo registrado en la escuela",
+    "codeLabel": "Código de acceso",
+    "locked": "Demasiados intentos. Espere 15 minutos e inténtelo de nuevo.",
+    "unavailable": "Algo salió mal. Inténtelo de nuevo.",
+    "requestCode": "Enviarme un código nuevo",
+    "requesting": "Enviando...",
+    "requestPrompt": "Introduzca el teléfono o correo registrado en la escuela. Si coincide, se enviará un código nuevo por SMS al teléfono registrado.",
+    "requestSent": "Si los datos coinciden, se ha enviado un código nuevo por SMS. Puede tardar unos minutos.",
+    "backToSignIn": "Volver a iniciar sesión"
   },
   "parentDash": {
     "welcome": "Bienvenido, {name}",
