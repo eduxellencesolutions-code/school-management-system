@@ -73,6 +73,6 @@ export async function ensureParentForLearner(supabase: SupabaseClient, learnerId
   }
   if (!code) return { status: 'failed', reason: 'could not generate a unique access code', parentId }
 
-  await admin.from('parent_accounts').update({ auth_user_id: authUserId, access_code: code }).eq('id', parentId)
+  await admin.from('parent_accounts').update({ auth_user_id: authUserId }).eq('id', parentId)
   return { status: 'created', parentId }
 }

@@ -192,16 +192,12 @@ export async function regenerateParentAccessCode(formData: FormData) {
   if (!reason) return { success: false, message: 'A reason is required' }
 
   const admin = serviceClient()
-  const newCode = generateAccessCode()
-
-  const { error } = await admin
-    .from('parent_accounts')
-    .update({
-      access_code: newCode,
-      access_code_active: true,
-      access_code_regenerated_at: new Date().toISOString(),
-    })
-    .eq('auth_user_id', targetUserId)
+  // The code is stored only as a hash. The one-time value below is shown once to this audited staff member.
+  const { data: parentRow } = await admin.from('parent_accounts').select('id').eq('auth_user_id', targetUserId).maybeSingle()
+  if (!parentRow) return { success: false, message: 'Parent not found' }
+  await admin.from('parent_accounts').update({ access_code_active: true, access_code_regenerated_at: new Date().toISOString() }).eq('id', parentRow.id)
+  const { data: issuedCode, error } = await admin.rpc('parent_issue_code', { p_parent: parentRow.id, p_days: null, p_purpose: 'manual', p_actor: null })
+  const newCode = String(issuedCode ?? '')
 
   if (error) {
     console.error('Error regenerating access code:', error)

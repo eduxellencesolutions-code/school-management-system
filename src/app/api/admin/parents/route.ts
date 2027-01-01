@@ -109,7 +109,7 @@ export async function GET(request: Request) {
       fullName: parent.full_name,
       email: parent.email,
       phone: parent.phone,
-      accessCode: parent.access_code,
+      accessCode: null, // codes are stored only as hashes and are never returned
       accessCodeActive: parent.access_code_active,
       accessCodeRegeneratedAt: parent.access_code_regenerated_at,
       createdAt: parent.created_at,
