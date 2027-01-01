@@ -1,72 +1,51 @@
-import { rateLimit } from '@/lib/security/rateLimit'
-import { createAdminClient } from '@/lib/supabase/admin';
-import { NextResponse } from 'next/server';
+import { createAdminClient } from '@/lib/supabase/admin'
+import { NextResponse } from 'next/server'
+
+export const runtime = 'nodejs'
+export const dynamic = 'force-dynamic'
 
 // POST /api/parents/access
-// Body: { code }
-// Public endpoint — no auth required to call this, since this IS the login mechanism.
-// Must use the admin client: no one is authenticated yet, so RLS would block this lookup.
+// Body: { identifier, code }  (identifier = the phone number or email the school has on file)
+// Public: this is the parent sign-in. The database checks the hashed code, expiry and rate limits; this route only
+// turns a verified parent into a session link. Errors are deliberately generic.
+const APP_URL = (process.env.NEXT_PUBLIC_RESULTS_URL || 'https://results.eduxellence.org').replace(/\/+$/, '')
+
+function clientIp(request: Request): string | null {
+  const forwarded = request.headers.get('x-forwarded-for')
+  return (forwarded ? forwarded.split(',')[0].trim() : request.headers.get('x-real-ip')) || null
+}
+
 export async function POST(request: Request) {
-  const __rl = await rateLimit(request, 'parents-access', 20, 900)
-  if (!__rl.ok) return __rl.response
-  const admin = createAdminClient();
+  let body: any
+  try { body = await request.json() } catch { return NextResponse.json({ error: 'invalid_request' }, { status: 400 }) }
 
-  const body = await request.json();
-  const code = (body.code ?? '').toString().trim().toUpperCase();
+  const identifier = String(body?.identifier ?? '').trim().slice(0, 120)
+  const code = String(body?.code ?? '').trim().toUpperCase().slice(0, 16)
+  if (!identifier || !code) return NextResponse.json({ error: 'invalid_request' }, { status: 400 })
 
-  if (!code) {
-    return NextResponse.json({ error: 'Please enter an access code' }, { status: 400 });
-  }
+  const admin = createAdminClient()
+  const { data: check, error } = await admin.rpc('parent_verify_login', { p_identifier: identifier, p_code: code, p_ip: clientIp(request) })
+  if (error) return NextResponse.json({ error: 'unavailable' }, { status: 500 })
 
-  const { data: parent, error: parentError } = await admin
-    .from('parent_accounts')
-    .select('id, full_name, auth_user_id, access_code_active')
-    .eq('access_code', code)
-    .maybeSingle();
-
-  if (parentError || !parent) {
-    return NextResponse.json({ error: 'Invalid access code' }, { status: 404 });
-  }
-
-  if (!parent.access_code_active) {
+  if (!check?.ok) {
+    const locked = check?.error === 'locked'
     return NextResponse.json(
-      { error: 'This access code has been disabled. Please contact your school for a new one.' },
-      { status: 403 }
-    );
+      { error: locked ? 'locked' : 'invalid', retryAfterSeconds: check?.retry_after_seconds ?? null },
+      { status: locked ? 429 : 401 },
+    )
   }
 
-  if (!parent.auth_user_id) {
-    return NextResponse.json(
-      { error: 'This parent account is not fully set up yet. Please contact your school.' },
-      { status: 500 }
-    );
-  }
+  const { data: authUser, error: authError } = await admin.auth.admin.getUserById(check.auth_user_id)
+  if (authError || !authUser?.user?.email) return NextResponse.json({ error: 'unavailable' }, { status: 500 })
 
-  const { data: authUser, error: authLookupError } = await admin.auth.admin.getUserById(parent.auth_user_id);
-
-  if (authLookupError || !authUser?.user?.email) {
-    return NextResponse.json({ error: 'Could not resolve parent identity' }, { status: 500 });
-  }
-
-  // ✅ FIX: Generate magic link without redirectTo, use token_hash manually
-  const { data: linkData, error: linkError } = await admin.auth.admin.generateLink({
-    type: 'magiclink',
-    email: authUser.user.email,
-  });
-
-  if (linkError || !linkData?.properties?.hashed_token) {
-    return NextResponse.json({ error: 'Could not generate sign-in session' }, { status: 500 });
-  }
-
-  // Build our own confirm URL using the token_hash, rather than trusting Supabase's
-  // action_link — that link uses implicit/hash-fragment flow which our server route
-  // can't read. This gives us a query-param URL our /auth/callback route can process.
-  const confirmUrl = `https://results.eduxellence.org/auth/callback?token_hash=${linkData.properties.hashed_token}&type=magiclink`;
+  const { data: linkData, error: linkError } = await admin.auth.admin.generateLink({ type: 'magiclink', email: authUser.user.email })
+  const token = linkData?.properties?.hashed_token
+  if (linkError || !token) return NextResponse.json({ error: 'unavailable' }, { status: 500 })
 
   return NextResponse.json({
     success: true,
-    actionLink: confirmUrl,
-    token_hash: linkData.properties.hashed_token, // NEW — mobile uses this directly, web app ignores it
-    parentName: parent.full_name,
-  });
+    actionLink: `${APP_URL}/auth/callback?token_hash=${encodeURIComponent(token)}&type=magiclink`,
+    token_hash: token, // mobile uses this directly, web ignores it
+    parentName: check.full_name,
+  })
 }

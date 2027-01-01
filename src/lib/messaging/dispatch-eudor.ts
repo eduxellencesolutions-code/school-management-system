@@ -1,6 +1,7 @@
 // Server-only. Sends queued Nigerian SMS through Eudor. Does nothing unless EUDOR_ENABLED=true.
 import { getServiceClient } from '@/lib/auth/requestUser'
 import { analyseSms } from '@/lib/messaging/sms'
+import { fillAccessCode } from '@/lib/messaging/result-codes'
 import { eudorConfigured, eudorRefId, sendEudorSms } from '@/lib/messaging/providers/eudor'
 
 const PROMO = new Set(['marketing', 'general'])
@@ -53,6 +54,9 @@ export async function dispatchEudorMessages(limit = 25): Promise<EudorSummary> {
     if (!sender) return fail(m.r_message_id, 'No approved sender ID for this school yet', {}, 'no_sender_id')
 
     let body = String(m.r_body ?? '')
+    const filled = await fillAccessCode(admin, m.r_message_id, body)
+    if (!filled.ok) return fail(m.r_message_id, filled.reason, {}, 'code_unavailable')
+    body = filled.body
     if (viaPlatform) {
       const who = await senderLabel(admin, m.r_org_id ?? null, m.r_owner_user_id ?? null)
       if (who) body = 'From ' + who + ': ' + body

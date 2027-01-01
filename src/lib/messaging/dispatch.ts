@@ -2,6 +2,7 @@
 import { getServiceClient } from '@/lib/auth/requestUser'
 import { sendTwilioSms, twilioConfigured } from '@/lib/messaging/providers/twilio'
 import { dispatchEudorMessages } from '@/lib/messaging/dispatch-eudor'
+import { fillAccessCode } from '@/lib/messaging/result-codes'
 
 export function nigeriaRouteReady(): boolean {
   return process.env.TWILIO_ENABLE_NIGERIA === 'true'
@@ -46,7 +47,16 @@ export async function dispatchQueuedMessages(limit = 25): Promise<DispatchSummar
       return
     }
 
-    const result = await sendTwilioSms({ to: m.r_to, body: m.r_body ?? '', messageId: m.r_message_id })
+    const filled = await fillAccessCode(admin, m.r_message_id, String(m.r_body ?? ''))
+    if (!filled.ok) {
+      await admin.rpc('finalize_message', {
+        p_message_id: m.r_message_id, p_status: 'failed', p_provider: 'twilio', p_provider_reference: null,
+        p_failed_reason: filled.reason, p_provider_response: {}, p_event_type: 'code_unavailable', p_provider_time: null,
+      })
+      summary.failed++
+      return
+    }
+    const result = await sendTwilioSms({ to: m.r_to, body: filled.body, messageId: m.r_message_id })
 
     if (result.ok) {
       await admin.rpc('finalize_message', {
