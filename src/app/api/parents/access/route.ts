@@ -21,6 +21,11 @@ export async function POST(request: Request) {
 
   const identifier = String(body?.identifier ?? '').trim().slice(0, 120)
   const code = String(body?.code ?? '').trim().toUpperCase().slice(0, 16)
+  if (!identifier && code) {
+    // A client that still sends only a code (for example an older mobile app). Logged so it can be found before it is switched off.
+    console.warn('[parents/access] legacy client: code without identifier')
+    return NextResponse.json({ error: 'update_required' }, { status: 400 })
+  }
   if (!identifier || !code) return NextResponse.json({ error: 'invalid_request' }, { status: 400 })
 
   const admin = createAdminClient()
