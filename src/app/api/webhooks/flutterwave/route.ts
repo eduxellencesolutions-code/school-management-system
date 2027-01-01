@@ -4,6 +4,8 @@ import { applyWebhookPayment } from "@/lib/billing/engine";
 import { verifyFlutterwaveSignature, flutterwaveVerifyTransaction } from "@/lib/billing/flutterwave";
 import { isWalletTopupReference, confirmWalletTopup } from "@/lib/messaging/topup";
 import { recordUnmatchedRefundEvent } from "@/lib/billing/refunds";
+import { verifyFlutterwaveTransaction as verifyFlutterwavePayment } from "@/lib/payments/flutterwave";
+import { applyVerifiedPayment } from "@/lib/payments/dispatch";
 
 export const runtime = "nodejs";
 
@@ -78,6 +80,17 @@ export async function POST(request: NextRequest) {
           currency: verified.currency,
         });
         console.log("[flutterwave webhook] wallet top-up:", { reference: event.data.tx_ref, ok: topup.ok, duplicate: topup.duplicate, error: topup.error });
+        return NextResponse.json({ received: true });
+      }
+
+      const typed = await verifyFlutterwavePayment(String(event.data.id));
+      const metaType = (typed.metadata as { type?: unknown } | undefined)?.type;
+      if (typed.success && typed.status === "successful" && typeof metaType === "string" && metaType !== "wallet_topup") {
+        const applied = await applyVerifiedPayment(typed, "flutterwave", "webhook");
+        console.log("[flutterwave webhook] typed payment:", { txRef: event.data.tx_ref, type: metaType, success: applied.success, needsReview: applied.needsReview, error: applied.error });
+        if (!applied.success && applied.retryable) {
+          return NextResponse.json({ received: false, error: applied.error }, { status: 500 });
+        }
         return NextResponse.json({ received: true });
       }
 
