@@ -6927,6 +6927,14 @@
       "viewBillingAndPay": "Consultar la factura y realizar el pago"
     },
     "dashboardSettingsParentLinksPage": {
+      "noActiveCode": "No hay código de acceso activo",
+      "codeExpired": "El código de acceso ha caducado",
+      "codeActiveUntil": "Código de acceso activo hasta",
+      "newCodeSent": "Se envió un nuevo código de acceso al padre por SMS.",
+      "sendNewCodeConfirm": "¿Enviar un nuevo código de acceso por SMS a este padre? Se cobra de su cartera de mensajería y reemplaza el código anterior.",
+      "codeStatus": "Estado del código",
+      "sendNewCode": "Enviar nuevo código",
+      "parentLinkedCodeNote": "Padre vinculado. Use Enviar nuevo código para enviarle su código de acceso por SMS, o puede pedir uno en la página de inicio de sesión.",
       "parentLinks": "Enlaces para padres",
       "searchAStudentByName": "Busque a un alumno por nombre o número de matrícula (si se deja en blanco, se mostrarán los alumnos que no tienen padres)",
       "search": "Buscar",

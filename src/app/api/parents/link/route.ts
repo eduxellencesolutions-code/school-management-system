@@ -81,7 +81,7 @@ export async function POST(request: Request) {
     );
   }
 
-  if (!existingParent.auth_user_id || !existingParent.access_code) {
+  if (!existingParent.auth_user_id) {
     let authUserId = existingParent.auth_user_id;
 
     if (!authUserId) {
@@ -119,7 +119,7 @@ export async function POST(request: Request) {
 
     await admin
       .from('parent_accounts')
-      .update({ auth_user_id: authUserId, access_code: accessCode })
+      .update({ auth_user_id: authUserId })
       .eq('id', parentId);
   }
 

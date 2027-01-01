@@ -30,14 +30,14 @@ export default function ParentLinksPage() {
     const r = await fetch(`/api/admin/parents/${parentId}/code`)
     const j = await r.json().catch(() => ({}))
     if (!r.ok) { toast.error(j.error ?? tx('couldNotReadTheAccess')); return }
-    setCodes(c => ({ ...c, [parentId]: j.accessCode }))
+    toast(j.status === 'none' ? tx('noActiveCode') : j.status === 'expired' ? tx('codeExpired') : tx('codeActiveUntil') + ' ' + new Date(j.expiresAt).toLocaleDateString())
   }
   async function newCode(parentId: string) {
-    if (!window.confirm(tx('createANewAccessCode'))) return
+    if (!window.confirm(tx('sendNewCodeConfirm'))) return
     const r = await fetch(`/api/admin/parents/${parentId}/regenerate`, { method: 'POST' })
     const j = await r.json().catch(() => ({}))
     if (!r.ok) { toast.error(j.error ?? tx('couldNotCreateANew')); return }
-    setCodes(c => ({ ...c, [parentId]: j.newCode }))
+    toast.success(tx('newCodeSent'))
   }
   async function link(learnerId: string, f: { name: string; email: string; phone: string; relationship: string }) {
     setBusy(true)
@@ -47,8 +47,8 @@ export default function ParentLinksPage() {
       const j = await r.json().catch(() => ({}))
       if (!r.ok || !j.parentId) { toast.error(j.error ?? tx('theParentCouldNotBe')); return false }
       if (f.relationship) await supabase.rpc('set_parent_relationship', { p_parent_id: j.parentId, p_learner_id: learnerId, p_relationship: f.relationship })
-      await fetchCode(j.parentId)
-      toast.success(tx('parentLinkedGiveThemThe'))
+      /* the code is sent by SMS and is never shown */
+      toast.success(tx('parentLinkedCodeNote'))
       return true
     } finally { setBusy(false) }
   }
@@ -95,8 +95,8 @@ export default function ParentLinksPage() {
                     {!p.setup_complete ? <span className="text-amber-700">{tx('signInNotSetUp')}</span> : !p.code_active ? <span className="text-amber-700">{tx('codeDisabled')}</span> : <span className="text-green-700">{tx('signInReady')}</span>}</span>
                   <span className="flex gap-3">
                     {!p.setup_complete && <button className="underline" disabled={busy} onClick={() => void complete(l.learner_id, p)}>{tx('completeSetup')}</button>}
-                    {p.setup_complete && <button className="underline" onClick={() => void fetchCode(p.parent_id)}>{tx('showCode')}</button>}
-                    {p.setup_complete && <button className="underline" onClick={() => void newCode(p.parent_id)}>{tx('newCode')}</button>}
+                    {p.setup_complete && <button className="underline" onClick={() => void fetchCode(p.parent_id)}>{tx('codeStatus')}</button>}
+                    {p.setup_complete && <button className="underline" onClick={() => void newCode(p.parent_id)}>{tx('sendNewCode')}</button>}
                     <button className="text-red-600 hover:underline" onClick={() => void remove(p.parent_id, l.learner_id)}>{tx('remove')}</button>
                   </span>
                 </div>

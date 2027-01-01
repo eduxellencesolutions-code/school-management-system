@@ -6927,6 +6927,14 @@
       "viewBillingAndPay": "View billing and pay"
     },
     "dashboardSettingsParentLinksPage": {
+      "noActiveCode": "No active access code",
+      "codeExpired": "The access code has expired",
+      "codeActiveUntil": "Access code active until",
+      "newCodeSent": "A new access code was sent to the parent by SMS.",
+      "sendNewCodeConfirm": "Send a new access code by SMS to this parent? It is charged to your messaging wallet and replaces the previous code.",
+      "codeStatus": "Code status",
+      "sendNewCode": "Send new code",
+      "parentLinkedCodeNote": "Parent linked. Use Send new code to text them their access code, or they can request one on the sign-in page.",
       "parentLinks": "Parent links",
       "searchAStudentByName": "Search a student by name or admission number (empty shows students without a parent)",
       "search": "Search",

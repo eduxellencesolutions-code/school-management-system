@@ -6927,6 +6927,14 @@
       "viewBillingAndPay": "Consulter vos factures et effectuer un paiement"
     },
     "dashboardSettingsParentLinksPage": {
+      "noActiveCode": "Aucun code d'accès actif",
+      "codeExpired": "Le code d'accès a expiré",
+      "codeActiveUntil": "Code d'accès actif jusqu'au",
+      "newCodeSent": "Un nouveau code d'accès a été envoyé au parent par SMS.",
+      "sendNewCodeConfirm": "Envoyer un nouveau code d'accès par SMS à ce parent ? Il est facturé sur votre portefeuille de messagerie et remplace le code précédent.",
+      "codeStatus": "État du code",
+      "sendNewCode": "Envoyer un nouveau code",
+      "parentLinkedCodeNote": "Parent lié. Utilisez Envoyer un nouveau code pour lui envoyer son code d'accès par SMS, ou il peut en demander un sur la page de connexion.",
       "parentLinks": "Liens connexes",
       "searchAStudentByName": "Recherchez un élève par nom ou par numéro d'inscription (le champ vide affiche les élèves sans parent)",
       "search": "Rechercher",
