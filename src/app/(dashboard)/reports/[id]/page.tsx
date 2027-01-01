@@ -7,6 +7,8 @@ import ReportDownloadButtons from '@/components/reports/ReportDownloadButtons'
 import { getPrincipalSignatory, signSignaturePath } from '@/lib/media/signatories'
 import DeleteReportButton from '@/components/reports/DeleteReportButton'
 import ReportLifecycleActions from '@/components/reports/ReportLifecycleActions'
+import GovernedReportPanel from '@/components/reports/GovernedReportPanel'
+import { loadGovernedPanel } from '@/lib/results/governed-panel'
 import RemarksEditor from '@/components/reports/RemarksEditor'
 import { hasFeature } from '@/lib/plans/gating'
 import { getPlanConfig, effectivePlanFor } from '@/lib/plans/config'
@@ -192,6 +194,7 @@ export default async function ReportDetailPage({ params }: Props) {
 
   const statusKey = `reportStatus.${report.report_status ?? 'draft'}`
 
+  const governed = await loadGovernedPanel(supabase, report as any, user.id, profile?.organization_id ?? null)
   const unlock = data.preview ? await getReportAccess(report.group_id, report.term_id ?? null) : null
   const unlockUrl = unlock?.payUrl ?? (isSolo ? '/settings/billing/solo' : '/reports/requests')
 
@@ -222,14 +225,14 @@ export default async function ReportDetailPage({ params }: Props) {
           </p>
         </div>
         <div className="flex gap-2 flex-wrap items-center">
-          <ReportLifecycleActions
+          {governed ? null : (<ReportLifecycleActions
             reportId={id}
             reportStatus={report.report_status ?? 'draft'}
             canSubmit={canSubmit}
             canApprove={canApprove}
             canPublish={canPublish}
             isSolo={isSolo}
-          />
+          />)}
           {data.preview && (
             <div className="rounded border border-brand-200 bg-brand-50 px-3 py-2 text-sm flex flex-wrap items-center justify-between gap-2">
               <span>{tx('freePreviewShowingTheFirst')} {learners.length} {tx('of')} {data.summary?.total_learners ?? learners.length} {tx('studentsRankedAgainstTheWhole')}</span>
@@ -269,6 +272,7 @@ export default async function ReportDetailPage({ params }: Props) {
         </div>
       </div>
 
+      {governed && <GovernedReportPanel {...governed} />}
       {report.report_status === 'published' && (
         <div className="p-3 bg-green-50 border border-green-200 rounded-lg text-sm text-green-700">
           {t('published')}
