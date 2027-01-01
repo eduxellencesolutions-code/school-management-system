@@ -22,8 +22,8 @@ export default function GatewayTestPanel() {
   return (
     <div className="flex flex-col gap-3">
       <div className="card p-4 flex flex-wrap gap-2 items-end">
-        <select className="input w-40" value={gateway} onChange={e => setGateway(e.target.value)}><option value="paystack">Paystack</option><option value="flutterwave">Flutterwave</option></select>
-        <select className="input w-28" value={currency} onChange={e => setCurrency(e.target.value)}><option>USD</option><option>NGN</option></select>
+        <select className="input w-40" value={gateway} onChange={e => { setGateway(e.target.value); if (e.target.value === 'polar') setCurrency('USD') }}><option value="paystack">Paystack</option><option value="flutterwave">Flutterwave</option><option value="polar">Polar</option></select>
+        <select className="input w-28" disabled={gateway === 'polar'} value={currency} onChange={e => setCurrency(e.target.value)}><option>USD</option><option>NGN</option></select>
         <input className="input w-28" value={amount} onChange={e => setAmount(e.target.value)} />
         <button onClick={start} className="btn-primary btn">Start test payment</button>
         <p className="text-xs text-ink-muted w-full">Maximum 50 in any currency. Charges a real card on live keys, so refund it afterwards. It changes no subscription.</p>
