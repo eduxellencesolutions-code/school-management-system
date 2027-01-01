@@ -1,0 +1,21 @@
+-- Removes the results workflow functions added in part 2. Only safe before the workflow is in use.
+begin;
+drop function if exists public.rw_approve(uuid);
+drop function if exists public.rw_return(uuid, text);
+drop function if exists public.rw_submit(uuid);
+drop function if exists public.rw_generate(uuid);
+drop function if exists public.rw_validate_run(uuid);
+drop function if exists public.rw_enable_for_school(boolean, boolean);
+drop function if exists public.rw_revoke_designation(uuid, text);
+drop function if exists public.rw_designate(uuid, text, text);
+drop function if exists public.rw_invalidate_run(uuid, text, uuid);
+drop function if exists public.rw_validate_internal(uuid, uuid, uuid);
+drop function if exists public.rw_compute_report_data(uuid, uuid, uuid);
+drop function if exists public.rw_notify(uuid, uuid[], text, text, text, uuid, jsonb);
+drop function if exists public.rw_log(uuid, uuid, uuid, text, text, text, uuid, text[], jsonb);
+drop function if exists public.rw_caps(uuid, uuid, uuid);
+drop function if exists public.rw_class_teachers(uuid);
+drop function if exists public.rw_users_with(uuid, text);
+drop function if exists public.rw_grade(numeric, jsonb);
+drop function if exists public.rw_content_hash(jsonb);
+commit;
