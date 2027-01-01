@@ -9253,6 +9253,7 @@
       "franAis": "Français"
     },
     "componentsLayoutSidebar": {
+      "resultsWorkflow": "Circuit des résultats",
       "results": "Résultats",
       "messaging": "Messagerie",
       "eduxellence": "Eduxellence",
@@ -10765,5 +10766,45 @@
         "failed": "Échec"
       }
     }
+  },
+  "resultsWorkflowSettings": {
+    "title": "Circuit des résultats",
+    "subtitle": "Contrôlez comment les résultats des classes sont générés, approuvés, publiés et envoyés aux parents.",
+    "loading": "Chargement...",
+    "notAdmin": "Seul un administrateur de l'école peut modifier ces paramètres.",
+    "statusTitle": "État du circuit",
+    "on": "Activé",
+    "off": "Désactivé",
+    "enabledNote": "Les enseignants titulaires génèrent et soumettent les résultats, le directeur les approuve ou les renvoie avec un motif, et l'administrateur de l'école les publie. Les résultats publiés sont verrouillés.",
+    "disabledNote": "Les résultats suivent encore l'ancien processus. Activez le circuit pour exiger la soumission par l'enseignant, l'approbation du directeur et la publication par l'administrateur.",
+    "separate": "Exiger une personne différente pour publier que celle qui a approuvé",
+    "noApproverWarn": "Aucun directeur ou approbateur n'est défini. Désignez-en un ci-dessous, ou désignez-vous si vous dirigez une petite école.",
+    "enable": "Activer le circuit",
+    "disable": "Désactiver",
+    "save": "Enregistrer",
+    "confirmDisable": "Désactiver le circuit des résultats ? C'est refusé tant que des résultats sont en cours.",
+    "designationsTitle": "Qui peut approuver et publier",
+    "designationsHelp": "Les utilisateurs ayant le rôle de directeur peuvent approuver automatiquement. Dans une petite école, l'administrateur peut être désigné approbateur (directeur). Chaque désignation est enregistrée.",
+    "none": "Aucune désignation pour l'instant.",
+    "choose": "Choisir une personne",
+    "note": "Note (facultatif)",
+    "add": "Ajouter",
+    "revoke": "Révoquer",
+    "cap": {
+      "approver": "Approbateur (directeur)",
+      "publisher": "Publicateur",
+      "oversight": "Supervision (lecture seule)"
+    },
+    "makeMeApprover": "Me désigner approbateur",
+    "selfNote": "Administrateur agissant comme directeur",
+    "selfHelp": "Pour les petites écoles où l'administrateur est aussi le directeur.",
+    "parentsTitle": "Accès des parents et avis",
+    "codeDays": "Validité du code d'accès (jours)",
+    "autoNotify": "Envoyer automatiquement les avis aux parents après la publication",
+    "autoNotifyHelp": "Envoyé seulement si votre portefeuille de messagerie a un solde suffisant. Sinon les avis attendent et il vous est demandé de recharger.",
+    "saved": "Enregistré",
+    "designated": "Désignation ajoutée",
+    "revoked": "Désignation révoquée",
+    "failed": "L'action a échoué. Veuillez réessayer."
   }
 }

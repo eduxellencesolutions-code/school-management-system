@@ -9253,6 +9253,7 @@
       "franAis": "Francés"
     },
     "componentsLayoutSidebar": {
+      "resultsWorkflow": "Flujo de resultados",
       "results": "Resultados",
       "messaging": "Mensajería",
       "eduxellence": "Eduxellence",
@@ -10765,5 +10766,45 @@
         "failed": "Falló"
       }
     }
+  },
+  "resultsWorkflowSettings": {
+    "title": "Flujo de resultados",
+    "subtitle": "Controle cómo se generan, aprueban, publican y envían a los padres los resultados de las clases.",
+    "loading": "Cargando...",
+    "notAdmin": "Solo un administrador de la escuela puede cambiar esta configuración.",
+    "statusTitle": "Estado del flujo",
+    "on": "Activado",
+    "off": "Desactivado",
+    "enabledNote": "Los docentes titulares generan y envían los resultados, el director los aprueba o los devuelve con un motivo, y el administrador de la escuela los publica. Los resultados publicados quedan bloqueados.",
+    "disabledNote": "Los resultados siguen el proceso anterior. Active el flujo para exigir el envío del docente, la aprobación del director y la publicación del administrador.",
+    "separate": "Exigir que publique una persona distinta de la que aprobó",
+    "noApproverWarn": "No hay director ni aprobador definido. Designe uno abajo, o désignese usted si dirige una escuela pequeña.",
+    "enable": "Activar el flujo",
+    "disable": "Desactivar",
+    "save": "Guardar",
+    "confirmDisable": "¿Desactivar el flujo de resultados? Se rechaza mientras haya resultados en curso.",
+    "designationsTitle": "Quién puede aprobar y publicar",
+    "designationsHelp": "Los usuarios con el rol de director pueden aprobar automáticamente. En una escuela pequeña, el administrador puede ser designado aprobador (director). Cada designación queda registrada.",
+    "none": "Aún no hay designaciones.",
+    "choose": "Elija una persona",
+    "note": "Nota (opcional)",
+    "add": "Agregar",
+    "revoke": "Revocar",
+    "cap": {
+      "approver": "Aprobador (director)",
+      "publisher": "Publicador",
+      "oversight": "Supervisión (solo lectura)"
+    },
+    "makeMeApprover": "Designarme aprobador",
+    "selfNote": "Administrador que actúa como director",
+    "selfHelp": "Para escuelas pequeñas donde el administrador también es el director.",
+    "parentsTitle": "Acceso de los padres y avisos",
+    "codeDays": "Validez del código de acceso (días)",
+    "autoNotify": "Enviar avisos a los padres automáticamente tras publicar",
+    "autoNotifyHelp": "Se envía solo si su cartera de mensajería tiene saldo suficiente. Si no, los avisos esperan y se le pide recargar.",
+    "saved": "Guardado",
+    "designated": "Designación agregada",
+    "revoked": "Designación revocada",
+    "failed": "La acción falló. Inténtelo de nuevo."
   }
 }

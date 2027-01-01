@@ -9253,6 +9253,7 @@
       "franAis": "Français"
     },
     "componentsLayoutSidebar": {
+      "resultsWorkflow": "Results workflow",
       "results": "Results",
       "messaging": "Messaging",
       "eduxellence": "Eduxellence",
@@ -11008,5 +11009,45 @@
         "failed": "Failed"
       }
     }
+  },
+  "resultsWorkflowSettings": {
+    "title": "Results workflow",
+    "subtitle": "Control how class results are generated, approved, published and sent to parents.",
+    "loading": "Loading...",
+    "notAdmin": "Only a school administrator can change these settings.",
+    "statusTitle": "Workflow status",
+    "on": "On",
+    "off": "Off",
+    "enabledNote": "Class teachers generate and submit results, the Principal approves or returns them with a reason, and the School Administrator publishes. Published results are locked.",
+    "disabledNote": "Results still follow the older process. Turn the workflow on to require teacher submission, Principal approval and administrator publication.",
+    "separate": "Require a different person to publish than the one who approved",
+    "noApproverWarn": "No Principal or approver is set. Designate one below, or make yourself the approver if you lead a small school.",
+    "enable": "Turn on the workflow",
+    "disable": "Turn off",
+    "save": "Save",
+    "confirmDisable": "Turn off the results workflow? This is refused while results are in progress.",
+    "designationsTitle": "Who can approve and publish",
+    "designationsHelp": "Users with the Principal role can approve automatically. In a small school, the administrator can be designated as approver (Principal or Headteacher). Every designation is recorded.",
+    "none": "No designations yet.",
+    "choose": "Choose a person",
+    "note": "Note (optional)",
+    "add": "Add",
+    "revoke": "Revoke",
+    "cap": {
+      "approver": "Approver (Principal / Headteacher)",
+      "publisher": "Publisher",
+      "oversight": "Oversight (view only)"
+    },
+    "makeMeApprover": "Make me the approver",
+    "selfNote": "Administrator acting as Principal",
+    "selfHelp": "For small schools where the administrator is also the Principal or Headteacher.",
+    "parentsTitle": "Parent access and notices",
+    "codeDays": "Access code validity (days)",
+    "autoNotify": "Send parent notices automatically after publishing",
+    "autoNotifyHelp": "Sent only when your messaging wallet has enough balance. Otherwise the notices wait and you are asked to top up.",
+    "saved": "Saved",
+    "designated": "Designation added",
+    "revoked": "Designation revoked",
+    "failed": "The action failed. Please try again."
   }
 }

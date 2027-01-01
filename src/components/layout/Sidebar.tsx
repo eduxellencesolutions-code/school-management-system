@@ -120,6 +120,7 @@ export default function Sidebar({ user, org, features, isSchoolAdmin, permission
     ...(isAdmin || canDo('academic.registry_review') ? [{ key: 'registrySetup', href: '/tertiary/registry-setup', icon: Settings, label: tx('registrySetup') }] : []),
     ...(isAdmin || canDo('academic.registry_review') ? [{ key: 'readiness', href: '/settings/readiness', icon: Settings, label: tx('readinessReport') }] : []),
     ...(isAdmin || canDo('academic.registry_review') ? [{ key: 'resultApproval', href: '/settings/result-approval', icon: Settings, label: tx('resultApproval') }] : []),
+    ...(isAdmin && !isSoloTeacher && !isTertiary && !isCentre ? [{ key: 'resultsWorkflow', href: '/settings/results-workflow', icon: Settings, label: tx('resultsWorkflow') }] : []),
     ...(isAdmin || canDo('academic.registry_review') || canDo('research.supervise') ? [{ key: 'research', href: '/tertiary/research', icon: Settings, label: tx('postgraduateResearch') }] : []),
     ...(isAdmin || canDo('academic.registry_review') ? [{ key: 'courseImport', href: '/tertiary/catalogue/import', icon: Settings, label: tx('importCourses') }] : []),
     ...(isAdmin || canDo('academic.registry_review') ? [{ key: 'offeringImport', href: '/courses/import', icon: Settings, label: tx('importCourseOfferings') }] : []),

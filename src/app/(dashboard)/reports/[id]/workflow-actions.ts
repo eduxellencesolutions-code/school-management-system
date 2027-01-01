@@ -100,12 +100,35 @@ export async function publishGovernedReport(reportId: string) {
   if (!runId) return fail('This report is not part of the results workflow.')
   const r = await callAsUser('rw_publish', { p_run: runId })
   if (!r.success) return r
+  const publicationId = r.data?.publication_id as string
+
+  // When the school has asked for it, parent notices go out straight after publishing. If the wallet cannot cover them,
+  // nothing is sent: the batch waits for funds and the administrator is told to top up.
+  let notified: string | null = null
+  try {
+    const { supabase, user } = await session()
+    const { data: prof } = await supabase.from('users').select('organization_id').eq('id', user.id).maybeSingle()
+    const orgId = (prof as any)?.organization_id as string | undefined
+    if (orgId) {
+      const { data: st } = await (getServiceClient() as any)
+        .from('result_workflow_settings').select('auto_notify_parents').eq('organization_id', orgId).maybeSingle()
+      if (st?.auto_notify_parents) {
+        const sent: any = await sendParentNotifications(publicationId)
+        notified = sent?.success ? (sent.skipped ?? 'sent') : String(sent?.message ?? 'failed')
+      }
+    }
+  } catch (e) {
+    console.error('[results publish] automatic parent notice failed', e)
+    notified = 'failed'
+  }
+
   refresh(reportId)
   return {
     success: true as const,
-    publicationId: r.data?.publication_id as string,
+    publicationId,
     studentCount: r.data?.student_count as number,
     material: !!r.data?.material,
+    notified,
   }
 }
 
