@@ -45,6 +45,17 @@ const LEVELS: [string, string][] = [
   ['undergraduate', 'Undergraduate'], ['pgd', 'Postgraduate diploma'], ['masters', "Master's"], ['mphil', 'MPhil'], ['phd', 'PhD'], ['other', 'Other'],
 ]
 
+function trackSignupLead(accountType: AccountType) {
+  if (typeof window === 'undefined') return
+  const w = window as unknown as { gtag?: (...args: unknown[]) => void }
+  if (typeof w.gtag === 'function') {
+    w.gtag('event', 'generate_lead', {
+      event_category: 'signup',
+      account_type: accountType,
+    })
+  }
+}
+
 export default function SignupPage() {
   return (
     <Suspense fallback={null}>
@@ -66,7 +77,7 @@ function SignupForm() {
   const [step, setStep] = useState<1 | 2>(1)
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
-  const [captchaToken, setCaptchaToken] = useState<string | undefined>()
+  const [, setCaptchaToken] = useState<string | undefined>()
   const captcha = useRef<TurnstileInstance>(null)
   const [tile, setTile] = useState<string>(preTile ?? 'teacher')
 
@@ -134,6 +145,12 @@ function SignupForm() {
     setTile(key)
     setValue('account_type', tl.account_type)
     if (tl.org_type) setValue('org_type', tl.org_type)
+  }
+
+  function goToThankYou(type: string, nextPath: string, extra?: Record<string, string>) {
+    trackSignupLead(type as AccountType)
+    const params = new URLSearchParams({ type, next: nextPath, ...(extra ?? {}) })
+    router.push(`/thank-you?${params.toString()}`)
   }
 
   async function onSubmit(data: FormData) {
@@ -209,7 +226,7 @@ function SignupForm() {
         } else {
           toast.success(t('toastCreated'))
         }
-        router.push('/login?msg=confirm_email')
+        goToThankYou(data.account_type, '/login?msg=confirm_email', { confirm: '1' })
         return
       }
 
@@ -233,13 +250,13 @@ function SignupForm() {
         }
 
         toast.success(t('toastWelcomeRep', { code: repResult.referralCode }))
-        router.push('/rep')
+        goToThankYou('representative', '/rep', { code: String(repResult.referralCode ?? '') })
         return
       }
 
       if (personal) {
         toast.success(t('toastWelcome'))
-        router.push(data.account_type === 'student' ? '/my-academics' : '/solo-lecturer')
+        goToThankYou(data.account_type, data.account_type === 'student' ? '/my-academics' : '/solo-lecturer')
         return
       }
 
@@ -248,7 +265,7 @@ function SignupForm() {
           ? t('toastWelcomeSchool', { school: data.org_name ?? '' })
           : t('toastWelcome')
       )
-      router.push('/getting-started')
+      goToThankYou(data.account_type, '/getting-started', { school: data.org_name ?? '' })
     } catch (err: unknown) {
       console.error('Signup error:', err)
       captcha.current?.reset()
