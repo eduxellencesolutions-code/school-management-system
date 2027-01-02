@@ -130,6 +130,18 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           src="https://js-eu1.hs-scripts.com/149783007.js"
           strategy="afterInteractive"
         />
+        <Script
+          src="https://www.googletagmanager.com/gtag/js?id=G-CE238105D3"
+          strategy="afterInteractive"
+        />
+        <Script id="google-analytics" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', 'G-CE238105D3');
+          `}
+        </Script>
       </body>
     </html>
   )
