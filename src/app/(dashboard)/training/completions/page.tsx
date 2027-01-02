@@ -5,6 +5,7 @@ import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import toast from 'react-hot-toast'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
+import { useTranslations as useTx } from 'next-intl'
 
 interface Completion {
   id: string
@@ -18,6 +19,7 @@ interface Completion {
 }
 
 export default function CompletionsReviewPage() {
+  const tx = useTx('auto.dashboardTrainingCompletionsPage')
   const supabase = createClient()
   const [completions, setCompletions] = useState<Completion[]>([])
   const [loading, setLoading] = useState(true)
@@ -50,7 +52,7 @@ export default function CompletionsReviewPage() {
     const { error } = await supabase.rpc('confirm_module_completion', { p_completion_id: id, p_action: 'confirm' })
     setActingId(null)
     if (error) { toast.error(error.message); return }
-    toast.success('Confirmed')
+    toast.success(tx('confirmed'))
     load()
   }
 
@@ -61,20 +63,20 @@ export default function CompletionsReviewPage() {
     const { error } = await supabase.rpc('confirm_module_completion', { p_completion_id: id, p_action: 'return', p_reason: reason.trim() })
     setActingId(null)
     if (error) { toast.error(error.message); return }
-    toast.success('Returned to trainer')
+    toast.success(tx('returnedToTrainer'))
     load()
   }
 
   return (
     <div>
-      <h1 className="page-title mb-1">Completions Review</h1>
-      <p className="page-subtitle mb-6">Module submissions awaiting your confirmation.</p>
+      <h1 className="page-title mb-1">{tx('completionsReview')}</h1>
+      <p className="page-subtitle mb-6">{tx('moduleSubmissionsAwaitingYourConfirmation')}</p>
 
       {loading ? (
-        <p className="text-sm text-ink-faint">Loading…</p>
+        <p className="text-sm text-ink-faint">{tx('loading')}</p>
       ) : completions.length === 0 ? (
         <div className="card p-10 text-center">
-          <p className="text-sm text-ink-muted">Nothing awaiting confirmation right now.</p>
+          <p className="text-sm text-ink-muted">{tx('nothingAwaitingConfirmationRightNow')}</p>
         </div>
       ) : (
         <div className="card divide-y divide-surface-200">
@@ -93,14 +95,14 @@ export default function CompletionsReviewPage() {
                   disabled={actingId === c.id}
                   className="btn-secondary btn-sm btn text-red-600 hover:bg-red-50"
                 >
-                  Return
+                  {tx('return')}
                 </button>
                 <button
                   onClick={() => handleConfirm(c.id)}
                   disabled={actingId === c.id}
                   className="btn-primary btn-sm btn"
                 >
-                  {actingId === c.id ? 'Confirming…' : 'Confirm'}
+                  {actingId === c.id ? tx('confirming') : tx('confirm')}
                 </button>
               </div>
             </div>

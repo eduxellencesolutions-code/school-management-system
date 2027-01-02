@@ -3,11 +3,13 @@ import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { Loader2 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
+import { useTranslations as useTx } from 'next-intl'
 
 type Status = 'present' | 'late' | 'absent' | 'excused'
 const STATUSES: Status[] = ['present', 'late', 'absent', 'excused']
 
 export default function CourseAttendancePage() {
+  const tx = useTx('auto.dashboardLecturerAttendancePage')
   const supabase = createClient()
   const [courses, setCourses] = useState<any[]>([])
   const [subjectId, setSubjectId] = useState('')
@@ -29,7 +31,7 @@ export default function CourseAttendancePage() {
   }, [])
 
   async function openSession() {
-    if (!course?.term_id) { toast.error('Set the current academic term first (Settings → Academic Periods).'); return }
+    if (!course?.term_id) { toast.error(tx('setTheCurrentAcademicTerm')); return }
     setBusy(true)
     const { data, error } = await supabase.rpc('open_course_attendance_session', {
       p_subject_id: subjectId, p_term_id: course.term_id, p_date: date, p_lecture_no: lecture, p_topic: topic || null,
@@ -57,18 +59,18 @@ export default function CourseAttendancePage() {
 
   return (
     <div className="max-w-3xl flex flex-col gap-4">
-      <div><h1 className="page-title">Course attendance</h1><p className="page-subtitle">Record attendance for your assigned courses.</p></div>
-      {courses.length === 0 && <div className="card p-4 text-sm text-ink-muted">No courses are assigned to you yet.</div>}
+      <div><h1 className="page-title">{tx('courseAttendance')}</h1><p className="page-subtitle">{tx('recordAttendanceForYourAssigned')}</p></div>
+      {courses.length === 0 && <div className="card p-4 text-sm text-ink-muted">{tx('noCoursesAreAssignedTo')}</div>}
       {courses.length > 0 && (
         <div className="card p-4 grid sm:grid-cols-2 gap-3">
           <select className="input" value={subjectId} onChange={e => { setSubjectId(e.target.value); setSessionId(null); setRoster([]) }}>
-            {courses.map(c => <option key={c.subject_id} value={c.subject_id}>{c.code ? `${c.code} — ` : ''}{c.name} ({c.registered} registered)</option>)}
+            {courses.map(c => <option key={c.subject_id} value={c.subject_id}>{c.code ? `${c.code} — ` : ''}{c.name} ({c.registered} {tx('registered')}</option>)}
           </select>
           <input type="date" className="input" value={date} max={new Date().toISOString().slice(0, 10)} onChange={e => setDate(e.target.value)} />
-          <input type="number" min={1} max={20} className="input" value={lecture} onChange={e => setLecture(Number(e.target.value) || 1)} placeholder="Lecture number" />
-          <input className="input" value={topic} onChange={e => setTopic(e.target.value)} placeholder="Topic (optional)" />
+          <input type="number" min={1} max={20} className="input" value={lecture} onChange={e => setLecture(Number(e.target.value) || 1)} placeholder={tx('lectureNumber')} />
+          <input className="input" value={topic} onChange={e => setTopic(e.target.value)} placeholder={tx('topicOptional')} />
           <button onClick={openSession} disabled={busy || !subjectId} className="btn-primary btn sm:col-span-2">
-            {busy ? <Loader2 size={14} className="animate-spin" /> : sessionId ? 'Reload this session' : 'Open session'}</button>
+            {busy ? <Loader2 size={14} className="animate-spin" /> : sessionId ? tx('reloadThisSession') : tx('openSession')}</button>
         </div>
       )}
       {sessionId && (
@@ -83,7 +85,7 @@ export default function CourseAttendancePage() {
                     className={`btn-sm btn ${marks[x.learner_id] === s ? 'bg-brand-500 text-white' : 'btn-secondary'}`}>{s[0].toUpperCase() + s.slice(1)}</button>))}
               </div>
             </div>))}
-          <div className="p-4"><button onClick={save} disabled={busy || roster.length === 0} className="btn-primary btn">{busy ? 'Saving…' : 'Save attendance'}</button></div>
+          <div className="p-4"><button onClick={save} disabled={busy || roster.length === 0} className="btn-primary btn">{busy ? tx('saving') : tx('saveAttendance')}</button></div>
         </div>
       )}
     </div>

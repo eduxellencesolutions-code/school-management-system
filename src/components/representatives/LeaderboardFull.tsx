@@ -2,13 +2,16 @@
 'use client'
 import { useState, useEffect } from 'react'
 import { Loader2, Trophy, TrendingUp, Building2, DollarSign, Handshake } from 'lucide-react'
+import { useTranslations as useTx } from 'next-intl'
 
-const TABS = [
-  { key: 'overall', label: 'Overall' }, { key: 'month', label: 'This Month' },
-  { key: 'quarter', label: 'This Quarter' }, { key: 'year', label: 'This Year' },
-] as const
+const buildTABS = (tx: (key: any) => string) => ([
+  { key: 'overall', label: tx('overall') }, { key: 'month', label: tx('thisMonth') },
+  { key: 'quarter', label: tx('thisQuarter') }, { key: 'year', label: tx('thisYear') },
+] as const)
 
 export default function LeaderboardFull() {
+  const tx = useTx('auto.componentsRepresentativesLeaderboardFull')
+  const TABS = buildTABS(tx)
   const [tab, setTab] = useState<typeof TABS[number]['key']>('overall')
   const [overall, setOverall] = useState<any[]>([])
   const [rising, setRising] = useState<any[]>([])
@@ -37,8 +40,8 @@ export default function LeaderboardFull() {
   return (
     <div className="max-w-4xl mx-auto flex flex-col gap-6">
       <div>
-        <h1 className="text-xl font-bold text-ink flex items-center gap-2"><Trophy className="text-amber-500" /> Leadership Board</h1>
-        <p className="text-sm text-ink-muted mt-1">Recognizing top-performing representatives across the Eduxellence network.</p>
+        <h1 className="text-xl font-bold text-ink flex items-center gap-2"><Trophy className="text-amber-500" /> {tx('leadershipBoard')}</h1>
+        <p className="text-sm text-ink-muted mt-1">{tx('recognizingTopPerformingRepresentativesAcross')}</p>
       </div>
 
       <div className="flex gap-2">
@@ -48,7 +51,7 @@ export default function LeaderboardFull() {
       </div>
 
       <div className="card p-5">
-        <h2 className="font-semibold text-sm text-ink mb-3">🥇 Top Performers</h2>
+        <h2 className="font-semibold text-sm text-ink mb-3">{tx('topPerformers')}</h2>
         <div className="divide-y divide-surface-100">
           {overall.map((r: any) => (
             <div key={r.representative_id} className="py-2.5 flex items-center justify-between text-sm">
@@ -56,41 +59,41 @@ export default function LeaderboardFull() {
                 <span className="w-6 text-center font-bold text-ink-faint">#{r.rank}</span>
                 <span className="font-medium text-ink">{r.full_name}</span>
               </div>
-              <span className="font-mono text-brand-600 font-semibold">{r.performance_score} pts</span>
+              <span className="font-mono text-brand-600 font-semibold">{r.performance_score} {tx('pts')}</span>
             </div>
           ))}
-          {overall.length === 0 && <p className="text-xs text-ink-faint py-4 text-center">No ranking data yet.</p>}
+          {overall.length === 0 && <p className="text-xs text-ink-faint py-4 text-center">{tx('noRankingDataYet')}</p>}
         </div>
       </div>
 
       <div className="card p-5">
-        <h2 className="font-semibold text-sm text-ink mb-3 flex items-center gap-1.5"><TrendingUp size={14} className="text-green-600" /> Fastest Rising</h2>
+        <h2 className="font-semibold text-sm text-ink mb-3 flex items-center gap-1.5"><TrendingUp size={14} className="text-green-600" /> {tx('fastestRising')}</h2>
         <div className="divide-y divide-surface-100">
           {rising.map((r: any) => (
             <div key={r.representative_id} className="py-2.5 flex items-center justify-between text-sm">
               <span className="font-medium text-ink">{r.full_name}</span>
-              <span className="text-green-600 text-xs font-medium">↑ {r.rank_improvement} places (#{r.previous_rank} → #{r.current_rank})</span>
+              <span className="text-green-600 text-xs font-medium">↑ {r.rank_improvement} {tx('places')}{r.previous_rank} → #{r.current_rank})</span>
             </div>
           ))}
-          {rising.length === 0 && <p className="text-xs text-ink-faint py-4 text-center">Not enough history yet to show movement.</p>}
+          {rising.length === 0 && <p className="text-xs text-ink-faint py-4 text-center">{tx('notEnoughHistoryYetTo')}</p>}
         </div>
       </div>
 
       <div className="grid md:grid-cols-3 gap-4">
         <div className="card p-4">
-          <h3 className="font-semibold text-xs text-ink-muted uppercase mb-2 flex items-center gap-1"><Building2 size={12} /> Top Onboarders</h3>
+          <h3 className="font-semibold text-xs text-ink-muted uppercase mb-2 flex items-center gap-1"><Building2 size={12} /> {tx('topOnboarders')}</h3>
           {onboarders.slice(0, 5).map((r: any) => <div key={r.representative_id} className="flex justify-between text-xs py-1"><span className="text-ink">{r.full_name}</span><span className="font-mono">{r.value}</span></div>)}
-          {onboarders.length === 0 && <p className="text-xs text-ink-faint">No data for this period.</p>}
+          {onboarders.length === 0 && <p className="text-xs text-ink-faint">{tx('noDataForThisPeriod')}</p>}
         </div>
         <div className="card p-4">
-          <h3 className="font-semibold text-xs text-ink-muted uppercase mb-2 flex items-center gap-1"><DollarSign size={12} /> Revenue Generators</h3>
+          <h3 className="font-semibold text-xs text-ink-muted uppercase mb-2 flex items-center gap-1"><DollarSign size={12} /> {tx('revenueGenerators')}</h3>
           {revenue.slice(0, 5).map((r: any) => <div key={r.representative_id} className="flex justify-between text-xs py-1"><span className="text-ink">{r.full_name}</span><span className="font-mono">₦{Number(r.value).toLocaleString()}</span></div>)}
-          {revenue.length === 0 && <p className="text-xs text-ink-faint">No data for this period.</p>}
+          {revenue.length === 0 && <p className="text-xs text-ink-faint">{tx('noDataForThisPeriod')}</p>}
         </div>
         <div className="card p-4">
-          <h3 className="font-semibold text-xs text-ink-muted uppercase mb-2 flex items-center gap-1"><Handshake size={12} /> Customer Champions</h3>
+          <h3 className="font-semibold text-xs text-ink-muted uppercase mb-2 flex items-center gap-1"><Handshake size={12} /> {tx('customerChampions')}</h3>
           {customer.slice(0, 5).map((r: any) => <div key={r.representative_id} className="flex justify-between text-xs py-1"><span className="text-ink">{r.full_name}</span><span className="font-mono">{r.value}</span></div>)}
-          {customer.length === 0 && <p className="text-xs text-ink-faint">No data for this period.</p>}
+          {customer.length === 0 && <p className="text-xs text-ink-faint">{tx('noDataForThisPeriod')}</p>}
         </div>
       </div>
     </div>

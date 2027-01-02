@@ -27,6 +27,7 @@ const STATUS_STYLES: Record<string, string> = {
 
 export default function DomainsSettingsPage() {
   const t = useTranslations('dom')
+  const tPage = useTranslations('domainsPage')
   const _locale = useLocale()
   const supabase = createClient()
   const router = useRouter()
@@ -69,7 +70,7 @@ export default function DomainsSettingsPage() {
     }
 
     const { data: orgRow } = await supabase.from('organizations').select('type').eq('id', profile.organization_id).single()
-    const school = orgRow?.type === 'school'
+    const school = orgRow?.type === 'school' || orgRow?.type === 'university'
     setIsSchool(school)
     if (school) {
       const { data: addonRows } = await (supabase as any).rpc('get_my_addons')
@@ -122,7 +123,7 @@ export default function DomainsSettingsPage() {
   }
 
   if (loading) {
-    return <p className="text-sm text-ink-faint">Loading…</p>
+    return <p className="text-sm text-ink-faint">{tPage('loading')}</p>
   }
 
   if (!isAdmin) {
@@ -137,24 +138,22 @@ export default function DomainsSettingsPage() {
 
   return (
     <div className="max-w-2xl">
-      <h1 className="page-title mb-1">Custom Domains</h1>
-      <p className="page-subtitle mb-6">
-        Give your institution its own professional portal address.
-      </p>
+      <h1 className="page-title mb-1">{tPage('title')}</h1>
+      <p className="page-subtitle mb-6">{tPage('subtitle')}</p>
 
       {isSchool && !customOk && (
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
           <p className="text-sm text-blue-800">
-            Your free Eduxellence address is included. To use your own domain, add the Custom Domain ($25 a year) or White-Label add-on.{' '}
-            <a href="/settings/billing/addons" className="underline font-medium">See add-ons</a>
+            {tPage('schoolNoAddon')}{' '}
+            <a href="/settings/billing/addons" className="underline font-medium">{tPage('seeAddons')}</a>
           </p>
         </div>
       )}
       {graceEnds && (
         <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-4">
           <p className="text-sm text-yellow-800">
-            Your add-on has expired. Your custom domain stays active until {new Date(graceEnds).toLocaleDateString('en-GB')}.{' '}
-            <a href="/settings/billing/addons" className="underline font-medium">Renew now</a>
+            {tPage('graceExpired', { date: new Date(graceEnds).toLocaleDateString(_locale) })}{' '}
+            <a href="/settings/billing/addons" className="underline font-medium">{tPage('renewNow')}</a>
           </p>
         </div>
       )}

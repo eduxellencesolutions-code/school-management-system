@@ -1,0 +1,670 @@
+
+## ROUTE /cohorts
+Level-cohorts within a programme for a given semester (e.g. "300L Agric Econ — First Semester").
+Add Cohort
+No cohorts yet.
+View courses
+Register students
+Bulk register
+
+## ROUTE /cohorts/[groupId]/bulk-register
+Bulk Register Courses
+No courses set up for this cohort yet.
+Add a course
+Registration complete
+
+## ROUTE /cohorts/[groupId]/register
+No students in this cohort yet.
+No courses set up for this cohort yet.
+Add a course
+Save registrations
+
+## ROUTE /cohorts/[groupId]/upload-students
+Bulk Upload Students
+CSV columns: first_name, last_name, other_names, admission_number, email, phone, date_of_birth, gender, level
+Download template (CSV)
+Ready to import
+Duplicate matric — will be skipped
+Missing name — will fail
+Import complete
+
+## ROUTE /cohorts/new
+New Cohort
+Add a Cohort
+You need to
+Programme
+Select programme
+Cohort name
+Code (optional)
+Select session
+Term / Semester
+e.g. 300L Agric Econ - First Semester
+e.g. 300, HND1, ND2
+Cohort name is required
+Select a programme
+Select a session
+Select a term
+Select session first
+Create cohort
+
+## ROUTE /courses
+[strings: courses]
+title = Courses
+sub = Course catalog for your cohorts.
+add = Add Course
+none = No courses yet.
+units = {count, plural, one {# unit} other {# units}}
+noUnit = No credit unit set
+
+## ROUTE /courses/import
+Import course offerings
+Download template
+Choose a file (.csv, .xlsx)
+Row-by-row validation of the uploaded file
+Showing the first 500 rows. Download the error report for the full list.
+Download error report
+Import only the valid rows
+Import history
+No imports yet.
+Link existing offerings to their curriculum
+Link existing offerings
+FIC 101', 'Introduction to Fictional Studies', '3', 'compulsory', '', '', '', '', '', '', '
+FIC 102', 'Fictional Methods', '2', 'elective', '', 'Pool A', '1', '1', '', 'FIC 101', '
+Will be created
+Already exists
+Upload a .csv, .xlsx or .xls file
+The file has no data rows
+Maximum 5,000 rows per file. Split the file.
+Nothing was imported because the file has errors. Fix them, or import only the valid rows.
+
+## ROUTE /courses/new
+New Course
+Add a Course
+You need to
+Select cohort
+Course code
+Credit unit
+Course title
+Course type
+Compulsory
+Instructor
+Unassigned
+Prerequisite (optional)
+Description (optional)
+e.g. AGE 301
+e.g. 3
+e.g. Agricultural Production Economics
+Select a cohort
+Course name is required
+Credit unit is required
+Create course
+
+## ROUTE /departments
+Departments
+Manage departments within your faculties.
+Add Department
+No departments yet.
+View programmes
+
+## ROUTE /departments/new
+Departments
+New Department
+Add a Department
+You need to
+Select faculty
+Department name
+Code (optional)
+e.g. Department of Agricultural Economics
+e.g. AGE
+Department name is required
+Select a faculty
+Create department
+
+## ROUTE /faculties
+[strings: faculties]
+title = Faculties
+sub = Manage your institution's faculties/schools.
+add = Add Faculty
+none = No faculties yet. Add your first one to get started.
+viewDepts = View departments
+
+## ROUTE /faculties/new
+Faculties
+New Faculty
+Add a Faculty
+Faculty name
+Code (optional)
+Description (optional)
+e.g. Faculty of Agriculture
+e.g. AGR
+Faculty name is required
+Create faculty
+
+## ROUTE /lecturer/attendance
+Course attendance
+Record attendance for your assigned courses.
+No courses are assigned to you yet.
+Lecture number
+Topic (optional)
+Reload this session
+Save attendance
+
+## ROUTE /lecturer/courses
+My Courses
+Every course assigned to you this session.
+No courses assigned to you yet.
+Enter scores
+Returned for correction
+[strings: workflow]
+draft = Not submitted
+lecturer_submitted = Awaiting department review
+pending_faculty = Awaiting faculty review
+pending_registry = Awaiting registry review
+pending_senate = Awaiting Senate approval
+senate_approved = Senate approved — ready to publish
+
+## ROUTE /lecturer/courses/[subjectId]/scores
+My Courses
+No students registered for this course yet.
+Submitted for department review.
+Enter scores for each registered student, then submit for review.
+Submit for Review
+
+## ROUTE /level-results
+Level results
+You have not been assigned a level yet. Ask your institution administrator to assign you under Level coordinators.
+Department and level
+Programme
+All programmes you coordinate
+See plan and pay
+Some results are not yet approved and published. GPA values for those students are provisional and are not final.
+Only the first students are shown. Choose a single programme to see the rest.
+Download Excel
+Download PDF
+Submit for review
+Only students with missing, provisional or outstanding results
+Cr. attempted
+Cr. earned
+CGPA to date
+Overall CGPA
+Provisional
+Grade point
+No students match.
+Choose the level and the semester.
+The PDF could not be built.
+Submitted for review. Track it under Level sheet submissions.
+[component: @/components/level/LevelReportButtons]
+The report could not be built.
+
+## ROUTE /level-results/submissions
+Level sheet submissions
+Consolidated level result sheets submitted for review. Each submission is a frozen snapshot, so later score changes never alter it.
+Awaiting review
+Nothing here yet.
+Loading...
+This sheet was submitted while some results were not yet approved and published. GPA values for those students are provisional.
+Return to coordinator
+Reason (required to return)
+A reason is required to return a sheet.
+Sheet accepted
+Sheet returned to the coordinator
+
+## ROUTE /programmes
+Programmes
+Degree programmes offered by your departments.
+Add Programme
+No programmes yet.
+Add cohort
+
+## ROUTE /programmes/new
+Programmes
+New Programme
+Add a Programme
+You need to
+Department
+Select department
+Programme name
+Degree type
+Duration (years)
+Min. credit units to graduate
+e.g. B.Sc. Agricultural Economics
+e.g. AGE
+e.g. B.Sc., HND, ND
+e.g. 4
+e.g. 120
+Programme name is required
+Select a department
+Create programme
+
+## ROUTE /registration
+Course registration
+Amendment requests
+Windows and prerequisites
+Admissions
+Admission no.
+Register courses
+Search by name or admission number
+
+## ROUTE /registration/requests
+Amendment requests
+
+## ROUTE /registration/settings
+Registration windows and prerequisites
+
+## ROUTE /registration/student
+Back to students
+
+## ROUTE /tertiary/admissions
+
+## ROUTE /tertiary/catalogue
+PromiseLike
+Add course offering
+Import offerings
+Add a course offering
+Import courses from a file
+[strings: tcat]
+loading = Loading…
+title = Course catalogue
+sub = Each course has one identity that stays the same when its code or title changes. Link every course offering to its course so that resits and repeats can be tracked.
+courses = Courses
+codePh = Code
+titlePh = Title
+codeAria = Course code
+titleAria = Course title
+addCourse = Add course
+thCode = Code
+thTitle = Title
+thStatus = Status
+active = Active
+retired = Retired
+retire = Retire
+noCourses = No courses yet.
+created = Course created
+retiredOk = Course retired
+promptRetire = Reason for retiring this course (required):
+promptRevoke = Reason for revoking this equivalency (required):
+offerings = Course offerings
+offeringsSub = {unlinked} not linked yet, {linked} linked. A link cannot be changed later; record an equivalency instead. The offering type can be set only before students are registered.
+thOffering = Offering
+thCohort = Cohort
+thCourse = Course
+thType = Type
+choose = Choose…
+offeringType = Offering type
+link = Link
+linkedOk = Offering linked
+noOfferings = No cohort offerings yet.
+equiv = Equivalencies
+equivSub = Use these when a course is replaced, merged, split or substituted. Approved by an administrator or Senate authority, never edited, only revoked with a reason.
+fromPh = From course…
+toPh = To course…
+fromAria = From course
+toAria = To course
+relationAria = Relation
+reasonPh = Reason or regulation reference
+reasonAria = Reason
+record = Record
+recorded = Equivalency recorded
+revokedBadge = Revoked
+revoke = Revoke
+revokedOk = Equivalency revoked
+none = None recorded.
+relation.same = same
+relation.replaced_by = replaced by
+relation.merged_into = merged into
+relation.split_into = split into
+relation.substitute_for = substitute for
+kind.regular = regular
+kind.resit = resit
+kind.reassessment = reassessment
+kind.repeat = repeat
+
+## ROUTE /tertiary/catalogue/import
+Import course catalogue
+Download template
+Choose a file (.csv, .xlsx)
+Separate several prerequisites with a semicolon or comma. Department can be the name or code. Status is active or inactive and defaults to active.
+Row-by-row validation of the uploaded file
+Showing the first 500 rows. Download the error report for the full list.
+Download error report
+Import only the valid rows
+Import history
+No imports yet.
+FIC 101', 'Introduction to Fictional Studies', 'Department of Fictional Studies', '', '', 'active
+FIC 201', 'Advanced Fictional Studies', 'Department of Fictional Studies', 'FIC 101', '', 'active
+Will be created
+Already exists
+Upload a .csv, .xlsx or .xls file
+The file has no data rows
+Maximum 5,000 rows per file. Split the file.
+Nothing was imported because the file has errors. Fix them, or import only the valid rows.
+
+## ROUTE /tertiary/certificates
+Certificates
+Bulk generate
+Transcripts
+Signatures and seal
+[component: @/components/alumni/TertiaryCertificateCentre]
+Search to list graduates whose graduation Senate or the registry has approved. Leave the box empty and search to list them all.
+No graduates with an approved graduation were found.
+Download PDF
+Generate certificate
+Student documents
+Built-in design
+Accent colour
+Certificate title
+Qualification awarded
+Reason for reissuing (required)
+Search by name or matriculation number
+e.g. Classification corrected after review
+Higher institutions
+The preview could not be built.
+Enter the reason for reissuing.
+Document not found
+The PDF could not be built.
+Certificate revoked
+Reissue certificate
+Issue certificate
+
+## ROUTE /tertiary/certificates/bulk
+Bulk certificates
+[component: @/components/alumni/BulkCertificates]
+Graduation session
+All sessions
+All classes
+Name or matriculation number
+Programme contains
+Check eligibility
+Validation report
+Choose from each programme
+Built-in design
+No graduates match these filters.
+Not eligible
+Could not be issued
+Back to certificates
+Select at least one graduate.
+Issuing certificates...
+The PDF could not be built
+Preparing the download...
+
+## ROUTE /tertiary/graduation
+[strings: grad]
+loading = Loading…
+title = Graduation approval
+sub = Approving records programme completion, and the student's Final view then shows it. The system never calculates a classification: type exactly what Senate awarded.
+errNote = This page is for institution administrators and people with Senate approval authority.
+searchPh = Search name or matric number
+searchAria = Search students
+search = Search
+none = No students found.
+level = Level {level}
+cgpa = CGPA {value}
+credits = credits {earned}
+creditsOf = credits {earned} of {required}
+approved = Approved {date}
+finalCgpa = Final CGPA {value}
+notApproved = Not approved
+viewAsStudent = View as student
+attempts = Attempts
+revoke = Revoke
+reviewApprove = Review & approve
+blockersTitle = Things to resolve or explain before approving:
+blockersNote = You can approve anyway with a written reason. The reason and these items are recorded permanently.
+noBlockers = No outstanding items were found in the published results.
+session = Graduation session (required)
+choose = Choose…
+classification = Classification as awarded (optional, typed exactly)
+reasonApprove = Reason for approving despite the items above (required)
+confirm = I confirm this approval is authorised under my institution's regulations.
+approveBtn = Approve graduation
+cancel = Cancel
+saving = Saving…
+revokeNote = Revoking clears the recorded approval, and the student's Final view returns to showing progress. The earlier approval stays in the audit trail.
+reasonReq = Reason (required)
+revokeBtn = Revoke approval
+okApprove = Graduation approval recorded
+okRevoke = Graduation approval revoked
+
+## ROUTE /tertiary/registry-setup
+
+## ROUTE /tertiary/research
+Postgraduate research
+Supervision and milestones for research and mixed programmes. These students progress through milestones instead of ordinary semester course registration.
+Milestone templates
+Templates belong to a research or mixed qualification type. Changing a template affects only research records opened afterwards.
+No research qualification types yet. Set the progression of a qualification to Research or Coursework and research on the Structure page.
+Qualification
+Select...
+Milestone
+Due after (months)
+Open a research record
+No eligible students. A student qualifies when their programme has a research or mixed qualification type and no research record yet.
+Working title (optional)
+Open record
+No research records yet.
+Staff member...
+Supervisor
+Co-supervisor
+Mark submitted
+Mark research complete
+Staff member
+Role
+Reason when replacing a supervisor
+Reason (needed to replace)
+Note (required to return or waive)
+Milestone template added.
+Research record opened with its milestones.
+Supervision saved.
+Milestone submitted.
+Milestone approved.
+Milestone returned.
+Milestone waived.
+Research record completed.
+
+## ROUTE /tertiary/students/[learnerId]/attempts
+[strings: att]
+loading = Loading…
+back = ? Results
+title = Attempts
+regTitle = Register a further attempt
+help = The earlier attempt needs a published result. A resit or reassessment is registered in an offering of that type; a repeat is registered in a later term. The system never registers a student on its own.
+earlier = Earlier attempt
+choose = Choose…
+typeLbl = Type of attempt
+offering = Course offering
+noOfferings = No linked {kind} offerings exist yet. Link one in the course catalogue first.
+register = Register attempt
+saving = Saving…
+registered = Attempt registered
+kind.resit = Resit (same term)
+kind.reassessment = Reassessment
+kind.repeat = Repeat (later term)
+kindShort.resit = resit
+kindShort.reassessment = reassessment
+kindShort.repeat = repeat
+kindShort.regular = regular
+[component: @/components/results/AttemptHistory]
+[strings: ah]
+aria = Attempts at repeated courses
+title = Repeated courses and attempts
+sub = Every attempt is kept. A result appears once it is published.
+line = Attempt {n} · {kind} · {term} ({session}): {result}
+grade = grade {grade}
+notPub = result not published yet
+kind.first = First attempt
+kind.resit = Resit
+kind.reassessment = Reassessment
+kind.repeat = Repeat
+outcome.pass = Pass
+outcome.fail = Fail
+outcome.incomplete = Incomplete
+outcome.deferred = Deferred
+outcome.withdrawn = Withdrawn
+outcome.exempt = Exempt
+
+## ROUTE /tertiary/students/[learnerId]/results
+[strings: tres]
+note = You are viewing this student's published results exactly as the student sees them.
+[component: @/components/results/ResultsExperience]
+Credits earned toward the programme requirement
+Statement and sharing
+Insights from the record
+Results views
+[strings: results]
+ue = Teaching unit (UE)
+ec = Course (EC)
+coefficient = Coefficient
+mark = Mark /20
+average = Average
+credits = Credits
+creditsAwarded = Credits awarded
+semester = Semester
+status.validated = Validated
+status.not_validated = Not validated
+status.compensated = Validated by compensation
+status.pending = Pending
+reason.below_pass = Average below the pass mark
+reason.eliminatory_ec = A course is below the eliminatory mark
+reason.compensated = Compensated by the semester average
+reason.awaiting_published_courses = Awaiting published courses
+reason.missing_coefficients = Coefficients are missing
+year = Year
+final = Final
+auto = Auto
+light = Light
+dark = Dark
+theme = Colour theme
+loading = Loading your results…
+loadErr = The results could not be loaded
+wrong = Something went wrong. Please try again.
+retry = Try again
+pdf = Statement (PDF)
+xlsx = Statement (Excel)
+share = Share card
+unofficial = Statements are marked unofficial. Official transcripts are issued by your institution's registry.
+downloaded = Statement downloaded. It is marked unofficial.
+exportFail = The statement could not be created
+none = No results yet
+noneSub = When your institution publishes your results, your academic journey appears here.
+journey = Your academic journey
+fromRecord = From the record
+standing = Academic standing
+gradApproved = Graduation approved
+student = Student
+level = Level {level}
+matric = Matric: {value}
+hide = Hide
+show = Show
+creditsEarned = credits earned
+semsDone = {count, plural, one {# semester completed} other {# semesters completed}}
+pctOf = {pct}% of {total} required
+noReq = Credit requirement not configured
+cgpaAria = Cumulative GPA {value} out of {max}
+cgpaNone = Cumulative GPA not available yet
+insStrong = Your strongest result so far is {code} ({name}) with grade {grade}.
+insUp = Your latest semester GPA is {d} higher than the one before.
+insDown = Your latest semester GPA is {d} lower than the one before. Looking at the course list can help you plan the next semester.
+insFail = {count, plural, one {# course result carries a fail outcome} other {# course results carry a fail outcome}}. Your institution's regulations decide what happens next, so please check with your department.
+insNoOutcome = {count, plural, one {# result does not have a configured outcome yet} other {# results do not have a configured outcome yet}}, so they are not counted as earned credits until your institution sets it.
+insRepeat = Repeated courses are shown with their attempt number. Credits for a repeated course are counted once.
+
+## ROUTE /tertiary/students/activation-slips
+[strings: slips]
+noneNeeded = No students needed activation credentials (all already activated or generation failed)
+title = Student Activation Slips
+sub = Generate secure, single-use activation codes for a cohort and download printable slips.
+cohort = Cohort
+selectCohort = Select a cohort
+warn = Generating slips revokes any previously issued, unused activation code for each student in this cohort. Only the newly generated codes will work. Codes are shown once and cannot be retrieved again — reprint by generating fresh codes if a slip is lost.
+generate = Generate & Download Slips
+generated = Generated {count} activation slip(s)
+generatedSkipped = Generated {count} activation slip(s), {skipped} skipped
+skipped = {count} student(s) skipped (already activated or an error occurred).
+failed = Failed to generate activation slips
+[component: @/components/tertiary/StudentActivationSlipsPDF]
+Helvetica-Bold
+
+## ROUTE /tertiary/transcripts
+[strings: trans]
+loading = Loading…
+title = Official transcripts
+sub = The registry verifies each request against the published record. A different person with Senate authority (or an administrator) then issues it. An issued transcript is a frozen copy and can only be revoked.
+issuedTitle = Issued. Record the verification code now: it is shown only once.
+issuedLine = Reference <b>{ref}</b> · Code <b>{code}</b>
+downloadQr = Download transcript with verification QR
+recorded = I have recorded the code
+tabRequests = Requests
+tabIssued = Issued
+forRecipient = for {recipient}
+verification = Verification: {notes}
+verifyRecord = Verify record
+issue = Issue
+reject = Reject
+noRequests = No requests.
+valid = Valid
+revokedBadge = Revoked
+issuedOn = issued {date}
+downloadCopy = Download copy
+revoke = Revoke
+nothing = Nothing issued yet.
+status.requested = Awaiting verification
+status.verified = Verified, awaiting approval
+status.issued = Issued
+status.rejected = Rejected
+status.cancelled = Cancelled
+lblVerify = What did you check in the academic record? (required)
+lblIssue = Override reason (only needed if some results have no configured outcome)
+lblReason = Reason (required)
+allowDl = Allow the student to download this copy
+btnVerify = Record verification
+btnIssue = Issue transcript
+btnReject = Reject request
+btnRevoke = Revoke transcript
+cancel = Cancel
+saving = Saving…
+tVerified = Verified. {pending} pending course(s); {notConfigured} result(s) without a configured outcome.
+tRejected = Request rejected
+tIssued = Transcript issued
+tRevoked = Transcript revoked
+unknown = Something went wrong
+
+## ROUTE /verify
+Verify an official transcript
+Enter the reference printed on the transcript and its verification code, or scan the code on the document.
+Reference
+Verification code
+Institution
+Programme
+Fingerprint
+The fingerprint should match the one printed on the transcript.
+TR-2026-XXXXXXXX
+The check could not be completed. Please try again.
+Withdrawn by the institution
+Not recognised
+
+## ROUTE /verify/[code]
+[strings: verifyPage]
+title = Eduxellence Representative Verification
+notFound = No representative found with ID {code}.
+verified = Verified Representative
+unverified = Unverified / Inactive
+name = Name
+repId = Representative ID
+designation = Designation
+status = Status
+organization = Organization
+disclaimer = This page confirms representative identity only. It does not disclose contact or financial information.
+
+## ROUTE /verify/certificate
+Verify a graduation certificate
+No certificate was found with that reference.
+GC-XXXX-XXXX-XXXX-XXXX
+Valid certificate
+
+## ROUTE /verify/document
+Verify a certificate or transcript
+No document was found with that reference.
+DC-XXXX-XXXX-XXXX-XXXX
+Valid document
+Superseded by a corrected document
+Not currently valid

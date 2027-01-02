@@ -5,10 +5,12 @@ import { ArrowLeft } from 'lucide-react'
 import TemplateBuilder from '@/components/settings/TemplateBuilder'
 import { updateTemplate } from '../actions'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
+import { getTranslations as getTx } from 'next-intl/server'
 
 interface Props { params: Promise<{ id: string }> }
 
 export default async function EditTemplatePage({ params }: Props) {
+  const tx = await getTx('auto.dashboardSettingsTemplatesIdPage')
   const { id } = await params
 
   const supabase = await createClient()
@@ -39,16 +41,16 @@ export default async function EditTemplatePage({ params }: Props) {
     <div className="flex flex-col gap-6 max-w-3xl">
       <div className="flex items-center gap-2 text-sm">
         <Link href="/settings/templates" className="text-ink-muted hover:text-ink flex items-center gap-1">
-          <ArrowLeft size={13} /> Templates
+          <ArrowLeft size={13} /> {tx('templates')}
         </Link>
         <span className="text-ink-faint">/</span>
-        <span className="text-ink font-medium">Edit — {template.name}</span>
+        <span className="text-ink font-medium">{tx('edit')} {template.name}</span>
       </div>
 
       <div>
-        <h1 className="page-title">Edit template</h1>
+        <h1 className="page-title">{tx('editTemplate')}</h1>
         <p className="page-subtitle">
-          Changes apply to all subjects using this template immediately.
+          {tx('changesApplyToAllSubjects')}
         </p>
       </div>
 

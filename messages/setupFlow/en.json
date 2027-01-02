@@ -1,0 +1,117 @@
+{
+  "solo_teacher": {
+    "label": "Teaching account setup",
+    "academic_term": {
+      "title": "Set your current term",
+      "why": "Scores and reports belong to a term."
+    },
+    "classes": {
+      "title": "Create your first class",
+      "why": "Students and subjects are organised by class.",
+      "detail": "Create at least one class."
+    },
+    "subjects": {
+      "title": "Add your subjects",
+      "why": "Scores are entered subject by subject.",
+      "detail": "Add at least one subject."
+    },
+    "students": {
+      "title": "Add your students",
+      "why": "Add or import the students you teach.",
+      "detail": "Add at least one student."
+    },
+    "results_entered": {
+      "title": "Enter your first scores",
+      "why": "Scores are what reports are built from.",
+      "detail": "Enter scores for at least one student."
+    },
+    "signature": {
+      "title": "Add your signature",
+      "why": "Your signature appears on your report cards as the teacher signature.",
+      "detail": "Upload your signature image."
+    },
+    "reports_generated": {
+      "title": "Generate your first report",
+      "why": "See how your reports look before the term ends."
+    }
+  },
+  "solo_lecturer": {
+    "label": "Lecturer setup",
+    "scale": {
+      "title": "Choose your grading scale",
+      "why": "The scale turns a total mark into a letter and grade points.",
+      "detail": "Pick a grading scale."
+    },
+    "term": {
+      "title": "Create your session and term",
+      "why": "Courses and reports belong to a term or semester.",
+      "detail": "Create a session and a term."
+    },
+    "course": {
+      "title": "Add your first course",
+      "why": "Students and scores belong to a course.",
+      "detail": "Add a course."
+    },
+    "components": {
+      "title": "Set how the marks are split",
+      "why": "Scores are entered against components such as CA and exam.",
+      "detail": "Add at least one assessment component to the course."
+    },
+    "students": {
+      "title": "Add your students",
+      "why": "Import or add the students in your course.",
+      "detail": "Add or import your students."
+    },
+    "scores": {
+      "title": "Enter your first scores",
+      "why": "Results and reports are built from scores.",
+      "detail": "Enter scores for at least one student."
+    },
+    "reports": {
+      "title": "Generate your first report",
+      "why": "See how your reports look."
+    },
+    "profile": {
+      "title": "Complete your profile",
+      "why": "Your institution and department appear on reports."
+    }
+  },
+  "ui": {
+    "savedMore": "Saved. You can add more here, or move on.",
+    "addAnother": "Add another",
+    "continueTo": "Continue to: {title}",
+    "savedOptional": "Saved. Your required setup is complete. Optional next: {title}",
+    "savedComplete": "Saved. Your setup is complete.",
+    "savedNext": "Saved. Next: {title}",
+    "savedNextPart": "Saved. Next part of this step: {detail}",
+    "notFinished": "Not finished yet: {detail}",
+    "stepNeedsMore": "this step still needs more.",
+    "couldNotSave": "Could not save that.",
+    "optional": "Optional",
+    "next": "Next",
+    "minimisedLine": "{label}: {percent}% complete. {kind}: {title}",
+    "showGuide": "Show guide",
+    "guideLabel": "Setup guide",
+    "headline": "{label} - {percent}% complete",
+    "optionalPrefix": "Optional:",
+    "stepOf": "Step {n} of {total}:",
+    "finishHere": "Finish this step and save. We will take you to the next one automatically.",
+    "stillNeeded": "Still needed:",
+    "seeAll": "See all steps",
+    "groupEssential": "Essential setup",
+    "groupOptional": "Optional setup",
+    "groupFeature": "Needed only when you use the feature",
+    "saveContinue": "I have saved - continue",
+    "open": "Open",
+    "continueSetup": "Continue setup",
+    "doLater": "Do this later",
+    "hide": "Hide guide",
+    "minimise": "Minimise",
+    "stayHere": "Stay here",
+    "statusDone": "Completed",
+    "statusSkipped": "Skipped for now",
+    "statusRequired": "Required",
+    "statusFeature": "Optional - needed only if you use this feature",
+    "statusOptional": "Optional"
+  }
+}

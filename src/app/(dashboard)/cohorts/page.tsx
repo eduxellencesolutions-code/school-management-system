@@ -1,8 +1,10 @@
 // FILE: src/app/(dashboard)/cohorts/page.tsx
 import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
+import { getTranslations as getTx } from 'next-intl/server'
 
 export default async function CohortsPage() {
+  const tx = await getTx('auto.dashboardCohortsPage')
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   const { data: profile } = await supabase.from('users').select('organization_id').eq('id', user!.id).single()
@@ -18,14 +20,14 @@ export default async function CohortsPage() {
     <div>
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="page-title mb-1">Cohorts</h1>
-          <p className="page-subtitle">Level-cohorts within a programme for a given semester (e.g. "300L Agric Econ — First Semester").</p>
+          <h1 className="page-title mb-1">{tx('cohorts')}</h1>
+          <p className="page-subtitle">{tx('levelCohortsWithinAProgramme')}</p>
         </div>
-        <Link href="/cohorts/new" className="btn-primary btn">Add Cohort</Link>
+        <Link href="/cohorts/new" className="btn-primary btn">{tx('addCohort')}</Link>
       </div>
 
       {!cohorts || cohorts.length === 0 ? (
-        <p className="text-sm text-ink-faint">No cohorts yet.</p>
+        <p className="text-sm text-ink-faint">{tx('noCohortsYet')}</p>
       ) : (
         <div className="card divide-y divide-surface-200">
           {cohorts.map((c: any) => (
@@ -35,9 +37,9 @@ export default async function CohortsPage() {
                 <p className="text-xs text-ink-muted">{c.programmes?.name} · {c.level} · {c.terms?.name}</p>
               </div>
               <div className="flex gap-3">
-                <Link href={`/courses?group_id=${c.id}`} className="text-xs text-brand-500 hover:underline">View courses</Link>
-                <Link href={`/cohorts/${c.id}/register`} className="text-xs text-brand-500 hover:underline">Register students</Link>
-                <Link href={`/cohorts/${c.id}/bulk-register`} className="text-xs text-brand-500 hover:underline">Bulk register</Link>
+                <Link href={`/courses?group_id=${c.id}`} className="text-xs text-brand-500 hover:underline">{tx('viewCourses')}</Link>
+                <Link href={`/cohorts/${c.id}/register`} className="text-xs text-brand-500 hover:underline">{tx('registerStudents')}</Link>
+                <Link href={`/cohorts/${c.id}/bulk-register`} className="text-xs text-brand-500 hover:underline">{tx('bulkRegister')}</Link>
               </div>
             </div>
           ))}

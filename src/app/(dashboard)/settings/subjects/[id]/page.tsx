@@ -4,10 +4,12 @@ import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
 import { updateSubject } from '@/app/(dashboard)/settings/subjects/actions'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
+import { getTranslations as getTx } from 'next-intl/server'
 
 interface Props { params: Promise<{ id: string }> }
 
 export default async function EditSubjectPage({ params }: Props) {
+  const tx = await getTx('auto.dashboardSettingsSubjectsIdPage')
   const { id } = await params
 
   const supabase = await createClient()
@@ -45,15 +47,15 @@ export default async function EditSubjectPage({ params }: Props) {
     <div className="flex flex-col gap-6 max-w-xl">
       <div className="flex items-center gap-2 text-sm">
         <Link href="/settings/subjects" className="text-ink-muted hover:text-ink flex items-center gap-1">
-          <ArrowLeft size={13} /> Subjects
+          <ArrowLeft size={13} /> {tx('subjects')}
         </Link>
         <span className="text-ink-faint">/</span>
-        <span className="text-ink font-medium">Edit — {subject.name}</span>
+        <span className="text-ink font-medium">{tx('edit')} {subject.name}</span>
       </div>
 
       <div>
-        <h1 className="page-title">Edit subject</h1>
-        <p className="page-subtitle">Update the subject name, class, or assessment template.</p>
+        <h1 className="page-title">{tx('editSubject')}</h1>
+        <p className="page-subtitle">{tx('updateTheSubjectNameClass')}</p>
       </div>
 
       <form action={updateSubject} className="card p-5 flex flex-col gap-4">
@@ -62,7 +64,7 @@ export default async function EditSubjectPage({ params }: Props) {
         <div className="grid sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-xs font-medium text-ink mb-1">
-              Subject name <span className="text-red-500">*</span>
+              {tx('subjectName')} <span className="text-red-500">*</span>
             </label>
             <input
               name="name"
@@ -73,7 +75,7 @@ export default async function EditSubjectPage({ params }: Props) {
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-ink mb-1">Subject code (optional)</label>
+            <label className="block text-xs font-medium text-ink mb-1">{tx('subjectCodeOptional')}</label>
             <input
               name="code"
               defaultValue={subject.code ?? ''}
@@ -85,10 +87,10 @@ export default async function EditSubjectPage({ params }: Props) {
 
         <div>
           <label className="block text-xs font-medium text-ink mb-1">
-            Class <span className="text-red-500">*</span>
+            {tx('class')} <span className="text-red-500">*</span>
           </label>
           <select name="group_id" required className="input" defaultValue={subject.group_id ?? ''}>
-            <option value="">Select a class…</option>
+            <option value="">{tx('selectAClass')}</option>
             {groups?.map(g => (
               <option key={g.id} value={g.id}>{g.name}</option>
             ))}
@@ -96,9 +98,9 @@ export default async function EditSubjectPage({ params }: Props) {
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-ink mb-1">Assessment template</label>
+          <label className="block text-xs font-medium text-ink mb-1">{tx('assessmentTemplate')}</label>
           <select name="template_id" className="input" defaultValue={subject.template_id ?? ''}>
-            <option value="">No template</option>
+            <option value="">{tx('noTemplate')}</option>
             {templates?.map(t => (
               <option key={t.id} value={t.id}>
                 {t.name}{t.is_default ? ' (default)' : ''}
@@ -108,8 +110,8 @@ export default async function EditSubjectPage({ params }: Props) {
         </div>
 
         <div className="flex gap-2 pt-1">
-          <button type="submit" className="btn-primary btn">Save changes</button>
-          <Link href="/settings/subjects" className="btn-secondary btn">Cancel</Link>
+          <button type="submit" className="btn-primary btn">{tx('saveChanges')}</button>
+          <Link href="/settings/subjects" className="btn-secondary btn">{tx('cancel')}</Link>
         </div>
       </form>
     </div>

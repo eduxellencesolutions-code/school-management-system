@@ -27,6 +27,11 @@ export async function middleware(request: NextRequest) {
     host === 'localhost' || host === 'eduxellence.org' || host === 'www.eduxellence.org' ||
     host === 'results.eduxellence.org' || host === 'admin.eduxellence.org' ||
     host.endsWith('.vercel.app') || host.endsWith('.localhost')
+  if ((pathname === '/our-team' || pathname.startsWith('/our-team/')) && !isPlatformHostName) {
+    const teamUrl = request.nextUrl.clone()
+    teamUrl.pathname = '/site' + pathname
+    return NextResponse.rewrite(teamUrl)
+  }
   if (pathname === '/' && !isPlatformHostName) {
     const siteUrl = request.nextUrl.clone()
     siteUrl.pathname = '/site'
@@ -62,7 +67,12 @@ export async function middleware(request: NextRequest) {
     pathname.startsWith('/verify') ||
     pathname.startsWith('/o/') ||
     pathname.startsWith('/staff/activate') ||
+    pathname.startsWith('/products/') ||
+    pathname.startsWith('/join/') ||
+    pathname === '/activate' ||
+    pathname.startsWith('/api/learner/activate') ||
     pathname.startsWith('/site/') ||
+    pathname === '/founding-500' ||
     pathname === '/' ||
     pathname.includes('.')
   ) {

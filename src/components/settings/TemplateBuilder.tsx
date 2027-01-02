@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { Plus, Trash2, GripVertical, AlertCircle } from 'lucide-react'
+import { useTranslations as useTx } from 'next-intl'
 
 interface Component {
   name: string
@@ -20,9 +21,9 @@ interface Props {
   submitLabel?: string
 }
 
-const PRESETS = [
+const buildPRESETS = (tx: (key: any) => string) => ([
   {
-    label: 'Primary (CA1+CA2+Exam)',
+    label: tx('primaryCa1Ca2Exam'),
     components: [
       { name: 'CA 1', max_score: '20', pass_mark: '8' },
       { name: 'CA 2', max_score: '20', pass_mark: '8' },
@@ -30,7 +31,7 @@ const PRESETS = [
     ],
   },
   {
-    label: 'Four-component (Test×2+Mid+Final)',
+    label: tx('fourComponentTest2Mid'),
     components: [
       { name: 'Test 1',    max_score: '10', pass_mark: '4' },
       { name: 'Test 2',    max_score: '10', pass_mark: '4' },
@@ -39,12 +40,12 @@ const PRESETS = [
     ],
   },
   {
-    label: 'Simple (Exam only)',
+    label: tx('simpleExamOnly'),
     components: [
       { name: 'Exam', max_score: '100', pass_mark: '40' },
     ],
   },
-]
+])
 
 export default function TemplateBuilder({
   action,
@@ -55,6 +56,8 @@ export default function TemplateBuilder({
   defaultComponents = [{ name: '', max_score: '', pass_mark: '' }],
   submitLabel = 'Save template',
 }: Props) {
+  const tx = useTx('auto.componentsSettingsTemplateBuilder')
+  const PRESETS = buildPRESETS(tx)
   const [components, setComponents] = useState<Component[]>(defaultComponents)
   const [submitting, setSubmitting] = useState(false)
 
@@ -75,7 +78,7 @@ export default function TemplateBuilder({
 
   function applyPreset(preset: typeof PRESETS[0]) {
     if (components.some(c => c.name) &&
-      !confirm('Replace current components with this preset?')) return
+      !confirm(tx('replaceCurrentComponentsWithThis'))) return
     setComponents(preset.components)
   }
 
@@ -102,11 +105,11 @@ export default function TemplateBuilder({
 
       {/* Template info */}
       <div className="card p-5 flex flex-col gap-4">
-        <h2 className="font-semibold text-sm text-ink">Template details</h2>
+        <h2 className="font-semibold text-sm text-ink">{tx('templateDetails')}</h2>
         <div className="grid sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-xs font-medium text-ink mb-1">
-              Template name <span className="text-red-500">*</span>
+              {tx('templateName')} <span className="text-red-500">*</span>
             </label>
             <input
               name="name"
@@ -117,7 +120,7 @@ export default function TemplateBuilder({
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-ink mb-1">Description (optional)</label>
+            <label className="block text-xs font-medium text-ink mb-1">{tx('descriptionOptional')}</label>
             <input
               name="description"
               defaultValue={defaultDescription}
@@ -133,7 +136,7 @@ export default function TemplateBuilder({
             defaultChecked={defaultIsDefault}
             className="w-4 h-4 rounded border-surface-300 text-brand-500"
           />
-          <span className="text-sm text-ink">Set as default template for new subjects</span>
+          <span className="text-sm text-ink">{tx('setAsDefaultTemplateFor')}</span>
         </label>
       </div>
 
@@ -141,8 +144,8 @@ export default function TemplateBuilder({
       <div className="card overflow-hidden">
         <div className="card-header flex items-center justify-between">
           <div>
-            <h2 className="font-semibold text-sm text-ink">Assessment components</h2>
-            <p className="text-xs text-ink-muted mt-0.5">Define each scored component and its maximum marks</p>
+            <h2 className="font-semibold text-sm text-ink">{tx('assessmentComponents')}</h2>
+            <p className="text-xs text-ink-muted mt-0.5">{tx('defineEachScoredComponentAnd')}</p>
           </div>
           <div className="flex gap-2">
             {/* Preset picker */}
@@ -155,13 +158,13 @@ export default function TemplateBuilder({
               }}
               defaultValue=""
             >
-              <option value="" disabled>Load a preset…</option>
+              <option value="" disabled>{tx('loadAPreset')}</option>
               {PRESETS.map((p, i) => (
                 <option key={i} value={i}>{p.label}</option>
               ))}
             </select>
             <button type="button" onClick={addComponent} className="btn-secondary btn-sm btn">
-              <Plus size={13} /> Add row
+              <Plus size={13} /> {tx('addRow')}
             </button>
           </div>
         </div>
@@ -171,9 +174,9 @@ export default function TemplateBuilder({
             <thead>
               <tr className="border-b border-surface-200 bg-surface-50">
                 <th className="text-left px-4 py-2.5 text-xs font-semibold text-ink-muted uppercase tracking-wider w-8">#</th>
-                <th className="text-left px-4 py-2.5 text-xs font-semibold text-ink-muted uppercase tracking-wider">Component name</th>
-                <th className="text-left px-4 py-2.5 text-xs font-semibold text-ink-muted uppercase tracking-wider w-32">Max score</th>
-                <th className="text-left px-4 py-2.5 text-xs font-semibold text-ink-muted uppercase tracking-wider w-32">Pass mark</th>
+                <th className="text-left px-4 py-2.5 text-xs font-semibold text-ink-muted uppercase tracking-wider">{tx('componentName')}</th>
+                <th className="text-left px-4 py-2.5 text-xs font-semibold text-ink-muted uppercase tracking-wider w-32">{tx('maxScore')}</th>
+                <th className="text-left px-4 py-2.5 text-xs font-semibold text-ink-muted uppercase tracking-wider w-32">{tx('passMark')}</th>
                 <th className="w-10" />
               </tr>
             </thead>
@@ -228,13 +231,13 @@ export default function TemplateBuilder({
             </tbody>
             <tfoot>
               <tr className="bg-surface-50 border-t-2 border-surface-200">
-                <td colSpan={2} className="px-4 py-2.5 text-xs font-semibold text-ink-muted uppercase">Total</td>
+                <td colSpan={2} className="px-4 py-2.5 text-xs font-semibold text-ink-muted uppercase">{tx('total')}</td>
                 <td className="px-4 py-2.5">
                   <span className={`text-sm font-bold font-mono ${totalOk ? 'text-green-600' : total > 0 ? 'text-amber-600' : 'text-ink-muted'}`}>
                     {total}
                   </span>
                   {total > 0 && !totalOk && (
-                    <span className="text-xs text-amber-600 ml-1">(not 100)</span>
+                    <span className="text-xs text-amber-600 ml-1">{tx('not100')}</span>
                   )}
                   {totalOk && <span className="text-xs text-green-600 ml-1">✓</span>}
                 </td>
@@ -247,7 +250,7 @@ export default function TemplateBuilder({
         {total > 0 && !totalOk && (
           <div className="px-4 py-3 bg-amber-50 border-t border-amber-100 flex items-center gap-2 text-xs text-amber-700">
             <AlertCircle size={13} />
-            Components add up to {total}, not 100. This is allowed but double-check your values.
+            {tx('componentsAddUpTo')} {total}{tx('not100ThisIsAllowed')}
           </div>
         )}
       </div>
@@ -258,9 +261,9 @@ export default function TemplateBuilder({
           disabled={submitting || components.length === 0}
           className="btn-primary btn"
         >
-          {submitting ? 'Saving…' : submitLabel}
+          {submitting ? tx('saving') : submitLabel}
         </button>
-        <Link href="/settings/templates" className="btn-secondary btn">Cancel</Link>
+        <Link href="/settings/templates" className="btn-secondary btn">{tx('cancel')}</Link>
       </div>
     </form>
   )

@@ -1,11 +1,13 @@
-// src/components/representatives/LeaderboardCard.tsx
 'use client'
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
+import { useLocale, useTranslations } from 'next-intl'
 import { Loader2, Trophy } from 'lucide-react'
 import { RECOGNITION_LABELS } from '@/lib/leaderboard/recognitionLabels'
 
 export default function LeaderboardCard() {
+  const t = useTranslations('leaderboardCard')
+  const locale = useLocale()
   const [data, setData] = useState<any>(null)
   const [loading, setLoading] = useState(true)
   const [recognitions, setRecognitions] = useState<any[]>([])
@@ -19,32 +21,36 @@ export default function LeaderboardCard() {
   if (!data || data.error || !data.leaderboard?.has_snapshot) {
     return (
       <div className="card p-4">
-        <div className="flex items-center gap-2 mb-1"><Trophy size={14} className="text-amber-500" /><p className="text-sm font-semibold text-ink">Leadership Board</p></div>
-        <p className="text-xs text-ink-faint">Rankings are calculated daily. Check back after your first activity is recorded.</p>
+        <div className="flex items-center gap-2 mb-1"><Trophy size={14} className="text-amber-500" /><p className="text-sm font-semibold text-ink">{t('title')}</p></div>
+        <p className="text-xs text-ink-faint">{t('loading')}</p>
       </div>
     )
   }
 
   const lb = data.leaderboard
   const rankChangeText = lb.rank_change == null ? null
-    : lb.rank_change > 0 ? `↑ moved up ${lb.rank_change} place${lb.rank_change > 1 ? 's' : ''}`
-    : lb.rank_change < 0 ? `↓ down ${Math.abs(lb.rank_change)} place${Math.abs(lb.rank_change) > 1 ? 's' : ''}`
-    : 'No change since last snapshot'
+    : lb.rank_change > 0 ? (lb.rank_change > 1 ? t('movedUpPlural', { n: lb.rank_change }) : t('movedUp', { n: lb.rank_change }))
+    : lb.rank_change < 0 ? (Math.abs(lb.rank_change) > 1 ? t('movedDownPlural', { n: Math.abs(lb.rank_change) }) : t('movedDown', { n: Math.abs(lb.rank_change) }))
+    : t('noChange')
+
+  const schoolsNeeded = lb.next_growth_level?.schools_needed ?? 0
 
   return (
     <div className="card p-4">
       <div className="flex items-center justify-between mb-2">
-        <div className="flex items-center gap-2"><Trophy size={14} className="text-amber-500" /><p className="text-sm font-semibold text-ink">Leadership Board</p></div>
-        <Link href="/rep/leaderboard" className="text-xs text-brand-600 hover:underline">View Full Leaderboard</Link>
+        <div className="flex items-center gap-2"><Trophy size={14} className="text-amber-500" /><p className="text-sm font-semibold text-ink">{t('title')}</p></div>
+        <Link href="/rep/leaderboard" className="text-xs text-brand-600 hover:underline">{t('viewFull')}</Link>
       </div>
-      <p className="text-lg font-bold text-ink">🏆 Your Rank: #{lb.rank} of {lb.total_representatives}</p>
-      <p className="text-sm text-brand-600 font-semibold">{lb.performance_score} Performance Points</p>
-      <p className="text-xs text-ink-muted mt-1">{lb.qualifying_schools_count} qualifying active schools</p>
+      <p className="text-lg font-bold text-ink">🏆 {t('yourRank', { rank: lb.rank, total: lb.total_representatives })}</p>
+      <p className="text-sm text-brand-600 font-semibold">{t('performancePoints', { score: lb.performance_score })}</p>
+      <p className="text-xs text-ink-muted mt-1">{t('qualifyingSchools', { count: lb.qualifying_schools_count })}</p>
       {lb.next_growth_level && (
-        <p className="text-xs text-ink-faint mt-1">⭐ {lb.next_growth_level.schools_needed} more school{lb.next_growth_level.schools_needed !== 1 ? 's' : ''} to reach {lb.next_growth_level.label}</p>
+        <p className="text-xs text-ink-faint mt-1">⭐ {schoolsNeeded !== 1
+          ? t('schoolsToGoPlural', { count: schoolsNeeded, label: lb.next_growth_level.label })
+          : t('schoolsToGo', { count: schoolsNeeded, label: lb.next_growth_level.label })}</p>
       )}
       {lb.points_behind_next_rank != null && lb.points_behind_next_rank > 0 && (
-        <p className="text-xs text-ink-faint">You're only {lb.points_behind_next_rank} points behind the next rank</p>
+        <p className="text-xs text-ink-faint">{t('pointsBehind', { points: lb.points_behind_next_rank })}</p>
       )}
       {rankChangeText && <p className="text-xs text-ink-faint mt-1">{rankChangeText}</p>}
       {recognitions.length > 0 && (
@@ -60,7 +66,7 @@ export default function LeaderboardCard() {
         </div>
       )}
       <p className="text-[10px] text-ink-faint mt-2 pt-2 border-t border-surface-100">
-        Ranking calculated {new Date(lb.computed_at).toLocaleString('en-NG', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' })} UTC
+        {t('rankingCalculated', { date: new Date(lb.computed_at).toLocaleString(locale, { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }) })}
       </p>
     </div>
   )

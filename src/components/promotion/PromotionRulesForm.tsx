@@ -2,15 +2,18 @@
 
 import { useState, useEffect } from 'react'
 import { Loader2, CheckCircle2, Info } from 'lucide-react'
+import { useTranslations as useTx } from 'next-intl'
 
 interface Rules {
   min_average: number
   max_failed_subjects: number
   min_attendance: number
   auto_promote_all: boolean
+  fail_threshold?: number
 }
 
 export default function PromotionRulesForm() {
+  const tx = useTx('auto.componentsPromotionPromotionRulesForm')
   const [rules, setRules] = useState<Rules | null>(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -27,7 +30,7 @@ export default function PromotionRulesForm() {
           setRules(data.rules)
         }
       })
-      .catch(() => setError('Could not load promotion rules.'))
+      .catch(() => setError(tx('couldNotLoadPromotionRules')))
       .finally(() => setLoading(false))
   }, [])
 
@@ -45,6 +48,7 @@ export default function PromotionRulesForm() {
         maxFailedSubjects: rules.max_failed_subjects,
         minAttendance: rules.min_attendance,
         autoPromoteAll: rules.auto_promote_all,
+        failThreshold: rules.fail_threshold ?? 40,
       }),
     })
 
@@ -53,7 +57,7 @@ export default function PromotionRulesForm() {
       setSaved(true)
       setTimeout(() => setSaved(false), 2500)
     } else {
-      setError(data.error ?? 'Failed to save promotion rules.')
+      setError(data.error ?? tx('failedToSavePromotionRules'))
     }
     setSaving(false)
   }
@@ -61,7 +65,7 @@ export default function PromotionRulesForm() {
   if (loading) {
     return (
       <div className="p-8 text-center text-sm text-ink-muted flex items-center justify-center gap-2">
-        <Loader2 size={16} className="animate-spin" /> Loading...
+        <Loader2 size={16} className="animate-spin" /> {tx('loading')}
       </div>
     )
   }
@@ -77,8 +81,7 @@ export default function PromotionRulesForm() {
       <div className="flex items-start gap-2 p-3 rounded bg-brand-50 border border-brand-100">
         <Info size={15} className="text-brand-600 mt-0.5 shrink-0" />
         <p className="text-xs text-brand-700 leading-relaxed">
-          These rules are used to generate promotion <strong>recommendations</strong> in the Promotion Center.
-          Admins can still override any individual student's outcome before confirming.
+          {tx('theseRulesAreUsedTo')} <strong>{tx('recommendations')}</strong> {tx('inThePromotionCenterAdmins')}
         </p>
       </div>
 
@@ -90,15 +93,15 @@ export default function PromotionRulesForm() {
           className="w-4 h-4"
         />
         <div>
-          <p className="text-sm font-medium text-ink">Promote all students automatically</p>
-          <p className="text-xs text-ink-faint">Skip the criteria below and recommend promotion for every student.</p>
+          <p className="text-sm font-medium text-ink">{tx('promoteAllStudentsAutomatically')}</p>
+          <p className="text-xs text-ink-faint">{tx('skipTheCriteriaBelowAnd')}</p>
         </div>
       </label>
 
       <div className={rules.auto_promote_all ? 'opacity-40 pointer-events-none' : ''}>
         <div className="flex flex-col gap-4">
           <div>
-            <label className="block text-sm font-medium text-ink mb-1">Minimum average (%)</label>
+            <label className="block text-sm font-medium text-ink mb-1">{tx('minimumAverage')}</label>
             <input
               type="number"
               min={0}
@@ -107,11 +110,11 @@ export default function PromotionRulesForm() {
               onChange={(e) => setRules({ ...rules, min_average: Number(e.target.value) })}
               className="w-full border border-surface-200 rounded px-3 py-2 text-sm"
             />
-            <p className="text-xs text-ink-faint mt-1">Students below this average are recommended to repeat.</p>
+            <p className="text-xs text-ink-faint mt-1">{tx('studentsBelowThisAverageAre')}</p>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-ink mb-1">Maximum failed subjects</label>
+            <label className="block text-sm font-medium text-ink mb-1">{tx('maximumFailedSubjects')}</label>
             <input
               type="number"
               min={0}
@@ -119,11 +122,24 @@ export default function PromotionRulesForm() {
               onChange={(e) => setRules({ ...rules, max_failed_subjects: Number(e.target.value) })}
               className="w-full border border-surface-200 rounded px-3 py-2 text-sm"
             />
-            <p className="text-xs text-ink-faint mt-1">Students failing more subjects than this are recommended to repeat.</p>
+            <p className="text-xs text-ink-faint mt-1">{tx('studentsFailingMoreSubjectsThan')}</p>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-ink mb-1">Minimum attendance (%)</label>
+            <label className="block text-sm font-medium text-ink mb-1">{tx('subjectFailMark')}</label>
+            <input
+              type="number"
+              min={0}
+              max={100}
+              value={rules.fail_threshold ?? 40}
+              onChange={(e) => setRules({ ...rules, fail_threshold: Number(e.target.value) })}
+              className="w-full border border-surface-200 rounded px-3 py-2 text-sm"
+            />
+            <p className="text-xs text-ink-faint mt-1">{tx('aSubjectScoringBelowThis')}</p>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-ink mb-1">{tx('minimumAttendance')}</label>
             <input
               type="number"
               min={0}
@@ -132,7 +148,7 @@ export default function PromotionRulesForm() {
               onChange={(e) => setRules({ ...rules, min_attendance: Number(e.target.value) })}
               className="w-full border border-surface-200 rounded px-3 py-2 text-sm"
             />
-            <p className="text-xs text-ink-faint mt-1">Students below this attendance rate are recommended to repeat.</p>
+            <p className="text-xs text-ink-faint mt-1">{tx('studentsBelowThisAttendanceRate')}</p>
           </div>
         </div>
       </div>
@@ -141,11 +157,11 @@ export default function PromotionRulesForm() {
 
       <div className="flex items-center gap-3">
         <button onClick={save} disabled={saving} className="btn-primary btn">
-          {saving ? 'Saving...' : 'Save Rules'}
+          {saving ? tx('saving') : tx('saveRules')}
         </button>
         {saved && (
           <span className="flex items-center gap-1 text-xs text-green-600">
-            <CheckCircle2 size={14} /> Saved
+            <CheckCircle2 size={14} /> {tx('saved')}
           </span>
         )}
       </div>

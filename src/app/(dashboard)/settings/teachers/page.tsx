@@ -155,6 +155,23 @@ export default async function TeachersPage() {
   console.log('  - Classes count:', classes?.length || 0)
   console.log('  - Subjects count:', transformedSubjects.length)
 
+  const sigPaths = transformedTeachers
+    .map(p => p.signature_url)
+    .filter((p): p is string => !!p && !p.startsWith('http'))
+  const signedMap: Record<string, string> = {}
+  if (sigPaths.length > 0) {
+    const { data: signedList } = await supabase.storage.from('signatures').createSignedUrls(sigPaths, 3600)
+    for (const s of signedList || []) {
+      if (s.path && s.signedUrl) signedMap[s.path] = s.signedUrl
+    }
+  }
+  const teachersWithSigs = transformedTeachers.map(tc => ({
+    ...tc,
+    signature_signed_url: tc.signature_url
+      ? (tc.signature_url.startsWith('http') ? tc.signature_url : (signedMap[tc.signature_url] ?? null))
+      : null,
+  }))
+
   const t = await getTranslations('teach')
 
   return (
@@ -172,7 +189,7 @@ export default async function TeachersPage() {
       </div>
 
       <TeacherManager 
-        teachers={transformedTeachers} 
+        teachers={teachersWithSigs} 
         classes={classes || []} 
         subjects={transformedSubjects || []} 
       />

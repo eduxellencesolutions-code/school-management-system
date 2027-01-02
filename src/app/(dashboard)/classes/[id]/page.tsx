@@ -5,6 +5,7 @@ import { getTranslations } from 'next-intl/server'
 import SubjectManager from '@/components/dashboard/SubjectManager'
 import { Users, BookOpen, ClipboardList, FileText, ArrowLeft } from 'lucide-react'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
+import { classLabel } from '@/lib/classes/label'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
@@ -101,14 +102,14 @@ export default async function ClassDetailPage({ params }: Props) {
           <ArrowLeft size={13} /> {t('back')}
         </Link>
         <span className="text-ink-faint">/</span>
-        <span className="text-ink font-medium">{group.name}</span>
+        <span className="text-ink font-bold">{classLabel(group as any)}</span>
       </div>
 
       {/* Header */}
       <div className="flex items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <h1 className="page-title">{group.name}</h1>
+            <h1 className="page-title font-bold">{classLabel(group as any)}</h1>
             {group.code && <span className="badge badge-gray font-mono">{group.code}</span>}
             <span className={`badge ${group.is_active ? 'badge-green' : 'badge-gray'}`}>
               {group.is_active ? t('active') : t('inactive')}

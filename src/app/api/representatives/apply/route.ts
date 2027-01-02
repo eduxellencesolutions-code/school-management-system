@@ -1,9 +1,12 @@
+import { rateLimit } from '@/lib/security/rateLimit'
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
 import { NextResponse } from 'next/server';
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 
 export async function POST(request: Request) {
+  const __rl = await rateLimit(request, 'rep-apply', 5, 3600)
+  if (!__rl.ok) return __rl.response
   const supabase = await createClient();
   const { user } = await getAuthenticatedUser(supabase);
   if (!user) {

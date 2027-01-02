@@ -4,6 +4,7 @@ import { useTranslations, useLocale } from 'next-intl'
 import toast from 'react-hot-toast'
 import { Loader2 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
+import SoloSeatPanel from '@/components/billing/SoloSeatPanel'
 
 export default function SoloBillingPage() {
   const t = useTranslations('solo')
@@ -56,6 +57,7 @@ export default function SoloBillingPage() {
         </div>)}
       {b && !b.ready && b.blocked_reason !== 'country_missing' && <div className="card p-4 text-sm">{b.message}</div>}
       {b?.ready && !opts.available && <div className="card p-4 text-sm">{opts.message}</div>}
+      <SoloSeatPanel />
       {b?.ready && opts.available && (
         <div className="card p-5 flex flex-col gap-3 text-sm">
           <p className="text-xs text-ink-muted">{t('billingLine', { country: b.country, currency: b.currency === 'USD' ? t('usd') : t('ngn') })}</p>

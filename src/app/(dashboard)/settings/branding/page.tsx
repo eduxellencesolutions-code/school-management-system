@@ -6,6 +6,7 @@ import { useSearchParams, useRouter } from 'next/navigation'
 import { useTranslations, useLocale } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { updateBranding } from './actions'
+import { useTranslations as useTx } from 'next-intl'
 
 const MAX_LOGO_BYTES = 2 * 1024 * 1024
 const ALLOWED_MIME_TYPES = ['image/png', 'image/jpeg', 'image/webp']
@@ -15,6 +16,7 @@ function isValidHexColor(value: string): boolean {
 }
 
 export default function BrandingSettingsPage() {
+  const tx = useTx('auto.dashboardSettingsBrandingPage')
   const t = useTranslations('brand')
   const _locale = useLocale()
   const supabase = createClient()
@@ -69,7 +71,7 @@ export default function BrandingSettingsPage() {
     setAllowed(true)
 
     const { data: orgType } = await supabase.from('organizations').select('type').eq('id', profile.organization_id).single()
-    if (orgType?.type === 'school') {
+    if (orgType?.type === 'school' || orgType?.type === 'university') {
       const { data: addonRows } = await (supabase as any).rpc('get_my_addons')
       setWlStatus((addonRows ?? []).find((a: any) => a.addon === 'white_label')?.status ?? 'unknown')
     }
@@ -152,8 +154,8 @@ export default function BrandingSettingsPage() {
       {(wlStatus === 'none' || wlStatus === 'expired') && (
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
           <p className="text-sm text-blue-800">
-            Your logo and colours are saved. They appear on your portal and login page while the White-Label add-on is active.{' '}
-            <a href="/settings/billing/addons" className="underline font-medium">See add-ons</a>
+            {tx('yourLogoAndColoursAre')}{' '}
+            <a href="/settings/billing/addons" className="underline font-medium">{tx('seeAddOns')}</a>
           </p>
         </div>
       )}

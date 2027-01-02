@@ -1,4 +1,5 @@
 import { Trophy } from 'lucide-react'
+import { useTranslations as useTx } from 'next-intl'
 
 interface Props {
   slotNumber: number
@@ -6,6 +7,7 @@ interface Props {
 }
 
 export default function FoundingBadge({ slotNumber, promoExpiresAt }: Props) {
+  const tx = useTx('auto.componentsDashboardFoundingBadge')
   const expiresDate = new Date(promoExpiresAt).toLocaleDateString('en-NG', {
     year: 'numeric', month: 'long', day: 'numeric',
   })
@@ -15,16 +17,15 @@ export default function FoundingBadge({ slotNumber, promoExpiresAt }: Props) {
       <div className="flex items-center gap-2 mb-2">
         <Trophy size={18} className="text-amber-600" />
         <span className="text-xs font-bold uppercase tracking-wide text-amber-700">
-          Founding 500 School
+          {tx('founding500School')}
         </span>
       </div>
       <p className="text-sm text-amber-900">
-        Welcome to the Eduxellence Results Founding 500. You're among the first
-        schools helping us build the future of digital school management.
+        {tx('welcomeToTheEduxellenceResults')}
       </p>
       <div className="flex items-center gap-4 mt-3 text-xs text-amber-700">
-        <span className="font-medium">Founding School #{slotNumber}</span>
-        <span>Founding access active until: {expiresDate}</span>
+        <span className="font-medium">{tx('foundingSchool')}{slotNumber}</span>
+        <span>{tx('foundingAccessActiveUntil')} {expiresDate}</span>
       </div>
     </div>
   )

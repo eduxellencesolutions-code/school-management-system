@@ -1,16 +1,21 @@
 // src/components/site/SchoolSite.tsx
 import type { PublicSite } from '@/lib/site/types'
 import { safeColor, safeHttpsUrl, siteMediaUrl } from '@/lib/site/types'
+import type { TeamTeaser } from '@/lib/site/team'
+import { TeamCard } from '@/components/site/TeamCards'
+import { useTranslations as useTx } from 'next-intl'
 
-const SOCIAL_LABELS: Record<string, string> = {
-  facebook: 'Facebook', instagram: 'Instagram', x: 'X', youtube: 'YouTube', whatsapp: 'WhatsApp', linkedin: 'LinkedIn',
-}
+const buildSOCIAL_LABELS = (tx: (key: any) => string): Record<string, string> => ({
+  facebook: tx('facebook'), instagram: tx('instagram'), x: 'X', youtube: tx('youtube'), whatsapp: tx('whatsapp'), linkedin: tx('linkedin'),
+})
 
 function paragraphs(text?: string): string[] {
   return (text ?? '').split(/\n{2,}/).map(p => p.trim()).filter(Boolean)
 }
 
-export default function SchoolSite({ site, preview = false }: { site: PublicSite; preview?: boolean }) {
+export default function SchoolSite({ site, preview = false, team = null }: { site: PublicSite; preview?: boolean; team?: TeamTeaser | null }) {
+  const tx = useTx('auto.componentsSiteSchoolSite')
+  const SOCIAL_LABELS = buildSOCIAL_LABELS(tx)
   const c = site.content
   const id = c.identity ?? {}
   const name = id.name?.trim() || site.org.name
@@ -35,12 +40,13 @@ export default function SchoolSite({ site, preview = false }: { site: PublicSite
             <span className="text-lg font-bold" style={{ color: secondary }}>{name}</span>
           </a>
           <nav className="hidden items-center gap-5 text-sm font-medium md:flex">
-            {welcome.length > 0 && <a href="#about" className="hover:underline">About</a>}
-            {photos.length > 0 && <a href="#gallery" className="hover:underline">Gallery</a>}
-            {hasContact && <a href="#contact" className="hover:underline">Contact</a>}
-            <a href="/login" className="rounded px-3 py-1.5 text-white" style={{ background: primary }}>Student login</a>
+            {welcome.length > 0 && <a href="#about" className="hover:underline">{tx('about')}</a>}
+            {photos.length > 0 && <a href="#gallery" className="hover:underline">{tx('gallery')}</a>}
+            {team?.nav && <a href="/our-team" className="hover:underline">{tx('ourTeam')}</a>}
+            {hasContact && <a href="#contact" className="hover:underline">{tx('contact')}</a>}
+            <a href="/login" className="rounded px-3 py-1.5 text-white" style={{ background: primary }}>{tx('studentLogin')}</a>
           </nav>
-          <a href="/login" className="rounded px-3 py-1.5 text-sm font-medium text-white md:hidden" style={{ background: primary }}>Login</a>
+          <a href="/login" className="rounded px-3 py-1.5 text-sm font-medium text-white md:hidden" style={{ background: primary }}>{tx('login')}</a>
         </div>
       </header>
 
@@ -58,14 +64,14 @@ export default function SchoolSite({ site, preview = false }: { site: PublicSite
             <p className="mt-4 text-lg text-white/90">{c.hero?.subheadline?.trim() || motto}</p>
           )}
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            {hasContact && <a href="#contact" className="rounded px-5 py-3 font-semibold text-slate-900 bg-white">Contact us</a>}
-            {welcome.length > 0 && <a href="#about" className="rounded border border-white px-5 py-3 font-semibold">Explore our school</a>}
+            {hasContact && <a href="#contact" className="rounded px-5 py-3 font-semibold text-slate-900 bg-white">{tx('contactUs')}</a>}
+            {welcome.length > 0 && <a href="#about" className="rounded border border-white px-5 py-3 font-semibold">{tx('exploreOurSchool')}</a>}
           </div>
         </div>
       </section>
 
       {heroImages.length > 1 && (
-        <section aria-label="School photographs" className="bg-slate-50 py-6">
+        <section aria-label={tx('schoolPhotographs')} className="bg-slate-50 py-6">
           <div className="mx-auto flex max-w-6xl snap-x snap-mandatory gap-4 overflow-x-auto px-4">
             {heroImages.map(i => (
               <figure key={i.path} className="w-72 shrink-0 snap-start sm:w-96">
@@ -89,6 +95,18 @@ export default function SchoolSite({ site, preview = false }: { site: PublicSite
         </section>
       )}
 
+      {team && team.featured.length > 0 && (
+        <section id="team" className="bg-slate-50 px-4 py-16">
+          <div className="mx-auto max-w-6xl">
+            <h2 className="text-2xl font-bold sm:text-3xl" style={{ color: secondary }}>{team.heading}</h2>
+            <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {team.featured.map(p => <TeamCard key={p.id} c={p} b={{ name, motto: motto || null, primary, secondary, logo: logo ?? null, phone: id.phone ?? null, email: id.email ?? null }} />)}
+            </div>
+            <p className="mt-6"><a href="/our-team" className="font-semibold underline" style={{ color: primary }}>{tx('meetTheWholeTeam')}</a></p>
+          </div>
+        </section>
+      )}
+
       {c.quotation?.text?.trim() && (
         <section className="px-4 py-14 text-center text-white" style={{ background: primary }}>
           <blockquote className="mx-auto max-w-3xl">
@@ -102,7 +120,7 @@ export default function SchoolSite({ site, preview = false }: { site: PublicSite
 
       {photos.length > 0 && (
         <section id="gallery" className="mx-auto max-w-6xl px-4 py-16">
-          <h2 className="text-2xl font-bold sm:text-3xl" style={{ color: secondary }}>Our school in pictures</h2>
+          <h2 className="text-2xl font-bold sm:text-3xl" style={{ color: secondary }}>{tx('ourSchoolInPictures')}</h2>
           <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {photos.map(i => (
               <figure key={i.path}>
@@ -116,19 +134,19 @@ export default function SchoolSite({ site, preview = false }: { site: PublicSite
 
       <section className="bg-slate-50 px-4 py-14">
         <div className="mx-auto max-w-4xl text-center">
-          <h2 className="text-2xl font-bold" style={{ color: secondary }}>School portal</h2>
-          <p className="mt-2 text-slate-600">Sign in to see results, attendance and school records.</p>
+          <h2 className="text-2xl font-bold" style={{ color: secondary }}>{tx('schoolPortal')}</h2>
+          <p className="mt-2 text-slate-600">{tx('signInToSeeResults')}</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <a href="/login" className="rounded px-5 py-3 font-semibold text-white" style={{ background: primary }}>Student login</a>
-            <a href="/access" className="rounded px-5 py-3 font-semibold text-white" style={{ background: primary }}>Parent access</a>
-            <a href="/login" className="rounded border px-5 py-3 font-semibold" style={{ borderColor: primary, color: primary }}>Teacher and staff login</a>
+            <a href="/login" className="rounded px-5 py-3 font-semibold text-white" style={{ background: primary }}>{tx('studentLogin')}</a>
+            <a href="/access" className="rounded px-5 py-3 font-semibold text-white" style={{ background: primary }}>{tx('parentAccess')}</a>
+            <a href="/login" className="rounded border px-5 py-3 font-semibold" style={{ borderColor: primary, color: primary }}>{tx('teacherAndStaffLogin')}</a>
           </div>
         </div>
       </section>
 
       {hasContact && (
         <section id="contact" className="mx-auto max-w-4xl px-4 py-16">
-          <h2 className="text-2xl font-bold sm:text-3xl" style={{ color: secondary }}>Contact us</h2>
+          <h2 className="text-2xl font-bold sm:text-3xl" style={{ color: secondary }}>{tx('contactUs')}</h2>
           <ul className="mt-6 space-y-2 text-lg">
             {id.address && <li>{id.address}</li>}
             {id.phone && <li><a href={`tel:${id.phone.replace(/[^+\d]/g, '')}`} className="underline">{id.phone}</a></li>}
@@ -147,7 +165,7 @@ export default function SchoolSite({ site, preview = false }: { site: PublicSite
       <footer className="border-t border-slate-200 px-4 py-6 text-center text-sm text-slate-500">
         <p>&copy; {new Date().getFullYear()} {name}</p>
         {!site.white_label && (
-          <p className="mt-1">Powered by <a href="https://results.eduxellence.org" className="underline">Eduxellence</a></p>
+          <p className="mt-1">{tx('poweredBy')} <a href="https://results.eduxellence.org" className="underline">{tx('eduxellence')}</a></p>
         )}
       </footer>
     </div>

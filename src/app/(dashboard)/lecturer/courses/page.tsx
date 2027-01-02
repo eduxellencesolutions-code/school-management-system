@@ -2,8 +2,10 @@
 import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
+import { getTranslations as getTx } from 'next-intl/server'
 
 export default async function MyCoursesPage() {
+  const tx = await getTx('auto.dashboardLecturerCoursesPage')
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 
@@ -35,11 +37,11 @@ export default async function MyCoursesPage() {
 
   return (
     <div>
-      <h1 className="page-title mb-1">My Courses</h1>
-      <p className="page-subtitle mb-6">Every course assigned to you this session.</p>
+      <h1 className="page-title mb-1">{tx('myCourses')}</h1>
+      <p className="page-subtitle mb-6">{tx('everyCourseAssignedToYou')}</p>
 
       {!courses || courses.length === 0 ? (
-        <p className="text-sm text-ink-faint">No courses assigned to you yet.</p>
+        <p className="text-sm text-ink-faint">{tx('noCoursesAssignedToYou')}</p>
       ) : (
         <div className="card divide-y divide-surface-200">
           {courses.map((c: any) => {
@@ -49,14 +51,14 @@ export default async function MyCoursesPage() {
               <div key={c.id} className="p-4 flex items-center justify-between">
                 <div>
                   <p className="font-medium text-ink">{c.code ? `${c.code} — ` : ''}{c.name}</p>
-                  <p className="text-xs text-ink-muted">{c.groups?.name} · {c.groups?.terms?.name} · {c.credit_unit ?? '?'} units</p>
+                  <p className="text-xs text-ink-muted">{c.groups?.name} · {c.groups?.terms?.name} · {c.credit_unit ?? '?'} {tx('units')}</p>
                   {sub?.status === 'returned' && sub.return_reason && (
-                    <p className="text-xs text-red-600 mt-1">Returned: {sub.return_reason}</p>
+                    <p className="text-xs text-red-600 mt-1">{tx('returned')} {sub.return_reason}</p>
                   )}
                 </div>
                 <div className="flex items-center gap-3">
                   <span className={`text-[10px] font-medium px-2 py-1 rounded-full ${status.color}`}>{status.label}</span>
-                  <Link href={`/lecturer/courses/${c.id}/scores`} className="text-xs text-brand-500 hover:underline">Enter scores</Link>
+                  <Link href={`/lecturer/courses/${c.id}/scores`} className="text-xs text-brand-500 hover:underline">{tx('enterScores')}</Link>
                 </div>
               </div>
             )

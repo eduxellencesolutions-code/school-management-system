@@ -1,0 +1,680 @@
+
+## ROUTE /join/[code]
+Join a class on Eduxellence Results
+This invitation is not valid. It may have expired, been closed, or reached its limit. Ask your lecturer for a new one.
+Your matriculation or registration number
+Join this class
+Sign in or create a Student account, then open this link again.
+Create a Student account
+
+## ROUTE /my-academics
+Your personal academic record. Entering grades and seeing your GPA is free. You pay only when you generate a semester report.
+New here? The setup guide takes about three minutes and explains GPA and CGPA in plain words.
+Start the setup guide
+Set up with AI
+Credits earned
+Semesters
+Carryovers
+Your semesters use grading scales with different maximum points, so the CGPA mixes figures from different scales. Check your grading rules.
+Needs your attention
+Open the catalogue and guidance
+Semester by semester
+Carryovers to clear
+Postgraduate student?
+Open your research journey
+Try the planner
+[component: @/components/personal/ui]
+[component: @/components/personal/TrustBadge]
+Self-recorded
+Evidence attached
+Lecturer-released
+Institution-verified
+[component: @/components/personal/AttentionBanner]
+Deadlines and next steps
+
+## ROUTE /my-academics/ai-setup
+[component: @/components/ai-setup/PersonalAiSetup]
+Setup assistance is not available for your account yet.
+Loading...
+Your setup has been applied
+Go to my dashboard
+Set up with AI
+Start setup
+Review your setup
+Check each section. Nothing is saved until you press Approve and apply. Anything that already exists is skipped.
+What happened
+Change something
+Describe your setup. Do not enter passwords or keys, or other people's details. Nothing is saved until you approve the plan.
+Start over
+Thinking...
+Create plan for review
+What I have so far
+Nothing recorded yet.
+Still needed
+Nothing is missing. You can create the plan for review.
+Type your answer. Press Enter to send, Shift+Enter for a new line.
+Grading scale
+Session and semesters
+Repeated courses
+Courses and grades
+Session and terms
+Scoring template
+Could not reach the server. Check your connection.
+CA 30, exam 70', 
+CA 40, exam 60', '100
+Skipped for now
+Repeated-course rule
+Could not load your setup.
+Could not reach the server.
+Could not start a new setup.
+Could not close this setup.
+Something went wrong.
+Could not create the plan.
+Could not apply the plan.
+One section stopped. Sections already applied were kept. Fix the problem below, go back to the chat, change the answer and create the plan again.
+Approve and apply
+
+## ROUTE /my-academics/billing
+[component: @/components/personal/BillingPanel]
+Billing and payments
+Paid periods
+No payments yet.
+GPA and CGPA reports for one semester
+Price not available yet
+
+## ROUTE /my-academics/catalogue
+Compulsory
+Required for my degree
+Course catalogue and guidance
+Nothing needs attention right now.
+Remove from catalogue
+Your catalogue is empty.
+Add a semester first.
+Add catalogue courses to a semester (with no results yet)
+Add selected
+Copy courses from one semester to another (no results copied)
+Copy from
+Copy into
+Copy courses
+Code
+Title
+Credit units
+Level
+Semester
+Prerequisites, e.g. MTH101, PHY101
+Your catalogue
+Import catalogue from a spreadsheet
+Fill a semester quickly
+[component: @/components/personal/ui]
+[component: @/components/personal/ImportPanel]
+Working...
+
+## ROUTE /my-academics/courses
+Lecturer courses
+Join a class with the code or link your lecturer gives you. Your lecturer can then send you results. You decide whether to add each result to your own record.
+Invitation code
+Your matric or registration number
+You have not joined any class yet.
+Join with a code
+e.g. 3F9A-12BC-77D0
+Your classes
+Waiting for approval
+[component: @/components/personal/ui]
+
+## ROUTE /my-academics/gpa
+GPA and CGPA
+Calculated from the courses you have entered. Nothing is estimated: a course with no result yet is left out until you add it.
+Your programme is research-only, so no GPA or CGPA is calculated. Track your progress under
+Credits counted
+Credits earned
+Repeat attempts
+Semesters
+CGPA to date
+Add a semester to see your GPA.
+None. Well done.
+Save rule
+By semester
+Carryovers
+How repeated courses count
+[component: @/components/personal/ui]
+
+## ROUTE /my-academics/grading
+Grading rules
+How scores become grades and grade points. A scale used by a generated report is locked; changes are saved as a new version.
+Make default
+No scales yet. Add a preset or create your own below.
+Presets are common examples. Confirm the bands against your institution&apos;s handbook.
+Percentage
+Round scores before grading
+No rounding
+Nearest (half up)
+Use as my default
+Your scales
+Scale name
+Maximum grade point
+Save a new version
+New grading scale
+Save as new version
+[component: @/components/personal/ui]
+
+## ROUTE /my-academics/planner
+What-if planner
+Try hypothetical results without changing your real records. Everything on this page is labelled hypothetical and is never saved.
+CGPA I want
+Credit units next semester
+Calculate
+To reach a CGPA of
+Test these grades
+Actual CGPA now
+Hypothetical semester GPA
+Hypothetical CGPA after
+Credits counted after
+What GPA do I need next semester?
+Test hypothetical grades
+Course code
+Credit units
+Grade points
+[component: @/components/personal/ui]
+
+## ROUTE /my-academics/progress
+Degree progress
+Your programme is research-only, so no GPA-based progress is calculated. Your milestones are under Research.
+Credit units needed to graduate
+Programme length (semesters)
+Maximum credit units per semester
+Classification bands, one per line: name | minimum CGPA
+Example bands to copy (verify with your institution)
+Actual CGPA
+Credits earned
+Credits remaining
+Semesters left (estimate)
+Not reached
+Out of reach
+Add classification bands above to see projections.
+Your programme requirements
+What GPA do I need to reach each class?
+[component: @/components/personal/ui]
+
+## ROUTE /my-academics/reports
+Semester reports
+Your programme is research-only, so there is no semester GPA report. Your research progress is under
+Add a semester and its courses first.
+Open the setup guide
+Generate semester report
+Preview report (first few courses)
+Unlock this semester&apos;s report:
+Semester report
+Online payment is not available for your account yet.
+[component: @/components/personal/ui]
+[component: @/components/personal/PayForPeriodButton]
+The payment could not be started.
+Starting payment...
+
+## ROUTE /my-academics/reports/[id]
+Download PDF
+Download CSV
+[component: @/components/personal/ui]
+[component: @/components/personal/StudentReportView]
+Semester academic summary
+Your semesters use grading scales with different maximum points, so the CGPA combines figures from different scales. Read it with care.
+Semester GPA
+Credits this semester
+CGPA to date
+Credits earned to date
+[component: @/components/personal/PrintButton]
+Print or save as PDF
+
+## ROUTE /my-academics/research
+Qualification
+Study mode
+Not stated
+What does your programme involve?
+Start date
+Expected completion
+Save programme
+My research journey
+Programme type
+Milestones done
+Days to expected completion
+Next action:
+Milestones
+Supervisors and meetings
+Your programme is research-only, so no GPA or CGPA is calculated. Your progress is shown by milestones instead.
+Edit programme details
+Programme name, e.g. MSc Education
+Research area
+Research title (working title is fine)
+Set up your postgraduate programme
+Key deadlines
+Supervisors
+Research title not set
+[component: @/components/personal/ui]
+
+## ROUTE /my-academics/research/milestones
+Milestones
+Set up your programme first on the
+Research milestones
+Edit these to match your institution. Mark a milestone approved or completed only when your institution has actually approved it.
+Suggested for my qualification
+Full research (21 stages, PhD or MPhil)
+Master&apos;s thesis (17 stages)
+Diploma project (10 stages)
+Add milestones
+Completed
+Key deadline
+Save milestone
+Extension (record an approved change of date)
+Record extension
+Files (a proposal, approval letter, feedback). Private to you.
+PDF, PNG, JPEG or WebP, up to 10 MB.
+Remove this milestone and its files
+Start with a template
+Order
+Description
+Feedback received
+Your notes
+Reason
+Approved by
+Add your own milestone
+Title
+Target date
+No target date
+[component: @/components/personal/ui]
+
+## ROUTE /my-academics/research/people
+Supervisors and meetings
+Set up your programme first on the
+Supervisor
+Scheduled
+Cancelled
+No feedback expected
+Awaiting feedback
+Feedback received
+Details you enter are labelled student-provided. Times are shown exactly as you type them.
+No supervisors recorded yet.
+No meetings recorded yet.
+Name
+Department or institution
+Email
+Phone
+Place or link
+Discussion notes
+Agreed action points
+Next meeting
+Supervisors
+Meetings and feedback
+Add supervisor
+[component: @/components/personal/ui]
+
+## ROUTE /my-academics/results
+Released results
+Nothing has been released to you yet. Join a class under
+Lecturer courses
+In your record
+Not yet added
+Query open
+Query closed
+Replace the same course if I already entered it
+Add to my record
+Send query
+Something looks wrong? Tell your lecturer
+Added to your record
+Correction added to your record
+Lecturer replied
+Replaced by a correction
+Your record already uses it.
+Add it to update your record.
+[component: @/components/personal/ui]
+[component: @/components/personal/TrustBadge]
+Self-recorded
+Evidence attached
+Lecturer-released
+Institution-verified
+
+## ROUTE /my-academics/semesters
+Semesters
+Add each semester you have taken or are taking. Open one to enter its courses and grades.
+Choose a grading scale first in the
+Default scale
+Start date
+No semesters yet.
+Add a semester
+2025/2026
+Level
+[component: @/components/personal/ui]
+
+## ROUTE /my-academics/semesters/[id]
+Semesters
+CGPA to date
+Open full report
+Preview report (free)
+Unlock full report
+No courses yet. Add the first one below.
+Add course
+To enter a letter grade instead of a score, add the course, then switch its box to Grade.
+Start date
+Dates move sometimes, for example after a strike or a postponed exam. Change them here whenever your school's calendar changes.
+Delete this semester and its courses
+Courses and grades
+Add a course
+Code, e.g. MTH101
+Title
+Credit units
+Score (optional)
+Import courses from a spreadsheet
+Semester settings
+Session
+Semester name
+Semester number
+Level
+Grading scale
+[component: @/components/personal/ui]
+[component: @/components/personal/CourseRow]
+Saving...
+PDF, PNG, JPEG or WebP, up to 5 MB. Private to you.
+Title
+Score
+[component: @/components/personal/ImportPanel]
+Working...
+
+## ROUTE /my-academics/settings
+Profile and settings
+[component: @/components/personal/ProfileForm]
+Not statedCollege of Education Independent or private tutor at tertiary level Undergraduate Postgraduate diploma Academic title', 'e.g. Dr, Prof, Mr Institution (optional) Institution type Faculty or school Academic designation or rank', 'e.g. Lecturer I, Senior Lecturer Employment type Programme', 'e.g. BSc Computer Science Level of study
+
+## ROUTE /my-academics/setup
+Set up in four short steps
+Nothing here costs anything, and you can change every answer later.
+Set up with AI
+What are GPA and CGPA?
+Your default scale:
+Make default
+Use this scale
+Mine is different
+Type your own marks and grade points. The system checks for gaps and overlaps.
+Build my own scale
+Add or switch to another scale
+Some institutions changed their scale during a programme. You can give each semester its own scale when you create it.
+Save this rule
+Semesters
+Semester number
+Not applicable
+Start date
+Add and open
+Choose a grading scale first.
+If you know your
+If you only know the
+For an incomplete, deferred, withdrawn or exempt course, choose Special. It will not count in your GPA.
+Everything saves automatically as you type. Attach a result slip as evidence to raise the trust label on a grade.
+Add a semester first.
+Almost done
+2. How does your school treat repeated courses?
+e.g. 100
+4. Add your courses and grades
+[component: @/components/personal/ui]
+
+## ROUTE /student
+[component: @/components/results/ResultsExperience]
+Credits earned toward the programme requirement
+Statement and sharing
+Insights from the record
+Results views
+[strings: results]
+ue = Teaching unit (UE)
+ec = Course (EC)
+coefficient = Coefficient
+mark = Mark /20
+average = Average
+credits = Credits
+creditsAwarded = Credits awarded
+semester = Semester
+status.validated = Validated
+status.not_validated = Not validated
+status.compensated = Validated by compensation
+status.pending = Pending
+reason.below_pass = Average below the pass mark
+reason.eliminatory_ec = A course is below the eliminatory mark
+reason.compensated = Compensated by the semester average
+reason.awaiting_published_courses = Awaiting published courses
+reason.missing_coefficients = Coefficients are missing
+year = Year
+final = Final
+auto = Auto
+light = Light
+dark = Dark
+theme = Colour theme
+loading = Loading your results…
+loadErr = The results could not be loaded
+wrong = Something went wrong. Please try again.
+retry = Try again
+pdf = Statement (PDF)
+xlsx = Statement (Excel)
+share = Share card
+unofficial = Statements are marked unofficial. Official transcripts are issued by your institution's registry.
+downloaded = Statement downloaded. It is marked unofficial.
+exportFail = The statement could not be created
+none = No results yet
+noneSub = When your institution publishes your results, your academic journey appears here.
+journey = Your academic journey
+fromRecord = From the record
+standing = Academic standing
+gradApproved = Graduation approved
+student = Student
+level = Level {level}
+matric = Matric: {value}
+hide = Hide
+show = Show
+creditsEarned = credits earned
+semsDone = {count, plural, one {# semester completed} other {# semesters completed}}
+pctOf = {pct}% of {total} required
+noReq = Credit requirement not configured
+cgpaAria = Cumulative GPA {value} out of {max}
+cgpaNone = Cumulative GPA not available yet
+insStrong = Your strongest result so far is {code} ({name}) with grade {grade}.
+insUp = Your latest semester GPA is {d} higher than the one before.
+insDown = Your latest semester GPA is {d} lower than the one before. Looking at the course list can help you plan the next semester.
+insFail = {count, plural, one {# course result carries a fail outcome} other {# course results carry a fail outcome}}. Your institution's regulations decide what happens next, so please check with your department.
+insNoOutcome = {count, plural, one {# result does not have a configured outcome yet} other {# results do not have a configured outcome yet}}, so they are not counted as earned credits until your institution sets it.
+insRepeat = Repeated courses are shown with their attempt number. Credits for a repeated course are counted once.
+
+## ROUTE /student/documents
+My certificates and documents
+Documents your institution has released to you. Official transcripts are requested from the Transcripts page.
+Nothing has been released to you yet.
+Download PDF
+
+## ROUTE /student/registration
+This login is not linked to a student portal account.
+
+## ROUTE /student/results
+
+## ROUTE /student/team
+My institutional team
+Academic and non-academic
+Academic staff
+Non-academic staff
+All departments
+My courses and lecturers
+No staff are listed yet.
+Search by name, office, department or rank
+This login is not linked to a student portal account.
+University academic leadership
+Faculty leadership
+Departmental leadership
+Teaching and academic staff
+University administration
+Other offices
+Lecturer details have not been published yet.
+No lecturer assigned yet.
+[component: @/components/hr/DirectoryCard]
+[strings: hr]
+nav.staff = Staff
+nav.career = My career
+nav.directory = Directory
+nav.establishment = Establishment
+nav.promotions = Promotions
+common.search = Search
+common.clear = Clear
+common.add = Add
+common.save = Save
+common.deactivate = Deactivate
+common.inactive = Inactive
+common.noAccess = You do not have access to this page.
+common.noResults = No staff found.
+common.dash = -
+home.title = Staff and career records
+home.subtitle = Every staff member's rank, designation, department and full career history.
+home.searchPlaceholder = Search by name or email
+home.requestsBanner = {count} correction request(s) from staff are waiting.
+home.reviewThem = Review them
+home.colName = Name
+home.colStaffNo = Staff no.
+home.colGrade = Rank or grade
+home.colDesignation = Designation
+home.colDepartment = Department or unit
+home.colStatus = Status
+home.colSince = Since
+home.noCareerRecord = No career record yet
+home.upcoming = Upcoming: {grade} from {date}
+home.denied = You can see your own career record under My career. Viewing everyone's records needs the staff career role.
+myCareer.title = My career
+myCareer.subtitle = Your appointment and progression record. You can ask HR for a correction; you cannot edit approved records yourself.
+myCareer.currentAppointment = Current appointment
+myCareer.designation = Designation
+myCareer.department = Department
+myCareer.unit = Unit
+myCareer.status = Status
+myCareer.since = Since
+myCareer.progression = Career progression
+myCareer.noCareerRecords = No career records yet.
+myCareer.upcomingSuffix =  (upcoming)
+myCareer.appointmentsTitle = Appointments and promotion status
+myCareer.acting = Acting
+myCareer.to = to
+myCareer.open = open
+myCareer.promotionTo = Promotion to {grade}
+myCareer.nothingToShow = Nothing to show.
+myCareer.correctionTitle = Ask HR to correct something
+myCareer.correctionSubject = What needs correcting?
+myCareer.correctionDetails = Details (optional)
+myCareer.sendRequest = Send request
+directory.title = Personnel directory
+directory.subtitle = What students see under My institutional team. Nothing is shown until a listing is published.
+directory.previewAsStudent = Preview as a student
+directory.searchPlaceholder = Search staff
+directory.colStaff = Staff
+directory.colRankDesignation = Rank and designation
+directory.colListing = Listing
+directory.colShownTo = Shown to
+directory.colPublished = Published
+directory.noListing = No listing
+directory.changesPending = changes pending
+directory.leftInstitution = Left the institution: not shown to students
+directory.createListing = Create listing
+directory.edit = Edit
+directory.nameDesignationOnly = name and designation only
+directory.previewTitle = Preview
+directory.previewSubtitle = Drafts and pending listings are included here so you can check them before publishing. Students only ever see published listings.
+directory.backToDirectory = Directory
+directory.allFaculties = All faculties
+directory.allDepartments = All departments
+directory.previewButton = Preview
+directory.notPublishedYet = Not published yet ({status})
+directory.nothingToPreview = Nothing to preview yet.
+establishment.title = Staff establishment and career structure
+establishment.subtitle = Define your own categories, ranks, grades, designations, units, promotion rules and approval steps. Nothing here is fixed.
+establishment.quickStart = Quick start
+establishment.quickStartHint = Optional. Adds a common academic ladder (Graduate Assistant to Professor) and a non-academic category that you can edit freely.
+establishment.seedAcademic = Start from the common academic ladder
+establishment.seedPosts = Add common leadership posts
+establishment.categories = Staff categories
+establishment.categoriesHint = For example academic, administrative, technical, professional, research or clinical.
+establishment.categoryName = Category name
+establishment.addCategory = Add category
+establishment.grades = Ranks, grades and cadres
+establishment.gradesHint = Order each category from lowest to highest. A higher order number is a higher grade.
+establishment.gradeName = Rank or grade name
+establishment.academicRank = Academic rank
+establishment.grade = Grade
+establishment.cadre = Cadre
+establishment.order = Order
+establishment.steps = Steps
+establishment.addGrade = Add
+establishment.designations = Designations and job titles
+establishment.designationPlaceholder = e.g. Librarian, Accountant, Systems Analyst
+establishment.anyCategory = Any category
+establishment.addDesignation = Add designation
+establishment.units = Units and offices
+establishment.unitsHint = Non-academic groupings such as Registry, Bursary, Library, Student Affairs, ICT or Health Services. Also used to group the student directory.
+establishment.unitName = Unit name
+establishment.unitKind = Kind (e.g. library)
+establishment.addUnit = Add unit
+establishment.rules = Progression rules
+establishment.rulesHint = Optional guidance for HR. A rule never promotes anyone: it shows eligibility, and the approval steps decide.
+establishment.noRules = No rules yet.
+establishment.fromGrade = From grade
+establishment.toGrade = To grade
+establishment.minYears = Minimum years in grade
+establishment.minYearsSuffix = year(s) in grade
+establishment.documentsPlaceholder = Required documents (comma separated)
+establishment.documentsPrefix = , documents: 
+establishment.requirementsPlaceholder = Requirements to confirm (comma separated)
+establishment.requirementsPrefix = , to confirm: 
+establishment.notesPlaceholder = Notes
+establishment.saveRule = Save rule
+establishment.approvalSteps = Promotion approval steps
+establishment.approvalStepsHint = One step per line as: Step name | permission key. For example: Faculty review | staff.promotion.recommend. If you leave this empty, a single Final approval step is used.
+establishment.stepsPlaceholder = HR review | staff.career.manage
+Appointments and Promotions Committee | staff.promotion.approve
+establishment.availablePermissions = Available permission keys: {keys}
+establishment.saveSteps = Save steps
+establishment.posts = Leadership and administrative posts
+establishment.postsHint = Posts such as Vice-Chancellor, Registrar, Dean or Head of Department. A post is separate from a person's rank.
+establishment.postName = Post name
+establishment.institution = Institution
+establishment.faculty = Faculty
+establishment.departmentLevel = Department
+establishment.unitLevel = Unit
+establishment.noLinkedField = No linked field
+establishment.facultyDean = Faculty Dean
+establishment.headOfDepartment = Head of Department
+establishment.addPost = Add post
+establishment.syncsTo = , keeps the {field} field up to date
+establishment.levelSuffix =  level
+promotions.title = Promotions board
+promotions.subtitle = Cases move through your configured approval steps. Nobody is promoted automatically.
+promotions.all = All
+promotions.eligible = Eligible
+promotions.recommended = Recommended
+promotions.inReview = In review
+promotions.approved = Approved
+promotions.deferred = Deferred
+promotions.rejected = Rejected
+promotions.withdrawn = Withdrawn
+promotions.effective = Effective {date}
+promotions.waitingAt = Waiting at: {step}
+promotions.yearsInGrade = {years} year(s) in grade when opened
+promotions.yearsInGradeRule =  (minimum {min})
+promotions.noCases = No promotion cases here.
+promotions.recommendNotes = Recommendation notes
+promotions.recommend = Recommend
+promotions.decideNotes = Notes (required to reject or defer)
+
+## ROUTE /student/transcripts
+Official transcripts
+My certificates and documents
+Request a transcript
+Recipient (optional)
+You already have an open request. Wait for it to be processed or cancel it.
+Send request
+Reference
+The registry gives you the verification code that goes with this reference.
+Download official copy
+The registry will send this transcript directly or give you a copy.
+Cancel request
+No requests yet.
+Waiting for the registry
+Verified, waiting for approval
+Your request has been sent to the registry
+Request cancelled
+The transcript could not be opened

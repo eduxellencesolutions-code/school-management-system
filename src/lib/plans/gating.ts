@@ -21,6 +21,12 @@ export async function isK12School(ref: AccountRef): Promise<boolean> {
   return data?.type === 'school'
 }
 
+export async function isUniversity(ref: AccountRef): Promise<boolean> {
+  if (ref.type !== 'org') return false
+  const { data } = await serviceClient().from('organizations').select('type').eq('id', ref.orgId).maybeSingle()
+  return data?.type === 'university'
+}
+
 interface UsageCounts {
   students: number
   teachers: number
@@ -77,7 +83,7 @@ export async function getUsageCounts(ref: AccountRef): Promise<UsageCounts> {
   const groupIds = (teacherGroups ?? []).map(g => g.id)
 
   const { count: students } = groupIds.length > 0
-    ? await admin.from('learners').select('id', { count: 'exact', head: true }).in('group_id', groupIds)
+    ? await admin.from('learners').select('id', { count: 'exact', head: true }).in('group_id', groupIds).eq('is_active', true)
     : { count: 0 }
 
   return {
@@ -112,21 +118,22 @@ export async function canAddStudent(
     return { allowed: true }
   }
   if (orgType === 'school') return { allowed: true }
+  if (ref.type === 'solo') return { allowed: true }
 
   // ── UNCHANGED existing school logic ──
   const config = getPlanConfig(plan)
   const usage = await getUsageCounts(ref)
 
-  const maxStudents = (plan === 'free' && ref.type === 'solo') ? 10 : config.limits.maxStudents
+  const maxStudents = config.limits.maxStudents
 
   const allowed = checkLimit(usage.students, maxStudents)
   return allowed
     ? { allowed: true }
-    : { allowed: false, reason: `Student limit reached (${maxStudents} max on ${config.label} plan). Upgrade to add more students.` }
+    : { allowed: false, reason: plan === 'solo_teacher_pro' ? `Solo Teacher Pro covers up to ${maxStudents} active students. For more students, set up a school account, which is billed per student.` : `Student limit reached (${maxStudents} max on ${config.label} plan). Upgrade to add more students.` }
 }
 
 export async function canAddTeacher(plan: string, ref: AccountRef): Promise<GateResult> {
-  if (await isK12School(ref)) return { allowed: true }
+  if (await isK12School(ref) || await isUniversity(ref)) return { allowed: true }
   const config = getPlanConfig(plan)
   if (!config.features.teacherManagement) {
     return { allowed: false, reason: `Teacher management is not available on the ${config.label} plan.` }

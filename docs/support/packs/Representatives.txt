@@ -1,0 +1,426 @@
+
+## ROUTE /apply-representative
+You&apos;re in! ??
+Your representative account is ready. Share your referral link with schools and teachers to start earning commission.
+Your referral code
+Go to my dashboard ?
+Become a Representative
+Earn commission by referring schools and teachers to Eduxellence.
+Full name
+Email address
+Phone number
+State / Province / Region
+Amara Okafor
+you@example.com
+08012345678
+Enter your full name
+Enter a valid email
+Enter a valid phone number').optional().or(z.literal('
+Select your country and state/region
+Please sign in first, then apply.
+Application failed
+
+## ROUTE /commissions
+Commissions
+Approve, reject, and record commission payouts
+[component: @/components/super-admin/CommissionQueue]
+No commissions.
+Early Release
+Paid through a withdrawal
+Early Release Override
+This is an exceptional action. It will be permanently recorded in the audit log with your user ID, timestamp, the original holding date, and this reason.
+Reason for early release (required)
+Available now
+A reason is required for an early release override
+Pending (Holding Period)
+
+## ROUTE /rep
+Onboarding
+My School Portfolio
+Resource Centre
+My ID Card
+[component: @/components/representatives/RepDashboard]
+Solo Teacher Referrals
+No solo teacher referrals yet.
+Commissions
+No commissions yet.
+[component: @/components/super-admin/LogoutButton]
+[component: @/components/notifications/NotificationBell]
+[strings: bell]
+title = Notifications
+markAllRead = Mark all read
+none = No notifications yet
+viewAll = View all notifications
+markFail = Failed to mark notification as read
+allMarked = All notifications marked as read
+markAllFail = Failed to mark all as read
+[component: @/components/announcements/AnnouncementBanner]
+[strings: announce]
+platformWide = Platform-wide
+dismiss = Dismiss
+[strings: ticker]
+dismiss = Dismiss
+expiringSoon.title = ?? Subscription Expiring Soon
+expiringSoon.body = Your subscription expires on {date}. Renew now to avoid any interruption to your account.
+gracePeriod.title = ?? Subscription Expired — Grace Period
+gracePeriod.body = Your subscription has expired. You have until {date} to renew before access is restricted.
+expired.title = ?? Subscription Expired
+expired.body = Your subscription has expired and your access is now limited. Renew now to restore full access.
+welcomeFree.title = ?? Welcome to Eduxellence!
+welcomeFree.body = Upgrade to a paid plan to unlock unlimited classes, PDF reports, broadsheets, AI-powered remarks, and more.
+thankYouSubscriber.title = ?? Thank You
+thankYouSubscriber.body = Thank you for subscribing to Eduxellence. We appreciate your continued patronage and trust in our platform.
+thankYouRep.title = ?? Thank You, Partner
+thankYouRep.body = Thank you for representing Eduxellence and growing our community. Keep sharing your referral code to earn more!
+thankYouStaff.title = ?? Thank You for Your Service
+thankYouStaff.body = Thank you for being part of the Eduxellence Platform Team. Your work keeps schools and teachers running smoothly.
+
+## ROUTE /rep/id-card
+[component: @/components/representatives/IdCardGenerator]
+ID Card unavailable
+Your official Representative ID card cannot be generated yet.
+Digital Image
+Print-ready PDF at true ID-card size, two pages — front and back.
+EDUXELLENCE SOLUTIONS
+Arial, sans-serif
+PNG', 3, 2, 7, 7, undefined, 'FAST
+PNG', photoBox.x, photoBox.y, photoBox.w, photoBox.h, undefined, 'FAST
+ABOUT THIS CARD
+SCAN TO VERIFY REPRESENTATIVE
+Official digital solutions for schools and organizations.
+Could not render the card preview. Please contact support.
+Could not generate the PDF. Please try again or contact support.
+
+## ROUTE /rep/leaderboard
+[component: @/components/representatives/LeaderboardFull]
+Leadership Board
+Recognizing top-performing representatives across the Eduxellence network.
+No ranking data yet.
+Fastest Rising
+Not enough history yet to show movement.
+Top Onboarders
+No data for this period.
+Revenue Generators
+Customer Champions
+
+## ROUTE /rep/onboarding
+
+## ROUTE /rep/resources
+
+## ROUTE /rep/schools
+[component: @/components/representatives/SchoolPortfolio]
+Schools you brought onto Eduxellence, and their current health.
+Next Follow-up
+No schools match this filter.
+Needs Attention
+No Recent Contact
+Active Schools
+Follow-ups Due
+Open Escalations
+
+## ROUTE /rep/schools/[id]
+[component: @/components/representatives/SchoolProfilePanel]
+[strings: repProfile]
+back = ? Back to My Schools
+statusActive = ?? Active
+statusInactive = ? Inactive/Expired
+statusIssue = ?? Issue Reported
+statusOnboarding = ?? Onboarding
+statusFollowup = ?? Needs Follow-up
+healthLabel = Relationship Health
+healthHealthy = ?? Healthy
+healthAttention = ?? Needs Attention
+healthAtRisk = ?? At Risk
+healthCritical = ?? Critical
+contactLabel = Contact
+schoolType = School Type
+students = Students
+plan = Plan
+joined = Joined
+expires = Expires
+referralCode = Referral Code
+call = ?? Call
+whatsapp = ?? WhatsApp
+email = ?? Email
+lastContact = Last contact
+nextFollowup = Next follow-up
+noneYet = None yet
+noneScheduled = None scheduled
+followupHistory = Follow-up History
+logFollowup = Log Follow-up
+reason = Reason for contact
+schoolReported = What the school reported
+challenge = Challenge / issue
+actionTaken = Action taken
+followupRequired = Follow-up required?
+notes = Notes
+saveFollowup = Save Follow-up
+noFollowups = No follow-ups logged yet.
+escalations = Escalations
+reportIssue = ?? Report a School Issue
+issueTitle = Issue title
+issueDesc = Description
+attachment = Attachment (screenshot/document, optional)
+priority = Priority
+priorityLow = Low
+priorityNormal = Medium
+priorityHigh = High
+priorityCritical = Critical
+submitSuperAdmin = Submit to Super Admin
+uploading = Uploading…
+noIssues = No issues reported for this school.
+schoolFeedback = School Feedback
+recordFeedback = Record Feedback
+selectSpecificReason = Select specific reason…
+biggestChallenge = Biggest challenge?
+saveFeedback = Save Feedback
+noFeedback = No feedback recorded yet.
+contactMethodPhone = Phone
+contactMethodWhatsapp = WhatsApp
+contactMethodPhysical = Physical Visit
+contactMethodEmail = Email
+contactMethodOther = Other
+issueTypeTechnical = Technical
+issueTypePayment = Payment
+issueTypeResults = Academic/Results
+issueTypeParentPortal = Parent Portal
+issueTypeStudentManagement = Student Management
+issueTypeSubscription = Subscription
+issueTypeLogin = Account Access
+issueTypeOther = Other
+satisfactionVery = Very satisfied
+satisfactionSatisfied = Satisfied
+satisfactionNeutral = Neutral
+satisfactionUnsatisfied = Unsatisfied
+satisfactionVeryUnsatisfied = Very unsatisfied
+feedbackCategoryProduct = Product feedback
+feedbackCategoryCustomer = Customer feedback
+feedbackCategoryOperational = Operational feedback
+feedbackSubtypeFeatureRequested = Feature requested
+feedbackSubtypeFeatureDifficult = Feature difficult to use
+feedbackSubtypeNotWorking = Something not working
+feedbackSubtypeTraining = Training required
+feedbackSubtypeSatisfied = School satisfied
+feedbackSubtypeNeedsSupport = School needs additional support
+feedbackSubtypeCancelling = School considering cancellation
+feedbackSubtypeUpgrading = School interested in upgrading
+feedbackSubtypePaymentIssue = Payment issue
+feedbackSubtypeLoginIssue = Login issue
+feedbackSubtypeTeacherIssue = Teacher issue
+feedbackSubtypeParentIssue = Parent issue
+feedbackSubtypeStudentResult = Student/result issue
+msgHealthUpdated = Relationship health updated
+msgNextDateRequired = A next follow-up date is required when follow-up is needed
+msgFollowupLogged = Follow-up logged
+msgTitleDescRequired = Title and description are required
+msgAttachmentFailed = Attachment upload failed
+msgIssueReported = Issue reported to Super Admin
+msgSelectSatisfaction = Please select a satisfaction level
+msgFeedbackRecorded = Feedback recorded
+principal = Principal
+
+## ROUTE /representative-program
+[strings: repProgram]
+title = Become an Eduxellence Representative
+sub = Earn commission by introducing schools and teachers to Eduxellence — no cost, no separate account needed.
+shareTitle = Share your referral code
+shareDesc = Every school or teacher who signs up using your code or link is tracked automatically.
+earnTitle = Earn commission
+earnDesc = When a referred school or teacher subscribes to a paid plan, you earn a percentage — paid out after a short qualifying period.
+growTitle = Grow your level
+growDesc = Qualify more schools and teachers to advance from Growth Volunteer toward Certified, State, and Zonal Representative.
+keepLogin = You keep your existing login — becoming a Representative adds a new dashboard tab, it doesn't replace your current one.
+apply = Apply to become a Representative ?
+
+## ROUTE /representatives
+Representative Management Centre
+Review identity, agreements, account status and performance across the representative network
+[component: @/components/super-admin/RepManagementCentre]
+Representative
+Agreement
+Growth Level
+Follow-ups
+Open Issues
+Qualified
+Pending ?
+Not accepted
+View Profile
+No representatives match this filter.
+Search name, ID, email, phone...
+Pending Photo
+Photo Approved
+Photo Declined
+Agreement Not Accepted
+Total Representatives
+Pending Photo Approval
+Approved Photos
+Declined Photos
+Agreement Pending
+Active Representatives
+
+## ROUTE /representatives/[id]
+[component: @/components/super-admin/RepProfilePanel]
+Back to Representatives
+Passport Photo
+No photo submitted
+Approve Photo
+Decline Photo
+Full Name
+Representative ID
+Registered
+Last Login
+Verification
+Agreement
+Not accepted
+Accepted On
+Performance & Growth
+Prospects
+Qualified Schools
+Commission Rate
+Commission Earned
+Commission Paid
+Pending Commission
+Account Controls
+Reactivate
+Terminate
+Representative ID Card
+Approval History / Audit Trail
+No actions recorded yet.
+No leaderboard snapshots for this representative yet.
+View full score breakdown ?
+Reason (required for suspend/terminate)
+School Portfolio
+Please provide a reason before suspending or terminating.
+Pending Approval
+
+## ROUTE /representatives/escalations
+[component: @/components/super-admin/RepEscalationsHub]
+Representative Escalations
+Issues representatives couldn't resolve on their own.
+All Priorities
+All Statuses
+In Progress
+Waiting on School
+No escalations match this view.
+
+## ROUTE /representatives/feedback
+[component: @/components/super-admin/RepFeedbackHub]
+Representative Feedback
+Field intelligence submitted by representatives on behalf of their schools.
+No feedback matches this view.
+Under Review
+Action Required
+All Categories
+
+## ROUTE /representatives/follow-ups
+[component: @/components/super-admin/RepFollowUpsHub]
+Representative Follow-ups
+Select a representative to see their activity, or view all.
+No follow-ups match this view.
+Due This Week
+
+## ROUTE /representatives/leaderboard
+[component: @/components/super-admin/RepLeaderboardAdmin]
+Representative Leaderboard
+Configure Weights
+Top Performers
+Bottom Performers
+No movement data yet.
+Performance Score Weights
+No snapshot data yet
+
+## ROUTE /representatives/leaderboard/[id]
+[component: @/components/super-admin/RepLeaderboardDetail]
+No leaderboard data for this representative yet.
+Back to Leaderboard
+Score Breakdown (Audit)
+Normalized /100
+Contribution
+Rank History (90 days)
+
+## ROUTE /representatives/performance
+[component: @/components/super-admin/RepPerformanceList]
+Representative Performance
+Click a representative for their full profile.
+Representative
+Follow-ups
+Completed On Time
+Avg Days to Close
+Open Issues
+Growth Level
+
+## ROUTE /representatives/school-portfolios
+[component: @/components/super-admin/SchoolPortfoliosTable]
+School Portfolios
+Every school currently assigned to a representative for relationship management.
+Total Portfolio Schools
+Needs Attention
+Open Issues
+Expiring Within 14 Days
+Unassigned Schools
+Original Referrer
+Last Assigned Rep
+Last Activity
+Days Unassigned
+Never assigned
+Assignment History
+Relationship History
+No unassigned schools. Every referred school has an active portfolio representative.
+Representative
+Next Follow-up
+No schools match this filter.
+Assign Representative
+Select a representative…
+Search school or representative...
+Reason (optional)
+No Recent Contact
+Expiring Soon
+Assigned from Unassigned Schools view
+
+## ROUTE /representatives/schools/[id]
+[component: @/components/super-admin/SchoolRelationshipProfile]
+Back to School Portfolios
+Referred by
+School Type
+Principal / Admin
+Registered
+Follow-ups Logged
+Open Escalations
+Feedback Entries
+Follow-up History
+No follow-ups recorded for this school.
+Feedback History
+No feedback recorded for this school.
+Escalations
+No issues escalated for this school.
+Chain of Responsibility
+Original Referrer
+Portfolio Assignment History
+Subscription
+Trial Start
+Trial End
+Current Representative
+Commission Rate
+No representative is currently responsible for this school's relationship.
+Reason for reassignment/unassignment
+Needs Attention
+No Recent Contact
+Activity History
+Representative
+A reason is required
+Portfolio reassigned
+Portfolio unassigned
+Assign Representative
+
+## ROUTE /verify/[code]
+[strings: verifyPage]
+title = Eduxellence Representative Verification
+notFound = No representative found with ID {code}.
+verified = Verified Representative
+unverified = Unverified / Inactive
+name = Name
+repId = Representative ID
+designation = Designation
+status = Status
+organization = Organization
+disclaimer = This page confirms representative identity only. It does not disclose contact or financial information.

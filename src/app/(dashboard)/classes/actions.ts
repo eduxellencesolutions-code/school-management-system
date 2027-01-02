@@ -126,6 +126,11 @@ export async function createGroup(formData: FormData) {
   const termId = (formData.get('term_id') as string) || null
   const section = (formData.get('section') as string) || null
   const arm = (formData.get('arm') as string)?.trim() || null
+  const schoolLevel = (formData.get('school_level') as string) || null
+  if (schoolLevel && profile?.organization_id) {
+    const { data: lvRow } = await supabase.from('school_levels').select('level_key').eq('organization_id', profile.organization_id).eq('level_key', schoolLevel).eq('is_active', true).maybeSingle()
+    if (!lvRow) redirect('/classes/new?error=' + encodeURIComponent('That level is not switched on for your school. Update your school levels first.'))
+  }
 
   if (!name) {
     console.log('❌ [createGroup] Missing class name')
@@ -158,5 +163,9 @@ export async function createGroup(formData: FormData) {
 
   console.log('✅ [createGroup] Class created successfully:', group.id)
   revalidatePath('/classes')
+  if (schoolLevel) {
+    const { error: lvErr } = await supabase.from('groups').update({ school_level: schoolLevel }).eq('id', group.id)
+    if (lvErr) console.error('[createGroup] could not save school level:', lvErr)
+  }
   redirect(`/classes/${group.id}`)
 }

@@ -1,0 +1,1 @@
+export const ACTIVE_CAMPUS_COOKIE = 'edx_campus'

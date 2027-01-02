@@ -7,6 +7,7 @@ import { getTranslations } from 'next-intl/server'
 import { BookOpen } from 'lucide-react'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 import { getCurrentTerm } from '@/lib/academic/currentTerm'
+import { getTranslations as getTx } from 'next-intl/server'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
@@ -16,6 +17,7 @@ interface Props {
 }
 
 export default async function ScoresPage({ searchParams }: Props) {
+  const tx = await getTx('auto.dashboardScoresPage')
   const t = await getTranslations('scoresPage')
   const params = await searchParams
 
@@ -39,7 +41,7 @@ export default async function ScoresPage({ searchParams }: Props) {
     canImport = true
     const { data } = await supabase
       .from('groups').select('id, name, code')
-      .eq('organization_id', orgId).eq('is_active', true).order('name')
+      .eq('organization_id', orgId).eq('is_active', true).order('sort_order', { ascending: true, nullsFirst: false }).order('sort_rank').order('sort_num').order('name')
     groups = data ?? []
   } else if (orgId && !isAdmin) {
     // INSTITUTION TEACHER: per-class access mapping
@@ -63,7 +65,7 @@ export default async function ScoresPage({ searchParams }: Props) {
     const classIds = [...classAccess.keys()]
     const { data } = await supabase
       .from('groups').select('id, name, code')
-      .in('id', classIds).eq('is_active', true).order('name')
+      .in('id', classIds).eq('is_active', true).order('sort_order', { ascending: true, nullsFirst: false }).order('sort_rank').order('sort_num').order('name')
     groups = data ?? []
 
     userRole = 'mixed' // determined per class below
@@ -86,12 +88,12 @@ export default async function ScoresPage({ searchParams }: Props) {
     canImport = true
     const { data } = await supabase
       .from('groups').select('id, name, code')
-      .eq('instructor_id', authUser.id).eq('is_active', true).order('name')
+      .eq('instructor_id', authUser.id).eq('is_active', true).order('sort_order', { ascending: true, nullsFirst: false }).order('sort_rank').order('sort_num').order('name')
     groups = data ?? []
   }
 
   const selectedGroupId = params.class
-  const selectedSubjectId = restrictedSubjectId ?? params.subject
+  const selectedSubjectId = restrictedSubjectId ?? (restrictedSubjectIds?.length === 1 ? restrictedSubjectIds[0] : params.subject)
 
   // Subjects for the selected class
   const { data: subjectsRaw } = selectedGroupId
@@ -113,6 +115,7 @@ export default async function ScoresPage({ searchParams }: Props) {
   }
 
   const current = await getCurrentTerm(supabase)
+  const selectedGroupName = groups.find((g) => g.id === selectedGroupId)?.name ?? ''
 
   let learners = null
   let components = null
@@ -172,22 +175,22 @@ export default async function ScoresPage({ searchParams }: Props) {
         selectedGroupId={selectedGroupId ?? ''}
         selectedSubjectId={selectedSubjectId ?? ''}
         userRole={userRole === 'mixed' ? 'class_teacher' : userRole}
-        lockSubject={!!restrictedSubjectIds || !!restrictedSubjectId}
+        lockSubject={!!restrictedSubjectId || restrictedSubjectIds?.length === 1}
       />
 
       {!current.termId && (
         <div className="rounded border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
-          No current term is set. Ask your administrator to set one in Settings, Academic Periods, then come back to enter scores.
+          {tx('noCurrentTermIsSet')}
         </div>
       )}
       {current.termId && (
         <p className="text-sm text-ink-muted">
-          Entering scores for <strong>{current.termName}</strong>{current.sessionName ? ` (${current.sessionName})` : ''}.
-          {current.readOnly ? ' This term is closed, so scores are read-only.' : ''}
+          {tx('enteringScoresFor')} <strong>{current.termName}</strong>{current.sessionName ? ` (${current.sessionName})` : ''}.
+          {current.readOnly ? tx('thisTermIsClosedSo') : ''}
         </p>
       )}
 
-      {selectedGroupId && selectedSubjectId && learners && components && selectedSubject && existingScores ? (
+      {selectedGroupId && selectedSubjectId && learners && components && components.length > 0 && selectedSubject && existingScores ? (
         learners.length === 0 ? (
           <div className="card py-12 flex flex-col items-center text-center">
             <BookOpen size={32} className="text-surface-200 mb-3" />
@@ -208,8 +211,16 @@ export default async function ScoresPage({ searchParams }: Props) {
             canImport={canImport}
             termId={current.termId as string}
             readOnly={current.readOnly}
+            groupName={selectedGroupName}
+            termName={current.termName ?? ''}
+            sessionName={current.sessionName ?? ''}
           />
         )
+      ) : selectedGroupId && selectedSubjectId && selectedSubject && (!components || components.length === 0) ? (
+        <div className="rounded border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+          {tx('thisSubjectHasNoScore')}{' '}
+          <Link href={`/settings/subjects/${selectedSubjectId}`} className="underline">{tx('editThisSubject')}</Link>
+        </div>
       ) : selectedGroupId && subjects?.length === 0 ? (
         <div className="card py-12 flex flex-col items-center text-center">
           <p className="text-sm text-ink-muted mb-3">{t('noSubjects')}</p>

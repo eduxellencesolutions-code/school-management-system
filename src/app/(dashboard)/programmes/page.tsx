@@ -1,8 +1,10 @@
 // FILE: src/app/(dashboard)/programmes/page.tsx
 import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
+import { getTranslations as getTx } from 'next-intl/server'
 
 export default async function ProgrammesPage({ searchParams }: { searchParams: Promise<{ department_id?: string }> }) {
+  const tx = await getTx('auto.dashboardProgrammesPage')
   const { department_id } = await searchParams
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
@@ -19,14 +21,14 @@ export default async function ProgrammesPage({ searchParams }: { searchParams: P
     <div>
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="page-title mb-1">Programmes</h1>
-          <p className="page-subtitle">Degree programmes offered by your departments.</p>
+          <h1 className="page-title mb-1">{tx('programmes')}</h1>
+          <p className="page-subtitle">{tx('degreeProgrammesOfferedByYour')}</p>
         </div>
-        <Link href="/programmes/new" className="btn-primary btn">Add Programme</Link>
+        <Link href="/programmes/new" className="btn-primary btn">{tx('addProgramme')}</Link>
       </div>
 
       {!programmes || programmes.length === 0 ? (
-        <p className="text-sm text-ink-faint">No programmes yet.</p>
+        <p className="text-sm text-ink-faint">{tx('noProgrammesYet')}</p>
       ) : (
         <div className="card divide-y divide-surface-200">
           {programmes.map((p: any) => (
@@ -37,7 +39,7 @@ export default async function ProgrammesPage({ searchParams }: { searchParams: P
                   {p.departments?.name}{p.degree_type ? ` · ${p.degree_type}` : ''}{p.duration_years ? ` · ${p.duration_years} years` : ''}
                 </p>
               </div>
-              <Link href={`/cohorts/new?programme_id=${p.id}`} className="text-xs text-brand-500 hover:underline">Add cohort</Link>
+              <Link href={`/cohorts/new?programme_id=${p.id}`} className="text-xs text-brand-500 hover:underline">{tx('addCohort')}</Link>
             </div>
           ))}
         </div>

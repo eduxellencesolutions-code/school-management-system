@@ -1,3 +1,4 @@
+import { escapeHtml } from '@/lib/security/escapeHtml'
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { NextResponse } from 'next/server';
@@ -202,7 +203,7 @@ export async function POST(request: Request) {
             <div style="padding: 30px 20px;">
               <h2 style="color: #0B1829; margin-top: 0;">Appointment Notification</h2>
               <p style="color: #475569; font-size: 16px; line-height: 1.6;">
-                Dear <strong>${fullName}</strong>,
+                Dear <strong>${escapeHtml(fullName)}</strong>,
               </p>
               <p style="color: #475569; font-size: 16px; line-height: 1.6;">
                 We are pleased to inform you that you have been appointed as

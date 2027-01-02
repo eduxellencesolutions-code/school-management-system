@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 import AttendanceSheet from '@/components/attendance/AttendanceSheet'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
+import { getActiveCampusId, readCampusCookie } from '@/lib/campus/activeCampus'
 
 export default async function AttendancePage() {
   const t = await getTranslations('attend')
@@ -29,18 +30,14 @@ export default async function AttendancePage() {
 
   if (user?.role !== 'admin' && !canViewAttendance) redirect('/dashboard')
 
-  // Current term: institutions use organizations.current_term_id, solo teachers use users.current_term_id
+  // Current term: institutions resolve via campus cookie/RPC, solo teachers use users.current_term_id
   let currentTermId: string | null = null
 
   if (isSoloTeacher) {
     currentTermId = user?.current_term_id ?? null
   } else {
-    const { data: org } = await supabase
-      .from('organizations')
-      .select('current_term_id')
-      .eq('id', orgId)
-      .single()
-    currentTermId = org?.current_term_id ?? null
+    const { data: tid } = await (supabase as any).rpc('resolve_current_term', { p_campus: await readCampusCookie() })
+    currentTermId = tid ?? null
   }
 
   let termId: string | null = null
@@ -67,11 +64,17 @@ export default async function AttendancePage() {
     .select('id, name')
     .eq('type', 'class')
     .eq('is_active', true)
+    .order('sort_order', { ascending: true, nullsFirst: false })
+    .order('sort_rank')
+    .order('sort_num')
     .order('name')
 
+  const activeCampusId = isSoloTeacher ? null : await getActiveCampusId(supabase)
   const { data: classes } = isSoloTeacher
     ? await groupsQuery.eq('instructor_id', authUser.id)
-    : await groupsQuery.eq('organization_id', orgId)
+    : activeCampusId
+      ? await groupsQuery.eq('organization_id', orgId).eq('campus_id', activeCampusId)
+      : await groupsQuery.eq('organization_id', orgId)
 
   return (
     <div className="flex flex-col gap-6">

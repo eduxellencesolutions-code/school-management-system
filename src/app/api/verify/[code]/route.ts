@@ -1,3 +1,4 @@
+import { rateLimit } from '@/lib/security/rateLimit'
 import { createClient } from '@/lib/supabase/server'
 import { NextResponse } from 'next/server'
 
@@ -9,6 +10,8 @@ const DESIGNATIONS: Record<string, string> = {
 }
 
 export async function GET(request: Request, { params }: { params: Promise<{ code: string }> }) {
+  const __rl = await rateLimit(request, 'verify-code', 60, 300)
+  if (!__rl.ok) return __rl.response
   const { code } = await params
   const supabase = await createClient()
 

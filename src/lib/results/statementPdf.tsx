@@ -1,4 +1,6 @@
 // FILE: src/lib/results/statementPdf.tsx
+import { PDF_EN, type PdfLabels } from '@/lib/pdf/pdfLabels'
+import { componentText } from './bundleTypes'
 import { Document, Page, Text, View, StyleSheet } from '@react-pdf/renderer'
 import type { ResultsBundle } from './bundleTypes'
 
@@ -42,37 +44,38 @@ const fmt = (n: number | null | undefined, d = 2): string => (n === null || n ==
 
 interface Props { bundle: ResultsBundle; reference: string; generatedAt: string }
 
-export function StatementDocument({ bundle, reference, generatedAt }: Props) {
+export function StatementDocument({ bundle, reference, generatedAt, labels }: Props & { labels?: Partial<PdfLabels> }) {
+  const PL = { ...PDF_EN, ...(labels ?? {}) }
   const p = bundle.profile
   const t = bundle.totals
   const sems = bundle.semesters.filter(x => x.published_courses > 0)
   const fullName = `${p.last_name} ${p.first_name}${p.other_names ? ' ' + p.other_names : ''}`
-  const when = new Date(generatedAt).toLocaleString('en-NG')
+  const when = new Date(generatedAt).toLocaleString(PL.dateLocale || 'en-NG')
 
   return (
     <Document title={`Statement of Results (Unofficial) - ${fullName}`} author={bundle.institution.name} subject="Unofficial statement of results">
       <Page size="A4" style={s.page}>
-        <Text fixed style={s.watermark}>UNOFFICIAL</Text>
+        <Text fixed style={s.watermark}>{PL.unofficial.toUpperCase()}</Text>
 
         <View style={s.header}>
           <Text style={s.inst}>{bundle.institution.name}</Text>
           {bundle.institution.address ? <Text style={s.small}>{bundle.institution.address}</Text> : null}
         </View>
-        <Text style={s.title}>STATEMENT OF RESULTS - UNOFFICIAL</Text>
+        <Text style={s.title}>{PL.statementTitle.toUpperCase()}</Text>
 
         <View style={s.box}>
-          <View style={s.item}><Text style={s.label}>Student</Text><Text style={s.value}>{fullName}</Text></View>
-          <View style={s.item}><Text style={s.label}>Matriculation number</Text><Text style={s.value}>{p.admission_number}</Text></View>
-          <View style={s.item}><Text style={s.label}>Programme</Text><Text style={s.value}>{p.programme_name}{p.programme_code ? ` (${p.programme_code})` : ''}</Text></View>
-          <View style={s.item}><Text style={s.label}>Department</Text><Text style={s.value}>{p.department_name}</Text></View>
-          <View style={s.item}><Text style={s.label}>Faculty</Text><Text style={s.value}>{p.faculty_name}</Text></View>
-          <View style={s.item}><Text style={s.label}>Level / status</Text><Text style={s.value}>{p.current_level ?? '-'} / {p.academic_status ?? '-'}</Text></View>
+          <View style={s.item}><Text style={s.label}>{PL.student}</Text><Text style={s.value}>{fullName}</Text></View>
+          <View style={s.item}><Text style={s.label}>{PL.matricNumber}</Text><Text style={s.value}>{(p.matriculation_number ?? p.admission_number)}</Text></View>
+          <View style={s.item}><Text style={s.label}>{PL.programme}</Text><Text style={s.value}>{p.programme_name}{p.programme_code ? ` (${p.programme_code})` : ''}</Text></View>
+          <View style={s.item}><Text style={s.label}>{PL.department}</Text><Text style={s.value}>{p.department_name}</Text></View>
+          <View style={s.item}><Text style={s.label}>{PL.faculty}</Text><Text style={s.value}>{p.faculty_name}</Text></View>
+          <View style={s.item}><Text style={s.label}>{PL.levelStatus}</Text><Text style={s.value}>{p.current_level ?? '-'} / {p.academic_status ?? '-'}</Text></View>
         </View>
 
         <View style={s.totals}>
           <View style={s.tItem}><Text style={s.tVal}>{fmt(t.cgpa)}</Text><Text style={s.tLab}>CUMULATIVE GPA{t.cgpa_scale_max ? ` (OUT OF ${t.cgpa_scale_max.toFixed(1)})` : ''}</Text></View>
-          <View style={s.tItem}><Text style={s.tVal}>{fmt(t.credits_attempted, 0)}</Text><Text style={s.tLab}>CREDITS ATTEMPTED</Text></View>
-          <View style={s.tItem}><Text style={s.tVal}>{fmt(t.credits_earned, 0)}</Text><Text style={s.tLab}>CREDITS EARNED</Text></View>
+          <View style={s.tItem}><Text style={s.tVal}>{fmt(t.credits_attempted, 0)}</Text><Text style={s.tLab}>{PL.creditsAttempted.toUpperCase()}</Text></View>
+          <View style={s.tItem}><Text style={s.tVal}>{fmt(t.credits_earned, 0)}</Text><Text style={s.tLab}>{PL.creditsEarned.toUpperCase()}</Text></View>
           <View style={s.tItem}><Text style={s.tVal}>{t.credits_required ? fmt(t.credits_remaining, 0) : '-'}</Text><Text style={s.tLab}>{t.credits_required ? `REMAINING OF ${t.credits_required}` : 'REQUIREMENT NOT SET'}</Text></View>
         </View>
 
@@ -83,14 +86,14 @@ export function StatementDocument({ bundle, reference, generatedAt }: Props) {
               <Text style={s.semHeadText}>GPA {fmt(sem.gpa)}   |   CGPA {fmt(sem.cgpa_to_date)}</Text>
             </View>
             <View style={s.th} wrap={false}>
-              <Text style={[s.thText, s.c1]}>Code</Text><Text style={[s.thText, s.c2]}>Course title</Text>
-              <Text style={[s.thText, s.c3]}>Units</Text><Text style={[s.thText, s.c4]}>Score</Text>
-              <Text style={[s.thText, s.c5]}>Grade</Text><Text style={[s.thText, s.c6]}>GP</Text><Text style={[s.thText, s.c7]}>Outcome</Text>
+              <Text style={[s.thText, s.c1]}>{PL.code}</Text><Text style={[s.thText, s.c2]}>{PL.courseTitle}</Text>
+              <Text style={[s.thText, s.c3]}>{PL.units}</Text><Text style={[s.thText, s.c4]}>{PL.score}</Text>
+              <Text style={[s.thText, s.c5]}>{PL.grade}</Text><Text style={[s.thText, s.c6]}>{PL.gp}</Text><Text style={[s.thText, s.c7]}>{PL.outcome}</Text>
             </View>
             {sem.courses.map(c => (
               <View key={c.subject_id} style={s.tr} wrap={false}>
                 <Text style={s.c1}>{c.code ?? '-'}</Text>
-                <Text style={s.c2}>{c.name}{c.is_repeat ? ` (attempt ${c.attempt_number})` : ''}</Text>
+                <Text style={s.c2}>{c.name}{c.is_repeat ? ` (attempt ${c.attempt_number})` : ''}{componentText(c) ? <Text style={{ fontSize: 7, color: '#666666' }}>{String.fromCharCode(10) + componentText(c)}</Text> : null}</Text>
                 <Text style={s.c3}>{fmt(c.credit_unit, 0)}</Text><Text style={s.c4}>{fmt(c.total_score, 1)}</Text>
                 <Text style={s.c5}>{c.grade_letter ?? '-'}</Text><Text style={s.c6}>{fmt(c.grade_point, 1)}</Text>
                 <Text style={s.c7}>{c.outcome ? c.outcome.charAt(0).toUpperCase() + c.outcome.slice(1) : 'Not configured'}</Text>
@@ -105,8 +108,8 @@ export function StatementDocument({ bundle, reference, generatedAt }: Props) {
 
         {bundle.graduation ? (
           <Text style={s.note}>
-            Programme completion approval recorded by the institution on {new Date(bundle.graduation.approved_at).toLocaleDateString('en-NG')}.
-            Final CGPA {fmt(bundle.graduation.final_cgpa)}{bundle.graduation.classification ? `; classification as recorded: ${bundle.graduation.classification}` : ''}.
+            {PL.completionRecorded} {new Date(bundle.graduation.approved_at).toLocaleDateString(PL.dateLocale || 'en-NG')}.
+            {PL.finalCgpa} {fmt(bundle.graduation.final_cgpa)}{bundle.graduation.classification ? `; ${PL.classificationRecorded}: ${bundle.graduation.classification}` : ''}.
           </Text>
         ) : null}
 

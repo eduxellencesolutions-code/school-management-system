@@ -9,6 +9,7 @@ import { createClient } from '@/lib/supabase/client'
 import { createCourse } from '../actions'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
+import { useTranslations as useTx } from 'next-intl'
 
 const schema = z.object({
   group_id: z.string().min(1, 'Select a cohort'),
@@ -23,6 +24,7 @@ const schema = z.object({
 type FormData = z.infer<typeof schema>
 
 export default function NewCoursePage() {
+  const tx = useTx('auto.dashboardCoursesNewPage')
   const supabase = createClient()
   const searchParams = useSearchParams()
   const error = searchParams.get('error')
@@ -82,71 +84,71 @@ export default function NewCoursePage() {
   return (
     <div className="max-w-lg">
       <div className="flex items-center gap-2 mb-6">
-        <Link href="/courses" className="text-sm text-ink-muted hover:text-ink">Courses</Link>
+        <Link href="/courses" className="text-sm text-ink-muted hover:text-ink">{tx('courses')}</Link>
         <span className="text-ink-faint">/</span>
-        <span className="text-sm text-ink font-medium">New Course</span>
+        <span className="text-sm text-ink font-medium">{tx('newCourse')}</span>
       </div>
-      <h1 className="page-title mb-6">Add a Course</h1>
+      <h1 className="page-title mb-6">{tx('addACourse')}</h1>
 
       {error && <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-4"><p className="text-sm text-red-700">{decodeURIComponent(error)}</p></div>}
 
       {cohorts.length === 0 ? (
-        <p className="text-sm text-ink-faint">You need to <Link href="/cohorts/new" className="text-brand-500 hover:underline">add a cohort</Link> first.</p>
+        <p className="text-sm text-ink-faint">{tx('youNeedTo')} <Link href="/cohorts/new" className="text-brand-500 hover:underline">{tx('addACohort')}</Link> {tx('first')}</p>
       ) : (
         <form onSubmit={handleSubmit(onValidSubmit)} className="card p-6 flex flex-col gap-4">
           <div>
-            <label className="block text-sm font-medium text-ink mb-1">Cohort <span className="text-red-500">*</span></label>
+            <label className="block text-sm font-medium text-ink mb-1">{tx('cohort')} <span className="text-red-500">*</span></label>
             <select className="input" {...register('group_id')}>
-              <option value="">Select cohort</option>
+              <option value="">{tx('selectCohort')}</option>
               {cohorts.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
             {errors.group_id && <p className="text-xs text-red-500 mt-1">{errors.group_id.message}</p>}
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-sm font-medium text-ink mb-1">Course code</label>
+              <label className="block text-sm font-medium text-ink mb-1">{tx('courseCode')}</label>
               <input type="text" placeholder="e.g. AGE 301" className="input" {...register('code')} />
             </div>
             <div>
-              <label className="block text-sm font-medium text-ink mb-1">Credit unit <span className="text-red-500">*</span></label>
+              <label className="block text-sm font-medium text-ink mb-1">{tx('creditUnit')} <span className="text-red-500">*</span></label>
               <input type="number" step="1" placeholder="e.g. 3" className="input" {...register('credit_unit')} />
               {errors.credit_unit && <p className="text-xs text-red-500 mt-1">{errors.credit_unit.message}</p>}
             </div>
           </div>
           <div>
-            <label className="block text-sm font-medium text-ink mb-1">Course title <span className="text-red-500">*</span></label>
+            <label className="block text-sm font-medium text-ink mb-1">{tx('courseTitle')} <span className="text-red-500">*</span></label>
             <input type="text" placeholder="e.g. Agricultural Production Economics" className="input" {...register('name')} />
             {errors.name && <p className="text-xs text-red-500 mt-1">{errors.name.message}</p>}
           </div>
           <div>
-            <label className="block text-sm font-medium text-ink mb-1">Course type</label>
+            <label className="block text-sm font-medium text-ink mb-1">{tx('courseType')}</label>
             <select className="input" {...register('course_type')}>
-              <option value="core">Core</option>
-              <option value="compulsory">Compulsory</option>
-              <option value="elective">Elective</option>
+              <option value="core">{tx('core')}</option>
+              <option value="compulsory">{tx('compulsory')}</option>
+              <option value="elective">{tx('elective')}</option>
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium text-ink mb-1">Instructor</label>
+            <label className="block text-sm font-medium text-ink mb-1">{tx('instructor')}</label>
             <select className="input" {...register('instructor_id')}>
-              <option value="">Unassigned</option>
+              <option value="">{tx('unassigned')}</option>
               {staff.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium text-ink mb-1">Prerequisite (optional)</label>
+            <label className="block text-sm font-medium text-ink mb-1">{tx('prerequisiteOptional')}</label>
             <select className="input" {...register('prerequisite_subject_id')}>
-              <option value="">None</option>
+              <option value="">{tx('none')}</option>
               {existingCourses.map(c => <option key={c.id} value={c.id}>{c.code ? `${c.code} — ` : ''}{c.name}</option>)}
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium text-ink mb-1">Description (optional)</label>
+            <label className="block text-sm font-medium text-ink mb-1">{tx('descriptionOptional')}</label>
             <textarea className="input" rows={2} {...register('description')} />
           </div>
           <div className="flex gap-3 pt-2">
-            <button type="submit" className="btn-primary btn flex-1" disabled={isSubmitting}>{isSubmitting ? 'Creating...' : 'Create course'}</button>
-            <Link href="/courses" className="btn-secondary btn">Cancel</Link>
+            <button type="submit" className="btn-primary btn flex-1" disabled={isSubmitting}>{isSubmitting ? tx('creating') : tx('createCourse')}</button>
+            <Link href="/courses" className="btn-secondary btn">{tx('cancel')}</Link>
           </div>
         </form>
       )}

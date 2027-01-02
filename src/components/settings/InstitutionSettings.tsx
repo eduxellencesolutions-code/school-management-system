@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import toast from 'react-hot-toast'
@@ -43,12 +44,22 @@ interface Props {
 
 const KNOWN_TITLES = ['Principal', 'Head Teacher', 'Headmaster', 'Headmistress', 'Proprietor', 'Proprietress']
 
+import SignatoryPicker from '@/components/settings/SignatoryPicker'
+
 export default function InstitutionSettings({ organization, userId }: Props) {
   const t = useTranslations('instSettings')
   const router = useRouter()
   const supabase = createClient()
   const [loading, setLoading] = useState(false)
   const [uploading, setUploading] = useState(false)
+  const [orgType, setOrgType] = useState<string | null>((organization as any)?.type ?? null)
+  useEffect(() => {
+    if (orgType) return
+    ;(supabase as any).from('organizations').select('type').eq('id', organization.id).maybeSingle()
+      .then(({ data }: any) => setOrgType(data?.type ?? 'school'))
+  }, [orgType, organization.id])
+  const isTertiary = orgType === 'university'
+  const tk = (k: string) => (isTertiary && t.has('uni_' + k) ? t('uni_' + k) : t(k))
 
   const [formData, setFormData] = useState({
     school_name: organization?.school_name || organization?.name || '',
@@ -139,7 +150,7 @@ export default function InstitutionSettings({ organization, userId }: Props) {
     }
     const column = columnMap[type]
 
-    const { error } = await supabase.from('organizations').update({ [column]: null }).eq('id', organization.id)
+    const { error } = await (supabase as any).rpc('update_organization_profile', { p_patch: { [column]: null } })
     if (error) { toast.error(t('removeFail')); return }
 
     if (type === 'logo') setLogoPreview(null)
@@ -190,7 +201,7 @@ export default function InstitutionSettings({ organization, userId }: Props) {
       else if (type === 'principal_sig') { updateData.principal_signature_url = storeValue; setPrincipalSigPreview(previewUrl); setPrincipalSigSignedUrl(previewUrl) }
       else if (type === 'teacher_sig') { updateData.teacher_signature_url = storeValue; setTeacherSigPreview(previewUrl); setTeacherSigSignedUrl(previewUrl) }
 
-      const { error: updateError } = await supabase.from('organizations').update(updateData).eq('id', organization.id)
+      const { error: updateError } = await (supabase as any).rpc('update_organization_profile', { p_patch: updateData })
       if (updateError) {
         toast.dismiss(loadingToast)
         toast.error(t('saveFail', { msg: updateError.message }))
@@ -235,7 +246,7 @@ export default function InstitutionSettings({ organization, userId }: Props) {
           pass_mark: parseInt(formData.pass_mark as unknown as string) || 40
         }
       }
-      const { error } = await supabase.from('organizations').update(updateData).eq('id', organization.id)
+      const { error } = await (supabase as any).rpc('update_organization_profile', { p_patch: updateData })
       if (error) throw error
       toast.success(t('saveSuccess'))
       router.refresh()
@@ -251,12 +262,12 @@ export default function InstitutionSettings({ organization, userId }: Props) {
       <div className="card p-6">
         <h2 className="font-semibold text-sm text-ink mb-4 flex items-center gap-2">
           <Building size={16} className="text-brand-500" />
-          {t('schoolInfo')}
+          {tk('schoolInfo')}
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="md:col-span-2">
-            <label className="block text-xs font-medium text-ink mb-1">{t('schoolNameLabel')}</label>
-            <input type="text" name="school_name" value={formData.school_name} onChange={handleChange} className="input" placeholder={t('schoolNamePh')} required />
+            <label className="block text-xs font-medium text-ink mb-1">{tk('schoolNameLabel')}</label>
+            <input type="text" name="school_name" value={formData.school_name} onChange={handleChange} className="input" placeholder={tk('schoolNamePh')} required />
           </div>
           <div className="md:col-span-2">
             <label className="block text-xs font-medium text-ink mb-1">{t('mottoLabel')}</label>
@@ -276,11 +287,11 @@ export default function InstitutionSettings({ organization, userId }: Props) {
           </div>
           <div>
             <label className="block text-xs font-medium text-ink mb-1">{t('emailLabel')}</label>
-            <input type="email" name="email" value={formData.email} onChange={handleChange} className="input" placeholder={t('emailPh')} />
+            <input type="email" name="email" value={formData.email} onChange={handleChange} className="input" placeholder={tk('emailPh')} />
           </div>
           <div className="md:col-span-2">
             <label className="block text-xs font-medium text-ink mb-1">{t('websiteLabel')}</label>
-            <input type="url" name="website" value={formData.website} onChange={handleChange} className="input" placeholder={t('websitePh')} />
+            <input type="url" name="website" value={formData.website} onChange={handleChange} className="input" placeholder={tk('websitePh')} />
           </div>
         </div>
       </div>
@@ -311,7 +322,7 @@ export default function InstitutionSettings({ organization, userId }: Props) {
       <div className="card p-6">
         <h2 className="font-semibold text-sm text-ink mb-4 flex items-center gap-2">
           <Camera size={16} className="text-brand-500" />
-          {t('logoTitle')}
+          {tk('logoTitle')}
         </h2>
         <div className="flex items-center gap-6">
           <div className="w-32 h-32 rounded-lg border-2 border-dashed border-surface-300 flex items-center justify-center overflow-hidden bg-surface-50">
@@ -343,9 +354,19 @@ export default function InstitutionSettings({ organization, userId }: Props) {
       <div className="card p-6">
         <h2 className="font-semibold text-sm text-ink mb-4 flex items-center gap-2">
           <PenTool size={16} className="text-brand-500" />
-          {t('signatures')}
+          {tk('signatures')}
         </h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {!isTertiary && <SignatoryPicker organizationId={organization.id} />}
+        {isTertiary && (
+          <p className="text-sm text-ink-muted mb-3">
+            {t('tertiaryNote_pre')}
+            <Link href="/alumni/certificates/signatories" className="underline">{t('tertiaryNote_link1')}</Link>
+            {t('tertiaryNote_mid')}
+            <Link href="/settings/structure" className="underline">{t('tertiaryNote_link2')}</Link>
+            {t('tertiaryNote_post')}
+          </p>
+        )}
+          <div className="hidden">
           <div>
             <label className="block text-xs font-medium text-ink mb-2">{t('principalSig')}</label>
             <div className="flex items-center gap-4">
@@ -417,10 +438,10 @@ export default function InstitutionSettings({ organization, userId }: Props) {
 
         <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-medium text-ink mb-1">{t('principalNameLabel')}</label>
+            <label className="block text-xs font-medium text-ink mb-1">{isTertiary ? t('authorisedSignatoryLabel') : t('principalNameLabel')}</label>
             <input type="text" name="principal_name" value={formData.principal_name} onChange={handleChange} className="input" placeholder={t('principalNamePh')} />
           </div>
-          <div>
+          <div className={isTertiary ? 'hidden' : ''}>
             <label className="block text-xs font-medium text-ink mb-1">{t('titleLabel')}</label>
             <select name="principal_title_selection" value={titleSelection} onChange={handleTitleSelectionChange} className="input">
               <option value="Principal">{t('titlePrincipal')}</option>
@@ -438,7 +459,7 @@ export default function InstitutionSettings({ organization, userId }: Props) {
         </div>
       </div>
 
-      <div className="card p-6">
+      <div className={`card p-6 ${isTertiary ? 'hidden' : ''}`}>
         <h2 className="font-semibold text-sm text-ink mb-4 flex items-center gap-2">
           <FileText size={16} className="text-brand-500" />
           {t('reportCardSettings')}

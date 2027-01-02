@@ -1,0 +1,89 @@
+
+## ROUTE /access-denied
+[strings: accessDenied]
+title = Access Denied
+body = Your account is authenticated, but it isn't assigned a Platform Administration role. If you believe this is a mistake, contact your platform administrator.
+returnToWorkspace = Return to your workspace
+
+## ROUTE /forgot-password
+you@school.com
+[strings: auth.forgot]
+checkEmail = Check your email
+sentBody = We sent a password reset link. It expires in 1 hour.
+backToSignIn = Back to sign in
+title = Reset your password
+sub = Enter your email and we'll send a reset link.
+send = Send reset link
+sending = Sending…
+
+## ROUTE /logout
+[strings: logoutPage]
+loggingOut = Logging you out...
+failed = Failed to logout. Please try again.
+
+## ROUTE /mfa-setup
+[strings: mfaSetupPage]
+title = Secure your account
+subtitle = Your role has access to sensitive school records, so it needs a second step at sign-in. Scan the code with an authenticator app, then enter the 6-digit code it shows.
+continueBtn = I have finished, continue
+[component: @/components/super-admin/MFAEnrollment]
+Checking 2FA status...
+Two-factor authentication is enabled
+Your account requires an authenticator code at login.
+Disable 2FA
+Two-factor authentication
+Not enabled
+Set up 2FA
+Setting up 2FA...
+Scan this QR code
+Scan with your authenticator app, then enter the 6-digit code it shows.
+Manual entry key:
+Verifying your code...
+Enter 6-digit code
+Two-factor authentication enabled
+Verification failed. Check the code and try again.
+Failed to disable 2FA
+Verify & enable
+
+## ROUTE /reset-password
+[strings: auth.reset]
+title = Reset your password
+sub = Enter your new password below.
+newPassword = New password
+newPlaceholder = At least 8 characters
+confirm = Confirm password
+confirmPlaceholder = Confirm your new password
+update = Update password
+updating = Updating password…
+back = Back to login
+errPassword = Password must be at least 8 characters
+errConfirm = Please confirm your password
+errMismatch = Passwords don't match
+success = Password updated successfully!
+failed = Failed to reset password
+
+## ROUTE /security
+Security Center
+Audit trail, login activity, and alerts
+[component: @/components/super-admin/SecurityCenter]
+Open Security Alerts
+Audit Log
+
+## ROUTE /set-password
+Eduxellence
+[strings: auth.setPassword]
+invalidTitle = Invite link invalid or expired
+invalidBody = Please ask your school administrator to send you a new invite.
+goLogin = Go to login
+invalidToast = This invite link is invalid or has expired.
+tagline = Set your password to get started
+newPassword = New password
+minPlaceholder = Min. 8 characters
+confirm = Confirm password
+reenter = Re-enter password
+submit = Set password & continue
+submitting = Setting password…
+min8 = Password must be at least 8 characters
+noMatch = Passwords do not match
+failed = Failed to set password. Please try again.
+success = Password set! Redirecting…

@@ -2,14 +2,17 @@
 
 import React from 'react'
 import { useLocale } from 'next-intl'
+import { useTranslations as useTx } from 'next-intl'
 
-const LOCALES = [
-  { code: 'en', label: 'English' },
-  { code: 'fr', label: 'Français' },
-  { code: 'es', label: 'Español' },
-]
+const buildLOCALES = (tx: (key: any) => string) => ([
+  { code: 'en', label: tx('english') },
+  { code: 'fr', label: tx('franAis') },
+  { code: 'es', label: tx('espaOl') },
+])
 
 export default function LocaleSwitcher() {
+  const tx = useTx('auto.componentsI18nLocaleSwitcher')
+  const LOCALES = buildLOCALES(tx)
   const locale = useLocale()
 
   function change(next: string) {
@@ -30,7 +33,7 @@ export default function LocaleSwitcher() {
     }}>
       <span aria-hidden="true" style={{ fontSize: '1rem', lineHeight: 1 }}>🌐</span>
       <select
-        aria-label="Language switcher"
+        aria-label={tx('languageSwitcher')}
         value={locale}
         onChange={(e) => change(e.target.value)}
         style={{

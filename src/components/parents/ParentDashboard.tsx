@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { useTranslations } from 'next-intl'
 import { Loader2, User, CalendarCheck, TrendingUp } from 'lucide-react'
 import Link from 'next/link'
+import { useTranslations as useTx } from 'next-intl'
 
 interface Child {
   id: string
@@ -15,6 +16,7 @@ interface Child {
 }
 
 export default function ParentDashboard() {
+  const tx = useTx('auto.componentsParentsParentDashboard')
   const t = useTranslations('parentDash2')
   const [children, setChildren] = useState<Child[]>([])
   const [loading, setLoading] = useState(true)
@@ -56,6 +58,7 @@ export default function ParentDashboard() {
 
   return (
     <div className="grid gap-4">
+      <div className="flex justify-end"><Link href="/school-team" className="btn-secondary btn-sm btn">{tx('schoolTeam')}</Link></div>
       {children.map((child) => (
         <div key={child.id} className="card p-5">
           <div className="flex items-center justify-between">

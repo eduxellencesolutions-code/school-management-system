@@ -1,0 +1,857 @@
+
+## ROUTE /
+EduxellenceCGPA calculator', 'result management system', 'eduxellence results Eduxellence Results
+[strings: landing]
+pricing = Pricing
+hero.badge = Free to start for schools — no credit card required
+hero.title1 = The academic operating system
+hero.title2 = for modern education institutions
+hero.sub = Manage students, academic structures, courses, registration, results, attendance, fees, communication and institutional workflows from one connected platform — built for schools and higher institutions alike.
+hero.startFree = Start for free
+hero.exploreHE = Explore Higher Education
+audience.schools = Schools
+audience.universities = Universities
+audience.polytechnics = Polytechnics
+audience.colleges = Colleges of Education
+audience.providers = Education Providers
+platform.title = One platform. Different institutions.
+platform.sub = The same connected core — academic structure, records, approvals and reporting — adapts to how a school runs a term and how a university runs a semester.
+platform.heLabel = Higher Institutions
+connected.title = Academic operations, connected
+connected.sub = Not a collection of disconnected tools — one workflow, start to finish.
+he.badge = HIGHER EDUCATION
+he.title = An academic operating system for universities, polytechnics and colleges
+he.sub = From faculty structure to Senate approval — the full tertiary academic lifecycle, connected.
+he.pricingCta = View Higher Institutions Pricing
+tertiary.faculty.title = Faculty & department structure
+tertiary.faculty.description = Model your institution's real academic structure — faculties, departments and programmes.
+tertiary.programmes.title = Programmes & course catalogue
+tertiary.programmes.description = Maintain your full course catalogue with curriculum versions over time.
+tertiary.admission.title = Admission & bulk import
+tertiary.admission.description = Import entire cohorts with duplicate detection, or admit students one at a time.
+tertiary.cohorts.title = Cohorts & curriculum versions
+tertiary.cohorts.description = Track students through intakes, tracking which curriculum version applies to each.
+tertiary.registration.title = Course registration
+tertiary.registration.description = Self-service registration against deadlines, with elective groups and lecturer assignment.
+tertiary.approval.title = Departmental review ? Senate approval
+tertiary.approval.description = A real multi-stage approval chain — departmental, faculty, registry, then Senate.
+tertiary.gpa.title = GPA, CGPA & academic history
+tertiary.gpa.description = Automatic GPA/CGPA calculation with a full academic record per student.
+tertiary.deadlines.title = Registration deadlines & reminders
+tertiary.deadlines.description = Configurable deadlines with automated student reminders.
+tertiary.publication.title = Result publication & transcripts
+tertiary.publication.description = Publish results to students, with PDF export for official records.
+schoolSection.title = Everything a school needs, in one place
+schoolSection.sub = From continuous score entry to promotion decisions to parents checking results on their phone — one connected system, not a dozen spreadsheets.
+features.autosave.title = Auto-save as you type
+features.autosave.description = Every keystroke is saved automatically. No save button. No lost work. Ever.
+features.calc.title = Instant calculations
+features.calc.description = Totals, averages, percentages, grades, and class positions compute the moment a score is entered.
+features.broadsheet.title = Broadsheet in one click
+features.broadsheet.description = Generate the complete class broadsheet as a formatted Excel file whenever you need it.
+features.reports.title = Professional report cards
+features.reports.description = Branded PDF report cards with your school logo, motto, and principal signature.
+features.bulk.title = Bulk CSV upload
+features.bulk.description = Enrol your entire class at once by uploading a spreadsheet. Duplicates are detected automatically.
+features.ai.title = AI-generated remarks
+features.ai.description = Context-aware comments for each student — generated automatically, editable anytime.
+features.attendance.title = Attendance tracking
+features.attendance.description = Mark daily attendance in seconds. Rates calculate automatically and feed straight into report cards.
+features.affective.title = Affective & psychomotor ratings
+features.affective.description = Track character and skill development — punctuality, leadership, neatness, and more — all term long.
+features.homework.title = Homework tracking
+features.homework.description = Assign homework and track submissions per student, with completion rates that show up on report cards.
+features.fees.title = Fee ledger
+features.fees.description = A real fee account per student per term — charges, payments, receipts, and outstanding balances, always accurate.
+features.parent.title = Parent portal, no password needed
+features.parent.description = Parents get a simple access code — no username, no password — to see every child's results, attendance, and homework in one place.
+features.promotion.title = Promotion engine
+features.promotion.description = Set your promotion rules once, preview recommendations for the whole class, then confirm with one click — with full academic history preserved.
+features.lock.title = Lock Results governance
+features.lock.description = Publish results for parents, then formally lock them as the official record — no accidental edits after the fact.
+features.roles.title = Staff roles & permissions
+features.roles.description = Create custom roles — Bursar, Examination Officer, Academic Coordinator — and grant exactly the access each person needs.
+features.announcements.title = Announcements
+features.announcements.description = Post school-wide updates to staff or parents, with automatic expiry — no more chasing people on WhatsApp.
+scale.title = Built for institutional scale
+scale.sub = The infrastructure institutions actually need, not just a prettier spreadsheet.
+chaos.title = From spreadsheet chaos to a connected academic system
+chaos.without = Without Eduxellence
+chaos.with = With Eduxellence
+ecosystem.title = A full feature ecosystem
+security.title = Security & governance
+security.sub = Institutional software needs institutional-grade data protection — not an afterthought.
+security.isolation.title = Row-level data isolation
+security.isolation.description = Every institution's data is isolated at the database level — not just filtered in the app.
+security.roles.title = Role-based permissions
+security.roles.description = Granular, assignable roles — grant exactly the access each staff member needs.
+security.audit.title = Audit trails
+security.audit.description = Sensitive actions are logged with who, what and when — not just the final state.
+security.lock.title = Lock Results governance
+security.lock.description = Publish, then formally lock results as the official record — no silent edits after the fact.
+security.domains.title = Custom institutional domains
+security.domains.description = Run your portal on your own domain, with verified SSL.
+security.auth.title = Secure authentication
+security.auth.description = Session-based authentication with server-verified authorization on every request.
+pricingSection.title = Simple, transparent pricing
+pricingSection.sub = Choose the path that fits your institution.
+pricingSection.popular = Most popular
+pricingSection.startFree = Start free
+pricingSection.getStarted = Get started
+pricingSection.heLabel = Higher Institutions
+pricingSection.heTitle = Per-student, per-term pricing that scales with you
+pricingSection.heSub = From a single-faculty pilot to a large university, with a dedicated negotiated tier for the largest institutions.
+pricingSection.heCta = See Higher Institutions Pricing
+plans.free.name = Free
+plans.free.period =  
+plans.free.description = For teachers who want to try before they commit.
+plans.solo.name = Solo Teacher Pro
+plans.solo.period = per term
+plans.solo.description = For individual teachers managing any number of classes.
+plans.small.name = Small School
+plans.small.period = per term
+plans.small.description = For very small schools just getting started.
+plans.standard.name = Standard School
+plans.standard.period = per term
+plans.standard.description = For growing schools — our best value per student.
+plans.premium.name = Premium School
+plans.premium.period = per term
+plans.premium.description = For established schools. Capacity scales as you grow.
+finalCta.title = Ready to modernize your institution?
+finalCta.sub = Explore Eduxellence Results or talk to us about your institution.
+finalCta.start = Start for free
+finalCta.explore = Explore Higher Education
+finalCta.talk = Talk to Eduxellence
+contactSection.badge = CONTACT & SUPPORT
+contactSection.title = Need help or have a question?
+contactSection.sub = Contact our support team for assistance, enquiries or feedback.
+contactSection.phone = Phone
+contactSection.email = Email
+schools = Schools
+higherEducation = Higher Education
+contact = Contact
+signIn = Sign in
+getStarted = Get started free
+formulaPricing.standardAfrica.label = Standard African
+formulaPricing.international.label = International
+formulaPricing.economy.label = Economy / Rural
+formulaPricing.economyNote = 1,000+ active students, subject to approval
+formulaPricing.perStudentTerm = per active student per term
+formulaPricing.minimumPrefix = Minimum
+formulaPricing.perTerm = per term
+formulaPricing.examplePrefix = Example:
+formulaPricing.students = students
+formulaPricing.term = term
+formulaPricing.annualDiscountBold = Save 10%
+formulaPricing.annualDiscountRest = with annual prepayment (3 terms)
+formulaPricing.facts.allFeatures.title = All features included
+formulaPricing.facts.allFeatures.desc = No feature restrictions based on school size or tier
+formulaPricing.facts.freeSetup.title = Pay for active students only
+formulaPricing.facts.freeSetup.desc = Graduated, withdrawn and transferred students are not billed.
+formulaPricing.facts.localCurrency.title = Pay in your currency
+formulaPricing.facts.localCurrency.desc = Prices are set in USD and converted to your local currency at checkout, with the rate shown on your invoice.
+[component: @/components/i18n/LocaleSwitcher]
+Language switcher
+
+## ROUTE /activate
+[strings: activateLearnerPage]
+title = Activate your student account
+subtitle = Enter the admission number and activation code from your slip, then choose the email and password you will sign in with.
+admissionNumber = Admission number
+activationCode = Activation code
+email = Email address
+password = Password
+confirmPassword = Confirm password
+submit = Activate account
+activating = Activating…
+errPassword = Your password must be at least 8 characters.
+errMismatch = The two passwords do not match.
+errFailed = Activation failed. Please try again.
+
+## ROUTE /dashboard
+Solo Teacher Pro
+[strings: dash]
+morning = Good morning
+afternoon = Good afternoon
+evening = Good evening
+soloTeacher = Solo Teacher
+schoolAdmin = School Admin
+classTeacher = Class Teacher
+subjectTeacher = Subject Teacher
+subjects = Subjects
+classes = Classes
+students = Students
+scoresEntered = Scores entered
+reportsReady = Reports ready
+viewAll = View all
+youTeach = {count, plural, one {You teach # subject} other {You teach # subjects}}
+youTeachDot = {count, plural, one {You teach # subject.} other {You teach # subjects.}}
+subtitle = Here's what's happening with your classes today.
+classTeacherOf = Class Teacher of {name}
+subjectTeacherOf = {subject} Teacher
+subjectTeacherIn = {subject} Teacher — {name}
+subjectFallback = Subject
+newClass = + New Class
+mySubjects = My Subjects
+recentClasses = Recent Classes
+unassigned = Unassigned class
+enterScores = Enter scores
+studentCount = {count, plural, one {# student} other {# students}}
+reportReady = ? Report ready
+generateReport = Generate report
+noAssigned = No classes or subjects assigned to you yet
+noClasses = No classes yet
+createFirst = Create your first class
+quickActions = Quick actions
+addClass = Add a class
+enrolStudents = Enrol students
+viewStudents = View students
+viewReports = View reports
+addSubjects = Add subjects
+freePlan = Free plan
+upgradeText = Upgrade to Solo Teacher Pro for unlimited classes, PDF reports, broadsheets, and AI remarks.
+subjectBreakdown = Subject Breakdown
+manageSubjects = Manage subjects
+colSubject = Subject
+colClass = Class
+colScores = Scores
+colStudent = Student
+colComponent = Component
+colScore = Score
+colDate = Date
+recentScores = Recent Scores Entered
+scoreGrid = Score Grid: {name}
+classFallback = Class
+showing = Showing {students, plural, one {# student} other {# students}} and {subjects, plural, one {# subject} other {# subjects}}
+[component: @/components/billing/PlanUpgradeCard]
+[strings: upgrade]
+termly = Termly
+annualSave = Annual · Save {percent}%
+perYear = year
+perTerm = term
+solo = Continue to Solo billing
+flutterwave = Pay with Flutterwave
+paystack = Pay with Paystack
+failed = Failed to start checkout
+title = Subscription & Billing
+sub = Choose your plan and payment method.
+noEst = No billing estimate available.
+notAuth = Not authenticated
+noOrg = Organization not found
+loadFail = Failed to load tertiary billing
+quoteFail = Failed to load quote
+noPrice = Could not load pricing
+[strings: nav]
+common.signOut = Sign out
+common.openMenu = Open menu
+common.closeMenu = Close menu
+common.userFallback = User
+sections.tertiary = Tertiary Academic
+sections.training = Training Centre
+sections.studentLife = Student Life
+sections.governance = Academic Governance
+plans.free = Free
+plans.teacher = Teacher
+plans.solo_teacher_pro = Solo Teacher Pro
+plans.small_school = Small School
+plans.standard_school = Standard School
+plans.premium_school = Premium
+plans.founding_500 = Founding 500 Promo
+roles.admin = Admin
+roles.teacher = Teacher
+roles.parent = Parent
+roles.student = Student
+roles.representative = Representative
+items.dashboard = Dashboard
+items.classes = Classes
+items.students = Students
+items.scores = Scores
+items.reports = Reports
+items.announcements = Announcements
+items.faculties = Faculties
+items.departments = Departments
+items.programmes = Programmes
+items.cohorts = Cohorts
+items.courses = Courses
+items.catalogue = Course catalogue
+items.transcripts = Transcripts
+items.graduation = Graduation
+items.myCourses = My Courses
+items.resultReview = Result Review
+items.trainingProgrammes = Programmes
+items.trainingModules = Modules
+items.batches = Batches
+items.learners = Learners
+items.enrolments = Enrolments
+items.myModules = My Modules
+items.completionsReview = Completions Review
+items.attendance = Attendance
+items.attendanceReports = Attendance Reports
+items.psychomotor = Affective & Psychomotor
+items.homework = Homework
+items.fees = Fees
+items.feeStructures = Fee Structures
+items.issueInvoices = Issue Invoices
+items.recordPayments = Record Payments
+items.financialAnalytics = Financial Analytics
+items.executive = Executive Dashboard
+items.executiveNotifications = Executive Notifications
+items.lockResults = Lock Results
+items.parentManagement = Parent Management
+items.promotionCenter = Promotion Center
+items.promotionRules = Promotion Rules
+items.roles = Roles & Permissions
+items.setupStatus = Setup Status
+items.support = Support
+items.settings = Settings
+[component: @/components/dashboard/FeatureCards]
+[strings: featureCards]
+title = Manage Your School
+included = Included with Founding 500
+higherPlan = a higher plan
+lockedTitle = This feature is available on the {plan} plan
+lockedBody = You're currently on the <b>{current}</b> plan. Upgrade your subscription to unlock {feature}.
+maybeLater = Maybe later
+viewPlans = View Plans
+cards.attendance.label = Attendance
+cards.attendance.desc = Mark daily attendance for your class
+cards.psychomotor.label = Affective & Psychomotor
+cards.psychomotor.desc = Record character and skill ratings
+cards.homework.label = Homework
+cards.homework.desc = Create assignments and track submissions
+cards.fees.label = Fees
+cards.fees.desc = Track fee balances per student
+cards.lockResults.label = Lock Results
+cards.lockResults.desc = Finalize results before promotion
+cards.promotionCenter.label = Promotion Center
+cards.promotionCenter.desc = Review and confirm student promotions
+cards.parentManagement.label = Parent Management
+cards.parentManagement.desc = View and manage parent portal access
+cards.announcements.label = Announcements
+cards.announcements.desc = Post school-wide updates to parents
+cards.promotionRules.label = Promotion Rules
+cards.promotionRules.desc = Set criteria for promotion recommendations
+[strings: nav]
+common.signOut = Sign out
+common.openMenu = Open menu
+common.closeMenu = Close menu
+common.userFallback = User
+sections.tertiary = Tertiary Academic
+sections.training = Training Centre
+sections.studentLife = Student Life
+sections.governance = Academic Governance
+plans.free = Free
+plans.teacher = Teacher
+plans.solo_teacher_pro = Solo Teacher Pro
+plans.small_school = Small School
+plans.standard_school = Standard School
+plans.premium_school = Premium
+plans.founding_500 = Founding 500 Promo
+roles.admin = Admin
+roles.teacher = Teacher
+roles.parent = Parent
+roles.student = Student
+roles.representative = Representative
+items.dashboard = Dashboard
+items.classes = Classes
+items.students = Students
+items.scores = Scores
+items.reports = Reports
+items.announcements = Announcements
+items.faculties = Faculties
+items.departments = Departments
+items.programmes = Programmes
+items.cohorts = Cohorts
+items.courses = Courses
+items.catalogue = Course catalogue
+items.transcripts = Transcripts
+items.graduation = Graduation
+items.myCourses = My Courses
+items.resultReview = Result Review
+items.trainingProgrammes = Programmes
+items.trainingModules = Modules
+items.batches = Batches
+items.learners = Learners
+items.enrolments = Enrolments
+items.myModules = My Modules
+items.completionsReview = Completions Review
+items.attendance = Attendance
+items.attendanceReports = Attendance Reports
+items.psychomotor = Affective & Psychomotor
+items.homework = Homework
+items.fees = Fees
+items.feeStructures = Fee Structures
+items.issueInvoices = Issue Invoices
+items.recordPayments = Record Payments
+items.financialAnalytics = Financial Analytics
+items.executive = Executive Dashboard
+items.executiveNotifications = Executive Notifications
+items.lockResults = Lock Results
+items.parentManagement = Parent Management
+items.promotionCenter = Promotion Center
+items.promotionRules = Promotion Rules
+items.roles = Roles & Permissions
+items.setupStatus = Setup Status
+items.support = Support
+items.settings = Settings
+[component: @/components/announcements/AnnouncementBanner]
+[strings: announce]
+platformWide = Platform-wide
+dismiss = Dismiss
+[strings: ticker]
+dismiss = Dismiss
+expiringSoon.title = ?? Subscription Expiring Soon
+expiringSoon.body = Your subscription expires on {date}. Renew now to avoid any interruption to your account.
+gracePeriod.title = ?? Subscription Expired — Grace Period
+gracePeriod.body = Your subscription has expired. You have until {date} to renew before access is restricted.
+expired.title = ?? Subscription Expired
+expired.body = Your subscription has expired and your access is now limited. Renew now to restore full access.
+welcomeFree.title = ?? Welcome to Eduxellence!
+welcomeFree.body = Upgrade to a paid plan to unlock unlimited classes, PDF reports, broadsheets, AI-powered remarks, and more.
+thankYouSubscriber.title = ?? Thank You
+thankYouSubscriber.body = Thank you for subscribing to Eduxellence. We appreciate your continued patronage and trust in our platform.
+thankYouRep.title = ?? Thank You, Partner
+thankYouRep.body = Thank you for representing Eduxellence and growing our community. Keep sharing your referral code to earn more!
+thankYouStaff.title = ?? Thank You for Your Service
+thankYouStaff.body = Thank you for being part of the Eduxellence Platform Team. Your work keeps schools and teachers running smoothly.
+[component: @/components/term/TermCountdown]
+Your academic term dates are not set
+Set up the academic calendar
+TERM CLOSED
+Continue to next-term setup
+TERM ENDED
+START TERM CLOSURE WIZARD
+TIME REMAINING UNTIL THE END OF YOUR TERM
+Open the closure checklist
+This term has not started yet.
+Set your current term and its end date to start your countdown.
+Ask your school administrator to set the term dates.
+[component: @/components/term/TransitionProgress]
+Term readiness review
+Final results review
+New term setup
+Session closure
+New session setup
+Student promotion
+First term setup
+Final activation
+Needs attention
+[component: @/components/dashboard/TrainingCentreDashboard]
+[strings: train]
+roleAdmin = Training Admin
+subtitleAdmin = Here's what's happening at your centre today.
+roleTrainer = Trainer
+subtitleTrainer = Here's the status of your assigned modules.
+programmes = Programmes
+modules = Modules
+batches = Batches
+trainers = Trainers
+learners = Learners
+enrolments = Enrolments
+awaitingConfirmation = Awaiting confirmation
+programmesCompleted = Programmes completed
+recentProgrammes = Recent Programmes
+viewModules = View modules
+noProgrammes = No training programmes yet.
+createFirst = Create your first programme
+moduleCount = {count, plural, one {# module} other {# modules}}
+learnerCount = {count, plural, one {# learner} other {# learners}}
+batchCount = {count, plural, one {# batch} other {# batches}}
+pendingNotice = {count, plural, one {<b>#</b> module submission is awaiting your confirmation.} other {<b>#</b> module submissions are awaiting your confirmation.}}
+reviewNow = Review now ?
+assignedModules = Assigned Modules
+confirmed = Confirmed
+myModules = My Modules
+pendingReview = {count} pending review
+confirmedBadge = {count} confirmed
+noModules = No modules assigned to you yet.
+[strings: dash]
+morning = Good morning
+afternoon = Good afternoon
+evening = Good evening
+soloTeacher = Solo Teacher
+schoolAdmin = School Admin
+classTeacher = Class Teacher
+subjectTeacher = Subject Teacher
+subjects = Subjects
+classes = Classes
+students = Students
+scoresEntered = Scores entered
+reportsReady = Reports ready
+viewAll = View all
+youTeach = {count, plural, one {You teach # subject} other {You teach # subjects}}
+youTeachDot = {count, plural, one {You teach # subject.} other {You teach # subjects.}}
+subtitle = Here's what's happening with your classes today.
+classTeacherOf = Class Teacher of {name}
+subjectTeacherOf = {subject} Teacher
+subjectTeacherIn = {subject} Teacher — {name}
+subjectFallback = Subject
+newClass = + New Class
+mySubjects = My Subjects
+recentClasses = Recent Classes
+unassigned = Unassigned class
+enterScores = Enter scores
+studentCount = {count, plural, one {# student} other {# students}}
+reportReady = ? Report ready
+generateReport = Generate report
+noAssigned = No classes or subjects assigned to you yet
+noClasses = No classes yet
+createFirst = Create your first class
+quickActions = Quick actions
+addClass = Add a class
+enrolStudents = Enrol students
+viewStudents = View students
+viewReports = View reports
+addSubjects = Add subjects
+freePlan = Free plan
+upgradeText = Upgrade to Solo Teacher Pro for unlimited classes, PDF reports, broadsheets, and AI remarks.
+subjectBreakdown = Subject Breakdown
+manageSubjects = Manage subjects
+colSubject = Subject
+colClass = Class
+colScores = Scores
+colStudent = Student
+colComponent = Component
+colScore = Score
+colDate = Date
+recentScores = Recent Scores Entered
+scoreGrid = Score Grid: {name}
+classFallback = Class
+showing = Showing {students, plural, one {# student} other {# students}} and {subjects, plural, one {# subject} other {# subjects}}
+[component: @/components/dashboard/UniversityDashboard]
+[strings: uni]
+roleAdmin = Academic Admin
+subtitleAdmin = Here's the state of your institution today.
+roleLecturer = Lecturer
+subtitleLecturer = Here's the status of your courses.
+faculties = Faculties
+departments = Departments
+programmes = Programmes
+cohorts = Cohorts
+courses = Courses
+lecturers = Lecturers
+pendingReview = Pending Review
+returnedToLecturer = Returned to Lecturer
+setupGaps = Setup Gaps
+fix = Fix ?
+awaitingReview = Results Awaiting Review
+review = Review
+awaitingResub = Awaiting resubmission
+severity.blocking = blocking
+severity.warning = warning
+severity.info = info
+stage.lecturer_submitted = Awaiting Department Review
+stage.pending_faculty = Awaiting Faculty Review
+stage.pending_registry = Awaiting Registry Review
+stage.pending_senate = Awaiting Senate Approval
+stage.senate_approved = Approved — Awaiting Publication
+badge.lecturer_submitted = Submitted
+badge.pending_faculty = Pending faculty
+badge.pending_registry = Pending registry
+badge.pending_senate = Pending senate
+badge.senate_approved = Senate approved
+badge.published = Published
+myCourses = My Courses
+students = Students
+missingScores = Missing scores
+submittedForReview = Submitted for review
+studentCount = {count, plural, one {# student} other {# students}}
+missingCount = {count, plural, one {# missing score} other {# missing scores}}
+noCourses = No courses assigned to you yet.
+[strings: dash]
+morning = Good morning
+afternoon = Good afternoon
+evening = Good evening
+soloTeacher = Solo Teacher
+schoolAdmin = School Admin
+classTeacher = Class Teacher
+subjectTeacher = Subject Teacher
+subjects = Subjects
+classes = Classes
+students = Students
+scoresEntered = Scores entered
+reportsReady = Reports ready
+viewAll = View all
+youTeach = {count, plural, one {You teach # subject} other {You teach # subjects}}
+youTeachDot = {count, plural, one {You teach # subject.} other {You teach # subjects.}}
+subtitle = Here's what's happening with your classes today.
+classTeacherOf = Class Teacher of {name}
+subjectTeacherOf = {subject} Teacher
+subjectTeacherIn = {subject} Teacher — {name}
+subjectFallback = Subject
+newClass = + New Class
+mySubjects = My Subjects
+recentClasses = Recent Classes
+unassigned = Unassigned class
+enterScores = Enter scores
+studentCount = {count, plural, one {# student} other {# students}}
+reportReady = ? Report ready
+generateReport = Generate report
+noAssigned = No classes or subjects assigned to you yet
+noClasses = No classes yet
+createFirst = Create your first class
+quickActions = Quick actions
+addClass = Add a class
+enrolStudents = Enrol students
+viewStudents = View students
+viewReports = View reports
+addSubjects = Add subjects
+freePlan = Free plan
+upgradeText = Upgrade to Solo Teacher Pro for unlimited classes, PDF reports, broadsheets, and AI remarks.
+subjectBreakdown = Subject Breakdown
+manageSubjects = Manage subjects
+colSubject = Subject
+colClass = Class
+colScores = Scores
+colStudent = Student
+colComponent = Component
+colScore = Score
+colDate = Date
+recentScores = Recent Scores Entered
+scoreGrid = Score Grid: {name}
+classFallback = Class
+showing = Showing {students, plural, one {# student} other {# students}} and {subjects, plural, one {# subject} other {# subjects}}
+[component: @/components/dashboard/DashboardScoreGrid]
+
+## ROUTE /getting-started
+Welcome to Eduxellence Results ??
+Set Up My Teaching Account
+Go to Dashboard instead
+
+## ROUTE /help
+Eduxellence
+[strings: helpPage]
+signIn = Sign in
+getStarted = Get started free
+subtitle = Everything you need to get your school or classroom running on Eduxellence Results.
+toggleMenu = Toggle menu
+sectionTitles.gettingStarted = Getting Started
+sectionTitles.schoolSetup = School Setup
+sectionTitles.studentsClasses = Students & Classes
+sectionTitles.subjectsGrading = Subjects & Grading
+sectionTitles.results = Results
+sectionTitles.attendance = Attendance
+sectionTitles.homework = Homework
+sectionTitles.fees = Fees
+sectionTitles.parentPortal = Parent Portal
+sectionTitles.promotion = Promotion
+sectionTitles.staffPermissions = Staff & Permissions
+sectionTitles.subscriptionPlans = Subscription & Plans
+sectionTitles.troubleshooting = Troubleshooting
+sectionTitles.faq = Frequently Asked Questions
+title = Help Centre
+
+## ROUTE /login
+you@school.comEmail not confirmed
+[strings: auth.login]
+title = Sign in to your account
+noAccount = Don't have an account?
+createFree = Create one free
+email = Email
+password = Password
+forgot = Forgot password?
+signIn = Sign in
+signingIn = Signing in…
+invalidEmail = Enter a valid email
+passwordMin = Password must be at least 6 characters
+welcomeBack = Welcome back!
+confirmEmail = Please confirm your email address before logging in.
+somethingWrong = Something went wrong. Please try again.
+haveInviteCode = Have a staff invitation code?
+activateStaff = Activate your staff account
+[component: @/components/auth/MFAChallenge]
+Enter your 2FA code
+Open your authenticator app and enter the 6-digit code.
+6-digit code
+Invalid code. Try again.
+
+## ROUTE /setup/next
+
+## ROUTE /setup-guide
+[strings: setupGuidePage]
+loading = Loading your setup guide…
+loadFailed = Could not load your setup progress.
+title = Welcome to Eduxellence Results ??
+subtitleSolo = Let’s get your classroom ready. Follow these steps to get started.
+subtitleSchool = Let’s get your school ready. Follow these steps and you’ll be ready to start managing results.
+currentPlan = Current plan:
+typeVerificationBanner = Institution type awaiting verification
+typeVerificationBody = We are confirming your institution type ({type}). You can keep setting up and enrolling students. Result generation unlocks once it is verified.
+schoolSetup = School Setup
+classroomSetup = Classroom Setup
+percentComplete = {percent}% Complete
+stepsDone = {completed} of {total} steps
+estimatedTime = Estimated setup time: 15–30 minutes
+schoolReady = ?? Your School Is Ready!
+classroomReady = ?? Your Classroom Is Ready!
+congrats = Congratulations! Your Eduxellence Results account is fully configured.
+hideGuide = Hide this guide
+first10Minutes = ? First 10 Minutes
+first10MinutesSub = Let’s get your account ready for real work.
+first10MinutesDone = {done} of {total} done
+viewPlans = View Plans ?
+setUpNow = Set Up Now ?
+generatePreviewReport = Generate / Preview a Report
+tryIt = Try It ?
+availableOn = Available on {plan}
+steps.profile.title = School Profile
+steps.profile.description = Logo, motto, address, and contact information.
+steps.profile.action = Set Up Now
+steps.academicTerm.title = Academic Session & Term
+steps.academicTerm.description = Set your active session and term.
+steps.academicTerm.action = Set Up Now
+steps.classes.title = Classes
+steps.classes.description = Create your classes and arms/sections.
+steps.classes.action = Create Class
+steps.subjects.title = Subjects
+steps.subjects.description = Create subjects and assign them to classes.
+steps.subjects.action = Add Subject
+steps.students.title = Students
+steps.students.description = Add students individually or bulk-import via Excel/CSV.
+steps.students.action = Add / Import Students
+steps.grading.title = Grading
+steps.grading.description = Configure your grading system — scale, boundaries, and remarks.
+steps.grading.action = Configure Grading System
+steps.staff.title = Staff & Permissions
+steps.staff.description = Add teachers and staff, then assign the right roles.
+steps.staff.actionAdd = Add Staff
+steps.staff.actionRoles = Manage Roles
+steps.resultsEntered.title = Enter Results
+steps.resultsEntered.description = Enter scores for your students.
+steps.resultsEntered.action = Enter Scores
+steps.resultsLocked.title = Publish / Lock Results
+steps.resultsLocked.description = Finalize results so they can be viewed or printed.
+steps.resultsLocked.action = Lock or Publish
+steps.parentAccess.title = Parent Portal
+steps.parentAccess.description = Link parents to their children so they can view results.
+steps.parentAccess.action = Set Up Parent Access
+steps.attendance.title = Attendance
+steps.attendance.description = Start marking daily attendance.
+steps.attendance.action = Open Attendance
+steps.homework.title = Homework
+steps.homework.description = Create and assign homework to your classes.
+steps.homework.action = Set Up Homework
+steps.fees.title = Fees
+steps.fees.description = Set up fee structures and start recording payments.
+steps.fees.action = Set Up Fee Structures
+soloSteps.profile.title = Teacher Profile
+soloSteps.profile.description = Add your signature, phone number, and photo.
+soloSteps.profile.action = Set Up Now
+soloSteps.classes.title = Classes
+soloSteps.classes.description = Create your first class.
+soloSteps.classes.action = Create Class
+soloSteps.subjects.title = Subjects
+soloSteps.subjects.description = Create subjects for your class.
+soloSteps.subjects.action = Add Subject
+soloSteps.students.title = Students
+soloSteps.students.description = Add students individually or bulk-import via Excel/CSV.
+soloSteps.students.action = Add / Import Students
+soloSteps.resultsEntered.title = Results
+soloSteps.resultsEntered.description = Enter scores for your students.
+soloSteps.resultsEntered.action = Enter Scores
+soloSteps.reportsGenerated.title = Reports
+soloSteps.reportsGenerated.description = Generate report cards for your students.
+soloSteps.reportsGenerated.action = Generate Report
+
+## ROUTE /signup
+Not stated
+Dr, Prof, Mr
+Lecturer I, Senior Lecturer
+BSc Computer Science
+08012345678
+Abia', 'Adamawa', 'Akwa Ibom', 'Anambra', 'Bauchi', 'Bayelsa', 'Benue
+Borno', 'Cross River', 'Delta', 'Ebonyi', 'Edo', 'Ekiti', 'Enugu
+FCT', 'Gombe', 'Imo', 'Jigawa', 'Kaduna', 'Kano', 'Katsina', 'Kebbi
+Kogi', 'Kwara', 'Lagos', 'Nasarawa', 'Niger', 'Ogun', 'Ondo', 'Osun
+Oyo', 'Plateau', 'Rivers', 'Sokoto', 'Taraba', 'Yobe', 'Zamfara
+Nursery, primary and secondary schools.
+Higher Institution
+Universities, polytechnics, colleges and institutes.
+For an independent teacher. Manage your own classes, enter scores and generate report cards.
+Solo Lecturer
+Manage your courses, enter student scores, calculate grades and generate result reports.
+Record your grades, calculate GPA and CGPA and track your academic progress.
+Representative
+Introduce institutions to Eduxellence and earn commission.
+College of Education
+Independent or private tutor at tertiary level
+Undergraduate
+Postgraduate diploma
+Please select your country. It sets your payment currency.
+That referral code is not valid. Check it, or leave the field blank.
+Your country sets your payment currency.
+Academic title
+Institution type
+Faculty or school
+Academic designation or rank
+Employment type
+Level of study
+Your personal academic record works on its own. You do not need your institution to use Eduxellence. Grades you enter yourself are labelled as self-recorded.
+Create account
+[strings: signupPage]
+title = Create your free account
+haveAccount = Already have an account?
+signIn = Sign in
+signUpAs = I am signing up as
+individual = Individual Teacher
+organization = School / Institution
+representative = Representative
+fullName = Full name
+fullNamePh = Amara Okafor
+email = Email address
+emailPh = you@school.com
+password = Password
+passwordPh = At least 8 characters
+confirmPassword = Confirm Password
+confirmPh = Confirm your password
+passwordsMatch = ? Passwords match
+passwordsMismatch = Passwords do not match
+referralCode = Referral code
+referralOptional = (optional)
+referralPh = e.g. JEREMI-BAU-927
+referralHelp = Were you referred by someone? Enter their code here.
+phone = Phone number
+state = State
+statePh = Select your state
+repInfo = You'll get a referral code and a dashboard to track referrals and commission.
+nextSchool = Next: Set up your school ?
+individualInfo = 
+creating = Creating account…
+createAndApply = Create account & apply
+createFree = Create free account
+back = ? Back
+schoolDetails = School details
+schoolName = School / Institution name *
+schoolNamePh = Greenfield Academy
+institutionType = Institution type
+proposed = (proposed)
+typeSchool = School (Nursery / Primary / Secondary)
+typeUniversity = University / Polytechnic / College
+typeCentre = Tutorial Centre / Training Institute
+typeHelp = We confirm your institution type before billing starts. You can set up your account and enroll students in the meantime.
+country = Country *
+selectCountry = Select country
+region = State / Province / Region *
+selectRegion = Select region
+city = City / Town *
+adminGets = What you get as admin:
+schoolPricingNote = Enrol as many students as you need and use every feature. You pay only when you generate results each term.
+settingUp = Setting up your school…
+createSchool = Create school account
+errName = Enter your full name
+errEmail = Enter a valid email
+errPassword = Password must be at least 8 characters
+errConfirm = Please confirm your password
+errMismatch = Passwords don't match
+errSchool = School name is required
+errState = Select your state
+toastExists = An account with this email already exists.
+toastRepCreated = Account created! Confirm your email, then log in and visit "Apply to become a Representative" to finish setup.
+toastCreated = Account created! Check your email to confirm before logging in.
+toastRepFailed = Account created, but representative application failed. Try again from your dashboard.
+toastWelcomeRep = Welcome! Your referral code is {code}.
+toastWelcomeSchool = Welcome! Your school "{school}" has been set up.
+toastWelcome = Account created! Welcome to Eduxellence.
+toastFail = Signup failed — please try again
+toastFailGeneric = Signup failed
+errReferralInvalid = This referral code is invalid

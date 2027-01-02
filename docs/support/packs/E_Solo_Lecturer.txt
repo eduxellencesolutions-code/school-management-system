@@ -1,0 +1,449 @@
+
+## ROUTE /solo-lecturer
+Set up, enter scores and preview grades for free. You pay only when you generate result reports.
+New here? The setup guide takes about three minutes: pick your grading scale, create your term, add your first course.
+Start the setup guide
+Set up with AI
+Getting started
+Recent activity
+Choose or create a grading scale
+Grading rules
+Create an academic session and a term
+Add your students
+Enrol students and set up assessment components
+Enter scores and finalise a course
+Finalised courses
+Active students
+Scores still to enter
+[component: @/components/personal/ui]
+[component: @/components/personal/AttentionBanner]
+Deadlines and next steps
+
+## ROUTE /solo-lecturer/ai-setup
+[component: @/components/ai-setup/PersonalAiSetup]
+Setup assistance is not available for your account yet.
+Loading...
+Your setup has been applied
+Go to my dashboard
+Set up with AI
+Start setup
+Review your setup
+Check each section. Nothing is saved until you press Approve and apply. Anything that already exists is skipped.
+What happened
+Change something
+Describe your setup. Do not enter passwords or keys, or other people's details. Nothing is saved until you approve the plan.
+Start over
+Thinking...
+Create plan for review
+What I have so far
+Nothing recorded yet.
+Still needed
+Nothing is missing. You can create the plan for review.
+Type your answer. Press Enter to send, Shift+Enter for a new line.
+Grading scale
+Session and semesters
+Repeated courses
+Courses and grades
+Session and terms
+Scoring template
+Could not reach the server. Check your connection.
+CA 30, exam 70', 
+CA 40, exam 60', '100
+Skipped for now
+Repeated-course rule
+Could not load your setup.
+Could not reach the server.
+Could not start a new setup.
+Could not close this setup.
+Something went wrong.
+Could not create the plan.
+Could not apply the plan.
+One section stopped. Sections already applied were kept. Fix the problem below, go back to the chat, change the answer and create the plan again.
+Approve and apply
+
+## ROUTE /solo-lecturer/billing
+[component: @/components/personal/BillingPanel]
+Billing and payments
+Paid periods
+No payments yet.
+GPA and CGPA reports for one semester
+Price not available yet
+
+## ROUTE /solo-lecturer/courses
+My Teaching
+Level Coordination
+Create a session and a term first under
+Scale from term
+Create course
+New course
+Course code, e.g. MTH101
+Course title
+Credit units
+Level
+Programme
+[component: @/components/personal/ui]
+
+## ROUTE /solo-lecturer/courses/[id]
+Students and release
+Scores and results
+This course is finalised. Reopen it from the Scores page, with a reason, to change anything.
+Save details
+No students enrolled yet.
+Enrol ticked students
+Add students to your roster first on the Students page.
+Course details
+Level
+Programme
+Assessment components
+No grading scale
+[component: @/components/personal/ComponentsForm]
+Start from a ready-made setup, then change anything you like:
+Name of the part
+Highest mark you enter
+Counts toward 100 as
+Marks it carries
+Use this when a part is marked out of one number but counts as another. For example, a test marked out of 20 that counts as 10 of the 100 marks.
+Parts you rename keep their scores. Parts you clear or remove are deleted, with their scores, when you save.
+Save components
+Continuous assessment
+Back to simple view
+[component: @/components/personal/ui]
+
+## ROUTE /solo-lecturer/courses/[id]/connect
+Maximum uses (optional)
+Valid for days (optional)
+Create invitation
+Share on WhatsApp
+No invitations yet.
+No requests waiting.
+Release results to joined students
+Student response
+Not joined
+Close this query after replying
+Send reply
+No open queries.
+Invitations
+Note to the student (optional)
+Release results
+Your reply
+Used up or expired
+No student on your class list has this matric number. Add them to your students first.
+Finalise the course first. Release is available once results are final.
+Not yet accepted
+[component: @/components/personal/ui]
+
+## ROUTE /solo-lecturer/courses/[id]/scores
+Set up assessment components and enrol students on the
+Import scores
+Allow students with missing scores (they will be marked incomplete)
+Finalise course
+Import scores from a spreadsheet
+Finalise this course
+Reopen this course
+Reason for reopening
+History
+No grading scale
+Final results
+These results are fixed. Reopen the course, with a reason, to change them.
+[component: @/components/personal/ui]
+[component: @/components/personal/SheetFill]
+Choose an .xlsx, .xls or .csv file.
+Could not find the box to fill.
+That file could not be read. Save it as .xlsx or .csv and try again.
+[component: @/components/personal/TemplateLink]
+Download template (CSV)
+[component: @/components/personal/ScoreGrid]
+You are offline. Scores you type are kept on this device and are not on the server yet.
+All scores are on the server. Changes save automatically.
+Saved on this device only
+Saving to the server
+Pending synchronisation
+Synchronisation failed
+The server did not accept this score.
+
+## ROUTE /solo-lecturer/grading
+Grading rules
+Define how a course total becomes a letter grade and grade points. A scale used by a finalised course is locked; changes are saved as a new version.
+Add the 5.0 and 4.0 preset scales
+No scales yet. Add the presets or create your own below.
+Percentage
+Round totals before grading
+No rounding
+Nearest (half up)
+Use as my default
+Your scales
+Scale name
+Maximum grade point
+Save a new version
+New grading scale
+Save as new version
+[component: @/components/personal/ui]
+
+## ROUTE /solo-lecturer/level
+Loading...
+Level Coordination &amp; Consolidated Results
+This is your own independent workspace. Results here are not official institutional results. Your normal course workflow is not affected.
+Turn on level coordination
+Independent lecturer workspace. Imported scores stay as drafts until you finalise each course. Sheets from here are not official institutional results.
+Programme (optional)
+Create a session and semester first under Sessions.
+Set the components your institution uses. It applies only to courses created here. Existing courses keep theirs.
+Add component
+Weight %
+Credit units
+Taught by (blank = me)
+Compulsory
+Save all courses
+Level dashboard
+Download level reports (Excel)
+Choose the semester and the level to see the dashboard.
+Registered students with some scores not yet entered. Students not registered for a course never appear here.
+Scores missing
+Registrations without a finalised passing result: not yet finalised, or failed.
+Course statistics and GPA distribution
+Registered
+Pass rate
+Semester GPA distribution (finalised results only)
+Lecturer follow-up
+Other lecturers whose courses still have outstanding scores. Copy a ready-written reminder or open it in your email program.
+No other lecturer has outstanding scores for this level.
+Copy reminder
+Level course register: all courses registered at this level
+Choose the semester and the level to see the course register.
+Scores entered
+Last update
+Register all core courses for this level
+Electives, carryovers and resits: one per line as matric number, course code, type (elective, carryover or resit)
+Register these students
+Download registration template
+Download score sheets (one sheet per course, filled in from registrations)
+Or paste from Excel or Google Sheets (include the header row)
+Read pasted data
+Results sheet
+Course catalogue sheet
+This file is for one course only (use this when the file has no course code column)
+No, the file has a course code column
+Not in my sheet
+Check import
+Create these courses
+Add them to my class list
+Import only the valid rows and leave the rejected ones out
+Imported scores are saved as drafts. Finalise each course yourself when you have reviewed it. Changed scores are recorded in the score history.
+Show consolidated sheet
+Download Excel
+Download PDF
+Exports need a paid term once you pass the free student limit
+Grade point
+CGPA is not shown because this student has results on different grading scales.
+No students found for this level.
+e.g. 200
+Name
+Lecturer name
+CTY/001, MTH102, elective
+That file could not be read. Save it as .xlsx or .csv and try again.
+Choose the semester and the level first.
+Choose the semester first.
+Nothing to register.
+Create the courses for this semester first.
+Enter at least one course.
+Course Code (selected)
+Load a spreadsheet or paste your data first.
+Map the matriculation number and the course code columns.
+The check failed.
+Confirm the partial import first.
+The import failed.
+No students are registered on any course yet. Register students first (step 3).
+The PDF could not be built.
+Registrations
+Results submitted
+Results pending
+Students with incomplete results
+Students with failed courses
+Results are provisional until every registered course is finalised.
+[component: @/components/level/LevelReportButtons]
+The report could not be built.
+
+## ROUTE /solo-lecturer/reports
+Result reports
+Create a term and finalise a course first.
+Open the setup guide
+Reports for this term are unlocked.
+Unlock result reports for this term:
+Term summary
+Preview term summary
+Finalise a course in this term to generate its result sheet.
+Online payment is not available for your account yet.
+[component: @/components/personal/ui]
+[component: @/components/personal/PayForPeriodButton]
+The payment could not be started.
+Starting payment...
+[component: @/components/billing/SoloSeatPanel]
+Extra student seats
+Pay for the term first, then buy extra seats.
+Could not start the payment.
+You are fully covered for this term.
+
+## ROUTE /solo-lecturer/reports/[id]
+Download PDF
+Download CSV
+Free preview: this report shows only part of your results. Unlock the full report and the CSV.
+Unlock full report
+[component: @/components/personal/ui]
+[component: @/components/personal/ReportView]
+Pass rate
+Grade distribution
+Term result summary
+Courses
+Students
+Graded results
+Course result sheet
+Graded
+Incomplete
+Mean
+Median
+Highest
+Lowest
+[component: @/components/personal/PrintButton]
+Print or save as PDF
+
+## ROUTE /solo-lecturer/sessions
+Academic sessions and terms
+A term (or semester) is the period you pay for when you generate reports. Every semester needs a start and end date so reminders and closure work.
+Semesters in session
+Create session
+Semesters in this session
+Dates needed
+No terms yet.
+Semester no.
+Default grading scale
+Create your first session to begin. Add a grading scale first under Grading rules if you have not already.
+New session
+e.g. 2026/2027
+Session start (optional)
+Session end (optional)
+Start date
+End date
+Reason for the change (10+ characters)
+e.g. First semester
+[component: @/components/personal/ui]
+
+## ROUTE /solo-lecturer/settings
+Profile and settings
+[component: @/components/personal/ProfileForm]
+Not statedCollege of Education Independent or private tutor at tertiary level Undergraduate Postgraduate diploma Academic title', 'e.g. Dr, Prof, Mr Institution (optional) Institution type Faculty or school Academic designation or rank', 'e.g. Lecturer I, Senior Lecturer Employment type Programme', 'e.g. BSc Computer Science Level of study
+
+## ROUTE /solo-lecturer/setup
+Set up in four short steps
+You can change everything later. Nothing here costs anything.
+Set up with AI
+Your default:
+Make default
+Use this scale
+Mine is different
+Type your own marks and grade points. The system checks for gaps and overlaps.
+Build my own scale
+Add or switch to another scale
+These are common examples. Confirm the bands with your department before issuing results.
+Academic session
+Semesters in one session
+Term or semester
+Semester number
+Not applicable
+Start date
+Pick a grading scale first.
+One score out of 100
+I will set the split myself
+Create course
+Create a session and term first.
+Add students
+Then open your course to enrol them, set the score columns and start entering marks:
+Add a course first.
+Setup complete.
+Course code, e.g. MTH101
+Course title
+Credit units
+Level, e.g. 100
+4. Add your students
+An A is worth 5 points. Used by most Nigerian universities.
+An A is worth 4 points. Common in polytechnics and colleges.
+An A is worth 7 points, with plus and minus grades.
+Letters below B are examples. Edit them under Grading rules if yours differ.
+An A is worth 7 points, with plain letters A to F.
+[component: @/components/personal/ui]
+[component: @/components/personal/TemplateLink]
+Download template (CSV)
+
+## ROUTE /solo-lecturer/sms
+Text messages
+Thank you. We are confirming your payment. Your balance updates once it is confirmed, usually within a minute. Refresh to see it.
+Text wallet
+Wallet history
+Send a text
+Student phone numbers
+Your own number comes from your profile. Students who reply STOP or use the opt-out link are never texted again.
+Delivery reports
+No texts sent yet.
+Delivered
+Batch details
+Failed texts are refunded to your wallet automatically.
+Refund for a failed text
+Text messaging is not connected yet. You can prepare and review messages, but they cannot be sent until it is.
+Texting Nigerian numbers is not switched on yet. You can prepare and review messages, but they cannot be sent until it is.
+[component: @/components/personal/SmsComposer]
+Who should get it?
+No courses yet.
+Also send a copy to me
+What is it for?
+Academic (results, classes, assignments)
+Administrative notice
+Emergency
+Promotions and adverts cannot be sent from this account.
+Review before you send
+Network cost
+Eduxellence service fee
+Rounding up to whole naira
+Total to deduct
+Your text wallet
+Your wallet does not have enough credit. Top up above to send.
+Texting Nigerian numbers is not switched on yet, so this cannot be sent.
+Everyone eligible in my student list
+Students in the courses I choose
+Individual students I choose
+Review recipients and price
+[component: @/components/personal/SmsTopUp]
+Pay with Paystack
+Pay with Flutterwave
+Minimum NGN 1,000, maximum NGN 500,000 per top-up. This credit pays only for text messages. It is separate from your subscription.
+Other amount
+Other amount in naira
+Payment method
+Could not start the payment. Please try again.
+Could not start the payment. Please check your connection and try again.
+Opening checkout...
+[component: @/components/personal/SmsPhones]
+Add one student per line: matric number, then phone number. Only add numbers you are allowed to use for course messages.Could not save.
+
+## ROUTE /solo-lecturer/students
+Your roster. Students are identified by matriculation number, so importing again updates rather than duplicates.
+Current students
+Graduate the students ticked below. Their courses, scores and released results are kept.
+Graduate selected
+Programme
+Correct graduation
+Add a student
+Matric number
+Full name
+Level
+Import from a spreadsheet
+Note (optional)
+Search by name or matric number
+Reason
+No graduated students yet.
+No students yet.
+[component: @/components/personal/ui]
+[component: @/components/personal/SheetFill]
+Choose an .xlsx, .xls or .csv file.
+Could not find the box to fill.
+That file could not be read. Save it as .xlsx or .csv and try again.
+[component: @/components/personal/TemplateLink]
+Download template (CSV)

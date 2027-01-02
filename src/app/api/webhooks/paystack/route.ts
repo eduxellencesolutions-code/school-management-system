@@ -3,6 +3,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { applyWebhookPayment } from "@/lib/billing/engine";
 import { verifyPaystackSignature } from "@/lib/billing/paystack";
 import { isWalletTopupReference, confirmWalletTopup } from "@/lib/messaging/topup";
+import { verifyPaystackTransaction } from "@/lib/payments/paystack";
+import { applyVerifiedPayment } from "@/lib/payments/dispatch";
+import { handlePaystackRefundEvent } from "@/lib/billing/refunds";
 
 export const runtime = "nodejs";
 
@@ -45,6 +48,10 @@ export async function POST(request: NextRequest) {
   }
 
   try {
+    if (typeof event.event === "string" && (event.event.startsWith("refund.") || event.event.startsWith("charge.dispute."))) {
+      await handlePaystackRefundEvent(event as unknown as { event: string; data: Record<string, unknown> });
+      return NextResponse.json({ received: true });
+    }
     if (event.event === "charge.success" && event.data.status === "success") {
       if (isWalletTopupReference(event.data.reference)) {
         const topup = await confirmWalletTopup({
@@ -55,6 +62,29 @@ export async function POST(request: NextRequest) {
           currency: event.data.currency.toUpperCase(),
         });
         console.log("[paystack webhook] wallet top-up:", { reference: event.data.reference, ok: topup.ok, duplicate: topup.duplicate, error: topup.error });
+        return NextResponse.json({ received: true });
+      }
+
+      if (String(event.data.reference as unknown).startsWith("edux-personal-")) {
+        const verified = await verifyPaystackTransaction(event.data.reference);
+        if (verified.success && verified.status === "successful") {
+          const applied = await applyVerifiedPayment(verified, "paystack", "webhook");
+          console.log("[paystack webhook] personal payment:", { reference: event.data.reference, success: applied.success, needsReview: applied.needsReview, error: applied.error });
+          if (!applied.success && applied.retryable) {
+            return NextResponse.json({ received: false, error: applied.error }, { status: 500 });
+          }
+        }
+        return NextResponse.json({ received: true });
+      }
+
+      const verifiedTyped = await verifyPaystackTransaction(event.data.reference);
+      const typedMeta = (verifiedTyped.metadata as { type?: unknown } | undefined)?.type;
+      if (verifiedTyped.success && verifiedTyped.status === "successful" && typeof typedMeta === "string" && typedMeta !== "wallet_topup") {
+        const appliedTyped = await applyVerifiedPayment(verifiedTyped, "paystack", "webhook");
+        console.log("[paystack webhook] typed payment:", { reference: event.data.reference, type: typedMeta, success: appliedTyped.success, needsReview: appliedTyped.needsReview, error: appliedTyped.error });
+        if (!appliedTyped.success && appliedTyped.retryable) {
+          return NextResponse.json({ received: false, error: appliedTyped.error }, { status: 500 });
+        }
         return NextResponse.json({ received: true });
       }
 

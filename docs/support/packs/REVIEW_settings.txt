@@ -1,0 +1,1995 @@
+
+## ROUTE /settings
+Your signature is managed under Settings, then Account
+All features included
+Enrol as many students as you need and use every feature. You pay per active student when you generate results each term.
+View billing and pay
+[strings: settingsPage]
+title = Settings
+sub = Manage your account, subscription, and assessment configuration
+profile = Profile
+adminTag = (Admin)
+fullName = Full Name
+email = Email
+phone = Phone
+memberSince = Member since
+sigTitle = Teacher Signature
+sigHelp = Upload your signature. It will appear on report cards for classes where you are the class teacher.
+adminNote = <b>Note:</b> As an administrator, your signature is managed at the organization level. You can update the principal signature in <a>Institution Settings</a>.
+organization = Organization
+schoolName = School Name
+plan = Plan
+noPlan = No plan selected
+manageBranding = Manage School Branding & Settings
+assess = Assessment Configuration
+assessHelp = Configure how scores are structured for your school. Each school sets their own templates and subjects.
+templates = Assessment Templates
+templatesDesc = Define scoring components (CA1, CA2, Exam) and max scores
+subjects = Subjects
+subjectsDesc = Add subjects to classes and assign assessment templates
+manage = Manage ?
+billing = Subscription & Billing
+tertiaryHelp = Higher-institution plans are billed per student per term. Choose your plan and pay in Institution Settings.
+wizard = Open plan & payment wizard
+managePay = Manage plan and payment
+centreText = Plans for training centres are being finalized. Your current plan and access are unchanged.
+payNow = Pay now to avoid any interruption to your account.
+renewsExpires = Renews / expires {date}
+classesUnlimited = Unlimited classes
+classesN = {count, plural, one {# class} other {# classes}}
+studentsN = {count, plural, one {# student} other {# students}}
+fExcel = Excel export
+fPdf = PDF reports
+fBranding = School branding
+fAi = AI remarks
+fBroadsheet = Broadsheet generation
+fTeachers = Multiple teachers
+fParent = Parent portal
+fStudent = Student portal
+fResult = Online result checker
+fSupport = Priority support
+renewExpired = Renew Your Subscription
+renewGrace = Renew Before Grace Period Ends
+renewEarly = Renew Early to Avoid Interruption
+renewBtn = Renew Subscription
+upgradeAvail = Upgrade Available
+upgradeBtn = Upgrade Subscription
+statusUnavailable = Status unavailable
+pilotUntil = Founding pilot until {date}
+paidThrough = Paid through {date}
+activeUntil = Active until {date}
+overdue = Payment overdue. Grace period ends {date}
+expiredOn = Expired on {date}
+noPayment = No payment received yet
+status.active = Active
+status.trial = Trial
+status.expired = Expired
+status.grace_period = Grace period
+[strings: billing]
+renewSub = Renew Subscription
+renewNow = Renew Now
+expired = Your subscription has expired. Renew now to regain full access to editing and report generation.
+graceFinal = Final reminder: Renew today to avoid losing editing access.
+graceDays = {days, plural, one {Only # day remains before your account becomes read-only.} other {Only # days remain before your account becomes read-only.}}
+graceLong = Your subscription has expired, but you're in a grace period. Renew within {days} days to continue editing and generating reports.
+renewsToday = Your subscription renews today
+renewsIn = {days, plural, one {Your subscription renews in # day} other {Your subscription renews in # days}}
+[strings: nav]
+common.signOut = Sign out
+common.openMenu = Open menu
+common.closeMenu = Close menu
+common.userFallback = User
+sections.tertiary = Tertiary Academic
+sections.training = Training Centre
+sections.studentLife = Student Life
+sections.governance = Academic Governance
+plans.free = Free
+plans.teacher = Teacher
+plans.solo_teacher_pro = Solo Teacher Pro
+plans.small_school = Small School
+plans.standard_school = Standard School
+plans.premium_school = Premium
+plans.founding_500 = Founding 500 Promo
+roles.admin = Admin
+roles.teacher = Teacher
+roles.parent = Parent
+roles.student = Student
+roles.representative = Representative
+items.dashboard = Dashboard
+items.classes = Classes
+items.students = Students
+items.scores = Scores
+items.reports = Reports
+items.announcements = Announcements
+items.faculties = Faculties
+items.departments = Departments
+items.programmes = Programmes
+items.cohorts = Cohorts
+items.courses = Courses
+items.catalogue = Course catalogue
+items.transcripts = Transcripts
+items.graduation = Graduation
+items.myCourses = My Courses
+items.resultReview = Result Review
+items.trainingProgrammes = Programmes
+items.trainingModules = Modules
+items.batches = Batches
+items.learners = Learners
+items.enrolments = Enrolments
+items.myModules = My Modules
+items.completionsReview = Completions Review
+items.attendance = Attendance
+items.attendanceReports = Attendance Reports
+items.psychomotor = Affective & Psychomotor
+items.homework = Homework
+items.fees = Fees
+items.feeStructures = Fee Structures
+items.issueInvoices = Issue Invoices
+items.recordPayments = Record Payments
+items.financialAnalytics = Financial Analytics
+items.executive = Executive Dashboard
+items.executiveNotifications = Executive Notifications
+items.lockResults = Lock Results
+items.parentManagement = Parent Management
+items.promotionCenter = Promotion Center
+items.promotionRules = Promotion Rules
+items.roles = Roles & Permissions
+items.setupStatus = Setup Status
+items.support = Support
+items.settings = Settings
+[component: @/components/settings/MySignatureUpload]
+Not logged in
+Failed to upload image
+[strings: sig]
+invalidType = Please upload a valid image file (PNG, JPG, JPEG, GIF, SVG, or WEBP)
+tooBig = Signature image must be less than 2MB
+updated = Signature updated — it will now appear on report cards for your classes
+uploadFail = Failed to upload signature
+removed = Signature removed
+removeFail = Failed to remove signature
+upload = Upload signature
+uploading = Uploading…
+remove = Remove
+none = No signature uploaded
+alt = Your signature
+help = Upload a clear image of your signature (PNG, JPG, JPEG, GIF, SVG, or WEBP, max 2MB). The signature will appear on report cards for classes you teach.
+
+## ROUTE /settings/academic
+Open Academic Records Archive
+Whole institution
+Set periods
+Close session
+Close term (guided)
+Close and archive
+Reason (exceptional correction only)
+Periods in this session
+Campus
+Semesters in session
+Terms in session
+Dates missing
+[strings: acad]
+crumb = Academic Periods
+title = Academic Periods
+subOrg = Manage your sessions and terms. Set the current term below — every teacher will generate reports for this term automatically.
+subSolo = Manage your sessions and terms. Choose a default term for your reports.
+currentTerm = Current term
+none = None selected
+setCurrent = Set as current
+warnOrg = ? Changing this affects report generation for every teacher in your organization going forward.
+addSession = Add a session
+sessionPh = e.g. 2026/2027
+addSessionBtn = Add session
+archiveSession = Archive session
+current = Current
+archive = Archive
+termPh = e.g. First Term
+start = Start date
+end = End date
+addTerm = Add term
+endHelp = The end date determines when time-limited access (e.g. Founding 500 Premium) expires for this term.
+noSessions = No sessions yet — add one above to get started.
+[strings: setNav]
+settings = Settings
+[component: @/components/settings/CloseSessionButton]
+Cannot close:Close session
+
+## ROUTE /settings/academic-periods
+Academic periods
+No terms exist yet. Create sessions and terms on the
+Academic calendar
+Registration and add/drop windows
+None set. Configure them in
+Registration settings
+Label (optional)
+Examination period
+When examinations are held.
+Result submission
+Lecturers submit scores in this window.
+Result review
+Departments and faculties review submitted results.
+Result approval
+Registry and the final approving authority approve results.
+Graduation period
+Graduation clearance and award decisions.
+Period saved.
+Period removed.
+
+## ROUTE /settings/account
+Account Settings
+Manage your account security, password, and session settings.
+Account Information
+Email Address
+Account Created
+Account Status
+My Signature
+Upload your signature to appear on report cards you generate. If your school administrator has already uploaded one for you, it will show below.
+No signature
+Change Password
+Current Password
+New Password
+Confirm New Password
+Session Management
+Sign out of your current session or log out of all devices.
+Two-Factor Authentication
+Coming Soon
+Danger Zone
+Permanently delete your account and all associated data. This action cannot be undone.
+Delete Account
+Enter current password
+Min. 8 characters
+Confirm new password
+Current password is required
+New password must be at least 8 characters
+Passwords do not match
+Failed to update password
+Not authenticated
+No organisation for this account
+Failed to upload signature
+Failed to sign out
+Account deletion is not available in this demo. Please contact support.
+Replace signature
+Upload signature
+Update Password
+
+## ROUTE /settings/ai-setup
+What I have so far
+Nothing recorded yet.
+Still needed
+Nothing is missing. You can create the plan for review.
+Setup assistance is not available for your account yet.
+Loading...
+Start setup
+Start over
+Thinking...
+One campus
+Multiple campuses
+Create plan for review
+Open the plan for review
+Type your answer. Press Enter to send, Shift+Enter for a new line.
+Set up your school with AI
+Describe your school. Do not enter student names, passwords or keys. Nothing is saved until you approve the plan.
+Set up your institution with AI
+Describe your institution. Do not enter student names, passwords or keys. Nothing is saved until you approve the plan.
+Could not reach the server. Check your connection.
+Could not load your setup.
+Could not reach the server.
+Could not start a new setup.
+Could not close this setup.
+Something went wrong.
+Could not create the plan.
+We operate from one campus.
+We operate from multiple campuses.
+[component: @/components/ai-setup/CampusEditor]
+Campuses:
+One campus
+Multiple campuses
+Campus name
+Short code
+Town or city
+Main campus
+Add campus
+Addresses, phone numbers and emails can be added later on the Campuses page.
+Not decided yet
+Student transfers between campuses
+Not allowed
+Academic calendar
+One calendar for all campuses
+Each campus has its own calendar
+Grading and assessment
+Same for all campuses
+Each campus decides
+Subjects, programmes and curricula
+Shared by all campuses
+Different at each campus
+Admissions and enrolment
+Managed centrally
+Managed by each campus
+Set by each campus
+[component: @/components/ai-setup/SetupTasksPanel]
+Free web address
+Adding an address makes it live immediately.
+Suggest addresses
+No suggestions were free. Try a custom name on the domains page.
+Add this address
+Recommended roles
+Preview roles
+This only creates roles. It does not give them to anyone.
+Create recommended roles
+Profile and colours
+Preview changes
+Nothing would change.
+Save these changes
+Website draft
+Only empty fields are filled. Nothing is published.
+Welcome message (optional)
+Written by
+Their role
+Preview draft
+Your draft already has all of these fields.
+Save draft
+Something went wrong.
+Recommended roles are ready. Review them, then mark the step as reviewed.
+Email', 'email
+Head of institution
+Year established', 'number
+Profile saved.
+Draft saved. Review and publish it from the website page.
+
+## ROUTE /settings/ai-setup/review/[planId]
+Levels already active in your school are kept. This step only adds.
+Academic session (for example 2026/2027)
+Term name
+Ends (required)
+Make the first term current if none is set
+Class name
+Arms (comma separated, blank for none)
+Add class
+Template name
+Component
+Maximum score
+Weight (%)
+Add component
+Give levels (for example jss, sss) to add a subject to every class at that level, and/or classes (for example JSS 1, or JSS 1/A for one arm).
+Add subject
+Review your institution setup
+Check each section, edit anything that is wrong, and confirm it. Nothing is created until you approve. Existing records are never deleted or changed.
+Applying...
+Include this section again
+Confirm this section
+Skip for now
+This plan has no sections yet.
+Confirm every section you want to include first.
+School levels
+Academic calendar
+Classes and arms
+Assessment and grading
+Junior Secondary (JSS)
+Senior Secondary (SSS)
+Confirmed by you
+Extracted from a document - please review
+AI suggestion - needs your confirmation
+Information still needed
+Plan not found.
+Network error. Check your connection and try again.
+Something went wrong.
+Your institution setup has been applied.
+Edited - confirm again
+Approve and apply
+[component: @/components/ai-setup/CampusEditor]
+Campuses:
+One campus
+Multiple campuses
+Campus name
+Short code
+Town or city
+Main campus
+Add campus
+Addresses, phone numbers and emails can be added later on the Campuses page.
+Not decided yet
+Student transfers between campuses
+Not allowed
+Academic calendar
+One calendar for all campuses
+Each campus has its own calendar
+Grading and assessment
+Same for all campuses
+Each campus decides
+Subjects, programmes and curricula
+Shared by all campuses
+Different at each campus
+Admissions and enrolment
+Managed centrally
+Managed by each campus
+Set by each campus
+
+## ROUTE /settings/ai-setup/review-university/[planId]
+Faculties
+Departments
+Programmes
+Anything that already exists is skipped. Codes must be unique within your institution.
+Academic session (for example 2026/2027)
+Make the first semester current if none is set
+Programme, session and semester must already exist or be created by the sections above. Existing cohorts are skipped.
+Review your institution setup
+Check each section, edit anything that is wrong, and confirm it. Nothing is created until you approve. Existing records are never deleted or changed.
+Applying...
+Include this section again
+Confirm this section
+Skip for now
+This plan has no sections yet.
+Confirm every section you want to include first.
+Confirmed by you
+AI suggestion - needs your confirmation
+Plan not found.
+Network error. Check your connection and try again.
+Something went wrong.
+Verification failed.
+Your institution setup has been applied.
+Code (optional)
+Faculty (name or code)
+Department name
+Department (name or code)
+Programme name
+Min. credit units
+Semester name
+Ends (required)
+Edited - confirm again
+Approve and apply
+[component: @/components/ai-setup/CampusEditor]
+Campuses:
+One campus
+Multiple campuses
+Campus name
+Short code
+Town or city
+Main campus
+Add campus
+Addresses, phone numbers and emails can be added later on the Campuses page.
+Not decided yet
+Student transfers between campuses
+Not allowed
+Academic calendar
+One calendar for all campuses
+Each campus has its own calendar
+Grading and assessment
+Same for all campuses
+Each campus decides
+Subjects, programmes and curricula
+Shared by all campuses
+Different at each campus
+Admissions and enrolment
+Managed centrally
+Managed by each campus
+Set by each campus
+
+## ROUTE /settings/ai-setup/solo
+[component: @/components/ai-setup/PersonalAiSetup]
+Setup assistance is not available for your account yet.
+Loading...
+Your setup has been applied
+Go to my dashboard
+Set up with AI
+Start setup
+Review your setup
+Check each section. Nothing is saved until you press Approve and apply. Anything that already exists is skipped.
+What happened
+Change something
+Describe your setup. Do not enter passwords or keys, or other people's details. Nothing is saved until you approve the plan.
+Start over
+Thinking...
+Create plan for review
+What I have so far
+Nothing recorded yet.
+Still needed
+Nothing is missing. You can create the plan for review.
+Type your answer. Press Enter to send, Shift+Enter for a new line.
+Grading scale
+Session and semesters
+Repeated courses
+Courses and grades
+Session and terms
+Scoring template
+Could not reach the server. Check your connection.
+CA 30, exam 70', 
+CA 40, exam 60', '100
+Skipped for now
+Repeated-course rule
+Could not load your setup.
+Could not reach the server.
+Could not start a new setup.
+Could not close this setup.
+Something went wrong.
+Could not create the plan.
+Could not apply the plan.
+One section stopped. Sections already applied were kept. Fix the problem below, go back to the chat, change the answer and create the plan again.
+Approve and apply
+
+## ROUTE /settings/billing
+
+## ROUTE /settings/billing/addons
+Your free Eduxellence address (schoolname.eduxellence.org) is always included. Add your own domain or full branding below.Custom domain White-LabelYou have not purchased this add-on. Included with your White-Label add-on while it is active. Use your own address, for example portal.yourschool.edu.ng You buy and own the domain at your registrar Covers connection, DNS set-up, SSL, routing and technical support Your custom domain works while White-Label is active. Removes Eduxellence branding from supported school-facing screens Your logo, colours and login page, and branded report headers Includes a custom domain while active, with your Eduxellence address as a fallback
+
+## ROUTE /settings/billing/receipts
+[strings: receipts]
+title = Receipts
+none = No receipts yet.
+taxId = Tax ID {id}
+period = {start} to {end}
+vat = Net {net} · VAT {rate}% {tax}
+total = Total paid {amount}
+print = Print
+
+## ROUTE /settings/billing/solo
+[strings: solo]
+title = Solo Teacher Pro
+loading = Loading…
+confirmCountry = Your billing country will be recorded as {code} {name}. It decides your payment currency and cannot be changed later without contacting support. Continue?
+recorded = Billing country recorded
+codeHelp = Two-letter ISO country code, for example NG, GB, KE
+confirm = Confirm country
+billingLine = Billing country {country} · you pay in {currency}.
+usd = US dollars
+ngn = Nigerian naira
+perYear = Per year
+perTerm = Per term
+adjusted = Calculated {calc} · minimum invoice {min} · you will be charged {charge}. The yearly plan has no minimum adjustment.
+usdNote = For payments in US dollars we compare the country of your card with your billing country. If they differ or can’t be confirmed, your payment is held for a quick manual review and you won’t be charged twice.
+pay = Pay {amount}
+errCheckout = Could not start checkout
+[component: @/components/billing/SoloSeatPanel]
+Extra student seats
+Pay for the term first, then buy extra seats.
+Could not start the payment.
+You are fully covered for this term.
+
+## ROUTE /settings/billing/upgrade
+Add-ons: custom domain and white-label
+[strings: upgrade]
+termly = Termly
+annualSave = Annual · Save {percent}%
+perYear = year
+perTerm = term
+solo = Continue to Solo billing
+flutterwave = Pay with Flutterwave
+paystack = Pay with Paystack
+failed = Failed to start checkout
+title = Subscription & Billing
+sub = Choose your plan and payment method.
+noEst = No billing estimate available.
+notAuth = Not authenticated
+noOrg = Organization not found
+loadFail = Failed to load tertiary billing
+quoteFail = Failed to load quote
+noPrice = Could not load pricing
+
+## ROUTE /settings/billing/wizard
+Your plan is set automatically from your verified student count. You have
+[strings: wiz]
+title = Plan & payment
+subStudents = Your price is based on your verified student records. Nothing is charged until you confirm.
+subLearners = Your price is based on your verified active learners records. Nothing is charged until you confirm.
+loading = Loading…
+onlyInst = This page is for institutions.
+testOrg = This organization is designated as test data.
+paidUntil = You already have an active subscription until {date}. Choosing a plan below pays for your next unpaid period.
+paid = You already have an active subscription. Choosing a plan below pays for your next unpaid period.
+pilot = Your pilot runs until {end}. Plan quotes open from {open}. Nothing converts or is charged automatically.
+step1Students = 1. Your verified students
+step1Learners = 1. Your verified active learners
+counted = <b>{count}</b> counted for pricing (of {total} records)
+notCounted = Not counted: {items}.
+fix = Fix before continuing: {count} {issue}.
+reviewStudents = Review students
+note = Note: {count} {issue}.
+enrollFirst = Enroll first. Your price is calculated from verified records.
+calendar = Set your current term with start and end dates under <a>Settings ? Academic Periods</a> before paying.
+calendarAnnual = Set your current term with start and end dates and the session dates under <a>Settings ? Academic Periods</a> before paying.
+step2 = 2. Choose a plan
+step2Cur = 2. Choose a plan ({cur})
+customStudents = With {count} students, your institution needs a reviewed arrangement. <a>Contact Eduxellence</a>.
+customLearners = With {count} active learners, your institution needs a reviewed arrangement. <a>Contact Eduxellence</a>.
+recommended = Recommended
+free = Free
+cycle.termly = Per term
+cycle.annual = Per year
+cycle.monthly = Monthly
+cycle.quarterly = Quarterly
+unit.termly = term
+unit.annual = year
+unit.monthly = month
+unit.quarterly = quarter
+capUni = {min}–{max} students
+capUniOpen = {min}+ students
+capCentre = Up to {n} active learners
+capK12 = Up to {n} students
+reasonCustom = Arranged individually. Contact Eduxellence.
+reasonAbove = Your student count is above this plan’s limit.
+reasonFree = Your current starting plan. Nothing to pay.
+reasonExceed = Your {limit} ({current}) exceed this plan’s maximum of {max}.
+reasonNotOnline = Not yet available online.
+noteMin = A minimum invoice of {amount} applies: the calculated amount is lower, so you are charged the minimum. The total is shown before you pay.
+noteQtyMin = Billed for this plan’s minimum of {billable} students (you have {verified}).
+noteCalc = {qty} students × {price} per term
+pending = A payment of <b>{amount}</b> is in progress and locked until {time}.
+cancelIt = Cancel it
+cancelled = Pending payment cancelled
+step3 = 3. Review and pay
+summary = {plan} · {cycle} · <b>{amount}</b> total in {currency}.
+usdName = US dollars
+ngnName = Nigerian naira
+lock = When you continue, this amount is locked for 2 hours. If your {what}, plan or billing cycle changes, the quote is replaced and you will review it again. Your plan is active only after the payment is verified. {period}
+whatLearners = active learner count
+whatStudents = student count
+periodCentre = Your billing period starts on the date your payment is verified.
+periodCalendar = Your billing period comes from your academic calendar.
+tax = The amount shown is the plan price. Any applicable tax is shown separately on your receipt once your tax treatment has been confirmed.
+noGateway = Online payment is not available right now.
+confirmPay = Confirm and pay {amount}
+chooseAbove = Choose a plan above to see your total.
+receipts = View my receipts
+errStart = Could not start checkout
+[strings: billLabels]
+capability.tertiary_students = Student records
+capability.tertiary_faculty = Faculty structure
+capability.tertiary_department = Departments
+capability.tertiary_programme = Programmes
+capability.tertiary_cohort = Cohorts
+capability.tertiary_courses = Course catalogue
+capability.tertiary_course_registration = Course registration
+capability.tertiary_lecturer_assignment = Lecturer assignment
+capability.tertiary_ca_exam_entry = CA & exam score entry
+capability.tertiary_grading = Grading scales
+capability.tertiary_results = Results management
+capability.tertiary_gpa = GPA calculation
+capability.tertiary_cgpa = CGPA & academic record
+capability.tertiary_department_review = Departmental review
+capability.tertiary_faculty_review = Faculty review
+capability.tertiary_registry_review = Registry review
+capability.tertiary_senate_approval = Senate approval
+capability.tertiary_publication = Result publication
+capability.tertiary_student_portal = Student portal
+capability.tertiary_published_results = Published results access
+capability.tertiary_academic_history = Academic history
+capability.tertiary_result_pdf = Result PDF export
+capability.tertiary_audit_trail = Audit trail
+capability.tertiary_parent_portal = Parent portal
+capability.tertiary_parent_view_results = Parent result visibility
+capability.tertiary_bulk_operations = Bulk operations
+feature.core_results = Results entry & report cards
+feature.parent_portal = Parent portal
+feature.affective_psychomotor = Affective & psychomotor assessment
+feature.homework = Homework
+feature.ai_insights = AI insights
+feature.executive_dashboard = Executive dashboard
+feature.student_passport = Student passport
+feature.promotion_simulation = Promotion simulation
+feature.white_label = White-label branding
+feature.promotion_wizard = Promotion centre
+feature.basic_attendance = Attendance
+feature.attendance_reports = Attendance reports
+feature.broadsheet = Broadsheets
+feature.basic_ai_remarks = AI report remarks
+feature.audit_logs = Audit logs
+feature.analytics_trends = Analytics trends
+feature.fees = Fee management
+feature.advanced_finance_analytics = Financial analytics
+feature.teacher_management = Teacher management
+excluded.status_withdrawn = Withdrawn
+excluded.status_transferred = Transferred
+excluded.status_graduated = Graduated
+excluded.status_suspended = Suspended
+excluded.status_archived = Archived
+excluded.inactive_flag = Marked inactive
+excluded.missing_tertiary_record = No academic record
+excluded.no_active_enrolment = No active enrolment
+issue.missing_names = students with a missing first or last name
+issue.duplicate_admission_numbers = groups of duplicate admission numbers
+issue.missing_admission_numbers = students without an admission number
+issue.possible_duplicate_people = possible duplicate students (same name and date of birth)
+
+## ROUTE /settings/branding
+See add-ons
+[strings: brand]
+title = Branding
+sub = This appears on your institution's login page and portal whenever visitors arrive through your domain.
+logo = Logo
+logoHelp = PNG, JPEG, or WebP. Under 2MB. Square images work best.
+logoType = Logo must be a PNG, JPEG, or WebP image.
+logoSize = Logo file must be under 2MB.
+primary = Primary color
+secondary = Secondary color
+preview = Preview
+logoAlt = Logo preview
+powered = Powered by Eduxellence Results
+save = Save branding
+loading = Loading…
+msg.branding_updated = Branding updated.
+msg.no_org = No organization context found.
+msg.no_perm = You do not have permission to update branding.
+msg.bad_color = Colors must be valid hex values like #1a56db.
+msg.bad_logo_type = Logo must be a PNG, JPEG, or WebP image.
+msg.bad_logo_size = Logo file must be under 2MB.
+msg.upload_failed = Logo upload failed. Please try again.
+
+## ROUTE /settings/campuses
+Main (headquarters) campus
+Operating mode
+No campus calendar yet. On the Academic periods page, create a session for this campus.
+Set current term
+Edit details
+Save changes
+No campuses have been added yet.
+Assign classes to a campus
+Choose a campus
+Assign selected classes
+Students in these classes move to the campus with them. Every move is recorded.
+What each campus decides
+Shared means one institution-wide rule. Campus decides means each campus may set its own, and the change is recorded.
+Shared by all campuses
+Each campus decides
+Campus overrides
+No overrides recorded yet.
+What changes
+Record override
+As the institution-wide administrator your overrides are approved at once. Requests from campus staff wait here for your decision.
+What each campus offers
+Choose the faculties, departments and programmes taught on each campus. Adding a programme also adds its department and faculty.
+Transfer a student to another campus
+Class or cohort to move to
+Transfer student
+Add a campus
+Add campus
+Campus name
+Short code, e.g. AZR
+City or town
+Country
+Address
+Phone
+Email
+Time zone
+Reason (needed while the current term is still open)
+Note (optional)
+Reason for rejecting
+Reason for revoking
+Institution setting today (optional)
+Campus setting (text; not used for Promotion)
+Promotion only: minimum average %
+Promotion only: max failed subjects
+Promotion only: minimum attendance %
+Reason
+Admission or matric number
+Reason (optional)
+Academic calendar
+Grading and assessment
+Grading scale
+Assessment template
+Promotion rules
+Result publication
+Your institution operates multiple campuses under one identity.
+Your institution currently operates from one campus. You can add campuses at any time.
+Return to a single campus
+Switch to multiple campuses
+No location yet
+Faculties', facs, cf, 
+Departments', deps, cd, 
+Programmes', progs, cp, 
+
+## ROUTE /settings/centre-setup
+[strings: centreSetupPage]
+checking = Checking your centre setup...
+title = Training centre setup
+statusActive = Your centre is set up and its plan is active.
+statusConfigComplete = Your configuration is complete. A paid plan is needed to unlock scores and completions.
+statusIncomplete = Work through these steps to get your centre ready to train learners.
+requiredProgress = {complete} of {total} required steps complete. Optional steps never block you.
+required = Required
+optionalLater = Optional, can be done later
+open = Open
+labels.complete = Complete
+labels.incomplete = Incomplete
+labels.needsAttention = Needs attention
+labels.optional = Optional
+labels.locked = Locked pending subscription
+guides.programmes = A training programme is the course of study a learner completes, such as a trade or certificate.
+guides.modules = Modules are the units inside a programme. Each is taught and assessed separately.
+guides.trainers = Every module needs a trainer who can enter its assessment scores.
+guides.batches = A batch is a group of learners starting a programme together.
+guides.enrolments = Enrol learners into a programme and place them in a batch.
+guides.assessment = Record practical and module scores. Marking a score final locks it for completion.
+guides.completions = Confirm completion when a learner meets the programme requirements, then issue the completion record.
+guides.staff = Invite trainers and staff with a code, then assign their roles.
+guides.billing = Setup is free. Scores, completions and certificates need an active paid plan.
+
+## ROUTE /settings/domains
+Custom Domains
+Give your institution its own professional portal address.
+See add-ons
+Renew now
+[strings: dom]
+title = Custom Domains
+sub = Give your institution its own professional portal address.
+type = Domain type
+typeSub = Eduxellence subdomain (yourschool.eduxellence.org)
+typeOwn = My own domain (portal.yourschool.edu.ng)
+hostname = Hostname
+hostPh = e.g. greenfieldhigh.eduxellence.org
+hostHelp = An Eduxellence subdomain must end in .eduxellence.org. Your own domain must not.
+add = Add domain
+none = No domains added yet.
+primary = Primary
+subLabel = Eduxellence subdomain
+customLabel = Custom domain
+active = Active
+notActive = Not active
+showDns = Show DNS instructions
+txt = TXT record
+value = Value
+cname = CNAME
+check = Check verification
+checking = Checking…
+activate = Activate
+makePrimary = Make primary
+deactivate = Deactivate
+delete = Delete
+verifiedOk = Verified! You can now activate this domain.
+notYet = Not verified yet.
+verifyFail = Verification check failed. Try again.
+confirmDelete = Permanently remove {host}? This cannot be undone.
+loading = Loading…
+status.pending = pending
+status.verified = verified
+status.failed = failed
+status.suspended = suspended
+msg.invalid_input = Please provide a valid hostname and domain type.
+msg.domain_added = Domain added. Follow the verification instructions below.
+msg.activated = Domain activated.
+msg.deactivated = Domain deactivated.
+msg.primary_set = Primary domain updated.
+msg.removed = Domain removed.
+
+## ROUTE /settings/grading-simulator
+Loading...
+Grading simulator
+No grading scale is configured yet.
+Grading scale
+This scale is not a points scale (or has no boundaries), so the simulator cannot compute it.
+Boundaries
+Grade boundaries for the selected scale
+Sample results
+Editable sample courses and the grades they produce
+Semester 1 GPA:
+Semester 2 GPA:
+CGPA after both:
+Semester
+Course
+Credit units
+Score
+Semester', 'Course', 'Credit units', 'Score', 'Grade', 'Points', 'Quality points
+
+## ROUTE /settings/institution
+Your plan is set automatically from your verified student count.
+See the plans and pay
+[strings: inst]
+title = Institution Settings
+sub = Set your institution type and, for tertiary institutions, your grading scale and billing plan.
+location = Location
+country = Country
+region = Region / State
+city = City / Town
+locHelp = Location is set when the institution is registered. To correct it, contact support with the correct country, region and city.
+type = Institution type
+typeSchool = Nursery, Primary & Secondary School
+typeUni = University / Polytechnic / College
+typeCentre = Tutorial Centre / Training Institute
+saveType = Save institution type
+scaleCurrent = Current grading scale
+loading = Loading…
+scaleNone = No grading scale configured yet.
+scaleMax = {scale} — max {max}.00
+scaleSelect = Select grading scale
+s4 = 4-Point Scale (common for Polytechnics / Colleges of Education)
+s5 = 5-Point Scale
+s7 = 7-Point Scale
+applyScale = Apply grading scale
+scaleNote = Note: switching scales is blocked once results have been finalized in a session that's still open — close the current session first. Historical results always keep the scale that was active when they were finalized.
+billingPlan = Billing plan
+billedAs = {plan} · billed {cycle}
+termly = Termly
+annual = Annual (prepaid, discounted)
+students = {count, plural, one {# active student} other {# active students}} × {price}/term
+termlyAmount = Termly amount: {amount}
+annualAmount = Annual (prepaid, {pct}% discount vs paying termly): {amount}
+due = Amount due this cycle: {amount}
+noPlan = No billing plan set yet.
+selectPlan = Select plan
+range = {min}–{max} students
+rangeOpen = {min}+ students
+custom = Custom pricing, contact us
+perYear = {price} / student / year ({pct}% off {terms} terms)
+perTerm = {price} / student / term
+usdYear = {price} / student / year for international institutions
+usdTerm = {price} / student / term for international institutions
+cycleLabel = Billing cycle
+usdOn = Online payment in US dollars is available.
+usdOff = Online payment is currently in Nigerian naira. US dollar prices are shown for reference. Contact us to pay in USD.
+update = Update billing plan
+set = Set billing plan
+tierNote = Institutions with finalized results in an open session cannot switch to a different tier until that session is closed.
+msg.no_org = No organization found for your account
+msg.type_updated = Institution type updated
+msg.scale_set = Grading scale updated
+msg.plan_updated = Billing plan updated
+[component: @/components/billing/TertiaryPaymentPanel]
+[strings: tertPay]
+status.pilotUntil = Founding pilot until {date}
+status.pilot = Founding pilot
+status.paidBetweenNext = Paid through {paidUntil} (next period starts {nextStart})
+status.paidBetween = Paid through {paidUntil}
+status.activeUntil = Active until {date}
+status.active = Active
+status.graceUntil = Payment overdue. Grace period ends {date}
+status.grace = Payment overdue
+status.expiredOn = Expired on {date}
+status.expired = Expired
+status.neverPaid = No payment received yet
+errStart = Failed to start checkout
+errNetwork = Could not reach the server. Please check your connection and try again.
+lockedPrefix = A payment of
+forPeriod = for {period}
+lockedSuffix = is in progress and the amount is locked until {date}.
+summary = {count, plural, one {# active student} other {# active students}}, billed {cycle}.
+termly = termly
+annual = annually
+dueLabel = Amount due:
+periodNote = The billing period is taken from your academic calendar when you continue.
+disabled = Online payment is not yet available for your institution.
+chooseMethod = Choose payment method
+paystack = Paystack
+flutterwave = Flutterwave
+continuePay = Continue to pay
+cancelPayment = Cancel this payment
+confirmNote = Your plan is only active once the payment is confirmed. Returning from the payment page does not activate it.
+[component: @/components/billing/FoundingProgrammeCard]
+[strings: foundingCard]
+status.qualified = Qualified — your pilot has not started yet
+status.pilotActive = Pilot in progress
+status.pilotComplete = Pilot complete
+status.converted = Founding conversion complete
+errAccept = Could not accept the terms
+errCheckout = Could not start checkout
+pilotWindow = Pilot: {start} ? {end}
+termsTitle = Your founding terms
+termsRate = {tier}: {price} per student per term
+termsNote = These terms apply to your first subscription payment only. Later renewals follow the standard plans and prices.
+acceptedOn = Accepted on {date}
+acceptTerms = Accept these terms
+convertTitle = Complete your founding conversion
+convertFee = One-time founding fee: {amount}
+payPaystack = Pay with Paystack
+convertClosed = Online payment is not open yet. Eduxellence will contact you to complete your conversion.
+mustAccept = Accept your founding terms first.
+convertedOn = Converted on {date}. Your subscription now follows the normal Eduxellence plans.
+
+## ROUTE /settings/institutional-roles
+Institutional staff roles
+Create invitations on the
+Staff invitations
+Open the Roles page
+Standard roles
+Add standard roles
+Pending invitations
+No pending invitations. Create some on the Staff invitations page. A re-issued code starts without roles, so set them again.
+No institutional roles planned
+Whole institution
+One faculty
+One department
+Faculty...
+Department...
+Save roles
+Remove role
+Role
+Scope
+Faculty
+Department
+All standard roles already exist.
+Roles saved. They are applied when the invitation code is used.
+[component: @/components/setup-flow/MarkReviewedButton]
+Marked as reviewed. Your setup guide has been updated.
+Could not save that. Try again.
+I have reviewed the roles
+
+## ROUTE /settings/level-coordinators
+Level coordinators
+Assign a level coordinator
+Choose a staff member
+Choose a department
+All programmes in the department
+Choose a level
+No student levels are recorded yet, so there is nothing to choose from.
+Current assignments
+No level coordinators yet.
+End assignment
+Choose the person, the department and the level.
+Level coordinator assigned
+Assignment ended
+
+## ROUTE /settings/notifications
+Loading notification settings...
+Notification Settings
+Manage how and when you receive notifications across all channels.
+You have unsaved changes. Click "Save Changes" to apply.
+Total Notifications
+Email Notifications
+In-App Notifications
+Recent Notifications
+Mark all as read
+Loading notifications...
+No notifications yet
+Notifications will appear here when you receive them.
+Try saving your notification preferences to generate a test notification.
+View all notifications
+Failed to load notification settings
+All notifications marked as read
+Failed to mark all as read
+Not authenticated
+Failed to save preferences
+Notification settings updated
+Your notification preferences have been saved successfully.
+Preferences reset. Click Save to apply changes.
+Account & Security
+Account security alerts
+Get notified about suspicious login attempts
+Password changes
+Alert when your password is changed
+New login notifications
+Get notified when someone logs into your account
+Results & Reports
+Result published
+Alert when student results are published
+Report generation complete
+Notify when a report is ready for download
+Score entry notifications
+Get notified when scores are entered
+Teacher Management
+Teacher assignments
+Alert when a teacher is assigned to a class/subject
+Class updates
+Get notified about class changes or updates
+System & Updates
+System updates
+Stay informed about new features and improvements
+Maintenance alerts
+Get notified about scheduled maintenance
+
+## ROUTE /settings/parent-links
+Parent links
+No students found.
+No parent linked yet.
+Complete setup
+Show code
+Access code:
+Add parent
+Search a student by name or admission number (empty shows students without a parent)
+Full name
+Email
+Phone
+Could not read the access code.
+Could not create a new code.
+The parent could not be linked.
+Parent linked. Give them the access code shown below.
+Enter the name and an email or phone number.
+Active students
+Without a parent
+Linked parents
+Sign-in not set up
+
+## ROUTE /settings/portals-communication
+Loading...
+Portals and communication
+What your plan includes for students and parents, and how messages are sent and paid for.
+Portal capabilities
+These come from your plan. Parents get access only through the links you create on the
+Compare plans
+Communication
+Wallet and top-ups
+Messaging
+Announcements
+Your notification preferences
+Automatic messages
+Student portal
+Course registration in the student portal
+Published results
+Academic history
+Parent portal
+Parents can view results
+Not in your plan
+
+## ROUTE /settings/profile
+Profile Settings
+Manage your personal information and signature
+Personal Information
+Full Name
+Organization
+Member since
+Teacher Signature
+Your signature is managed under Settings, then Account
+Institution Settings
+Upload your signature. It will appear on report cards for classes where you are the class teacher.
+Upload your signature. It appears on your report cards as the teacher signature. No principal or head teacher signature is added to your reports.
+[component: @/components/settings/MySignatureUpload]
+Not logged in
+Failed to upload image
+[strings: sig]
+invalidType = Please upload a valid image file (PNG, JPG, JPEG, GIF, SVG, or WEBP)
+tooBig = Signature image must be less than 2MB
+updated = Signature updated — it will now appear on report cards for your classes
+uploadFail = Failed to upload signature
+removed = Signature removed
+removeFail = Failed to remove signature
+upload = Upload signature
+uploading = Uploading…
+remove = Remove
+none = No signature uploaded
+alt = Your signature
+help = Upload a clear image of your signature (PNG, JPG, JPEG, GIF, SVG, or WEBP, max 2MB). The signature will appear on report cards for classes you teach.
+
+## ROUTE /settings/readiness
+[strings: readinessPage]
+checking = Checking your configuration...
+title = Configuration readiness
+headlineOperational = Your institution is configured and its plan is active.
+headlineConfigComplete = Your academic configuration is complete. A paid plan is needed before results, attendance, review and portals unlock.
+headlineNotReady = Your institution is not ready for operational use yet.
+requiredProgress = {complete} of {total} required checks are complete. Optional checks never block readiness.
+required = Required
+optional = Optional
+open = Open
+labels.complete = Complete
+labels.incomplete = Incomplete
+labels.needsAttention = Needs attention
+labels.optional = Optional
+labels.locked = Locked pending subscription
+
+## ROUTE /settings/remarks
+[strings: rem]
+crumb = Remark Templates
+title = Remark Templates
+sub = Create ready-made remarks by performance range. Teachers can pick one when generating reports, or write a custom remark instead.
+new = New remark
+teacherT = Teacher Remarks
+teacherD = Shown to class teachers as suggestions for each student's report.
+principalT = Principal / Head Teacher Remarks
+principalD = Shown when the principal's comment is enabled on report cards.
+edit = Edit
+remove = Remove
+none = No remarks yet for this range.
+[strings: setNav]
+settings = Settings
+
+## ROUTE /settings/remarks/[id]
+Remark Templates
+Edit remark template
+Remark type
+Teacher remark
+Principal / Head Teacher remark
+Min score (%)
+Max score (%)
+Remark text
+Save changes
+
+## ROUTE /settings/remarks/new
+[strings: remarkNew]
+breadcrumb = Remark Templates
+new = New
+title = New remark template
+sub = Define a remark for a specific performance range.
+remarkType = Remark type
+teacherRemark = Teacher remark
+principalRemark = Principal / Head Teacher remark
+minScore = Min score (%)
+maxScore = Max score (%)
+minScorePh = e.g. 70
+maxScorePh = e.g. 100
+remarkText = Remark text
+remarkTextPh = e.g. Excellent performance. Keep up the great work!
+save = Save remark
+
+## ROUTE /settings/result-approval
+Result approval workflow
+The chain of officers who review and approve course results before they are published. Results in progress keep the workflow they started under.
+Submission and final-approval deadlines are set per term on the
+Academic periods
+No workflow exists yet. Create one below.
+No user currently holds this permission
+Create a workflow
+Workflow name
+Make this the default
+Permission required
+Select...
+Admin override
+Different officer
+Add a stage
+Create workflow
+Move up
+Move down
+Workflow created.
+
+## ROUTE /settings/school-levels
+School levels
+Tell us which levels your school runs. Choose any combination, including just one. You can change this at any time.
+Your school levels were saved.
+Switched off. Existing classes, students and results are kept.
+Suggested classes
+We can suggest classes for the levels you selected. Nothing is created until you confirm, and you can rename or leave out any class.
+Review suggested classes
+Your existing classes
+Change class order
+Skip for now
+Configure later from the dashboard
+Nursery / Early Years
+Creche, pre-nursery, nursery and kindergarten classes.
+Nursery 1, Nursery 2, Nursery 3
+The primary school years.
+Primary 1 to Primary 6
+Junior Secondary (JSS)
+The first three secondary years.
+JSS 1 to JSS 3
+Senior Secondary (SSS)
+The last three secondary years.
+SSS 1 to SSS 3
+Pending configuration
+Optional. Nothing else is blocked while this is pending.
+Save and continue
+
+## ROUTE /settings/school-levels/assign
+Assign levels to classes
+Choose the levels your school offers first, then you can assign them to your existing classes.
+Choose school levels
+Every class already has a level.
+Leave unassigned
+Save levels
+Nursery / Early Years
+Junior Secondary (JSS)
+Senior Secondary (SSS)
+
+## ROUTE /settings/school-levels/classes
+Suggested classes
+Suggested classes depend on the levels your school offers, so we need those first. It only takes a moment, and you can create classes without it if you prefer.
+Choose school levels
+Create a class manually
+These are only suggestions. Tick the classes you want, rename any of them, or add your own. Nothing is created until you press the button.
+Already exists
+Class arms (optional)
+Create selected classes
+Create one class manually instead
+Add your own class
+e.g. A, B, C or Gold, Blue
+Nursery / Early Years
+Nursery 1', 'Nursery 2', 'Nursery 3
+Primary 1', 'Primary 2', 'Primary 3', 'Primary 4', 'Primary 5', 'Primary 6
+Junior Secondary (JSS)
+JSS 1', 'JSS 2', 'JSS 3
+Senior Secondary (SSS)
+SSS 1', 'SSS 2', 'SSS 3
+
+## ROUTE /settings/school-profile
+Your name, logo, address, motto and contact details appear on report cards, results and communications.Institution profile School profile
+[component: @/components/settings/InstitutionSettings]
+Signatures and seal
+Structure and qualifications
+Principal', 'Head Teacher', 'Headmaster', 'Headmistress', 'Proprietor', 'Proprietress
+Unknown error
+Authorised signatory name (for transcripts and certificates)
+[strings: instSettings]
+schoolInfo = School Information
+uni_schoolInfo = Institution information
+uni_schoolNameLabel = Institution name *
+uni_schoolNamePh = e.g. University of Maiduguri
+uni_emailPh = e.g. registrar@university.edu.ng
+uni_websitePh = e.g. https://university.edu.ng
+uni_logoTitle = Institution logo
+uni_signatures = Authorised signatory
+schoolNameLabel = School Name *
+schoolNamePh = e.g. Sunshine International School
+mottoLabel = Motto
+mottoPh = e.g. Excellence Through Knowledge
+addressLabel = Address
+addressPh = e.g. 123 Main Street, Lagos
+establishedLabel = Established Year
+establishedPh = e.g. 2010
+phoneLabel = Phone
+phonePh = e.g. 08012345678
+emailLabel = Email
+emailPh = e.g. school@email.com
+websiteLabel = Website
+websitePh = e.g. https://school.com
+branding = Branding & Colors
+primaryColor = Primary Color
+secondaryColor = Secondary Color
+logoTitle = School Logo
+uploadLogo = Upload Logo
+logoRecommendation = Recommended: Square image, PNG or JPG, max 2MB
+remove = Remove
+signatures = Signatures
+principalSig = Principal's Signature
+teacherSig = Teacher's Signature (Default)
+noSignature = No signature
+upload = Upload
+principalSigHelp = Upload principal's signature image
+teacherSigHelp = Default signature for all teachers
+principalNameLabel = Principal's Name (for reports)
+principalNamePh = e.g. Dr. John Doe
+titleLabel = Title
+titlePrincipal = Principal
+titleHeadTeacher = Head Teacher
+titleHeadmaster = Headmaster
+titleHeadmistress = Headmistress
+titleProprietor = Proprietor
+titleProprietress = Proprietress
+titleOther = Other (specify)
+titleOtherPh = e.g. Rector, Director, Chief Executive
+reportCardSettings = Report Card Settings
+gradeSystem = Grade System
+gradePercentage = Percentage (0-100)
+gradeLetter = Letter Grades (A-F)
+gradeGpa = GPA (0.0-5.0)
+passMark = Pass Mark
+reportLangLabel = Report card language
+reportLangEn = English
+reportLangFr = Français
+reportLangEs = Español
+reportLangHelp = Report cards, broadsheets and activation slips are produced in this language, whichever language each teacher uses.
+displayOptions = Display Options
+showAttendance = Show Attendance
+showRemarks = Show Teacher Remarks
+showClassTeacherComment = Show Class Teacher Comment
+showSignatoryComment = Show {title}'s Comment
+showPrincipalSig = Show Principal Signature
+showSchoolSeal = Show School Seal
+save = Save All Settings
+saving = Saving...
+uploading = Uploading files...
+removeConfirm = Remove this image? This cannot be undone.
+uploadSigLabel = signature
+uploadLogoLabel = logo
+uploadSuccessLogo = Logo uploaded successfully!
+uploadSuccessSig = Signature uploaded successfully!
+uploadFail = Upload failed: {msg}
+saveFail = Failed to save: {msg}
+saveSuccess = Settings saved successfully!
+saveFailGeneric = Failed to save settings
+removeSuccess = Image removed
+removeFail = Failed to remove image
+uploadFileFail = Failed to upload file: {msg}
+
+## ROUTE /settings/sender-ids
+SMS Sender IDs
+Until your own Sender ID is approved, your SMS messages are sent under the Eduxellence name and begin with your school name, like this:
+From YOUR SCHOOL: Dear parent...
+Once your Sender ID is approved, parents see your school name as the sender instead.
+Request a Sender ID
+Name (3 to 11 letters or numbers)
+Results, attendance, fees and alerts
+Announcements and promotions
+Example of a message you will send
+Only school administrators can make requests. You will upload your documents in the next step.
+No requests yet.
+View registration document
+View Letter of Authorisation
+This Sender ID is approved and ready to use.
+Eduxellence is registering this name with the networks. We will update the status here.
+e.g. EDUXSCHOOL
+Dear parent, the first term results for your child are ready.
+
+## ROUTE /settings/setup-wizard
+Institution setup
+Work through the stages in any order. Each one links to the screen where it is configured, and your progress is saved.
+View configuration readiness report
+Let&apos;s configure your institution
+Institution category
+Academic calendar
+We have colleges
+We have schools
+We offer postgraduate programmes
+Save profile
+Marked complete, but nothing is configured yet.
+Not delegated
+Needs attention
+No gaps found.
+Notes (saved when you leave the box)
+Faculties, departments, undergraduate and postgraduate programmes.
+Schools or departments with National Diploma, Higher National Diploma and other approved qualifications.
+College of education
+Departments and teaching-related programmes such as NCE and degrees where applicable.
+A specialised institution with a focused set of departments and programmes.
+Departments or programmes directly under the institution.
+Other approved institution
+Configure the structure and qualifications that apply to you.
+Two semesters
+Modular periods
+Custom calendar
+Not applicable
+Institutional identity
+Your name, contacts and branding appear on results, transcripts and communications.
+Used on every official document and portal.
+Institution profile
+Registrar, time zone, language
+Academic structure
+Faculties or schools and their departments form the hierarchy that programmes, staff and approvals hang from.
+Result approval, reporting and permissions follow this structure.
+Hierarchy and heads
+Programmes and qualifications
+Every student is admitted to a programme at a level.
+Curricula, matriculation numbers and registration all start from the programme.
+Qualifications and classification
+Sessions, semesters and periods
+Sessions and terms control registration windows, deadlines and which results belong to which period.
+Closing a session never changes earlier records.
+Exam, result and graduation periods
+Curriculum and course catalogue
+A curriculum version lists the courses a cohort must take, and which are compulsory or elective.
+New students receive the version mapped to their programme and entry session. Continuing students keep theirs.
+Course catalogue
+Import courses
+Import course offerings
+Curriculum versions
+Grading and academic regulations
+Grade boundaries, grade points and GPA and CGPA rules decide every published result.
+Changes are versioned so past results keep the rules that applied.
+Grading scale
+Grading simulator
+Admissions and matriculation numbering
+Intakes and numbering formats keep admission numbers and matriculation numbers separate.
+A matriculation number is issued only after enrolment is complete.
+Registry setup
+Student records
+Import existing students or admit new ones. Duplicates are detected.
+You can do this after the academic structure is ready.
+Staff and roles
+Deans, heads of department, lecturers and registry officers need accounts with the right permissions.
+Staff receive invitation codes. Permissions come from roles.
+Staff invitations
+Institutional roles
+Course registration rules
+Deadlines, credit limits and approval rules for student course registration.
+Students see compulsory courses and eligible electives.
+Registration settings
+Result approval workflow
+Defines who reviews and approves course results before they are published.
+Unapproved results cannot be published, and each stage needs at least one officer holding its permission.
+Approval workflow
+Postgraduate research
+Research and mixed programmes progress through milestones and supervision, not ordinary semester registration.
+Milestones come from templates on each research qualification type.
+Research milestones
+
+## ROUTE /settings/staff-directory
+[component: @/components/staff/StaffDirectoryAdmin]
+Loading...
+Staff directory
+Choose who appears on your school&apos;s Meet Our School Team page, and exactly what is shown about each person.
+Page settings
+Switch on the Meet Our School Team page
+Open the page to the public (otherwise only the signed-in school community sees it)
+Let search engines list the public page
+Show biographies
+Show qualifications and years of experience
+Add an &quot;Our Team&quot; link to the school website menu
+Show featured people on the school homepage
+Save settings
+Add a person
+Create profile
+No profiles yet. Add the people you want parents and visitors to meet.
+Unpublish
+Everyone (public page)
+Signed-in school community
+School staff only
+Approved contact details. Nothing is shown unless you choose who may see it. Use school contacts, not personal numbers.
+Photograph (cropped square and compressed automatically)
+The school has this person&apos;s permission to publish their photograph.
+Remove photograph
+Save the profile first, then add a photograph.
+Add suggested groups
+These are suggestions. Rename, reorder, hide or add your own. You do not need every group.
+Add a group
+Departments and sections
+Import from Excel or CSV
+Download the template
+Correction and restriction requests
+No requests.
+Show me what
+Show preview
+The preview includes drafts as if they were published, so you can check before publishing. Colours here are approximate; the live page uses your school colours.
+Nobody would be shown to this audience.
+Messages from the team page
+No messages.
+Overview and settings
+Groups and sections
+Import
+Preview
+Enquiries
+Page heading
+Introduction
+School office email (shown when a person has no approved direct contact)
+School office phone (same)
+Search people
+Full name *
+Official position *
+Group
+Department or section
+Responsibilities (short)
+Other responsibilities (one per line)
+Qualifications (optional)
+Years of experience (optional)
+Biography (optional)
+Who may see this profile
+Telephone extension
+Office hours
+New department or section
+Proprietor', 'Proprietress', 'Founder', 'Board Chairman', 'Board Member', 'Head Teacher', 'Principal', 'Vice Principal', 'Deputy Head Teacher', 
+Director of Studies', 'Academic Coordinator', 'School Secretary
+Nursery Teacher', 'Primary Teacher', 'Subject Teacher', 'Class Teacher', 'Head of Department', 'Special Education Teacher', 'Examination Officer', 
+Librarian', 'Bursar', 'Accountant', 'ICT Officer
+Laboratory Technician', 'School Nurse', 'Counsellor', 'Sports Coordinator', 'Career Officer', 'Security Personnel', 'Transport Manager', 'Driver', 'Cleaner', 
+Catering Staff
+Meet Our School Team
+Could not save the photograph.
+Photograph saved.
+That image could not be read.
+Active employees
+Not published
+Missing photograph
+Missing approved contact
+Staff accounts without a profile
+Settings saved.
+Restored as a draft.
+Official email', 
+Work telephone', 
+
+## ROUTE /settings/staff-invitations
+Staff Account Invitations
+Download CSV template
+Role when the file leaves it blank
+Valid for (days)
+Email the code to staff who have an email address
+Also text it to staff who have a phone number (charged to your wallet)
+Staff file (CSV)
+Download the template
+Or add one person
+Generate code
+These codes are shown only now and cannot be looked up later. Print the slips before you leave this page.
+Print slips / Save as PDF
+I have saved them, clear
+All invitations
+Loading...
+No invitations yet.
+Staff account invitation
+Staff ID:
+Open the link above on a phone or computer.
+Enter this code and your Staff ID.
+Choose your own password.
+Keep this slip private. Do not share the code.
+Full name
+Staff ID
+Email (optional)
+Phone (optional)
+Vice-Chancellor
+Rector / Provost
+Head of institution
+Assistant lecturer
+Teaching staff
+The file has no staff rows.
+Something went wrong.
+Your institution
+
+## ROUTE /settings/structure
+Not assigned
+Directly under the institution
+Dean or head in the last box.
+Head of department
+No departments yet. Add them on the Departments page.
+Structure and qualifications
+Identity details
+Name, address, logo and colours are on the Institution and Branding pages.
+Short name or acronym
+Ownership
+Official language
+Time zone
+Academic year starts in
+Registrar name
+Registrar email
+Save identity details
+Academic hierarchy
+No faculties or schools yet. Add one on the Faculties page.
+Qualification types
+Add suggested qualifications
+No qualification types yet.
+Key (letters, digits, underscore)
+Normal duration (years)
+Progression
+Programme classification
+Attach a qualification type, study mode, maximum completion period and entry requirements to each programme.
+No programmes yet. Add them on the Programmes page.
+Qualification not set
+Study mode not set
+Full time
+Part time
+Full time and part time
+Maximum years to complete
+Entry requirements
+January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December
+Undergraduate
+Sub-degree (diploma, certificate)
+Coursework and research
+Competency-based
+Structure updated.
+Head of department saved.
+Identity details saved.
+Qualification', 'Level', 'Progression', 'Years', 'Active', '
+Qualification type saved.
+Programme classification saved.
+
+## ROUTE /settings/subjects
+[strings: subj]
+title = Subjects
+subInst = Manage subjects across all classes in your organization.
+subAssigned = Subjects assigned to you
+subSolo = Manage subjects for your classes.
+noAssign = You have no subject assignments yet. Contact your administrator.
+createClassFirst = Create a class first to start adding subjects.
+createClass = Create Class
+noSubjects = No subjects yet
+createClassThen = Create a class first, then add subjects to it.
+createFirstClass = Create first class
+add = Add subject
+ungrouped = Ungrouped
+unknownTemplate = Unknown template
+noTemplate = No template assigned
+enterScores = Enter scores
+edit = Edit
+remove = Remove
+noSubjAssigned = No subjects assigned yet
+notAssignedYet = You haven't been assigned to any subjects yet. Contact your administrator.
+addInst = Add subjects to your classes so teachers can enter scores.
+addFirst = Add first subject
+
+## ROUTE /settings/subjects/[id]
+Edit subject
+Update the subject name, class, or assessment template.
+Subject name
+Subject code (optional)
+Select a class…
+Assessment template
+No template
+Save changes
+e.g. Mathematics
+e.g. MTH
+
+## ROUTE /settings/subjects/new
+Add subject
+No classes found
+You need to create a class before you can add subjects.
+Create your first class
+Add a subject
+Assign it to a class and pick an assessment template.
+Subject name
+Subject code (optional)
+Select a class…
+Assessment template
+No template
+Create one first ?
+Templates define scoring components (CA1, CA2, Exam…).
+e.g. Mathematics
+e.g. MTH
+
+## ROUTE /settings/teachers
+[strings: teach]
+title = Teacher Management
+sub = Manage teachers, assign them to classes and subjects. Teachers will only see what they're assigned to.
+add = Add Teacher
+[component: @/components/settings/TeacherManager]
+All Teachers
+Upload CSV
+Staff invitations
+Add Teacher
+Upload Teachers from CSV
+Max 500 teachers at once. Download template for format.
+Assign Teacher to Class or Subject
+Teacher *
+Select teacher…
+Subject Teacher
+Class Teacher
+Assistant
+Tip: Select a class first to see its subjects
+No teachers added yet
+Upload a CSV file or add teachers manually using the "Add Teacher" button.
+No assignments yet. Click "Assign Teacher" to add.
+Remove assignment
+Signature updated
+Failed to upload signature
+Select a teacher
+Class teacher must be assigned to a class
+Subject teacher must be assigned to a subject
+Failed to assign teacher
+Assignment removed
+Failed to remove assignment
+Failed to upload teachers
+Template downloaded
+Failed to download template
+Assign Teacher
+Choose CSV File
+Class (optional)
+Subject (optional)
+
+## ROUTE /settings/teachers/new
+Add Teacher
+Add New Teacher
+Create a teacher account and assign them to classes and subjects.
+Class Teacher
+Principal / Head Teacher
+[component: @/components/settings/TeacherForm]
+Staff ID:
+Track invitations
+Add another
+Staff Information
+Full name *
+Email address
+The invitation is sent here, and they sign in with it
+How should we deliver the invitation?
+Email the Staff ID and code
+Also text it by SMS (charged to your communication wallet)
+No password is set by you. The staff member chooses their own when they activate.
+The teacher uploads their own signature after signing in, under Settings and then Account.
+Class Assignment
+Assign as Class Teacher
+Class teacher of
+Select class...
+Principals do not have class or subject assignments. They approve reports submitted by class teachers.
+Classes this teacher has access to
+No classes yet. Create a class first
+Subject Assignment
+No subjects available
+Principals do not have subject assignments. They approve reports submitted by class teachers.
+e.g. Amara Okafor
+teacher@school.com
++2348012345678
+Class Teacher
+Principal / Head Teacher
+Signature uploaded
+Failed to upload signature
+Name is required
+Add an email address or a phone number so the invitation can be delivered
+Could not create the invitation
+Failed to create the invitation
+Principal will receive report approval notifications and can approve reports. Principals must set up an authenticator app at first sign-in.
+Class Teacher can generate and submit reports for assigned classes
+Teacher can enter scores for assigned subjects
+Showing subjects from selected classes
+Select classes above to filter subjects, or assign from all subjects
+Creating invitation...
+Send invitation
+
+## ROUTE /settings/templates
+[strings: tpl]
+crumb = Assessment Templates
+title = Assessment Templates
+sub = Templates define how scores are structured — components like CA1, CA2, and Exam with their maximum scores. Each subject is assigned one template.
+new = New template
+default = Default
+edit = Edit
+delete = Delete
+total = Total: {total}
+noComps = ? No components yet —
+addComps = add components
+none = No templates yet
+noneAssigned = No templates are available. Contact your administrator.
+createFirstTxt = Create your first assessment template to define how scores are structured.
+createFirst = Create first template
+[strings: setNav]
+settings = Settings
+
+## ROUTE /settings/templates/[id]
+Templates
+Edit template
+Changes apply to all subjects using this template immediately.
+[component: @/components/settings/TemplateBuilder]
+Template details
+Template name
+Description (optional)
+Set as default template for new subjects
+Assessment components
+Define each scored component and its maximum marks
+Load a preset…
+Component name
+Max score
+Pass mark
+e.g. Primary Term Assessment
+e.g. For Primary 1–6
+e.g. CA 1
+e.g. 20
+e.g. 8
+Simple (Exam only)
+Save template
+
+## ROUTE /settings/templates/new
+Templates
+New template
+New assessment template
+Define the components teachers will score against. You can load a preset or build your own.
+[component: @/components/settings/TemplateBuilder]
+Template details
+Template name
+Description (optional)
+Set as default template for new subjects
+Assessment components
+Define each scored component and its maximum marks
+Load a preset…
+Component name
+Max score
+Pass mark
+e.g. Primary Term Assessment
+e.g. For Primary 1–6
+e.g. CA 1
+e.g. 20
+e.g. 8
+Simple (Exam only)
+Save template
+
+## ROUTE /settings/tertiary-grading
+PromiseLike
+[strings: tGrading]
+loading = Loading…
+title = Tertiary grading setup
+sub = Lecturers cannot submit results until every grade has an outcome and the term has a grading scale.
+ready = Ready: results can be submitted for all open terms.
+notReady = Not ready for grading yet
+noActiveScale = No active grading scale.
+unmappedGrades = {count} grade(s) have no current outcome.
+unboundTerms = {count} open term(s) are not bound to a scale.
+section1 = 1. Grading scale
+scaleCol = Scale
+statusCol = Status
+active = Active
+inactive = Inactive
+makeActive = Make active
+addScale = Add a scale (the grade bands can be reviewed below before any results exist):
+createScale = Create {label}
+scaleLockedNote = The institution's scale cannot be switched once finalised results exist in an open session.
+section2 = 2. What each grade means for your institution
+section2Sub = Nothing is assumed. Record the outcome your approved regulations give each grade, with the reference. Changing an outcome later never alters published results.
+createScaleFirst = Create or activate a scale first.
+gradeCol = Grade
+bandCol = Band
+pointsCol = Points
+remarkCol = Remark
+currentCol = Current
+outcomeCol = Outcome
+reasonCol = Reason or regulation
+save = Save
+choose = Choose…
+reasonPh = e.g. Senate regulation 4.2
+statusMapped = {label} (v{version})
+statusStale = Out of date (definition changed)
+statusUnmapped = Not set
+section3 = 3. Terms
+termCol = Term
+sessionCol = Session
+statusTermCol = Status
+gradingScaleCol = Grading scale
+notBound = Not bound
+bindToActive = Bind to active scale
+noTerms = No terms yet.
+termLockedNote = A term cannot be re-bound once it has graded or submitted results; return them first.
+outcomePass = Pass
+outcomeFail = Fail
+outcomeIncomplete = Incomplete
+outcomeDeferred = Deferred
+outcomeWithdrawn = Withdrawn
+outcomeExempt = Exempt
+scale4Point = 4-point scale (maximum 4.0)
+scale5Point = 5-point scale (maximum 5.0)
+scale7Point = 7-point scale (maximum 7.0)
+notTertiary = This page is for higher institutions only.
+notAdmin = Only an institution administrator can set up grading.
+noOrg = No institution is linked to this login.
+errScaleCreated = Scale created
+errScaleActivated = Scale activated
+errTermBound = Term bound to the active scale
+errGradeSaved = Grade {grade} saved
+errChooseOutcome = Choose an outcome first
+errReason = Enter the reason or the regulation reference
+
+## ROUTE /settings/wallet
+Communication Wallet
+Prepaid SMS and WhatsApp credits for your school.
+Low balance. Top up to keep messaging active.
+Available balance
+Provider:
+Transaction history
+No transactions yet. Top up to get started.
+
+## ROUTE /settings/website
+[strings: website]
+title = Website
+subtitle = Build your school website step by step. You can publish at any point and improve it later.
+published = Published
+notPublished = Not published
+unsavedSuffix = unsaved changes
+saveDraft = Save draft
+saving = Saving…
+publish = Publish
+publishing = Publishing…
+unpublish = Unpublish
+progress = Setup progress
+stepsDone = {done} of {total} steps done
+steps.identity = School name and logo
+steps.photos = School photographs
+steps.welcome = Welcome message
+steps.quote = Quotation
+steps.look = Template and colours
+steps.contact = Contact details
+steps.publish = Preview and publish
+identity.name = School name
+identity.motto = Motto or slogan
+identity.logo = Logo
+identity.upload = Upload logo
+identity.replace = Replace logo
+identity.logoAlt = School logo
+photos.intro = Add at least three photographs of your school. The first picture is used as the main banner.
+photos.add = Add pictures
+photos.uploading = Uploading…
+photos.limit = Up to {max} pictures. Large photos are resized automatically to save data.
+photos.caption = Caption (optional)
+photos.moveUp = Move up
+photos.moveDown = Move down
+photos.remove = Remove
+photos.headline = Banner headline
+photos.subheadline = Banner sub-headline
+photos.gallery = Gallery pictures
+photos.alt = School photograph
+welcome.title = Welcome title
+welcome.titlePh = Welcome to {name}
+welcome.school = our school
+welcome.body = Welcome text
+welcome.author = Written by
+welcome.role = Their role
+welcome.rolePh = Proprietor, Principal…
+quote.text = Quotation
+quote.author = Said by
+quote.role = Their role
+look.template = Template: Modern. More templates are coming, and your content will carry over when you switch.
+look.palette.royalBlue = Royal blue
+look.palette.forestGreen = Forest green
+look.palette.maroon = Maroon
+look.palette.purple = Purple
+look.palette.orange = Orange
+look.palette.teal = Teal
+contact.address = Address
+contact.phone = Phone
+contact.email = Email
+contact.link = {network} link (https://…)
+publishStep.live = Your website is live.
+publishStep.notLive = Your website is not live yet. Use Publish at the top when you are ready.
+publishStep.visit = Visit it at
+publishStep.addDomain = Add and verify your school address in <a>Custom Domains</a> to give visitors a web address.
+publishStep.whiteLabel = Removing the “Powered by Eduxellence” line is part of <a>White-label</a>.
+publishStep.versions = Earlier published versions
+publishStep.version = Version {n} · {date}
+publishStep.restore = Restore to draft
+preview.title = Preview of your saved draft
+preview.computer = Computer
+preview.phone = Phone
+preview.unsaved = You have unsaved changes. Save the draft to update the preview.
+preview.frame = Website preview
+msg.saved = Draft saved.
+msg.published = Your website is published.
+msg.offline = Your website is offline. Your content is kept.
+msg.imageType = Please choose a JPG, PNG or WebP picture.
+msg.imageBig = That picture is larger than 15 MB. Please choose a smaller one.
+msg.stillBig = This picture is still too large. Please try a smaller one.
+msg.uploadFailed = Upload failed. Please try again.
+msg.processFail = Could not process this picture.
+msg.confirmUnpublish = Take your website offline? Visitors will see your login page instead. Nothing is deleted.
+msg.confirmRestore = Load published version {n} into your draft? Your current draft will be replaced.
+noAccess.title = Website
+noAccess.text = Only your school administrator can manage the website.

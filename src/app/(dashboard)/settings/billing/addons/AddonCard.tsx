@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
+import { useTranslations as useTx } from 'next-intl'
 
 export interface AddonOption { period: 'annual' | 'term'; label: string; priceUsd: number }
 
@@ -23,9 +24,11 @@ const BADGE: Record<string, string> = {
 }
 
 export default function AddonCard({ addonKey, title, points, status, statusLine, includedNote, options }: Props) {
+  const tx = useTx('auto.dashboardSettingsBillingAddonsAddonCard')
   const t = useTranslations('addonCard')
   const [period, setPeriod] = useState<'annual' | 'term'>(options[0]?.period ?? 'annual')
   const [busy, setBusy] = useState(false)
+  const [gateway, setGateway] = useState<'paystack' | 'flutterwave' | 'polar'>('paystack')
   const [error, setError] = useState<string | null>(null)
   const chosen = options.find((o) => o.period === period) ?? options[0]
 
@@ -43,7 +46,7 @@ export default function AddonCard({ addonKey, title, points, status, statusLine,
       const res = await fetch('/api/billing/addons/initiate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ addon: addonKey, period }),
+        body: JSON.stringify({ addon: addonKey, period, preferredGateway: gateway }),
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok || !data.checkout_url) {
@@ -83,6 +86,11 @@ export default function AddonCard({ addonKey, title, points, status, statusLine,
             </select>
           )}
           {options.length === 1 && chosen && <span className="text-sm font-medium text-ink">{chosen.label}: ${chosen.priceUsd}</span>}
+          <select value={gateway} onChange={(e) => setGateway(e.target.value as 'paystack' | 'flutterwave' | 'polar')} className="input w-auto" aria-label={t('paymentMethod')}>
+            <option value="paystack">{tx('payWithPaystack')}</option>
+            <option value="flutterwave">{tx('payWithFlutterwave')}</option>
+            <option value="polar">{tx('payWithCardPolar')}</option>
+          </select>
           <button type="button" onClick={buy} disabled={busy || !chosen} className="btn-primary btn btn-sm">
             {busy ? t('openingCheckout') : status === 'none' ? t('buy') : t('renew')}
           </button>

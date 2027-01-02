@@ -6,6 +6,7 @@ import { getPublicSite } from '@/lib/site/getPublicSite'
 import { getPortalContext } from '@/lib/domains/portalContext'
 import { siteMediaUrl } from '@/lib/site/types'
 import SchoolSite from '@/components/site/SchoolSite'
+import { loadTeamTeaser } from '@/lib/site/team'
 
 export const dynamic = 'force-dynamic'
 
@@ -29,7 +30,10 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function SitePage() {
   const site = await getPublicSite()
-  if (site) return <SchoolSite site={site} />
+  if (site) {
+    const team = await loadTeamTeaser().catch(() => null)
+    return <SchoolSite site={site} team={team} />
+  }
 
   const portal = await getPortalContext()
   if (portal.isPlatformHost) redirect('/')

@@ -51,7 +51,7 @@ export async function POST(req: Request) {
   const supabase = await createServerClient()
   const { data: org } = await supabase.from('organizations').select('subscription_plan, type').eq('id', ctx.orgId).single()
   const plan = effectivePlanFor(org?.type, org?.subscription_plan)
-  if (!hasFeature(plan, 'teacherManagement')) {
+  if (org?.type !== 'university' && !hasFeature(plan, 'teacherManagement')) {
     return NextResponse.json({ error: 'Teacher management is not available on your current plan.' }, { status: 403 })
   }
   const limit = await checkPlanLimit(supabase, ctx.userId, 'maxTeachers')

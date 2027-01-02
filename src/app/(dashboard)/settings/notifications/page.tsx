@@ -25,6 +25,7 @@ import {
 } from 'lucide-react'
 import Link from 'next/link'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
+import { useTranslations as useTx } from 'next-intl'
 
 interface NotificationPreference {
   id: string
@@ -84,6 +85,7 @@ const getDefaultPreferences = (userId: string): NotificationPreference[] => {
 }
 
 export default function NotificationsPage() {
+  const tx = useTx('auto.dashboardSettingsNotificationsPage')
   const router = useRouter()
   const supabase = createClient()
   const [loading, setLoading] = useState(true)
@@ -119,17 +121,17 @@ export default function NotificationsPage() {
         const defaultPrefs = getDefaultPreferences(user.id)
         const { data: newPrefs, error: insertError } = await supabase
           .from('notification_preferences')
-          .insert(defaultPrefs.map(({ id, ...rest }) => rest))
+          .upsert(defaultPrefs.map(({ id, ...rest }) => rest), { onConflict: 'user_id,type', ignoreDuplicates: true })
           .select()
 
         if (insertError) throw insertError
-        setPreferences(newPrefs || [])
+        { const { data: again } = await supabase.from('notification_preferences').select('*').eq('user_id', user.id); setPreferences(again && again.length > 0 ? again : (newPrefs || [])) }
       } else {
         setPreferences(prefs)
       }
     } catch (error) {
-      console.error('Error loading preferences:', error)
-      toast.error('Failed to load notification settings')
+      console.error('Error loading preferences:', (error as any)?.message ?? error)
+      toast.error(tx('failedToLoadNotificationSettings'))
       const { user } = await getAuthenticatedUser(supabase)
       if (user) {
         setPreferences(getDefaultPreferences(user.id))
@@ -211,10 +213,10 @@ export default function NotificationsPage() {
         prev.map(n => ({ ...n, is_read: true }))
       )
       setUnreadCount(0)
-      toast.success('All notifications marked as read')
+      toast.success(tx('allNotificationsMarkedAsRead'))
     } catch (error) {
       console.error('Error marking all as read:', error)
-      toast.error('Failed to mark all as read')
+      toast.error(tx('failedToMarkAllAs'))
     }
   }
 
@@ -252,7 +254,7 @@ export default function NotificationsPage() {
         }
       }
 
-      toast.success('Notification preferences saved!')
+      toast.success(tx('notificationPreferencesSaved'))
       setHasChanges(false)
       
       // ✅ Send a test notification so user sees something real
@@ -260,7 +262,7 @@ export default function NotificationsPage() {
       await loadNotifications()
     } catch (error) {
       console.error('Error saving preferences:', error)
-      toast.error('Failed to save preferences')
+      toast.error(tx('failedToSavePreferences'))
     } finally {
       setSaving(false)
     }
@@ -287,7 +289,7 @@ export default function NotificationsPage() {
   }
 
   const handleResetDefaults = async () => {
-    if (!confirm('Reset all notification preferences to default settings?')) return
+    if (!confirm(tx('resetAllNotificationPreferencesTo'))) return
 
     const { user } = await getAuthenticatedUser(supabase)
     if (!user) return
@@ -303,7 +305,7 @@ export default function NotificationsPage() {
       }
     }))
     setHasChanges(true)
-    toast('Preferences reset. Click Save to apply changes.', {
+    toast(tx('preferencesResetClickSaveTo'), {
       icon: 'ℹ️',
       duration: 5000,
     })
@@ -349,34 +351,34 @@ export default function NotificationsPage() {
         category: 'Account & Security',
         icon: User,
         preferences: [
-          { key: 'account_security', label: 'Account security alerts', description: 'Get notified about suspicious login attempts', enabled: false, channel: 'email' },
-          { key: 'password_changed', label: 'Password changes', description: 'Alert when your password is changed', enabled: false, channel: 'both' },
-          { key: 'login_alert', label: 'New login notifications', description: 'Get notified when someone logs into your account', enabled: false, channel: 'email' },
+          { key: 'account_security', label: tx('accountSecurityAlerts'), description: tx('getNotifiedAboutSuspiciousLogin'), enabled: false, channel: 'email' },
+          { key: 'password_changed', label: tx('passwordChanges'), description: tx('alertWhenYourPasswordIs'), enabled: false, channel: 'both' },
+          { key: 'login_alert', label: tx('newLoginNotifications'), description: tx('getNotifiedWhenSomeoneLogs'), enabled: false, channel: 'email' },
         ]
       },
       {
         category: 'Results & Reports',
         icon: FileText,
         preferences: [
-          { key: 'result_published', label: 'Result published', description: 'Alert when student results are published', enabled: false, channel: 'both' },
-          { key: 'report_ready', label: 'Report generation complete', description: 'Notify when a report is ready for download', enabled: false, channel: 'in_app' },
-          { key: 'score_entered', label: 'Score entry notifications', description: 'Get notified when scores are entered', enabled: false, channel: 'in_app' },
+          { key: 'result_published', label: tx('resultPublished'), description: tx('alertWhenStudentResultsAre'), enabled: false, channel: 'both' },
+          { key: 'report_ready', label: tx('reportGenerationComplete'), description: tx('notifyWhenAReportIs'), enabled: false, channel: 'in_app' },
+          { key: 'score_entered', label: tx('scoreEntryNotifications'), description: tx('getNotifiedWhenScoresAre'), enabled: false, channel: 'in_app' },
         ]
       },
       {
         category: 'Teacher Management',
         icon: Users,
         preferences: [
-          { key: 'teacher_assigned', label: 'Teacher assignments', description: 'Alert when a teacher is assigned to a class/subject', enabled: false, channel: 'email' },
-          { key: 'class_update', label: 'Class updates', description: 'Get notified about class changes or updates', enabled: false, channel: 'in_app' },
+          { key: 'teacher_assigned', label: tx('teacherAssignments'), description: tx('alertWhenATeacherIs'), enabled: false, channel: 'email' },
+          { key: 'class_update', label: tx('classUpdates'), description: tx('getNotifiedAboutClassChanges'), enabled: false, channel: 'in_app' },
         ]
       },
       {
         category: 'System & Updates',
         icon: Megaphone,
         preferences: [
-          { key: 'system_update', label: 'System updates', description: 'Stay informed about new features and improvements', enabled: false, channel: 'email' },
-          { key: 'maintenance_alert', label: 'Maintenance alerts', description: 'Get notified about scheduled maintenance', enabled: false, channel: 'email' },
+          { key: 'system_update', label: tx('systemUpdates'), description: tx('stayInformedAboutNewFeatures'), enabled: false, channel: 'email' },
+          { key: 'maintenance_alert', label: tx('maintenanceAlerts'), description: tx('getNotifiedAboutScheduledMaintenance'), enabled: false, channel: 'email' },
         ]
       }
     ]
@@ -401,7 +403,7 @@ export default function NotificationsPage() {
       <div className="flex items-center justify-center min-h-[60vh]">
         <div className="text-center">
           <div className="w-10 h-10 border-4 border-brand-500 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-ink-muted">Loading notification settings...</p>
+          <p className="text-ink-muted">{tx('loadingNotificationSettings')}</p>
         </div>
       </div>
     )
@@ -411,9 +413,9 @@ export default function NotificationsPage() {
     <div className="flex flex-col gap-8 max-w-4xl">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="page-title">Notification Settings</h1>
+          <h1 className="page-title">{tx('notificationSettings')}</h1>
           <p className="page-subtitle">
-            Manage how and when you receive notifications across all channels.
+            {tx('manageHowAndWhenYou')}
           </p>
         </div>
         <div className="flex gap-2">
@@ -421,14 +423,14 @@ export default function NotificationsPage() {
             onClick={handleResetDefaults}
             className="btn-secondary btn-sm btn flex items-center gap-1"
           >
-            <RotateCcw size={14} /> Reset
+            <RotateCcw size={14} /> {tx('reset')}
           </button>
           <button
             onClick={handleSavePreferences}
             disabled={saving || !hasChanges}
             className="btn-primary btn-sm btn flex items-center gap-1 disabled:opacity-50"
           >
-            <Save size={14} /> {saving ? 'Saving...' : 'Save Changes'}
+            <Save size={14} /> {saving ? tx('saving') : tx('saveChanges')}
           </button>
         </div>
       </div>
@@ -436,7 +438,7 @@ export default function NotificationsPage() {
       {hasChanges && (
         <div className="flex items-center gap-2 text-xs bg-amber-50 border border-amber-200 rounded-lg px-4 py-2.5 text-amber-700">
           <AlertCircle size={14} />
-          You have unsaved changes. Click "Save Changes" to apply.
+          {tx('youHaveUnsavedChangesClick')}
         </div>
       )}
 
@@ -445,22 +447,22 @@ export default function NotificationsPage() {
         <div className="flex items-center gap-3 p-3 bg-surface-50 rounded-lg">
           <Bell size={18} className="text-brand-500" />
           <div>
-            <p className="text-xs text-ink-faint">Total Notifications</p>
+            <p className="text-xs text-ink-faint">{tx('totalNotifications')}</p>
             <p className="text-sm font-medium text-ink">{notifications.length}</p>
           </div>
         </div>
         <div className="flex items-center gap-3 p-3 bg-surface-50 rounded-lg">
           <Mail size={18} className="text-brand-500" />
           <div>
-            <p className="text-xs text-ink-faint">Email Notifications</p>
-            <p className="text-sm font-medium text-ink">{preferences.filter(p => p.channel === 'email' || p.channel === 'both').length} enabled</p>
+            <p className="text-xs text-ink-faint">{tx('emailNotifications')}</p>
+            <p className="text-sm font-medium text-ink">{preferences.filter(p => p.channel === 'email' || p.channel === 'both').length} {tx('enabled')}</p>
           </div>
         </div>
         <div className="flex items-center gap-3 p-3 bg-surface-50 rounded-lg">
           <MessageSquare size={18} className="text-brand-500" />
           <div>
-            <p className="text-xs text-ink-faint">In-App Notifications</p>
-            <p className="text-sm font-medium text-ink">{preferences.filter(p => p.channel === 'in_app' || p.channel === 'both').length} enabled</p>
+            <p className="text-xs text-ink-faint">{tx('inAppNotifications')}</p>
+            <p className="text-sm font-medium text-ink">{preferences.filter(p => p.channel === 'in_app' || p.channel === 'both').length} {tx('enabled')}</p>
           </div>
         </div>
       </div>
@@ -498,9 +500,9 @@ export default function NotificationsPage() {
                           onChange={(e) => handleTogglePreference(globalIndex, 'channel', e.target.value as 'email' | 'in_app' | 'both')}
                           className="input text-xs py-1 w-28"
                         >
-                          <option value="in_app">In-app</option>
-                          <option value="email">Email</option>
-                          <option value="both">Both</option>
+                          <option value="in_app">{tx('inApp')}</option>
+                          <option value="email">{tx('email')}</option>
+                          <option value="both">{tx('both')}</option>
                         </select>
                         <button
                           type="button"
@@ -530,9 +532,9 @@ export default function NotificationsPage() {
         <div className="card-header flex items-center justify-between">
           <div className="flex items-center gap-2">
             <BellRing size={16} className="text-brand-500" />
-            <h2 className="font-semibold text-sm text-ink">Recent Notifications</h2>
+            <h2 className="font-semibold text-sm text-ink">{tx('recentNotifications')}</h2>
             {unreadCount > 0 && (
-              <span className="badge badge-red text-[10px]">{unreadCount} unread</span>
+              <span className="badge badge-red text-[10px]">{unreadCount} {tx('unread2')}</span>
             )}
           </div>
           {unreadCount > 0 && (
@@ -540,7 +542,7 @@ export default function NotificationsPage() {
               onClick={markAllAsRead}
               className="btn-secondary btn-sm btn text-xs"
             >
-              Mark all as read
+              {tx('markAllAsRead')}
             </button>
           )}
         </div>
@@ -548,17 +550,17 @@ export default function NotificationsPage() {
           {loadingNotifications ? (
             <div className="py-8 text-center">
               <div className="w-8 h-8 border-4 border-brand-500 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-              <p className="text-sm text-ink-muted">Loading notifications...</p>
+              <p className="text-sm text-ink-muted">{tx('loadingNotifications')}</p>
             </div>
           ) : notifications.length === 0 ? (
             <div className="py-12 text-center">
               <BellOff size={48} className="text-surface-200 mx-auto mb-4" />
-              <p className="text-base font-medium text-ink">No notifications yet</p>
+              <p className="text-base font-medium text-ink">{tx('noNotificationsYet')}</p>
               <p className="text-sm text-ink-muted mt-1">
-                Notifications will appear here when you receive them.
+                {tx('notificationsWillAppearHereWhen')}
               </p>
               <p className="text-xs text-ink-faint mt-2">
-                Try saving your notification preferences to generate a test notification.
+                {tx('trySavingYourNotificationPreferences')}
               </p>
             </div>
           ) : (
@@ -585,7 +587,7 @@ export default function NotificationsPage() {
                       <p className="text-xs text-ink-faint mt-1">
                         {getTimeAgo(notification.created_at)}
                         {!notification.is_read && (
-                          <span className="ml-2 text-blue-500 text-[10px] font-medium">· Unread</span>
+                          <span className="ml-2 text-blue-500 text-[10px] font-medium">{tx('unread')}</span>
                         )}
                       </p>
                     </div>
@@ -601,7 +603,7 @@ export default function NotificationsPage() {
               href="/notifications" 
               className="btn-secondary btn-sm btn w-full mt-4"
             >
-              View all notifications
+              {tx('viewAllNotifications')}
             </Link>
           )}
         </div>

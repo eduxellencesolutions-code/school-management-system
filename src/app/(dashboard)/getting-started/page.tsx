@@ -3,8 +3,10 @@ import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { School, GraduationCap, ArrowRight } from 'lucide-react'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
+import { getTranslations } from 'next-intl/server'
 
 export default async function GettingStartedPage() {
+  const t = await getTranslations('gettingStarted')
   const supabase = await createClient()
   const { user: authUser } = await getAuthenticatedUser(supabase)
   if (!authUser) redirect('/login')
@@ -55,7 +57,7 @@ export default async function GettingStartedPage() {
   const orgType = org?.type as string | undefined
   const unverified = !!orgId && org?.type_verification_status !== 'verified'
   const noun = orgType === 'university' ? 'institution' : orgType === 'centre' ? 'training centre' : 'school'
-  const setupHref = orgType === 'university' ? '/settings/setup-wizard' : orgType === 'centre' ? '/training/programmes' : '/setup-guide'
+  const setupHref = orgType === 'centre' ? '/training/programmes' : '/setup/next'
   const schoolName = org?.name ?? null
 
   return (
@@ -71,39 +73,37 @@ export default async function GettingStartedPage() {
 
         {isSoloTeacher ? (
           <>
-            <h1 className="text-xl font-semibold text-gray-900">Welcome to Eduxellence Results 🎉</h1>
+            <h1 className="text-xl font-semibold text-gray-900">{t('welcomeTitle')}</h1>
             <p className="text-sm text-gray-600 mt-3 leading-relaxed">
-              Your Solo Teacher account is ready. You can now configure your teaching
-              workspace — set up your profile, create your first class, add students,
-              and start entering results.
+              {t('soloBody')}
             </p>
             <Link
-              href="/setup-guide"
+              href="/setup/next"
               className="inline-flex items-center gap-2 mt-6 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-5 py-2.5 rounded-lg"
             >
-              Set Up My Teaching Account <ArrowRight size={16} />
+              {t('soloButton')} <ArrowRight size={16} />
             </Link>
           </>
         ) : (
           <>
-            <h1 className="text-xl font-semibold text-gray-900">Welcome to Eduxellence Results 🎉</h1>
+            <h1 className="text-xl font-semibold text-gray-900">{t('welcomeTitle')}</h1>
             <p className="text-sm text-gray-600 mt-3 leading-relaxed">
-              {schoolName ? `"${schoolName}"` : `Your ${noun}`} has been created. The next step is completing your setup.
+              {schoolName ? t('institutionBodyNamed', { name: schoolName }) : t('institutionBodyGeneric', { noun })}
             </p>
             {unverified && (
               <p className="mt-4 text-xs text-gray-600 bg-gray-50 border border-gray-200 rounded p-3">
-                We are confirming your institution type ({noun}). You can set up and enroll students now. Plans and payment unlock once it is verified.
+                {t('unverifiedNote', { noun })}
               </p>
             )}
             <Link href={setupHref} className="inline-flex items-center gap-2 mt-6 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-5 py-2.5 rounded-lg">
-              Set Up My {noun === 'school' ? 'School' : 'Institution'} <ArrowRight size={16} />
+              {noun === 'school' ? t('setupButtonSchool') : t('setupButtonInstitution')} <ArrowRight size={16} />
             </Link>
           </>
         )}
 
         <div className="mt-4">
           <Link href="/dashboard" className="text-xs text-gray-400 hover:text-gray-600">
-            Go to Dashboard instead
+            {t('goToDashboard')}
           </Link>
         </div>
       </div>

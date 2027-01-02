@@ -5,6 +5,7 @@ import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 import { initiateFlutterwaveCheckout } from '@/lib/payments/flutterwave'
 import { initiatePaystackCheckout } from '@/lib/payments/paystack'
 import { CheckoutMetadata } from '@/lib/payments/types'
+import { createUsdQuote } from '@/lib/billing/usdQuote'
 
 export async function POST(req: NextRequest) {
   const { cycle, provider, expectedAmount } = await req.json().catch(() => ({}))
@@ -28,6 +29,13 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'The amount changed since you reviewed it. Please review it again.', code: 'quote_changed', amount }, { status: 409 })
   }
   const reference = `edux-solo-${user.id}-${Date.now()}`
+  {
+    const quote = await createUsdQuote(user.id, 'solo_teacher_pro', cycle, reference)
+    if (!quote.ok) return NextResponse.json({ error: quote.error }, { status: quote.status })
+    if (quote.currency !== currency || Math.abs(quote.amount - amount) > 0.005) {
+      return NextResponse.json({ error: 'The amount changed since you reviewed it. Please review it again.', code: 'quote_changed', amount: quote.amount }, { status: 409 })
+    }
+  }
   const metadata = {
     type: 'subscription', accountType: 'solo', accountId: user.id, plan: 'solo_teacher_pro', cycle,
     platform_key: 'results', expected_amount: amount, expected_currency: currency,
@@ -35,7 +43,7 @@ export async function POST(req: NextRequest) {
   const input = {
     email: profile?.email ?? user.email ?? '', name: profile?.name ?? 'Teacher', amount, currency, reference,
     redirectUrl: `${process.env.NEXT_PUBLIC_SITE_URL}/billing/verify?provider=${provider}&ref=${reference}`, metadata,
-  }
+  } 
   const result = provider === 'flutterwave' ? await initiateFlutterwaveCheckout(input as any) : await initiatePaystackCheckout(input as any)
   if (!result.success || !result.paymentLink) return NextResponse.json({ error: result.error ?? 'Failed to start checkout' }, { status: 500 })
   return NextResponse.json({ paymentLink: result.paymentLink, amount, currency })

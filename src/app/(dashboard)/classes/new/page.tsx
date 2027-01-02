@@ -10,6 +10,7 @@ import { createGroup } from '../actions'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
+import { useTranslations as useTx } from 'next-intl'
 
 function makeSchema(t: (key: string) => string) {
   return z.object({
@@ -19,6 +20,7 @@ function makeSchema(t: (key: string) => string) {
     session_id: z.string().optional(),
     term_id: z.string().optional(),
     section: z.enum(['nursery', 'primary', 'secondary', '']).optional(),
+    school_level: z.enum(['nursery', 'primary', 'jss', 'sss', '']).optional(),
     arm: z.string().optional(),
   })
 }
@@ -26,8 +28,16 @@ type FormData = z.infer<ReturnType<typeof makeSchema>>
 
 interface SessionOption { id: string; name: string }
 interface TermOption { id: string; name: string; session_id: string }
+const buildLEVEL_OPTIONS = (tx: (key: any) => string) => ([
+  { key: 'nursery', label: tx('nurseryEarlyYears') },
+  { key: 'primary', label: tx('primary') },
+  { key: 'jss', label: tx('juniorSecondaryJss') },
+  { key: 'sss', label: tx('seniorSecondarySss') },
+])
 
 export default function NewClassPage() {
+  const tx = useTx('auto.dashboardClassesNewPage')
+  const LEVEL_OPTIONS = buildLEVEL_OPTIONS(tx)
   const t = useTranslations('newClass')
   const te = useTranslations('actionErr')
   const supabase = createClient()
@@ -38,7 +48,12 @@ export default function NewClassPage() {
   const [sessions, setSessions] = useState<SessionOption[]>([])
   const [terms, setTerms] = useState<TermOption[]>([])
   const [loadingOptions, setLoadingOptions] = useState(true)
+  const [levels, setLevels] = useState<string[]>([])
+  const [levelsLoaded, setLevelsLoaded] = useState(false)
+  const [isSchoolOrg, setIsSchoolOrg] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [formError, setFormError] = useState<string | null>(null)
+  function onInvalidSubmit(errs: any) { setFormError('Please check these fields: ' + Object.keys(errs).join(', ')) }
 
   const schema = useMemo(() => makeSchema(t), [t])
   const { register, handleSubmit, watch, formState: { errors } } = useForm<FormData>({
@@ -53,6 +68,13 @@ export default function NewClassPage() {
       const { user } = await getAuthenticatedUser(supabase)
       if (!user) return
       const { data: profile } = await supabase.from('users').select('organization_id').eq('id', user.id).single()
+      if (profile?.organization_id) {
+        const { data: orgRow } = await supabase.from('organizations').select('type').eq('id', profile.organization_id).single()
+        setIsSchoolOrg(orgRow?.type === 'school')
+        const { data: lv } = await supabase.from('school_levels').select('level_key').eq('organization_id', profile.organization_id).eq('is_active', true)
+        setLevels(((lv ?? []) as any[]).map((r) => String(r.level_key)))
+        setLevelsLoaded(true)
+      }
 
       const { data: sessionsData } = profile?.organization_id
         ? await supabase.from('academic_sessions').select('id, name').eq('organization_id', profile.organization_id).order('name', { ascending: false })
@@ -79,6 +101,7 @@ export default function NewClassPage() {
 
   async function onValidSubmit(data: FormData) {
     if (isSubmitting) return
+    setFormError(null)
     setIsSubmitting(true)
 
     try {
@@ -89,6 +112,7 @@ export default function NewClassPage() {
       if (data.session_id) fd.set('session_id', data.session_id)
       if (data.term_id) fd.set('term_id', data.term_id)
       if (data.section) fd.set('section', data.section)
+      if (data.school_level) fd.set('school_level', data.school_level)
       if (data.arm) fd.set('arm', data.arm)
 
       // Server action redirects on success
@@ -96,7 +120,7 @@ export default function NewClassPage() {
     } catch (err) {
       // Server actions throw redirect errors: that's expected
       if (!(err instanceof Error && err.message?.includes('NEXT_REDIRECT'))) {
-        console.error('Error creating class:', err)
+        console.error('Error creating class:', err); setFormError('Could not create the class: ' + (err instanceof Error ? err.message : 'unknown error'))
       }
     } finally {
       setIsSubmitting(false)
@@ -118,6 +142,11 @@ export default function NewClassPage() {
       <h1 className="page-title mb-1">{t('title')}</h1>
       <p className="page-subtitle mb-6">{t('sub')}</p>
 
+      {formError && (
+        <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-4">
+          <p className="text-sm text-red-700">{formError}</p>
+        </div>
+      )}
       {errorText && (
         <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-4">
           <p className="text-sm text-red-700">{errorText}</p>
@@ -130,7 +159,22 @@ export default function NewClassPage() {
         </div>
       )}
 
-      <form id="class-form" onSubmit={handleSubmit(onValidSubmit)} className="card p-6 flex flex-col gap-4">
+      <form id="class-form" onSubmit={handleSubmit(onValidSubmit, onInvalidSubmit)} className="card p-6 flex flex-col gap-4">
+        {isSchoolOrg && levelsLoaded && levels.length === 0 && (
+          <div className="rounded border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+            {tx('yourSchoolLevelsAreNot')} <Link href="/settings/school-levels" className="font-medium underline">{tx('setSchoolLevels')}</Link>{tx('youCanStillCreateThis')}
+          </div>
+        )}
+        {levels.length > 0 && (
+          <div>
+            <label className="block text-sm font-medium text-ink mb-1">{tx('level')}</label>
+            <select className="input" {...register('school_level')}>
+              <option value="">{tx('notSet')}</option>
+              {LEVEL_OPTIONS.filter((o) => levels.includes(o.key)).map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}
+            </select>
+            <p className="mt-1 text-xs text-ink-faint">{tx('onlyTheLevelsYourSchool')} <Link href="/settings/school-levels" className="underline">{tx('changeSchoolLevels')}</Link></p>
+          </div>
+        )}
         <div>
           <label className="block text-sm font-medium text-ink mb-1">{t('name')} <span className="text-red-500">*</span></label>
           <input type="text" placeholder={t('namePh')} className="input" {...register('name')} />
@@ -145,7 +189,7 @@ export default function NewClassPage() {
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label className="block text-sm font-medium text-ink mb-1">{t('section')}</label>
-            <select className="input" {...register('section')}>
+            <select className="input" {...register('section')} disabled={levels.length > 0}>
               <option value="">{t('notSet')}</option>
               <option value="nursery">{t('nursery')}</option>
               <option value="primary">{t('primary')}</option>

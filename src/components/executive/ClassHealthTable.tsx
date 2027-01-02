@@ -2,12 +2,14 @@
 'use client'
 import { useState, useEffect } from 'react'
 import { Loader2, AlertTriangle } from 'lucide-react'
+import { useTranslations as useTx } from 'next-intl'
 
 function naira(n: number) {
   return `₦${Math.round(n).toLocaleString('en-NG')}`
 }
 
 export default function ClassHealthTable({ onSelectClass }: { onSelectClass: (groupId: string, className: string) => void }) {
+  const tx = useTx('auto.componentsExecutiveClassHealthTable')
   const [classes, setClasses] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -24,17 +26,17 @@ export default function ClassHealthTable({ onSelectClass }: { onSelectClass: (gr
 
   return (
     <div className="card overflow-hidden">
-      <div className="card-header"><h2 className="font-semibold text-sm text-ink">Class Health</h2></div>
+      <div className="card-header"><h2 className="font-semibold text-sm text-ink">{tx('classHealth')}</h2></div>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
             <tr className="bg-surface-50 border-b border-surface-200">
-              <th className="text-left px-4 py-2.5 text-xs font-semibold text-ink-muted uppercase">Class</th>
-              <th className="text-center px-4 py-2.5 text-xs font-semibold text-ink-muted uppercase">Students</th>
-              <th className="text-center px-4 py-2.5 text-xs font-semibold text-ink-muted uppercase">Attendance</th>
-              <th className="text-center px-4 py-2.5 text-xs font-semibold text-ink-muted uppercase">Fees Collected</th>
-              <th className="text-right px-4 py-2.5 text-xs font-semibold text-ink-muted uppercase">Outstanding</th>
-              <th className="text-center px-4 py-2.5 text-xs font-semibold text-ink-muted uppercase">Withdrawn</th>
+              <th className="text-left px-4 py-2.5 text-xs font-semibold text-ink-muted uppercase">{tx('class')}</th>
+              <th className="text-center px-4 py-2.5 text-xs font-semibold text-ink-muted uppercase">{tx('students')}</th>
+              <th className="text-center px-4 py-2.5 text-xs font-semibold text-ink-muted uppercase">{tx('attendance')}</th>
+              <th className="text-center px-4 py-2.5 text-xs font-semibold text-ink-muted uppercase">{tx('feesCollected')}</th>
+              <th className="text-right px-4 py-2.5 text-xs font-semibold text-ink-muted uppercase">{tx('outstanding')}</th>
+              <th className="text-center px-4 py-2.5 text-xs font-semibold text-ink-muted uppercase">{tx('withdrawn')}</th>
             </tr>
           </thead>
           <tbody>
@@ -59,7 +61,7 @@ export default function ClassHealthTable({ onSelectClass }: { onSelectClass: (gr
                 </tr>
               )
             })}
-            {classes.length === 0 && <tr><td colSpan={6} className="px-4 py-8 text-center text-ink-faint text-sm">No classes found.</td></tr>}
+            {classes.length === 0 && <tr><td colSpan={6} className="px-4 py-8 text-center text-ink-faint text-sm">{tx('noClassesFound')}</td></tr>}
           </tbody>
         </table>
       </div>

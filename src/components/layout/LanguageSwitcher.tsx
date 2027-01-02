@@ -1,10 +1,13 @@
 'use client'
 import { useLocale } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
+import { useTranslations as useTx } from 'next-intl'
 
-const LABELS: Record<string, string> = { en: 'English', fr: 'Français' }
+const buildLABELS = (tx: (key: any) => string): Record<string, string> => ({ en: tx('english'), fr: tx('franAis') })
 
 export default function LanguageSwitcher({ supported = ['en', 'fr'] }: { supported?: string[] }) {
+  const tx = useTx('auto.componentsLayoutLanguageSwitcher')
+  const LABELS = buildLABELS(tx)
   const locale = useLocale()
 
   async function change(next: string) {
@@ -18,7 +21,7 @@ export default function LanguageSwitcher({ supported = ['en', 'fr'] }: { support
   }
 
   return (
-    <select className="input" value={locale} onChange={e => change(e.target.value)} aria-label="Language">
+    <select className="input" value={locale} onChange={e => change(e.target.value)} aria-label={tx('language')}>
       {supported.map(l => <option key={l} value={l}>{LABELS[l] ?? l}</option>)}
     </select>
   )

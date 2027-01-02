@@ -5,6 +5,7 @@ import { getTranslations } from 'next-intl/server'
 import { Plus, BookOpen, Pencil } from 'lucide-react'
 import { deleteSubject } from './actions'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
+import { classLabel } from '@/lib/classes/label'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
@@ -21,7 +22,7 @@ export default async function SubjectsPage() {
   const isAdmin = profile?.role === 'admin' || profile?.role === 'school_admin'
 
   let subjectsQuery = supabase.from('subjects').select('id, name, code, group_id, template_id, is_active').eq('is_active', true).order('name')
-  let groupsQuery = supabase.from('groups').select('id, name').eq('is_active', true).order('name')
+  let groupsQuery = supabase.from('groups').select('id, name, arm').eq('is_active', true).order('name')
   let templatesQuery = supabase.from('assessment_templates').select('id, name').order('name')
   let userType = ''
 
@@ -81,7 +82,7 @@ export default async function SubjectsPage() {
 
   const [{ data: subjects }, { data: groups }, { data: templates }] = await Promise.all([subjectsQuery, groupsQuery, templatesQuery])
 
-  const groupMap = Object.fromEntries((groups ?? []).map(g => [g.id, g.name]))
+  const groupMap: Record<string, string> = Object.fromEntries((groups ?? []).map((g: any) => [g.id, classLabel(g)]))
   const templateMap = Object.fromEntries((templates ?? []).map(tp => [tp.id, tp.name]))
 
   const byGroup: Record<string, typeof subjects> = {}
@@ -107,7 +108,9 @@ export default async function SubjectsPage() {
 
       {Object.keys(byGroup).length > 0 ? (
         <div className="flex flex-col gap-4">
-          {Object.entries(byGroup).map(([groupId, subs]) => (
+          {Object.entries(byGroup)
+            .sort(([a], [b]) => (groupMap[a] ?? '').localeCompare(groupMap[b] ?? '', undefined, { numeric: true }))
+            .map(([groupId, subs]) => (
             <div key={groupId} className="card overflow-hidden">
               <div className="card-header bg-surface-50">
                 <h2 className="font-semibold text-sm text-ink">

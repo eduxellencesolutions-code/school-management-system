@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { Loader2, Wallet, Landmark } from 'lucide-react'
+import { useTranslations as useTx } from 'next-intl'
 
 const MIN_WITHDRAWAL = 5000
 
@@ -16,6 +17,7 @@ export default function WithdrawalPanel({
   withdrawals: any[]
   onRefresh: () => void
 }) {
+  const tx = useTx('auto.componentsRepresentativesWithdrawalPanel')
   const [showBankForm, setShowBankForm] = useState(bankAccounts.length === 0)
   const [bankName, setBankName] = useState('')
   const [accountNumber, setAccountNumber] = useState('')
@@ -95,28 +97,28 @@ export default function WithdrawalPanel({
       <div className="card p-4">
         <div className="flex items-center gap-2 mb-3">
           <Wallet size={14} className="text-brand-500" />
-          <p className="text-sm font-medium text-ink">Wallet</p>
+          <p className="text-sm font-medium text-ink">{tx('wallet')}</p>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
           <div className="text-center">
             <p className="text-lg font-bold">₦{wallet.totalEarned.toLocaleString()}</p>
-            <p className="text-xs text-ink-faint">Total Earned</p>
+            <p className="text-xs text-ink-faint">{tx('totalEarned')}</p>
           </div>
           <div className="text-center">
             <p className="text-lg font-bold">₦{wallet.pending.toLocaleString()}</p>
-            <p className="text-xs text-ink-faint">Pending (holding)</p>
+            <p className="text-xs text-ink-faint">{tx('pendingHolding')}</p>
           </div>
           <div className="text-center">
             <p className="text-lg font-bold text-brand-600">₦{wallet.available.toLocaleString()}</p>
-            <p className="text-xs text-ink-faint">Available</p>
+            <p className="text-xs text-ink-faint">{tx('available')}</p>
           </div>
           <div className="text-center">
             <p className="text-lg font-bold">₦{wallet.withdrawn.toLocaleString()}</p>
-            <p className="text-xs text-ink-faint">Total Withdrawn</p>
+            <p className="text-xs text-ink-faint">{tx('totalWithdrawn')}</p>
           </div>
           <div className="text-center">
             <p className="text-lg font-bold">₦{wallet.walletBalance.toLocaleString()}</p>
-            <p className="text-xs text-ink-faint">Wallet Balance</p>
+            <p className="text-xs text-ink-faint">{tx('walletBalance')}</p>
           </div>
         </div>
       </div>
@@ -132,11 +134,11 @@ export default function WithdrawalPanel({
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
             <Landmark size={14} className="text-brand-500" />
-            <p className="text-sm font-medium text-ink">Bank Account</p>
+            <p className="text-sm font-medium text-ink">{tx('bankAccount')}</p>
           </div>
           {primaryBank && !showBankForm && (
             <button onClick={() => setShowBankForm(true)} className="text-xs text-brand-500 hover:underline">
-              Change
+              {tx('change')}
             </button>
           )}
         </div>
@@ -150,25 +152,25 @@ export default function WithdrawalPanel({
           <div className="flex flex-col gap-2">
             <input
               className="input"
-              placeholder="Bank name"
+              placeholder={tx('bankName')}
               value={bankName}
               onChange={e => setBankName(e.target.value)}
             />
             <input
               className="input"
-              placeholder="Account number"
+              placeholder={tx('accountNumber')}
               value={accountNumber}
               onChange={e => setAccountNumber(e.target.value)}
             />
             <input
               className="input"
-              placeholder="Account name"
+              placeholder={tx('accountName')}
               value={accountName}
               onChange={e => setAccountName(e.target.value)}
             />
             <button onClick={saveBankAccount} disabled={savingBank} className="btn-primary btn-sm btn self-start flex items-center gap-1.5">
               {savingBank && <Loader2 size={14} className="animate-spin" />}
-              Save Bank Account
+              {tx('saveBankAccount')}
             </button>
           </div>
         )}
@@ -176,18 +178,18 @@ export default function WithdrawalPanel({
 
       {/* Withdrawal request */}
       <div className="card p-4">
-        <p className="text-sm font-medium text-ink mb-2">Request Withdrawal</p>
+        <p className="text-sm font-medium text-ink mb-2">{tx('requestWithdrawal')}</p>
         <p className="text-xs text-ink-faint mb-1">
-          Minimum ₦{MIN_WITHDRAWAL.toLocaleString()}. Available balance: ₦{wallet.available.toLocaleString()}
+          {tx('minimum')}{MIN_WITHDRAWAL.toLocaleString()}{tx('availableBalance')}{wallet.available.toLocaleString()}
         </p>
         <p className="text-xs text-ink-faint mb-3">
-          Commissions are paid out whole, so the amount paid can be slightly higher than the amount you request. The payout amount is shown on your request once it is made.
+          {tx('commissionsArePaidOutWhole')}
         </p>
         <div className="flex gap-2">
           <input
             className="input flex-1"
             type="number"
-            placeholder="Amount"
+            placeholder={tx('amount')}
             value={amount}
             onChange={e => setAmount(e.target.value)}
           />
@@ -197,30 +199,30 @@ export default function WithdrawalPanel({
             className="btn-primary btn-sm btn flex items-center gap-1.5"
           >
             {requesting && <Loader2 size={14} className="animate-spin" />}
-            Request
+            {tx('request')}
           </button>
         </div>
         <button
           onClick={() => setAmount(String(wallet.available))}
           className="text-xs text-brand-500 hover:underline mt-2"
         >
-          Withdraw entire available balance
+          {tx('withdrawEntireAvailableBalance')}
         </button>
       </div>
 
       {/* Withdrawal history */}
       <div className="card">
-        <div className="card-header font-semibold text-sm">Withdrawal History</div>
+        <div className="card-header font-semibold text-sm">{tx('withdrawalHistory')}</div>
         <div className="divide-y divide-surface-100">
           {withdrawals.length === 0 ? (
-            <p className="p-4 text-sm text-ink-muted text-center">No withdrawals yet.</p>
+            <p className="p-4 text-sm text-ink-muted text-center">{tx('noWithdrawalsYet')}</p>
           ) : withdrawals.map((w: any) => (
             <div key={w.id} className="p-3 flex justify-between items-center text-sm">
               <div>
                 <p>
                   ₦{Number(w.amount_claimed ?? w.amount_requested).toLocaleString()}
                   {w.amount_claimed != null && Number(w.amount_claimed) !== Number(w.amount_requested) && (
-                    <span className="text-xs text-ink-faint ml-1">(requested ₦{Number(w.amount_requested).toLocaleString()})</span>
+                    <span className="text-xs text-ink-faint ml-1">{tx('requested')}{Number(w.amount_requested).toLocaleString()})</span>
                   )}
                 </p>
                 <p className="text-xs text-ink-faint">

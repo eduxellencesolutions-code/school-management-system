@@ -1,5 +1,6 @@
 // src/app/site/preview/page.tsx
 // Private preview of the SAVED DRAFT. Shown inside the builder; requires a signed-in website manager.
+import { getTranslations as getSeoTx } from 'next-intl/server'
 import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
@@ -7,7 +8,10 @@ import SchoolSite from '@/components/site/SchoolSite'
 import type { PublicSite, SiteContent } from '@/lib/site/types'
 
 export const dynamic = 'force-dynamic'
-export const metadata: Metadata = { title: 'Website preview', robots: { index: false, follow: false } }
+export async function generateMetadata(): Promise<Metadata> {
+  const tx = await getSeoTx('auto.seo')
+  return { title: tx('sitePreviewTitle'), robots: { index: false, follow: false } }
+}
 
 export default async function SitePreviewPage() {
   const supabase = await createClient()

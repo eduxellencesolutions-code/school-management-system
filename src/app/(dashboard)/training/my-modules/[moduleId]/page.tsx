@@ -5,11 +5,13 @@ import { useState, useEffect, Suspense } from 'react'
 import { useParams, useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import Link from 'next/link'
+import { useTranslations as useTx } from 'next-intl'
 
 interface Component { id: string; name: string; max_score: number; sequence: number }
 interface Learner { id: string; first_name: string; last_name: string; admission_number: string | null }
 
 function ModuleScoreEntry() {
+  const tx = useTx('auto.dashboardTrainingMyModulesModuleIdPage')
   const { moduleId } = useParams<{ moduleId: string }>()
   const searchParams = useSearchParams()
   const batchId = searchParams.get('batch') ?? ''
@@ -131,8 +133,8 @@ function ModuleScoreEntry() {
   if (!batchId) {
     return (
       <div className="max-w-3xl">
-        <Link href="/training/my-modules" className="text-sm text-ink-muted hover:text-ink">← My Modules</Link>
-        <p className="text-sm text-ink-muted mt-4">No batch selected. Go back and choose a batch to enter scores for.</p>
+        <Link href="/training/my-modules" className="text-sm text-ink-muted hover:text-ink">{tx('myModules')}</Link>
+        <p className="text-sm text-ink-muted mt-4">{tx('noBatchSelectedGoBack')}</p>
       </div>
     )
   }
@@ -140,13 +142,13 @@ function ModuleScoreEntry() {
   return (
     <div className="max-w-3xl">
       <div className="flex items-center gap-2 mb-6">
-        <Link href="/training/my-modules" className="text-sm text-ink-muted hover:text-ink">My Modules</Link>
+        <Link href="/training/my-modules" className="text-sm text-ink-muted hover:text-ink">{tx('myModules2')}</Link>
         <span className="text-ink-faint">/</span>
         <span className="text-sm text-ink font-medium">{moduleName} — {batchName}</span>
       </div>
       <h1 className="page-title mb-1">{moduleName}</h1>
       <p className="page-subtitle mb-6">
-        {batchName} · {locked ? 'Scores are locked — submitted for confirmation.' : 'Enter scores for each enrolled learner, then submit for confirmation.'}
+        {batchName} · {locked ? tx('scoresAreLockedSubmittedFor') : tx('enterScoresForEachEnrolled')}
       </p>
 
       {message && (
@@ -156,21 +158,21 @@ function ModuleScoreEntry() {
       )}
 
       {loading ? (
-        <p className="text-sm text-ink-faint">Loading…</p>
+        <p className="text-sm text-ink-faint">{tx('loading')}</p>
       ) : components.length === 0 ? (
         <div className="card p-6">
-          <p className="text-sm text-ink-muted">This module has no assessment template configured. Contact your Training Admin.</p>
+          <p className="text-sm text-ink-muted">{tx('thisModuleHasNoAssessment')}</p>
         </div>
       ) : learners.length === 0 ? (
-        <p className="text-sm text-ink-faint">No learners enrolled in this batch yet.</p>
+        <p className="text-sm text-ink-faint">{tx('noLearnersEnrolledInThis')}</p>
       ) : (
         <div className="card p-4 overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="text-left text-xs text-ink-faint uppercase tracking-wider">
-                <th className="pb-2 pr-3">Learner</th>
+                <th className="pb-2 pr-3">{tx('learner')}</th>
                 {components.map(c => <th key={c.id} className="pb-2 pr-3">{c.name} (/{c.max_score})</th>)}
-                <th className="pb-2">Total</th>
+                <th className="pb-2">{tx('total')}</th>
               </tr>
             </thead>
             <tbody>
@@ -196,8 +198,8 @@ function ModuleScoreEntry() {
 
           {!locked && (
             <div className="flex gap-3 mt-4">
-              <button onClick={handleSave} disabled={isSaving} className="btn-secondary btn">{isSaving ? 'Saving…' : 'Save Scores'}</button>
-              <button onClick={handleSubmit} disabled={isSubmitting} className="btn-primary btn">{isSubmitting ? 'Submitting…' : 'Submit for Confirmation'}</button>
+              <button onClick={handleSave} disabled={isSaving} className="btn-secondary btn">{isSaving ? tx('saving') : tx('saveScores')}</button>
+              <button onClick={handleSubmit} disabled={isSubmitting} className="btn-primary btn">{isSubmitting ? tx('submitting') : tx('submitForConfirmation')}</button>
             </div>
           )}
         </div>
@@ -207,8 +209,9 @@ function ModuleScoreEntry() {
 }
 
 export default function ModuleScoreEntryPage() {
+  const tx = useTx('auto.dashboardTrainingMyModulesModuleIdPage')
   return (
-    <Suspense fallback={<p className="text-sm text-ink-faint">Loading…</p>}>
+    <Suspense fallback={<p className="text-sm text-ink-faint">{tx('loading')}</p>}>
       <ModuleScoreEntry />
     </Suspense>
   )

@@ -4,8 +4,10 @@ import { useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { Loader2 } from 'lucide-react'
 import LocaleSwitcher from '@/components/i18n/LocaleSwitcher'
+import { useTranslations as useTx } from 'next-intl'
 
 export default function ParentAccessPage() {
+  const tx = useTx('auto.accessPage')
   const t = useTranslations('parentAccess')
   const [code, setCode] = useState('')
   const [loading, setLoading] = useState(false)
@@ -27,6 +29,7 @@ export default function ParentAccessPage() {
       window.location.href = data.actionLink
     } else {
       if (data.error) console.error(data.error)
+      setError(tx('thatCodeWasNotRecognised'))
       setError(t('err'))
       setLoading(false)
     }
@@ -36,7 +39,7 @@ export default function ParentAccessPage() {
     <div className="min-h-screen flex items-center justify-center bg-surface-50 px-4">
       <div className="card p-8 w-full max-w-sm">
         <div className="flex justify-end mb-3"><LocaleSwitcher /></div>
-        <h1 className="text-lg font-bold text-ink text-center mb-1">Eduxellence Results</h1>
+        <h1 className="text-lg font-bold text-ink text-center mb-1">{tx('eduxellenceResults')}</h1>
         <p className="text-sm text-ink-muted text-center mb-6">{t('prompt')}</p>
 
         <form onSubmit={submit} className="flex flex-col gap-3">

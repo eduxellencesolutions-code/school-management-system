@@ -104,6 +104,9 @@ export function SemesterView({ bundle, termId, onTermChange }: { bundle: Results
               </span>
             </summary>
             <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm mt-2">
+              {((c as unknown as { components?: { name: string; max: number; score: number | null }[] }).components ?? []).map(cp => (
+                <div key={cp.name} className="contents"><dt className="text-[var(--r-muted)]">{cp.name} <span className="text-xs">(/{fmt(cp.max, 0)})</span></dt><dd className="text-[var(--r-ink)]">{fmt(cp.score, 1)}</dd></div>
+              ))}
               <dt className="text-[var(--r-muted)]">{t('score')}</dt><dd className="text-[var(--r-ink)]">{fmt(c.total_score, 1)}</dd>
               <dt className="text-[var(--r-muted)]">{t('creditUnits')}</dt><dd className="text-[var(--r-ink)]">{fmt(c.credit_unit, 0)}</dd>
               <dt className="text-[var(--r-muted)]">{t('qp')}</dt><dd className="text-[var(--r-ink)]">{fmt(c.quality_points, 1)}</dd>

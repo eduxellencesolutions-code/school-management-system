@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { NextResponse } from 'next/server';
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 
@@ -49,7 +50,7 @@ export async function GET(request: Request) {
   }
 
   // Every link touching one of this org's learners
-  const { data: links, error: linksError } = await supabase
+  const { data: links, error: linksError } = await createAdminClient()
     .from('parent_learner_links')
     .select('parent_id, learner_id, relationship')
     .in('learner_id', orgLearnerIds);
@@ -64,7 +65,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ parents: [] });
   }
 
-  const { data: parents, error: parentsError } = await supabase
+  const { data: parents, error: parentsError } = await createAdminClient()
     .from('parent_accounts')
     .select('id, full_name, email, phone, access_code, access_code_active, access_code_regenerated_at, created_at')
     .in('id', parentIds);

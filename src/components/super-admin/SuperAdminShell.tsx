@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { LayoutDashboard, Building, Users, UsersRound, Ticket, DollarSign, Handshake, ShieldAlert, BarChart3, Megaphone, Menu, Home, Wallet, FolderOpen, Settings, TrendingUp, Briefcase, PhoneCall, MessageSquare, AlertTriangle, ChevronRight, Trophy, CreditCard } from 'lucide-react'
 import LogoutButton from '@/components/super-admin/LogoutButton'
+import NotificationBell from '@/components/notifications/NotificationBell'
 import GlobalSearch from '@/components/super-admin/GlobalSearch'
 import { getVisibleNavItems, NAV_GROUPS, type NavAccess } from '@/lib/auth/navConfig'
 
@@ -75,8 +76,9 @@ export default function SuperAdminShell({
   }, [])
 
   const visibleItems = getVisibleNavItems(access)
-  const primaryItems = visibleItems.filter(i => i.section === 'primary')
-  const moreItemsRaw = visibleItems.filter(i => i.section === 'more')
+  const HEADLINE_KEYS = ['welcome', 'overview']
+  const primaryItems = visibleItems.filter(i => HEADLINE_KEYS.includes(i.key))
+  const moreItemsRaw = visibleItems.filter(i => !HEADLINE_KEYS.includes(i.key))
   const moreUngrouped = moreItemsRaw.filter(i => !i.group)
   const moreGrouped = NAV_GROUPS
     .map(g => ({ group: g, items: moreItemsRaw.filter(i => i.group === g.key) }))
@@ -155,6 +157,7 @@ export default function SuperAdminShell({
             )}
           </nav>
 
+          <div className="lg:hidden"><NotificationBell /></div>
           <div className="lg:hidden">
             <button onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} className="btn-secondary btn-sm btn flex items-center gap-1">
               <Menu size={16} />
@@ -196,6 +199,7 @@ export default function SuperAdminShell({
             )}
           </div>
 
+          <div className="hidden lg:block shrink-0"><NotificationBell /></div>
           <div className="hidden lg:block shrink-0">
             <LogoutButton />
           </div>

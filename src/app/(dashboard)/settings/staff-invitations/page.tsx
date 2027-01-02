@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 
 type Created = { id: string; name: string; staffNumber: string; role: string; code: string; expiresAt: string }
@@ -14,7 +15,10 @@ type Invite = {
 type Rec = { name: string; email: string; phone: string; staffNumber: string; role: string }
 
 const ROLES = ['teacher', 'lecturer', 'assistant', 'principal']
+const ROLE_ALIASES: Record<string, string> = { 'vice-chancellor': 'principal', 'vice chancellor': 'principal', vc: 'principal', rector: 'principal', provost: 'principal', director: 'principal', 'assistant lecturer': 'assistant', 'graduate assistant': 'assistant', 'teaching assistant': 'assistant', 'senior lecturer': 'lecturer', professor: 'lecturer', reader: 'lecturer', instructor: 'teacher' }
+function normaliseRole(v: string): string { const k = v.trim().toLowerCase(); return ROLE_ALIASES[k] ?? k }
 const TEMPLATE = 'name,staff_id,role,email,phone\nAmina Yusuf,T-001,teacher,amina@example.com,+2348012345678\nJohn Okoro,T-002,lecturer,,\n'
+const HIGHER_TEMPLATE = 'name,staff_id,role,email,phone\nAmina Yusuf,S-001,lecturer,amina@example.com,+2348012345678\nJohn Okoro,S-002,assistant lecturer,,\nGrace Bello,S-003,senior lecturer,grace@example.com,\n'
 
 function parseCsv(input: string): string[][] {
   const t = input.replace(/^\uFEFF/, '')
@@ -36,32 +40,11 @@ function parseCsv(input: string): string[][] {
   return rows
 }
 
-function toRecords(text: string, defaultRole: string): { records: Rec[]; error?: string } {
-  const rows = parseCsv(text)
-  if (rows.length < 2) return { records: [], error: 'The file has no staff rows.' }
-  const key = (h: string) => h.toLowerCase().replace(/[^a-z0-9]/g, '')
-  const idx: Record<string, number> = {}
-  rows[0].forEach((h, i) => {
-    const k = key(h)
-    if (['name', 'fullname', 'staffname'].includes(k)) idx.name = i
-    else if (['staffid', 'staffnumber', 'staffno', 'id', 'employeeid'].includes(k)) idx.staffNumber = i
-    else if (['role', 'position'].includes(k)) idx.role = i
-    else if (['email', 'emailaddress'].includes(k)) idx.email = i
-    else if (['phone', 'mobile', 'telephone', 'phonenumber'].includes(k)) idx.phone = i
-  })
-  if (idx.name === undefined || idx.staffNumber === undefined) {
-    return { records: [], error: 'The file needs "name" and "staff_id" columns. Download the template to see the layout.' }
-  }
-  const get = (r: string[], k: string) => (idx[k] === undefined ? '' : (r[idx[k]] ?? '').trim())
-  const records = rows.slice(1).map(r => ({
-    name: get(r, 'name'), staffNumber: get(r, 'staffNumber'),
-    role: (get(r, 'role') || defaultRole).toLowerCase(), email: get(r, 'email'), phone: get(r, 'phone'),
-  }))
-  return { records }
-}
-
 export default function StaffInvitationsPage() {
+  const t = useTranslations('staffInvitations')
   const [orgName, setOrgName] = useState('')
+  const [higher, setHigher] = useState(false)
+  const [category, setCategory] = useState('')
   const [logo, setLogo] = useState<string | null>(null)
   const [invites, setInvites] = useState<Invite[]>([])
   const [loading, setLoading] = useState(true)
@@ -80,6 +63,16 @@ export default function StaffInvitationsPage() {
   const [generated, setGenerated] = useState<Created[]>([])
   const [single, setSingle] = useState<Rec>({ name: '', email: '', phone: '', staffNumber: '', role: 'teacher' })
 
+  const HEAD_TITLES: Record<string, string> = { university: t('roleLabelViceChancellor'), polytechnic: t('roleLabelRector'), college_of_education: t('roleLabelProvost'), monotechnic: t('roleLabelRectorProvost'), institute: t('roleLabelDirector'), other: t('roleLabelHead') }
+  function roleLabel(role: string, higher: boolean, category: string): string {
+    if (!higher) return role
+    if (role === 'principal') return HEAD_TITLES[category] ?? t('roleLabelHead')
+    if (role === 'lecturer') return t('roleLabelLecturer')
+    if (role === 'assistant') return t('roleLabelAssistant')
+    if (role === 'teacher') return t('roleLabelTeachingStaff')
+    return role
+  }
+
   const load = useCallback(async () => {
     const res = await fetch('/api/admin/staff-invitations', { cache: 'no-store' })
     if (res.ok) setInvites((await res.json()).invitations ?? [])
@@ -97,10 +90,41 @@ export default function StaffInvitationsPage() {
       const { data: org } = await supabase.from('organizations').select('*').eq('id', me.organization_id).maybeSingle()
       const o = (org ?? {}) as Record<string, unknown>
       setOrgName(String(o.name ?? ''))
+      const { data: setup, error: setupErr } = await supabase.rpc('get_institution_setup')
+      if (!setupErr && setup) {
+        setHigher(true); setCategory(String((setup as any).profile?.category ?? ''))
+        setDefaultRole('lecturer'); setSingle(s => ({ ...s, role: 'lecturer' }))
+      }
       const l = o.logo_url ?? o.logo
       setLogo(typeof l === 'string' && l ? l : null)
     })()
   }, [load])
+
+  function toRecords(text: string, defaultRole: string): { records: Rec[]; error?: string } {
+    const rows = parseCsv(text)
+    if (rows.length < 2) return { records: [], error: t('fileNoRows') }
+    const key = (h: string) => h.toLowerCase().replace(/[^a-z0-9]/g, '')
+    const idx: Record<string, number> = {}
+    rows[0].forEach((h, i) => {
+      const k = key(h)
+      if (['name', 'fullname', 'staffname'].includes(k)) idx.name = i
+      else if (['staffid', 'staffnumber', 'staffno', 'id', 'employeeid'].includes(k)) idx.staffNumber = i
+      else if (['role', 'position'].includes(k)) idx.role = i
+      else if (['email', 'emailaddress'].includes(k)) idx.email = i
+      else if (['phone', 'mobile', 'telephone', 'phonenumber'].includes(k)) idx.phone = i
+    })
+    if (idx.name === undefined || idx.staffNumber === undefined) {
+      return { records: [], error: t('fileNeedsColumns') }
+    }
+    const get = (r: string[], k: string) => (idx[k] === undefined ? '' : (r[idx[k]] ?? '').trim())
+    const records = rows.slice(1).map(r => ({
+      name: get(r, 'name'), staffNumber: get(r, 'staffNumber'),
+      role: normaliseRole(get(r, 'role') || defaultRole), email: get(r, 'email'), phone: get(r, 'phone'),
+    }))
+    const bad = records.findIndex(r => /^\d(\.\d+)?e\+?\d+$/i.test(r.phone.trim()))
+    if (bad >= 0) return { records: [], error: t('phoneChangedByExcel', { row: bad + 2, phone: records[bad].phone }) }
+    return { records }
+  }
 
   async function generate(records: Rec[]) {
     setBusy(true); setMessage(null)
@@ -110,7 +134,7 @@ export default function StaffInvitationsPage() {
         body: JSON.stringify({ records, expiresInDays: days, send: { email: emailIt, sms: smsIt } }),
       })
       const data = await res.json()
-      if (!res.ok) { setMessage(data.error ?? 'Something went wrong.'); return }
+      if (!res.ok) { setMessage(data.error ?? t('errorGeneric')); return }
       setSummary(data.summary); setDelivery(data.delivery ?? []); setDuplicates(data.duplicates ?? []); setRejected(data.rejected ?? [])
       setGenerated(prev => [...(data.created ?? []), ...prev])
       setParsed([]); setFileName('')
@@ -127,7 +151,7 @@ export default function StaffInvitationsPage() {
   }
 
   async function act(id: string, action: 'revoke' | 'reissue') {
-    if (action === 'revoke' && !confirm('Cancel this invitation? The code will stop working.')) return
+    if (action === 'revoke' && !confirm(t('confirmRevoke'))) return
     setBusy(true); setMessage(null)
     try {
       const res = await fetch(`/api/admin/staff-invitations/${id}`, {
@@ -135,7 +159,7 @@ export default function StaffInvitationsPage() {
         body: JSON.stringify({ action, expiresInDays: days, send: { email: emailIt, sms: smsIt } }),
       })
       const data = await res.json()
-      if (!res.ok) { setMessage(data.error ?? 'Something went wrong.'); return }
+      if (!res.ok) { setMessage(data.error ?? t('errorGeneric')); return }
       if (data.created) setGenerated(prev => [data.created, ...prev])
       setDelivery(data.delivery ?? [])
       await load()
@@ -143,7 +167,7 @@ export default function StaffInvitationsPage() {
   }
 
   function downloadTemplate() {
-    const url = URL.createObjectURL(new Blob([TEMPLATE], { type: 'text/csv' }))
+    const url = URL.createObjectURL(new Blob([higher ? HIGHER_TEMPLATE : TEMPLATE], { type: 'text/csv' }))
     const a = document.createElement('a'); a.href = url; a.download = 'staff-invitation-template.csv'; a.click()
     URL.revokeObjectURL(url)
   }
@@ -167,71 +191,76 @@ export default function StaffInvitationsPage() {
       `}</style>
 
       <header>
-        <h1 className="text-2xl font-semibold">Staff Account Invitations</h1>
+        <h1 className="text-2xl font-semibold">{t('title')}</h1>
         <p className="mt-1 text-sm text-gray-600">
-          Give each teacher or lecturer a one-time code. They use it once to set their own password.
-          {' '}{counts.pending} waiting, {counts.redeemed} activated.
+          {t('subtitle')}
+          {' '}{t('pendingRedeemed', { pending: counts.pending, redeemed: counts.redeemed })}
         </p>
       </header>
 
       {message && <div role="status" className="rounded border border-red-300 bg-red-50 p-3 text-sm text-red-800">{message}</div>}
 
       <section className="space-y-4 rounded border p-4">
-        <h2 className="font-medium">1. Import staff list</h2>
+        <h2 className="font-medium">{t('importStaffTitle')}</h2>
         <div className="flex flex-wrap items-end gap-4 text-sm">
-          <button type="button" onClick={downloadTemplate} className="rounded border px-3 py-2">Download CSV template</button>
-          <label className="flex flex-col gap-1">Role when the file leaves it blank
+          <button type="button" onClick={downloadTemplate} className="rounded border px-3 py-2">{t('downloadTemplate')}</button>
+          <label className="flex flex-col gap-1">{t('defaultRoleLabel')}
             <select value={defaultRole} onChange={e => setDefaultRole(e.target.value)} className="rounded border px-2 py-2">
-              {ROLES.map(r => <option key={r} value={r}>{r}</option>)}
+              {ROLES.map(r => <option key={r} value={r}>{roleLabel(r, higher, category)}</option>)}
             </select>
           </label>
-          <label className="flex flex-col gap-1">Valid for (days)
+          <label className="flex flex-col gap-1">{t('validForDays')}
             <input type="number" min={1} max={30} value={days} onChange={e => setDays(Number(e.target.value) || 7)} className="w-24 rounded border px-2 py-2" />
           </label>
           <label className="flex items-center gap-2">
             <input data-testid="email-toggle" type="checkbox" checked={emailIt} onChange={e => setEmailIt(e.target.checked)} />
-            Email the code to staff who have an email address
+            {t('emailTheCode')}
           </label>
           <label className="flex items-center gap-2">
             <input data-testid="sms-toggle" type="checkbox" checked={smsIt} onChange={e => setSmsIt(e.target.checked)} />
-            Also text it to staff who have a phone number (charged to your wallet)
+            {t('alsoTextIt')}
           </label>
-          <label className="flex flex-col gap-1">Staff file (CSV)
+          <label className="flex flex-col gap-1">{t('staffFileCsv')}
             <input data-testid="staff-file" type="file" accept=".csv,text/csv" onChange={e => onFile(e.target.files?.[0])} />
+            <span className="max-w-md text-xs text-gray-600">
+              {t('columnsHint')}
+              {' '}{t('roleCanBe')} {higher ? t('roleOptsHigher') : t('roleOptsSchool')}.
+              {' '}<button type="button" onClick={downloadTemplate} className="underline">{t('downloadTheTemplate')}</button>
+            </span>
           </label>
         </div>
         {parsed.length > 0 && (
           <div className="flex items-center gap-4 text-sm">
-            <span>{fileName}: {parsed.length} staff found.</span>
+            <span>{fileName}: {parsed.length} {t('staffFoundSuffix')}</span>
             <button type="button" disabled={busy} onClick={() => generate(parsed)} className="rounded bg-blue-600 px-4 py-2 text-white disabled:opacity-50">
-              {busy ? 'Working...' : `Generate ${parsed.length} codes`}
+              {busy ? t('working') : t('generateN', { n: parsed.length })}
             </button>
           </div>
         )}
       </section>
 
       <section className="space-y-3 rounded border p-4">
-        <h2 className="font-medium">Or add one person</h2>
+        <h2 className="font-medium">{t('orAddOne')}</h2>
         <div className="grid grid-cols-1 gap-3 text-sm md:grid-cols-3">
-          <input placeholder="Full name" value={single.name} onChange={e => setSingle({ ...single, name: e.target.value })} className="rounded border px-2 py-2" />
-          <input placeholder="Staff ID" value={single.staffNumber} onChange={e => setSingle({ ...single, staffNumber: e.target.value })} className="rounded border px-2 py-2" />
+          <input placeholder={t('fullNamePh')} value={single.name} onChange={e => setSingle({ ...single, name: e.target.value })} className="rounded border px-2 py-2" />
+          <input placeholder={t('staffIdPh')} value={single.staffNumber} onChange={e => setSingle({ ...single, staffNumber: e.target.value })} className="rounded border px-2 py-2" />
           <select value={single.role} onChange={e => setSingle({ ...single, role: e.target.value })} className="rounded border px-2 py-2">
-            {ROLES.map(r => <option key={r} value={r}>{r}</option>)}
+            {ROLES.map(r => <option key={r} value={r}>{roleLabel(r, higher, category)}</option>)}
           </select>
-          <input placeholder="Email (optional)" value={single.email} onChange={e => setSingle({ ...single, email: e.target.value })} className="rounded border px-2 py-2" />
-          <input placeholder="Phone (optional)" value={single.phone} onChange={e => setSingle({ ...single, phone: e.target.value })} className="rounded border px-2 py-2" />
+          <input placeholder={t('emailOptionalPh')} value={single.email} onChange={e => setSingle({ ...single, email: e.target.value })} className="rounded border px-2 py-2" />
+          <input placeholder={t('phoneOptionalPh')} value={single.phone} onChange={e => setSingle({ ...single, phone: e.target.value })} className="rounded border px-2 py-2" />
           <button type="button" disabled={busy} onClick={async () => { await generate([single]); setSingle({ name: '', email: '', phone: '', staffNumber: '', role: single.role }) }}
-            className="rounded bg-blue-600 px-4 py-2 text-white disabled:opacity-50">Generate code</button>
+            className="rounded bg-blue-600 px-4 py-2 text-white disabled:opacity-50">{t('generateCode')}</button>
         </div>
       </section>
 
       {summary && (
         <section className="space-y-2 rounded border p-4 text-sm" data-testid="invite-summary">
-          <h2 className="font-medium">Result</h2>
-          <p>{summary.received} received: <b>{summary.created} created</b>, {summary.duplicates} duplicates, {summary.rejected} rejected.</p>
+          <h2 className="font-medium">{t('resultTitle')}</h2>
+          <p>{t('summaryLine', { received: summary.received, created: summary.created, duplicates: summary.duplicates, rejected: summary.rejected })}</p>
           {[...duplicates.map(p => ({ ...p, kind: 'Duplicate' })), ...rejected.map(p => ({ ...p, kind: 'Rejected' }))].length > 0 && (
             <table className="w-full text-left">
-              <thead><tr><th className="py-1">Row</th><th>Name</th><th>Type</th><th>Reason</th></tr></thead>
+              <thead><tr><th className="py-1">{t('thRow')}</th><th>{t('thName')}</th><th>{t('thType')}</th><th>{t('thReason')}</th></tr></thead>
               <tbody>
                 {[...duplicates.map(p => ({ ...p, kind: 'Duplicate' })), ...rejected.map(p => ({ ...p, kind: 'Rejected' }))].map((p, i) => (
                   <tr key={i} className="border-t"><td className="py-1">{p.row}</td><td>{p.name}</td><td>{p.kind}</td><td>{p.reason}</td></tr>
@@ -244,8 +273,8 @@ export default function StaffInvitationsPage() {
 
       {delivery.length > 0 && (
         <section className="space-y-2 rounded border p-4 text-sm" data-testid="invite-delivery">
-          <h2 className="font-medium">Delivery</h2>
-          <p>{delivery.filter(d => d.ok).length} sent, {delivery.filter(d => !d.ok).length} not sent.</p>
+          <h2 className="font-medium">{t('deliveryTitle')}</h2>
+          <p>{t('deliverySummary', { sent: delivery.filter(d => d.ok).length, notSent: delivery.filter(d => !d.ok).length })}</p>
           <ul className="list-disc pl-5">
             {delivery.filter(d => !d.ok).map((d, i) => <li key={i}>{d.name}: {d.note}</li>)}
           </ul>
@@ -254,33 +283,33 @@ export default function StaffInvitationsPage() {
 
       {generated.length > 0 && (
         <section className="space-y-3 rounded border border-amber-400 bg-amber-50 p-4 text-sm">
-          <h2 className="font-medium">New codes ({generated.length})</h2>
-          <p>These codes are shown only now and cannot be looked up later. Print the slips before you leave this page.</p>
+          <h2 className="font-medium">{t('newCodesTitle', { n: generated.length })}</h2>
+          <p>{t('codesOnlyNow')}</p>
           <div className="flex gap-3">
-            <button type="button" onClick={() => window.print()} className="rounded bg-blue-600 px-4 py-2 text-white">Print slips / Save as PDF</button>
-            <button type="button" onClick={() => setGenerated([])} className="rounded border px-3 py-2">I have saved them, clear</button>
+            <button type="button" onClick={() => window.print()} className="rounded bg-blue-600 px-4 py-2 text-white">{t('printSlips')}</button>
+            <button type="button" onClick={() => setGenerated([])} className="rounded border px-3 py-2">{t('savedClear')}</button>
           </div>
         </section>
       )}
 
       <section>
-        <h2 className="mb-2 font-medium">All invitations</h2>
-        {loading ? <p className="text-sm">Loading...</p> : invites.length === 0 ? <p className="text-sm text-gray-600">No invitations yet.</p> : (
+        <h2 className="mb-2 font-medium">{t('allInvitations')}</h2>
+        {loading ? <p className="text-sm">{t('loading')}</p> : invites.length === 0 ? <p className="text-sm text-gray-600">{t('noInvitations')}</p> : (
           <table className="w-full text-left text-sm" data-testid="invite-list">
-            <thead><tr><th className="py-1">Name</th><th>Staff ID</th><th>Role</th><th>Status</th><th>Expires</th><th /></tr></thead>
+            <thead><tr><th className="py-1">{t('thName')}</th><th>{t('thStaffId')}</th><th>{t('thRole')}</th><th>{t('thStatus')}</th><th>{t('thExpires')}</th><th /></tr></thead>
             <tbody>
               {invites.map(i => (
                 <tr key={i.id} className="border-t">
-                  <td className="py-2">{i.full_name}</td><td>{i.staff_number}</td><td>{i.intended_role}</td>
+                  <td className="py-2">{i.full_name}</td><td>{i.staff_number}</td><td>{roleLabel(i.intended_role, higher, category)}</td>
                   <td>{i.effective_status}</td><td>{i.effective_status === 'redeemed' ? '' : fmt(i.expires_at)}</td>
                   <td className="space-x-2 text-right">
                     {i.effective_status !== 'redeemed' && (
                       <button type="button" disabled={busy} onClick={() => act(i.id, 'reissue')} className="rounded border px-2 py-1">
-                        {i.effective_status === 'pending' ? 'New code' : 'Regenerate'}
+                        {i.effective_status === 'pending' ? t('newCode') : t('regenerate')}
                       </button>
                     )}
                     {i.effective_status === 'pending' && (
-                      <button type="button" disabled={busy} onClick={() => act(i.id, 'revoke')} className="rounded border px-2 py-1 text-red-700">Revoke</button>
+                      <button type="button" disabled={busy} onClick={() => act(i.id, 'revoke')} className="rounded border px-2 py-1 text-red-700">{t('revoke')}</button>
                     )}
                   </td>
                 </tr>
@@ -295,20 +324,20 @@ export default function StaffInvitationsPage() {
           <div key={g.id || g.code} className="slip rounded border-2 border-dashed p-4 text-sm">
             <div className="mb-2 flex items-center gap-3">
               {logo && /* eslint-disable-next-line @next/next/no-img-element */ <img src={logo} alt="" className="h-10 w-10 object-contain" />}
-              <div className="font-semibold">{orgName || 'Your school'}</div>
+              <div className="font-semibold">{orgName || (higher ? t('yourInstitution') : t('yourSchool'))}</div>
             </div>
-            <div className="text-xs uppercase tracking-wide text-gray-500">Staff account invitation</div>
+            <div className="text-xs uppercase tracking-wide text-gray-500">{t('invitationSlipTitle')}</div>
             <div className="mt-1 text-lg font-semibold">{g.name}</div>
-            <div>Staff ID: <b>{g.staffNumber}</b> &nbsp; Role: {g.role}</div>
-            <div className="mt-2">Go to: <b>{link}</b></div>
+            <div>{t('staffIdLabel')} <b>{g.staffNumber}</b> &nbsp; {t('thRole')}: {roleLabel(g.role, higher, category)}</div>
+            <div className="mt-2">{t('goTo')} <b>{link}</b></div>
             <div className="my-2 rounded bg-gray-100 p-2 text-center font-mono text-2xl tracking-widest">{g.code}</div>
-            <div>Valid until {fmt(g.expiresAt)}. The code works once.</div>
+            <div>{t('validUntilPrefix')} {fmt(g.expiresAt)}{t('codeWorksOnceSuffix')}</div>
             <ol className="mt-2 list-decimal pl-5 text-xs text-gray-700">
-              <li>Open the link above on a phone or computer.</li>
-              <li>Enter this code and your Staff ID.</li>
-              <li>Choose your own password.</li>
+              <li>{t('openLinkNote')}</li>
+              <li>{t('enterCodeNote')}</li>
+              <li>{t('choosePasswordNote')}</li>
             </ol>
-            <div className="mt-2 text-xs text-gray-500">Keep this slip private. Do not share the code.</div>
+            <div className="mt-2 text-xs text-gray-500">{t('keepPrivateNote')}</div>
           </div>
         ))}
       </div>

@@ -16,7 +16,7 @@ export async function GET() {
     .eq('id', user.id)
     .single();
 
-  if (!userRow?.organization_id || userRow.role !== 'admin') {
+  if (!userRow?.organization_id || (userRow.role !== 'admin' && !(await supabase.rpc('has_permission', { p_user_id: user.id, p_permission_key: 'announcements.post' })).data)) {
     return NextResponse.json({ error: 'Only admins can view this' }, { status: 403 });
   }
 
@@ -47,7 +47,7 @@ export async function POST(request: Request) {
     .eq('id', user.id)
     .single();
 
-  if (!userRow?.organization_id || userRow.role !== 'admin') {
+  if (!userRow?.organization_id || (userRow.role !== 'admin' && !(await supabase.rpc('has_permission', { p_user_id: user.id, p_permission_key: 'announcements.post' })).data)) {
     return NextResponse.json({ error: 'Only admins can create announcements' }, { status: 403 });
   }
 

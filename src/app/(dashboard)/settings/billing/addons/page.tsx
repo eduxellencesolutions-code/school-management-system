@@ -3,12 +3,15 @@ import { createClient } from '@/lib/supabase/server'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 import AddonCard, { AddonOption } from './AddonCard'
 import ReturnNotice from './ReturnNotice'
+import { getTranslations as getTx } from 'next-intl/server'
 
 const date = (s: string) => new Date(s).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
 
-const PERIOD_LABEL: Record<string, string> = { annual: 'Per year', term: 'Per term' }
+const buildPERIOD_LABEL = (tx: (key: any) => string): Record<string, string> => ({ annual: tx('perYear'), term: tx('perTerm') })
 
 export default async function AddonsPage() {
+  const tx = await getTx('auto.dashboardSettingsBillingAddonsPage')
+  const PERIOD_LABEL = buildPERIOD_LABEL(tx)
   const supabase: any = await createClient()
   const { user } = await getAuthenticatedUser(supabase)
   if (!user) redirect('/login')
@@ -20,7 +23,7 @@ export default async function AddonsPage() {
   if (!allowed) redirect('/dashboard')
 
   const { data: org } = await supabase.from('organizations').select('type').eq('id', profile.organization_id).single()
-  if (org?.type !== 'school') redirect('/dashboard')
+  if (org?.type !== 'school' && org?.type !== 'university') redirect('/dashboard')
 
   const [{ data: addonRows }, { data: catalog }] = await Promise.all([
     supabase.rpc('get_my_addons'),
@@ -30,9 +33,12 @@ export default async function AddonsPage() {
   const rows: any[] = addonRows ?? []
   const prices: any[] = catalog ?? []
 
+  const { data: myOrgId } = await (supabase as any).rpc('get_my_org_id')
+  const { data: myOrg } = myOrgId ? await (supabase as any).from('organizations').select('type').eq('id', myOrgId).maybeSingle() : { data: null }
+  const isUniversity = (myOrg as any)?.type === 'university'
   const optionsFor = (key: string): AddonOption[] =>
     prices
-      .filter((p) => p.addon_key === key)
+      .filter((p) => p.addon_key === key && (!isUniversity || p.billing_period === 'annual'))
       .sort((a, b) => (a.billing_period === 'annual' ? -1 : 1) - (b.billing_period === 'annual' ? -1 : 1))
       .map((p) => ({ period: p.billing_period, label: PERIOD_LABEL[p.billing_period] ?? p.billing_period, priceUsd: Number(p.price_usd) }))
 
@@ -55,9 +61,9 @@ export default async function AddonsPage() {
 
   return (
     <div className="max-w-2xl">
-      <h1 className="page-title mb-1">Add-ons</h1>
+      <h1 className="page-title mb-1">{tx('addOns')}</h1>
       <p className="page-subtitle mb-6">
-        Your free Eduxellence address (schoolname.eduxellence.org) is always included. Add your own domain or full branding below.
+        {tx('yourFreeEduxellenceAddressSchoolname')}
       </p>
 
       <ReturnNotice />
@@ -65,7 +71,7 @@ export default async function AddonsPage() {
       <div className="flex flex-col gap-4">
         <AddonCard
           addonKey="custom_domain"
-          title="Custom domain"
+          title={tx('customDomain')}
           points={[
             'Use your own address, for example portal.yourschool.edu.ng',
             'You buy and own the domain at your registrar',
@@ -78,7 +84,7 @@ export default async function AddonsPage() {
         />
         <AddonCard
           addonKey="white_label"
-          title="White-Label"
+          title={tx('whiteLabel')}
           points={[
             'Removes Eduxellence branding from supported school-facing screens',
             'Your logo, colours and login page, and branded report headers',

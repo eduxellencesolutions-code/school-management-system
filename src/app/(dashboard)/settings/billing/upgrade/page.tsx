@@ -9,6 +9,7 @@ import TertiaryPaymentPanel, {
   PendingQuote,
 } from "@/components/billing/TertiaryPaymentPanel";
 import K12BillingPanel from "@/components/billing/K12BillingPanel";
+import { useTranslations as useTx } from 'next-intl'
 
 interface Quote {
   active_student_count: number;
@@ -97,6 +98,7 @@ function TertiaryBillingView({
 }
 
 export default function UpgradePage() {
+  const tx = useTx('auto.dashboardSettingsBillingUpgradePage')
   const t = useTranslations("upgrade");
   const _locale = useLocale();
   const [cycle, setCycle] = useState<"termly" | "annual">("termly");
@@ -204,7 +206,7 @@ export default function UpgradePage() {
         await loadTertiaryBilling();
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unknown error");
+      setError(err instanceof Error ? err.message : tx('unknownError'));
     } finally {
       setLoading(false);
     }
@@ -244,7 +246,7 @@ export default function UpgradePage() {
       <K12BillingPanel />
       <div className="max-w-4xl mx-auto px-6 pb-8">
         <a href="/settings/billing/addons" className="text-sm underline text-blue-700">
-          Add-ons: custom domain and white-label
+          {tx('addOnsCustomDomainAnd')}
         </a>
       </div>
     </>

@@ -7,9 +7,10 @@ import toast from 'react-hot-toast'
 import { Loader2, AlertTriangle, CheckCircle2 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { labelText } from '@/lib/billing/labelText'
+import { useTranslations as useTx } from 'next-intl'
 
 type Cycle = 'termly' | 'annual' | 'monthly' | 'quarterly'
-interface Card { key: string; name: string; capacity: string; eligible: boolean; reasons: string[]; prices: Record<string, number | null>; note?: string; benefits: string[]; recommended: boolean; free?: boolean }
+interface Card { key: string; name: string; capacity: string; eligible: boolean; reasons: string[]; prices: Record<string, number | null>; rates?: Record<string, number | null>; note?: string; benefits: string[]; recommended: boolean; free?: boolean }
 
 function makeMoney(locale: string) {
   return (n: number | null | undefined, cur = 'NGN') =>
@@ -33,6 +34,7 @@ function buildCards(s: any, t: any, L: any, money: ReturnType<typeof makeMoney>,
         eligible: !!tm?.eligible && !o.is_custom,
         reasons: tm?.eligible ? [] : [o.is_custom ? t('reasonCustom') : t('reasonAbove')],
         prices: { termly: tm?.eligible ? Number(tm.amount_due) : null, annual: a?.eligible ? Number(a.amount_due) : null },
+        rates: { termly: tm?.unit_price != null ? Number(tm.unit_price) : null, annual: a?.amount_due != null && a?.billable_quantity ? Number(a.amount_due) / Number(a.billable_quantity) : null },
         note: tm?.eligible ? ((tm.minimum_adjusted || a?.minimum_adjusted)
           ? t('noteMin', { amount: money(Number(tm.minimum_invoice), cur) })
           : tm.quantity_is_minimum ? t('noteQtyMin', { billable: num(tm.billable_quantity), verified: num(tm.verified_count) })
@@ -76,6 +78,7 @@ function toCards(s: any, t: any, L: any, money: ReturnType<typeof makeMoney>, lo
 }
 
 export default function BillingWizardPage() {
+  const tx = useTx('auto.dashboardSettingsBillingWizardPage')
   const t = useTranslations('wiz')
   const L = useTranslations('billLabels')
   const locale = useLocale()
@@ -90,8 +93,11 @@ export default function BillingWizardPage() {
   const [selected, setSelected] = useState<string | null>(null)
   const [provider, setProvider] = useState('')
   const [busy, setBusy] = useState(false)
+  const [autoMsg, setAutoMsg] = useState<string | null>(null)
 
   const load = useCallback(async (id: string) => {
+    const auto = await (supabase as any).rpc('auto_set_tertiary_plan', { p_org_id: id, p_force: true })
+    if (auto?.data && auto.data.ok === false) setAutoMsg(String(auto.data.message ?? '')); else setAutoMsg(null)
     const { data, error } = await supabase.rpc('get_billing_wizard_state', { p_org_id: id })
     if (error) { setError(error.message); return }
     setState(data)
@@ -117,7 +123,11 @@ export default function BillingWizardPage() {
   const sum = state.student_summary ?? {}
   const cur = state.currency ?? 'NGN'
   const cards = toCards(state, t, L, money, locale)
-  const sel = cards.find(c => c.key === selected) ?? null
+  const uniCount = Number(sum.billable_count ?? 0)
+  const autoKey: string | null = state.org_type === 'university'
+    ? ((state.options ?? []).find((o: any) => !o.is_custom && uniCount >= Number(o.min_students) && (o.max_students == null || uniCount <= Number(o.max_students)))?.tier_key ?? null)
+    : null
+  const sel = cards.find(c => c.key === (state.org_type === 'university' ? autoKey : selected)) ?? null
   const amount = sel ? sel.prices[cycle] ?? null : null
   const blocking: any[] = sum.blocking ?? []
   const warnings: any[] = sum.warnings ?? []
@@ -195,15 +205,21 @@ export default function BillingWizardPage() {
               <button key={c} onClick={() => setCycle(c)} className={`px-2 py-0.5 rounded ${cycle === c ? 'bg-brand-500 text-white' : 'bg-surface-100 text-ink-muted'}`}>{cycleName(c)}</button>))}
           </div>
         </div>
+        {state.org_type === 'university' && (
+          <p className="text-sm text-ink">{tx('yourPlanIsSetAutomatically')} <strong>{uniCount.toLocaleString(locale)}</strong> {tx('students')}{sel ? <>{tx('soYouAreOn')} <strong>{sel.name}</strong></> : ''}{tx('youDoNotNeedTo')}</p>
+        )}
+        {state.org_type === 'university' && autoMsg && (
+          <p className="text-xs text-amber-700">{autoMsg}</p>
+        )}
         {(state.custom_required || state.band_pending) && (
           <p className="text-sm text-ink">{t.rich(isCentre ? 'customLearners' : 'customStudents', { count: Number(sum.billable_count).toLocaleString(locale), a: (c) => <Link href="/school-support" className="underline">{c}</Link> })}</p>)}
         <div className="grid md:grid-cols-2 gap-3">
           {cards.map(c => (
-            <button key={c.key} disabled={!c.eligible} onClick={() => setSelected(c.key)}
-              className={`text-left border rounded-lg p-4 flex flex-col gap-2 ${selected === c.key ? 'border-brand-500 ring-1 ring-brand-500' : 'border-surface-200'} ${c.eligible ? '' : 'opacity-60 cursor-not-allowed'}`}>
+            <button key={c.key} disabled={!c.eligible || state.org_type === 'university'} onClick={() => { if (state.org_type !== 'university') setSelected(c.key) }}
+              className={`text-left border rounded-lg p-4 flex flex-col gap-2 ${(state.org_type === 'university' ? sel?.key : selected) === c.key ? 'border-brand-500 ring-1 ring-brand-500' : 'border-surface-200'} ${(state.org_type === 'university' ? c.key === sel?.key : c.eligible) ? '' : 'opacity-60 cursor-not-allowed'}`}>
               <div className="flex items-center justify-between"><span className="font-medium text-ink">{c.name}</span>{c.recommended && <span className="badge badge-blue text-[10px]">{t('recommended')}</span>}</div>
               <div className="text-xs text-ink-muted">{c.capacity}</div>
-              <div className="text-xl font-bold text-ink">{c.free ? t('free') : money(c.prices[cycle], cur)}{!c.free && <span className="text-xs font-normal text-ink-muted"> / {t(`unit.${cycle}`)}</span>}</div>
+              <div className="text-xl font-bold text-ink">{c.free ? t('free') : money((c.rates ?? c.prices)[cycle], cur)}{!c.free && <span className="text-xs font-normal text-ink-muted"> / {t(`unit.${cycle}`)}</span>}</div>
               {c.note && <div className="text-xs text-ink-muted">{c.note}</div>}
               {c.reasons.map((r, i) => <div key={i} className="text-xs text-red-600">{r}</div>)}
               {c.benefits.length > 0 && <ul className="text-xs text-ink-muted list-disc list-inside">{c.benefits.map((x, i) => <li key={`${x}-${i}`}>{x}</li>)}</ul>}

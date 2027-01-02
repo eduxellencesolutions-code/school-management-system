@@ -18,5 +18,9 @@ export default getRequestConfig(async () => {
     : portal.defaultLocale && supported.includes(portal.defaultLocale) ? portal.defaultLocale
     : 'en'
 
-  return { locale, messages: (await import(`../../messages/${locale}.json`)).default }
+  const base = (await import(`../../messages/${locale}.json`)).default
+  const personal = (await import(`../../messages/personal/${locale}.json`)).default
+  let setupFlow: Record<string, unknown> = {}
+  try { setupFlow = (await import(`../../messages/setupFlow/${locale}.json`)).default } catch {}
+  return { locale, messages: { ...base, personal, setupFlow } }
 })

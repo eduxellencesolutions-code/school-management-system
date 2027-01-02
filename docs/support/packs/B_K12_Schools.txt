@@ -1,0 +1,2773 @@
+
+## ROUTE /admissions
+Course registration
+Admissions
+
+## ROUTE /alumni
+[component: @/components/alumni/AlumniDirectory]
+Alumni records
+Graduated students. They are not in any active class or in active-student billing, and their full academic history is kept.
+All graduation sessions
+All final classes
+Loading...
+No graduated students match.
+View record
+Correct graduation
+Reactivate student
+Search name or admission number
+Reason for reactivating this student (required)
+Student reactivated and the change was recorded
+Higher institution
+
+## ROUTE /alumni/certificates
+Certificates
+Bulk generate
+Transcript templates
+Templates
+Signatures and seal
+[component: @/components/alumni/DocumentCentre]
+No graduates found. Certificates are issued to students with an approved graduation.
+Download PDF
+Generate certificate
+Student documents
+Built-in design
+Accent colour
+Certificate title
+Qualification or class completed
+Reason for reissuing (required)
+Search graduates
+e.g. Name spelling corrected
+Schools (K-12)
+Higher institutions
+The preview could not be built.
+Enter the reason for reissuing.
+Document not found
+The PDF could not be built.
+Certificate revoked
+Class not recorded
+Session not recorded
+Reissue certificate
+Issue certificate
+
+## ROUTE /alumni/certificates/bulk
+Bulk certificates
+[component: @/components/alumni/BulkCertificates]
+Graduation session
+All sessions
+All classes
+Name or matriculation number
+Programme contains
+Check eligibility
+Validation report
+Choose from each programme
+Built-in design
+No graduates match these filters.
+Not eligible
+Could not be issued
+Back to certificates
+Select at least one graduate.
+Issuing certificates...
+The PDF could not be built
+Preparing the download...
+
+## ROUTE /alumni/certificates/print
+Back to certificates
+This is to certify that
+Certificate reference
+[component: @/components/alumni/PrintCertificateButton]
+Print or save as PDF
+
+## ROUTE /alumni/certificates/signatories
+Back to certificates
+Signatures and seal
+[component: @/components/alumni/SignatoryManager]
+Role (for example Principal, Registrar)
+Full name
+Title shown under the name (optional)
+Position on the certificate (1 is first)
+A certificate shows up to four active signatories. If you add none, the principal from your school profile is used.
+No signatories added yet.
+Official seal
+No seal uploaded. Certificates show an empty seal area.
+Upload a seal or stamp image (PNG with a transparent background works best)
+Use a PNG, JPEG or WebP image.
+The image must be under 1 MB.
+That file is not a valid image.
+Your account is not set up for documents.
+Edit signatory
+Add a signatory
+Add signatory
+
+## ROUTE /alumni/documents
+Back to certificates
+Student documents
+Every certificate generated for this student, including superseded and revoked versions.
+Open this page from the Certificates list.
+[component: @/components/alumni/LearnerDocuments]
+No documents have been generated for this student yet.
+Visible to the student and parent
+Open in transcripts
+Download PDF
+Document not found
+The PDF could not be built.
+The PDF could not be stored. Download it once and try again.
+Release withdrawn
+Released to the student and parent
+Withdraw release
+Release to student and parent
+
+## ROUTE /alumni/templates
+Certificate templates
+[component: @/components/alumni/TemplateList]
+New template from my design
+No templates yet. Until you add one, certificates use the built-in designs.
+Duplicate
+
+## ROUTE /alumni/templates/editor
+Edit certificate template
+New certificate template
+[component: @/components/alumni/TemplateEditor]
+Template name
+Applies to a qualification (optional)
+All certificates
+Your certificate design (PDF, PNG or JPEG, under 10 MB). A high-resolution PDF gives the best print result.
+Paper size
+Save as new version
+Preview with sample student
+Deactivate
+Restore a version
+Back to templates
+Drag a field to move it and use the blue corner to resize. The text shown is sample data, and long text shrinks to fit when the PDF is made.
+Add a field
+Sans-serif
+Monospace
+Size (points)
+Alignment
+Line spacing
+Label before the text (optional)
+Date format
+Show this field
+Remove field
+Select a field on the design to style it.
+Upload your certificate design above to start placing fields.
+e.g. Official graduation certificate
+e.g. Serial No: 
+Times New Roman, serif
+Courier New, monospace
+Arial, sans-serif
+The design could not be loaded.
+The PDF design could not be displayed.
+The design must be under 10 MB.
+Use a PDF, PNG or JPEG file. Word files must be saved as PDF first.
+That PDF could not be read. Export it again or use a PNG or JPEG.
+Enter a template name.
+Upload your certificate design first.
+Add the student name field.
+Your account is not set up for documents.
+DC-SAMP-LE00-0000-0000
+The preview could not be built.
+Template activated
+Template updated
+Version restored as the newest version
+
+## ROUTE /alumni/templates/transcripts
+Transcript templates
+Put your letterhead behind school transcripts. The results table runs across as many pages as needed.
+Certificate templates
+[component: @/components/alumni/TranscriptTemplateList]
+New transcript template
+No transcript templates yet.
+
+## ROUTE /alumni/templates/transcripts/editor
+Transcript template
+[component: @/components/alumni/TranscriptTemplateEditor]
+Template name
+Your letterhead or page design (PDF, PNG or JPEG, under 10 MB). It repeats on every page.
+Paper size
+Save as new version
+Preview with a long sample transcript
+Deactivate
+Restore a version
+Back to transcript templates
+Results table, page 1
+Table starts here on later pages
+Drag the header fields into your letterhead. The blue area is where the results table begins on page 1. The green line is where it starts on every later page.
+Results table area (% of page)
+Add a field
+Sans-serif
+Monospace
+Size (points)
+Alignment
+Label before the text (optional)
+Date format
+Show this field
+Remove field
+Select a field on the design to style it.
+Upload your letterhead or page design above to start.
+e.g. Official transcript on letterhead
+e.g. Name: 
+Times New Roman, serif
+Courier New, monospace
+Arial, sans-serif
+The design could not be loaded.
+The PDF design could not be displayed.
+The design must be under 10 MB.
+Use a PDF, PNG or JPEG file. Word files must be saved as PDF first.
+That PDF could not be read. Export it again or use a PNG or JPEG.
+Enter a template name.
+Upload your letterhead or design first.
+Add the student name field.
+The results table has no room. Move it up or reduce the bottom margin.
+Your account is not set up for documents.
+DC-SAMP-LE00-0000-0000
+The preview could not be built.
+Template activated
+Template updated
+Version restored as the newest version
+Left edge', 'x
+Starts at, page 1', 
+Starts at, later pages', 
+Bottom margin', 
+
+## ROUTE /alumni/transcripts
+Transcripts
+Signatures and seal
+[component: @/components/alumni/TranscriptCentre]
+Search for a student to generate a transcript. Leave the box empty and search to list the first 100 students.
+No students found.
+Generate transcript
+This student has no published results, so no transcript can be generated.
+Transcript type
+Student copy (unofficial)
+Provisional
+Built-in layout
+Issue transcript
+Search by name or admission number
+The preview could not be built.
+Document not found
+The PDF could not be built.
+Transcript revoked
+
+## ROUTE /archive
+Academic Records Archive
+Every session, term, class and student result you have recorded, kept safe and searchable.
+The academic session was closed and its records were preserved.
+Your new academic session is ready. Previous classes and results are preserved in the archive.
+Start new session
+Student name or admission number
+Only terms that were closed with incomplete records
+No recorded results yet
+No matching students or results.
+Close academic session
+Close every term to close this session
+View archive
+Result sheet
+Continue academic work
+Review results
+Close and archive
+No terms in this session yet.
+No sessions yet. Create one in
+Academic Periods
+Recent exports
+Search students
+e.g. Mathematics
+Session closed
+Session active
+[component: @/components/archive/ui]
+Attention required
+Not applicable
+
+## ROUTE /archive/alumni
+Back to Academic Records Archive
+[component: @/components/alumni/AlumniDirectory]
+Alumni records
+Graduated students. They are not in any active class or in active-student billing, and their full academic history is kept.
+All graduation sessions
+All final classes
+Loading...
+No graduated students match.
+View record
+Correct graduation
+Reactivate student
+Search name or admission number
+Reason for reactivating this student (required)
+Student reactivated and the change was recorded
+Higher institution
+
+## ROUTE /archive/new-session
+Academic Records Archive
+Start a new academic session
+Previous classes, terms and results stay exactly as they were. Only the new session starts fresh.
+There is no closed session waiting for a successor. Close your current session first from the archive.
+Starting another academic session needs Solo Teacher Pro. Your records stay available.
+View plans
+Your terms follow the previous session. Rename, add or leave rows blank to skip a term.
+Columns: term name, start date, end date (both dates are required for each term you keep).
+Choose a class
+A new class...
+Repeat class
+Left the class
+Decide later (stays in class for now)
+No active students in this class.
+You have no classes yet.
+New subjects and class changes can be made afterwards in
+Start new session
+e.g. 2026/2027
+Term name
+New class name
+Give the session a name. Every term you keep needs a name, a start date and an end date, and terms cannot overlap.
+Choose where each class moves to, or mark its students as repeating, leaving or graduating.
+Starting another academic session needs Solo Teacher Pro. All your records stay available.
+The new session could not be started. Please try again.
+
+## ROUTE /archive/session/[id]/close
+Academic Records Archive
+All terms, students and results stay preserved. You can then start a new session.
+Terms in this session
+This session has no terms.
+Note (optional)
+I confirm that I want to close this academic session. It will no longer be the active session and its records will be kept in the archive.
+Close academic session
+Please tick the confirmation box to close this session.
+Every term in this session must be closed first.
+The session could not be closed. Please try again.
+[component: @/components/archive/ui]
+Attention required
+Not applicable
+
+## ROUTE /archive/student/[id]
+Academic Records Archive
+Print history
+CSV (Excel)
+Academic history
+No recorded results yet.
+Promotion history
+No promotion decisions recorded.
+Generated reports
+No individual reports for this student.
+[component: @/components/archive/ui]
+Attention required
+Not applicable
+
+## ROUTE /archive/student/[id]/print
+Total / Average
+No recorded results.
+Academic History
+[component: @/components/archive/ui]
+Attention required
+Not applicable
+[component: @/components/archive/PrintButton]
+Print or save as PDF
+
+## ROUTE /archive/term/[id]
+Academic Records Archive
+Corrected
+Result sheet
+CSV (Excel)
+Correct a score
+This term is closed and archived. Its results are now protected from ordinary editing.
+Closed with incomplete records
+Report card
+No scores were recorded in this term.
+Report cards and broadsheets
+No report cards were generated for this term.
+Corrections after closure
+Locked original
+[component: @/components/archive/ui]
+Attention required
+Not applicable
+
+## ROUTE /archive/term/[id]/close
+Academic Records Archive
+Nothing to check yet.
+Closure summary
+Academic session
+Result completion
+Report cards generated
+Date of closure
+Reason for closing with incomplete records
+I confirm that I want to close this term. Its results will be frozen and can only be changed through an approved correction.
+Close and archive term
+Please tick the confirmation box to close this term.
+Some records are incomplete. Please explain why you are closing the term anyway.
+The term could not be closed. Please try again.
+[component: @/components/archive/ui]
+Attention required
+Not applicable
+
+## ROUTE /archive/term/[id]/correct
+Correct an archived result
+Every correction keeps the original value, the new value, your reason and the time. Nothing is overwritten silently.
+Correction saved. Generate a new report card to reflect it; the original stays in the archive.
+That score was already the same, so nothing changed.
+Choose a student
+No results were recorded in this term.
+New score
+Reason (required)
+Save correction
+No individual scores found for this student in this term.
+Revision history
+[component: @/components/archive/ui]
+Attention required
+Not applicable
+
+## ROUTE /archive/term/[id]/print
+Term Result SheetArchived (closed with incomplete records) Open term (not yet archived)
+[component: @/components/archive/ui]
+Attention required
+Not applicable
+[component: @/components/archive/PrintButton]
+Print or save as PDF
+
+## ROUTE /attendance
+[strings: attend]
+title = Attendance
+subTerm = Marking attendance for {term}
+subDefault = Mark daily attendance for your class.
+noTerm = No current academic term is set. Please set your current term in Settings before marking attendance.
+noClasses = No classes found. Create a class first.
+markAll = Mark all present
+loading = Loading students...
+noStudents = No students in this class.
+present = Present
+late = Late
+absent = Absent
+loadFail = Could not load students for this class.
+saveFail = Failed to save attendance.
+saved = Attendance saved.
+save = Save Attendance
+saving = Saving...
+[component: @/components/attendance/AttendanceSheet]
+[strings: attend]
+title = Attendance
+subTerm = Marking attendance for {term}
+subDefault = Mark daily attendance for your class.
+noTerm = No current academic term is set. Please set your current term in Settings before marking attendance.
+noClasses = No classes found. Create a class first.
+markAll = Mark all present
+loading = Loading students...
+noStudents = No students in this class.
+present = Present
+late = Late
+absent = Absent
+loadFail = Could not load students for this class.
+saveFail = Failed to save attendance.
+saved = Attendance saved.
+save = Save Attendance
+saving = Saving...
+
+## ROUTE /attendance/course-reports
+Admission No', 'Last name', 'First name', 'Present', 'Late', 'Absent', 'Excused', 
+[strings: courseReports]
+title = Course attendance reports
+sessionsHeld = {count, plural, one {# session} other {# sessions}} held
+exportCsv = Export CSV
+student = Student
+policyNote = Policy
+below75Tooltip = Below 75%
+
+## ROUTE /attendance/reports
+[strings: attRep]
+title = Attendance Reports
+subtitle = Generate inspection-ready attendance reports and daily registers.
+class = Class
+term = Term
+startDate = Start Date
+endDate = End Date
+btnReport = Attendance Report PDF
+btnRegister = Daily Register PDF
+btnExcel = Excel
+selectErr = Select class, term and date range
+reportDone = Report generated
+registerDone = Register generated
+excelDone = Excel downloaded
+failReport = Failed to generate report
+failRegister = Failed to generate register
+failExcel = Failed to generate Excel
+prepAdmin = School Admin
+prepTeacher = Class Teacher
+excelTitle = {name} — Attendance Report
+colNum = #
+colStudent = Student
+colAdm = Adm. No
+colPresent = Present
+colAbsent = Absent
+colLate = Late
+colPct = Attendance %
+sheet = Attendance
+[component: @/components/attendance/AttendanceReportPDF]
+Helvetica-Bold
+Helvetica-Oblique
+STUDENT ATTENDANCE REPORT
+Class Teacher
+Registered Students
+Total Students
+Total School Days
+Average Attendance
+Head Teacher / Principal Signature
+[component: @/components/attendance/DailyRegisterPDF]
+Helvetica-Bold
+DAILY ATTENDANCE REGISTER
+
+## ROUTE /classes
+[strings: classesPage]
+title = Classes
+subInstitution = Manage all classes in {org}
+orgFallback = your organization
+subAssigned = Classes assigned to you
+subSolo = Manage your personal classes
+newClass = New Class
+deleted = Class deleted successfully!
+hasStudents = Cannot delete class: students are still enrolled.
+deleteFailed = Failed to delete class. Please try again.
+active = Active
+inactive = Inactive
+students = {count, plural, one {# student} other {# students}}
+subjects = {count, plural, one {# subject} other {# subjects}}
+teacher = Teacher: {name}
+scores = Scores
+view = View
+manage = Manage
+noneAssigned = No classes assigned yet
+noneYet = No classes yet
+noneAssignedBody = You haven't been assigned to any classes yet. Contact your school administrator.
+noneYetBody = Create your first class to start enrolling students and entering scores.
+createFirst = Create first class
+wentWrong = Something went wrong
+tryRefresh = Please try refreshing the page.
+tryAgain = Try again
+unknownError = Unknown error
+[strings: actionErr]
+no_id = The item could not be identified.
+check_failed = Could not check the class. Please try again.
+delete_failed = Failed to delete. Please try again.
+has_students = Cannot delete class: students are still enrolled.
+unexpected = Something went wrong. Please try again.
+not_authorized = You are not allowed to do this.
+missing_name = Name is required.
+create_failed = Failed to create class.
+not_found = Not found.
+invalid_status = Invalid status.
+status_update_failed = Failed to update status.
+no_class = Please select a class.
+adm_exists = Admission number already exists. Please use a unique admission number.
+add_failed = Failed to add student. Please try again.
+[component: @/components/classes/DeleteGroupButton]
+[strings: comp]
+delete = Delete
+deleting = Deleting...
+needHelp = Need help?
+openGuide = Open Setup Guide ?
+allClasses = All classes
+selectClass = Select class…
+selectSubject = Select subject…
+class = Class
+subject = Subject
+yourSubject = (Your assigned subject)
+roleAdmin = Admin
+roleClassTeacher = Class Teacher
+roleSubjectTeacher = Subject Teacher
+roleSolo = Solo Teacher
+deleteClassConfirm = ?? Delete class "{name}"?
+
+This will permanently remove the class and all its subjects. Students enrolled in this class will need to be reassigned.
+deleteStudentConfirm = ?? Delete student "{name}"?
+
+This will permanently remove the student and all their scores. This action cannot be undone.
+reportPermConfirm = Are you sure you want to permanently delete the report for "{name}"? This action cannot be undone.
+reportTrashConfirm = Move the report for "{name}" to Trash? An administrator can restore it later.
+reportDeleteFailed = Failed to delete report
+reportDeletedPerm = Report permanently deleted
+reportTrashed = Report moved to Trash
+reportDeleteError = Failed to delete report. Please try again.
+approve = Approve
+approving = Approving...
+approved = Report approved successfully!
+approveFailed = Failed to approve report
+approveError = Something went wrong while approving this report
+
+## ROUTE /classes/[id]
+[strings: classDetail]
+back = Classes
+active = Active
+inactive = Inactive
+teacher = Teacher: {name}
+enterScores = Enter scores
+reports = Reports
+statStudents = Students
+statSubjects = Subjects
+statEnter = Enter scores
+statBroadsheet = Broadsheet
+students = Students
+importCsv = Import CSV
+add = + Add
+viewAll = View all {count} students
+noStudents = No students yet
+addFirst = Add first student
+[component: @/components/dashboard/SubjectManager]
+[strings: subjectMgr]
+heading = Subjects
+addSubject = Add subject
+newSubject = New subject
+subjectName = Subject name *
+namePh = e.g. Mathematics
+code = Code (optional)
+codePh = e.g. MATH
+template = Assessment template
+noTemplate = No template (scores only)
+templatesHelp = Templates define assessment components (CA1, CA2, Exam…). <a>Manage templates ?</a>
+adding = Adding…
+add = Add subject
+cancel = Cancel
+templateBadge = template
+scores = Scores
+remove = Remove subject
+nameRequired = Subject name is required
+addFail = Failed to add subject
+added = {name} added
+removeConfirm = Remove "{name}" from this class? Scores for this subject will be deleted.
+removeFail = Failed to remove subject
+removed = {name} removed
+noSubjects = No subjects added
+noSubjectsHelp = Add subjects to start entering scores
+
+## ROUTE /classes/new
+Your school levels are not set yet. Setting them lets this form show only the levels you offer and suggest the right classes.
+Set school levels
+Only the levels your school offers are shown. The Section below follows the level you pick.
+Change school levels
+Nursery / Early Years
+Junior Secondary (JSS)
+Senior Secondary (SSS)
+[strings: newClass]
+crumbClasses = Classes
+crumb = New Class
+title = Create a new class
+sub = Set up a class or course to start entering scores.
+name = Class name
+namePh = e.g. JSS 2A, Primary 4 Gold, BIO 101
+code = Class code (optional)
+codePh = e.g. JSS2A
+section = Section (optional)
+notSet = Not set
+nursery = Nursery
+primary = Primary
+secondary = Secondary
+arm = Arm (optional)
+armPh = e.g. A, B, Gold
+type = Type
+typeClass = Class (School)
+typeCourse = Course (University / Polytechnic)
+typeDept = Department
+period = Academic period (optional)
+manage = Manage sessions & terms
+loading = Loading…
+noSessions = No sessions set up yet. <a>Add one first</a> or skip this for now.
+session = Session / Year
+selectSession = Select session
+term = Term / Semester
+selectTerm = Select term
+selectSessionFirst = Select session first
+submit = Create class
+creating = Creating...
+cancel = Cancel
+errName = Class name is required
+[strings: actionErr]
+no_id = The item could not be identified.
+check_failed = Could not check the class. Please try again.
+delete_failed = Failed to delete. Please try again.
+has_students = Cannot delete class: students are still enrolled.
+unexpected = Something went wrong. Please try again.
+not_authorized = You are not allowed to do this.
+missing_name = Name is required.
+create_failed = Failed to create class.
+not_found = Not found.
+invalid_status = Invalid status.
+status_update_failed = Failed to update status.
+no_class = Please select a class.
+adm_exists = Admission number already exists. Please use a unique admission number.
+add_failed = Failed to add student. Please try again.
+
+## ROUTE /classes/order
+Class order
+Go back to automatic order
+The order was reset to automatic.
+No classes yet.
+Automatic order
+
+## ROUTE /class-workspace
+Class Teacher Workspace
+Create a class first, then come back here.
+Subjects for this class
+No subjects yet. Add the subjects this class takes below.
+Enter scores
+A subject you teach
+None left to add
+Add my subject
+A subject another teacher handles
+Add subject
+View broadsheet
+Subject name, e.g. English
+Code (optional), e.g. ENG
+That subject is already in this class.
+Enter a subject name.
+That subject was not found in this class.
+The subject could not be saved.
+Something went wrong.
+Your scores (live)
+No scores entered yet
+Waiting for a file
+
+## ROUTE /class-workspace/broadsheet
+Add the class subjects in the workspace first.
+Mark a student for a subject
+Absent, exempt, withdrawn and new students are left out of that subject, so their average is calculated on the subjects they actually took.
+Withdrawn
+Newly admitted
+Clear the mark
+Note (optional)
+Grand Total', 'Subjects', 'Average', 'Grade', 'Remark
+Pos', 'Admission No', 'Student
+Subject average', 'avg'), footerRow('Highest', 'hi'), footerRow('Lowest', 'lo
+Class average
+Highest average
+Lowest average
+Weakest subject
+Subjects ready
+Students with results
+Highest / lowest average
+Best / weakest subject
+Subscribe to Solo Teacher Pro to view and export the whole class.
+
+## ROUTE /class-workspace/enter
+Type the scores from your paper sheet. Everything saves by itself; totals, grades and positions update as you type.
+
+## ROUTE /fees
+
+## ROUTE /fees/issue-invoices
+[strings: feeIssueInvoicesPage]
+title = Issue Invoices
+subtitle = Issue a fee structure to an entire class at once.
+noTerms = No academic terms found.
+noClasses = No classes found.
+[component: @/components/fees/BulkInvoiceIssuer]
+Fee Structure
+Select a fee structure...
+No fee structures exist for this term yet. Create one first.
+Select a class...
+Override duplicate-invoice protection (issues a second invoice even to students who already have one)
+Calculating preview...
+Will receive invoices
+Will be skipped (duplicate)
+Total value to be issued
+No students to issue to — all students in this class already have an invoice from this structure.
+Issuing...
+Confirm & Issue
+Issue Invoices
+Bulk issuance complete
+New admissions or students transferred in after this bulk run can be invoiced individually from their student profile.
+Failed to issue invoices.
+
+## ROUTE /fees/ledger
+[strings: feeLedgerPage]
+title = Fee Ledger
+subtitle = Record charges, payments, and view balances per student.
+noClasses = No classes found.
+[component: @/components/fees/FeeLedgerManager]
+No current academic term is set.
+Loading...
+Select a student to view their fee ledger.
+Loading ledger...
+Outstanding
+Add Charge
+Record Payment
+Bank Transfer
+Payment History
+No payments recorded yet.
+Description (e.g. Tuition)
+Amount
+Reference (optional)
+Void payment
+Failed to add charge.
+Failed to record payment.
+Failed to void payment.
+
+## ROUTE /fees/payments
+[strings: feePaymentsPage]
+title = Record Payments
+subtitle = Record payments and view balances per student.
+noClasses = No classes found.
+[component: @/components/fees/PaymentRecorder]
+No current academic term is set.
+Loading...
+Select a student to record a payment.
+This student has no fee account for this term yet. Issue an invoice first from the Issue Invoices page.
+Outstanding
+Invoice Items
+Record Payment
+Bank Transfer
+Payments are automatically applied to the oldest unpaid item first.
+Payment History
+No payments recorded yet.
+Amount
+Reference (optional)
+Void payment
+Failed to record payment.
+Failed to void payment.
+
+## ROUTE /fees/structures
+[strings: feeStructuresPage]
+title = Fee Structures
+helpText = Set up fee structures and start recording payments.
+subtitle = Define what is charged per class per term. Once a structure has been issued to students, it is locked.
+noTerms = No academic terms found. Set up a term before creating fee structures.
+[component: @/components/fees/FeeStructureBuilder]
+Loading...
+New Fee Structure
+All Classes
+No fee structures yet. Create one to start issuing invoices.
+No line items yet.
+This structure has been issued to students and is now locked. Create a new structure for further changes.
+Delete this structure
+Structure name (e.g. JSS1 Term 1 Fees)
+Remove item
+Description (e.g. Tuition)
+Amount
+Failed to create fee structure.
+Failed to delete fee structure.
+Failed to add line item.
+Failed to remove line item.
+Create Structure
+[component: @/components/support/NeedHelp]
+[strings: comp]
+delete = Delete
+deleting = Deleting...
+needHelp = Need help?
+openGuide = Open Setup Guide ?
+allClasses = All classes
+selectClass = Select class…
+selectSubject = Select subject…
+class = Class
+subject = Subject
+yourSubject = (Your assigned subject)
+roleAdmin = Admin
+roleClassTeacher = Class Teacher
+roleSubjectTeacher = Subject Teacher
+roleSolo = Solo Teacher
+deleteClassConfirm = ?? Delete class "{name}"?
+
+This will permanently remove the class and all its subjects. Students enrolled in this class will need to be reassigned.
+deleteStudentConfirm = ?? Delete student "{name}"?
+
+This will permanently remove the student and all their scores. This action cannot be undone.
+reportPermConfirm = Are you sure you want to permanently delete the report for "{name}"? This action cannot be undone.
+reportTrashConfirm = Move the report for "{name}" to Trash? An administrator can restore it later.
+reportDeleteFailed = Failed to delete report
+reportDeletedPerm = Report permanently deleted
+reportTrashed = Report moved to Trash
+reportDeleteError = Failed to delete report. Please try again.
+approve = Approve
+approving = Approving...
+approved = Report approved successfully!
+approveFailed = Failed to approve report
+approveError = Something went wrong while approving this report
+
+## ROUTE /homework
+[strings: hw]
+title = Homework
+subtitle = Create assignments and track student submissions.
+noClasses = No classes found.
+newAssignment = New Assignment
+selectSubject = Select subject...
+titlePh = Assignment title
+issued = Issued date
+due = Due date
+create = Create Assignment
+creating = Creating...
+assignments = Assignments
+loading = Loading...
+none = No assignments yet.
+dueOn = Due {date}
+submissionsOf = {title} — Submissions
+selectAssignment = Select an assignment
+chooseAssignment = Choose an assignment to mark submissions.
+submitted = Submitted
+late = Late
+notSubmitted = Not Submitted
+createFail = Failed to create assignment.
+loadFail = Could not load assignments.
+saveFail = Could not save this submission.
+[component: @/components/homework/HomeworkManager]
+[strings: hw]
+title = Homework
+subtitle = Create assignments and track student submissions.
+noClasses = No classes found.
+newAssignment = New Assignment
+selectSubject = Select subject...
+titlePh = Assignment title
+issued = Issued date
+due = Due date
+create = Create Assignment
+creating = Creating...
+assignments = Assignments
+loading = Loading...
+none = No assignments yet.
+dueOn = Due {date}
+submissionsOf = {title} — Submissions
+selectAssignment = Select an assignment
+chooseAssignment = Choose an assignment to mark submissions.
+submitted = Submitted
+late = Late
+notSubmitted = Not Submitted
+createFail = Failed to create assignment.
+loadFail = Could not load assignments.
+saveFail = Could not save this submission.
+
+## ROUTE /my-directory-profile
+Loading...
+My directory profile
+See how you appear on your school&apos;s team page, hide your profile, or ask for a correction.
+Hide my profile from the team page
+You do not have a directory profile.
+Ask for a correction or restriction
+Send request
+What should change?
+Details (optional)
+Your profile is hidden.
+Your profile can be shown again.
+Sent to the school.
+
+## ROUTE /parent
+
+## ROUTE /parent/dashboard
+Certificates and documents
+[strings: parentDash]
+welcome = Welcome, {name}
+sub = Here's how your children are doing this term.
+[component: @/components/parents/ParentDashboard]
+School team
+[strings: parentDash2]
+loading = Loading...
+loadFail = Could not load your children.
+none = No children are currently linked to your account. Please contact your school.
+noClass = Class not assigned
+average = Average
+attendance = Attendance
+notPublished = Not yet published
+fees = Fees
+homework = Homework
+uniResults = University results
+history = Academic History
+report = View Report Card
+[component: @/components/parents/ParentAnnouncements]
+[strings: parentAnn]
+loading = Loading announcements...
+title = Announcements
+school = School Announcements
+platform = ?? Platform-wide
+expires = Expires {date}
+[component: @/components/super-admin/LogoutButton]
+[component: @/components/notifications/NotificationBell]
+[strings: bell]
+title = Notifications
+markAllRead = Mark all read
+none = No notifications yet
+viewAll = View all notifications
+markFail = Failed to mark notification as read
+allMarked = All notifications marked as read
+markAllFail = Failed to mark all as read
+[component: @/components/i18n/LocaleSwitcher]
+Language switcher
+[component: @/components/domains/WrongPortalNotice]
+[strings: wrongPortal]
+title = This isn't your portal
+bodyWithOrg = This address belongs to {orgName}'s portal, but your account is registered with a different institution.
+bodyGeneric = Your account is registered with a different institution than this portal.
+goToPortal = Go to my portal
+signInDifferent = Sign in with a different account
+
+## ROUTE /parent/documents
+Back to dashboard
+Certificates and documents
+Certificates and transcripts your child&apos;s school has released to you.
+[component: @/components/parents/ParentDocuments]
+Your school has not released any certificates or transcripts yet.
+Download PDF
+
+## ROUTE /parent/fees/[learnerId]
+[component: @/components/parents/FeesView]
+Loading fees...
+Back to dashboard
+Fee balance and payment history by term.
+Fee tracking is not enabled for this school.
+No fee records available yet.
+Total Fee
+Outstanding
+Payment History
+Could not load fee information.
+
+## ROUTE /parent/history/[learnerId]
+[component: @/components/parents/AcademicHistory]
+No completed terms with results yet — the progress chart will appear once results are available.
+Progress Trend
+Only one completed term on record — a trend will appear once more terms are available.
+Loading history...
+Back to dashboard
+Academic History
+Every past term and class on record.
+No academic history recorded yet.
+Could not load academic history.
+
+## ROUTE /parent/homework/[learnerId]
+[component: @/components/parents/HomeworkView]
+Submitted
+Not Submitted
+Loading homework...
+Back to dashboard
+Assignments and submission status for this term.
+Homework tracking is not enabled for this school.
+No homework assignments recorded yet.
+Could not load homework.
+
+## ROUTE /parent/report/[learnerId]
+[component: @/components/parents/ReportCard]
+[strings: parentReport]
+back = Back to dashboard
+loading = Loading report...
+none = No result available yet.
+loadFail = Could not load this report.
+title = ACADEMIC REPORT SHEET
+name = Name
+adm = Admission No.
+class = Class
+termSession = Term / Session
+position = Position
+positionOf = {pos} of {size}
+subject = Subject
+total = Total
+grd = Grd
+grandTotal = Grand Total
+average = Average
+grade = Grade
+classSize = Class Size
+classAvg = Class Avg. Total
+teacherRemark = CLASS TEACHER'S REMARK
+principalRemark = {title}'S REMARK
+classTeacherSig = Class Teacher's Signature
+titleSig = {title}'s Signature
+notSigned = Not yet signed
+classTeacher = Class Teacher
+headTeacher = Head Teacher
+footer = Report ID: {id} · Generated {date}
+
+## ROUTE /parent/results
+[strings: parentResults]
+title = University results
+noResults = No university results are available. This happens when none of your linked students is at a university, or when the institution has not enabled parent access to results.
+level = Level {level}
+cgpa = Cumulative GPA
+notAvailable = not available yet
+credits = credits earned
+unavailableNote = Results for {count} linked student(s) could not be loaded.
+
+## ROUTE /parent/results/[learnerId]
+[component: @/components/results/ResultsExperience]
+Credits earned toward the programme requirement
+Statement and sharing
+Insights from the record
+Results views
+[strings: results]
+ue = Teaching unit (UE)
+ec = Course (EC)
+coefficient = Coefficient
+mark = Mark /20
+average = Average
+credits = Credits
+creditsAwarded = Credits awarded
+semester = Semester
+status.validated = Validated
+status.not_validated = Not validated
+status.compensated = Validated by compensation
+status.pending = Pending
+reason.below_pass = Average below the pass mark
+reason.eliminatory_ec = A course is below the eliminatory mark
+reason.compensated = Compensated by the semester average
+reason.awaiting_published_courses = Awaiting published courses
+reason.missing_coefficients = Coefficients are missing
+year = Year
+final = Final
+auto = Auto
+light = Light
+dark = Dark
+theme = Colour theme
+loading = Loading your results…
+loadErr = The results could not be loaded
+wrong = Something went wrong. Please try again.
+retry = Try again
+pdf = Statement (PDF)
+xlsx = Statement (Excel)
+share = Share card
+unofficial = Statements are marked unofficial. Official transcripts are issued by your institution's registry.
+downloaded = Statement downloaded. It is marked unofficial.
+exportFail = The statement could not be created
+none = No results yet
+noneSub = When your institution publishes your results, your academic journey appears here.
+journey = Your academic journey
+fromRecord = From the record
+standing = Academic standing
+gradApproved = Graduation approved
+student = Student
+level = Level {level}
+matric = Matric: {value}
+hide = Hide
+show = Show
+creditsEarned = credits earned
+semsDone = {count, plural, one {# semester completed} other {# semesters completed}}
+pctOf = {pct}% of {total} required
+noReq = Credit requirement not configured
+cgpaAria = Cumulative GPA {value} out of {max}
+cgpaNone = Cumulative GPA not available yet
+insStrong = Your strongest result so far is {code} ({name}) with grade {grade}.
+insUp = Your latest semester GPA is {d} higher than the one before.
+insDown = Your latest semester GPA is {d} lower than the one before. Looking at the course list can help you plan the next semester.
+insFail = {count, plural, one {# course result carries a fail outcome} other {# course results carry a fail outcome}}. Your institution's regulations decide what happens next, so please check with your department.
+insNoOutcome = {count, plural, one {# result does not have a configured outcome yet} other {# results do not have a configured outcome yet}}, so they are not counted as earned credits until your institution sets it.
+insRepeat = Repeated courses are shown with their attempt number. Credits for a repeated course are counted once.
+
+## ROUTE /parents
+[strings: parentsPage]
+title = Parent Management
+subtitle = View, search, and manage parent portal access for your school.
+[component: @/components/parents/ParentsTable]
+Parent Access Instructions
+Eduxellence Results — Parent Access
+Children:
+Your Access Code
+Keep this code private. Contact the school if you need it regenerated.
+Loading parents...
+No parents found.
+Linked Children
+Print instructions
+Regenerate code
+Search by parent, phone, email, or student name...
+Copy code
+Could not load parents.
+Failed to regenerate code.
+Failed to update access.
+Revoke access
+Reactivate access
+
+## ROUTE /portal
+
+## ROUTE /promotion
+[strings: promotionPage]
+title = Promotion Center
+helpText = Review and confirm student promotions.
+reviewingTerm = Reviewing promotion for {term}
+noTermSet = No current academic term is set. Please set your current term in Settings first.
+noClasses = No classes found.
+[component: @/components/promotion/PromotionCenter]
+Nursery / Early Years
+Junior Secondary (JSS)
+Senior Secondary (SSS)
+We could not tell which level this class belongs to, so choose the destination class yourself.
+This is the highest level a school can offer, so there is no class to move these students up to. Students who are leaving are not moved.
+Your school does not offer 
+[strings: promoCenter]
+fromClass = From class
+toClass = To class
+selectDestination = Select destination...
+previewPromotion = Preview Promotion
+loading = Loading...
+complete = Promotion complete — {promoted} promoted, {repeated} held back.
+promotionPreview = Promotion Preview
+promoteCount = {count} promote
+repeatCount = {count} repeat
+studentCol = Student
+averageCol = Average
+failedCol = Failed
+attendanceCol = Attendance
+reasonCol = Reason
+decisionCol = Decision
+promote = Promote
+repeat = Repeat
+confirming = Confirming...
+confirmPromotion = Confirm Promotion
+recentDecisions = Recent Decisions
+refresh = Refresh
+loadingHistory = Loading history...
+noDecisions = No promotion decisions recorded for this class yet.
+statusCol = Status
+correctedCol = Corrected
+correctDecisionCol = Correct Decision
+correctedOn = Corrected {date}
+toClassOption = To class...
+promoteInstead = Promote instead
+repeatInstead = Repeat instead
+errorSelectClass = Please select a destination class before correcting to promoted.
+errorFailConfirm = Failed to confirm promotion.
+errorFailCorrect = Failed to correct decision.
+correctionNote = Corrected via Promotion Center by admin
+[component: @/components/support/NeedHelp]
+[strings: comp]
+delete = Delete
+deleting = Deleting...
+needHelp = Need help?
+openGuide = Open Setup Guide ?
+allClasses = All classes
+selectClass = Select class…
+selectSubject = Select subject…
+class = Class
+subject = Subject
+yourSubject = (Your assigned subject)
+roleAdmin = Admin
+roleClassTeacher = Class Teacher
+roleSubjectTeacher = Subject Teacher
+roleSolo = Solo Teacher
+deleteClassConfirm = ?? Delete class "{name}"?
+
+This will permanently remove the class and all its subjects. Students enrolled in this class will need to be reassigned.
+deleteStudentConfirm = ?? Delete student "{name}"?
+
+This will permanently remove the student and all their scores. This action cannot be undone.
+reportPermConfirm = Are you sure you want to permanently delete the report for "{name}"? This action cannot be undone.
+reportTrashConfirm = Move the report for "{name}" to Trash? An administrator can restore it later.
+reportDeleteFailed = Failed to delete report
+reportDeletedPerm = Report permanently deleted
+reportTrashed = Report moved to Trash
+reportDeleteError = Failed to delete report. Please try again.
+approve = Approve
+approving = Approving...
+approved = Report approved successfully!
+approveFailed = Failed to approve report
+approveError = Something went wrong while approving this report
+
+## ROUTE /promotion/rules
+[strings: promotionRulesPage]
+title = Promotion Rules
+subtitle = Set the criteria used to recommend which students are promoted or repeat a class.
+[component: @/components/promotion/PromotionRulesForm]
+Loading...
+These rules are used to generate promotion
+Promote all students automatically
+Skip the criteria below and recommend promotion for every student.
+Minimum average (%)
+Students below this average are recommended to repeat.
+Maximum failed subjects
+Students failing more subjects than this are recommended to repeat.
+Minimum attendance (%)
+Students below this attendance rate are recommended to repeat.
+Could not load promotion rules.
+Failed to save promotion rules.
+
+## ROUTE /psychomotor
+[strings: psy]
+title = Affective & Psychomotor
+subTerm = Recording ratings for {term}
+subDefault = Record character and skill ratings for your students.
+noTerm = No current academic term is set. Please set your current term in Settings before recording ratings.
+noClasses = No classes found. Create a class first.
+class = Class
+domain = Domain
+affective = Affective
+psychomotor = Psychomotor
+students = Students
+loading = Loading...
+noStudents = No students in this class.
+selectStudent = Select a student
+affDomain = Affective Domain
+psyDomain = Psychomotor Domain
+loadingRatings = Loading ratings...
+selectToBegin = Select a student to begin.
+loadLearnersFail = Could not load students for this class.
+loadRatingsFail = Could not load existing ratings.
+saveFail = Failed to save rating for {trait}.
+traits.punctuality = Punctuality
+traits.regularity = Regularity/Attendance
+traits.neatness = Neatness
+traits.responsibility = Responsibility
+traits.selfControl = Self-Control
+traits.cooperation = Cooperation
+traits.respect = Respect
+traits.honesty = Honesty
+traits.leadership = Leadership
+traits.initiative = Initiative
+traits.perseverance = Perseverance
+traits.attitude = Attitude to Learning
+traits.obedience = Obedience
+traits.courtesy = Courtesy
+traits.relationships = Relationship with Others
+traits.handwriting = Handwriting
+traits.drawing = Drawing/Artistic Skills
+traits.practical = Practical Skills
+traits.fitness = Physical Fitness
+traits.coordination = Coordination
+traits.dexterity = Manual Dexterity
+traits.sports = Sports Participation
+traits.tools = Use of Tools/Equipment
+traits.creativity = Creativity
+traits.craftsmanship = Craftsmanship
+scale.excellent = Excellent
+scale.veryGood = Very Good
+scale.good = Good
+scale.fair = Fair
+scale.needsImprovement = Needs Improvement
+[component: @/components/psychomotor/RatingGrid]
+Regularity/Attendance
+Responsibility
+Attitude to Learning
+Relationship with Others
+Drawing/Artistic Skills
+Practical Skills
+Physical Fitness
+Manual Dexterity
+Sports Participation
+Use of Tools/Equipment
+Craftsmanship
+Needs Improvement
+[strings: psy]
+title = Affective & Psychomotor
+subTerm = Recording ratings for {term}
+subDefault = Record character and skill ratings for your students.
+noTerm = No current academic term is set. Please set your current term in Settings before recording ratings.
+noClasses = No classes found. Create a class first.
+class = Class
+domain = Domain
+affective = Affective
+psychomotor = Psychomotor
+students = Students
+loading = Loading...
+noStudents = No students in this class.
+selectStudent = Select a student
+affDomain = Affective Domain
+psyDomain = Psychomotor Domain
+loadingRatings = Loading ratings...
+selectToBegin = Select a student to begin.
+loadLearnersFail = Could not load students for this class.
+loadRatingsFail = Could not load existing ratings.
+saveFail = Failed to save rating for {trait}.
+traits.punctuality = Punctuality
+traits.regularity = Regularity/Attendance
+traits.neatness = Neatness
+traits.responsibility = Responsibility
+traits.selfControl = Self-Control
+traits.cooperation = Cooperation
+traits.respect = Respect
+traits.honesty = Honesty
+traits.leadership = Leadership
+traits.initiative = Initiative
+traits.perseverance = Perseverance
+traits.attitude = Attitude to Learning
+traits.obedience = Obedience
+traits.courtesy = Courtesy
+traits.relationships = Relationship with Others
+traits.handwriting = Handwriting
+traits.drawing = Drawing/Artistic Skills
+traits.practical = Practical Skills
+traits.fitness = Physical Fitness
+traits.coordination = Coordination
+traits.dexterity = Manual Dexterity
+traits.sports = Sports Participation
+traits.tools = Use of Tools/Equipment
+traits.creativity = Creativity
+traits.craftsmanship = Craftsmanship
+scale.excellent = Excellent
+scale.veryGood = Very Good
+scale.good = Good
+scale.fair = Fair
+scale.needsImprovement = Needs Improvement
+
+## ROUTE /reports
+You are not assigned as a class teacher. Please talk to your school admin if you should generate results.
+You have
+Pay Now to Generate Results
+Payment required to generate results
+Waiting for your school administration to pay before results can be generated. Please tell them your class is ready.
+[strings: reportsPage]
+title = Reports
+help = Review results, generate broadsheets, and generate report cards.
+subtitle = View and manage all generated reports
+generate = Generate New Report
+archive = View Archive
+trash = View Trash
+total = Total Reports
+ready = Ready
+processing = Processing
+failed = Failed
+myReports = My Reports
+pending = Pending Approval
+allReports = All Reports
+count = {count, plural, one {# report} other {# reports}}
+awaitingCount = {count, plural, one {# report awaiting your review} other {# reports awaiting your review}}
+noReports = No reports to display.
+noPending = No reports currently awaiting your approval.
+createdBy = Created by {name}
+download = Download
+view = View
+status.ready = Ready
+status.processing = Processing
+status.failed = Failed
+status.pending = Pending
+reportStatus.draft = Draft
+reportStatus.submitted = Awaiting Approval
+reportStatus.approved = Approved — ready to lock
+reportStatus.published = Published
+reportStatus.archived = Archived
+[component: @/components/reports/SubmitClassPanel]
+Submit your class for result generation
+Your school administration pays for result generation. When your class results are ready, submit the class and they will be notified. You do not need to pay.
+Your class has been submitted for result generation.
+Submitted. Waiting for school administration
+Returned for correction
+Payment confirmed
+Results generated
+Could not submit this class
+Your school administration has been notified
+Submitting...
+Submit class for result generation
+Already sent earlier
+[component: @/components/reports/DeleteReportButton]
+[strings: comp]
+delete = Delete
+deleting = Deleting...
+needHelp = Need help?
+openGuide = Open Setup Guide ?
+allClasses = All classes
+selectClass = Select class…
+selectSubject = Select subject…
+class = Class
+subject = Subject
+yourSubject = (Your assigned subject)
+roleAdmin = Admin
+roleClassTeacher = Class Teacher
+roleSubjectTeacher = Subject Teacher
+roleSolo = Solo Teacher
+deleteClassConfirm = ?? Delete class "{name}"?
+
+This will permanently remove the class and all its subjects. Students enrolled in this class will need to be reassigned.
+deleteStudentConfirm = ?? Delete student "{name}"?
+
+This will permanently remove the student and all their scores. This action cannot be undone.
+reportPermConfirm = Are you sure you want to permanently delete the report for "{name}"? This action cannot be undone.
+reportTrashConfirm = Move the report for "{name}" to Trash? An administrator can restore it later.
+reportDeleteFailed = Failed to delete report
+reportDeletedPerm = Report permanently deleted
+reportTrashed = Report moved to Trash
+reportDeleteError = Failed to delete report. Please try again.
+approve = Approve
+approving = Approving...
+approved = Report approved successfully!
+approveFailed = Failed to approve report
+approveError = Something went wrong while approving this report
+[strings: reportErr]
+not_found = Report not found
+published_locked = This report is published and locked. Ask an administrator to unlock it.
+not_allowed = You are not allowed to do this.
+only_class_teacher = Only the class teacher can submit this report for approval.
+only_draft = Only draft reports can be submitted.
+only_principal = Only the principal/head teacher can approve this report.
+only_submitted = Only submitted reports can be approved.
+only_admin = Only administrators can do this.
+needs_approval = This report must be approved by the principal before it can be locked.
+no_permission = You may not have permission to update this report.
+failed = The action failed. Please try again.
+[component: @/components/reports/ApproveButton]
+[strings: comp]
+delete = Delete
+deleting = Deleting...
+needHelp = Need help?
+openGuide = Open Setup Guide ?
+allClasses = All classes
+selectClass = Select class…
+selectSubject = Select subject…
+class = Class
+subject = Subject
+yourSubject = (Your assigned subject)
+roleAdmin = Admin
+roleClassTeacher = Class Teacher
+roleSubjectTeacher = Subject Teacher
+roleSolo = Solo Teacher
+deleteClassConfirm = ?? Delete class "{name}"?
+
+This will permanently remove the class and all its subjects. Students enrolled in this class will need to be reassigned.
+deleteStudentConfirm = ?? Delete student "{name}"?
+
+This will permanently remove the student and all their scores. This action cannot be undone.
+reportPermConfirm = Are you sure you want to permanently delete the report for "{name}"? This action cannot be undone.
+reportTrashConfirm = Move the report for "{name}" to Trash? An administrator can restore it later.
+reportDeleteFailed = Failed to delete report
+reportDeletedPerm = Report permanently deleted
+reportTrashed = Report moved to Trash
+reportDeleteError = Failed to delete report. Please try again.
+approve = Approve
+approving = Approving...
+approved = Report approved successfully!
+approveFailed = Failed to approve report
+approveError = Something went wrong while approving this report
+[strings: reportErr]
+not_found = Report not found
+published_locked = This report is published and locked. Ask an administrator to unlock it.
+not_allowed = You are not allowed to do this.
+only_class_teacher = Only the class teacher can submit this report for approval.
+only_draft = Only draft reports can be submitted.
+only_principal = Only the principal/head teacher can approve this report.
+only_submitted = Only submitted reports can be approved.
+only_admin = Only administrators can do this.
+needs_approval = This report must be approved by the principal before it can be locked.
+no_permission = You may not have permission to update this report.
+failed = The action failed. Please try again.
+[component: @/components/support/NeedHelp]
+[strings: comp]
+delete = Delete
+deleting = Deleting...
+needHelp = Need help?
+openGuide = Open Setup Guide ?
+allClasses = All classes
+selectClass = Select class…
+selectSubject = Select subject…
+class = Class
+subject = Subject
+yourSubject = (Your assigned subject)
+roleAdmin = Admin
+roleClassTeacher = Class Teacher
+roleSubjectTeacher = Subject Teacher
+roleSolo = Solo Teacher
+deleteClassConfirm = ?? Delete class "{name}"?
+
+This will permanently remove the class and all its subjects. Students enrolled in this class will need to be reassigned.
+deleteStudentConfirm = ?? Delete student "{name}"?
+
+This will permanently remove the student and all their scores. This action cannot be undone.
+reportPermConfirm = Are you sure you want to permanently delete the report for "{name}"? This action cannot be undone.
+reportTrashConfirm = Move the report for "{name}" to Trash? An administrator can restore it later.
+reportDeleteFailed = Failed to delete report
+reportDeletedPerm = Report permanently deleted
+reportTrashed = Report moved to Trash
+reportDeleteError = Failed to delete report. Please try again.
+approve = Approve
+approving = Approving...
+approved = Report approved successfully!
+approveFailed = Failed to approve report
+approveError = Something went wrong while approving this report
+
+## ROUTE /reports/[id]
+Already paid? Regenerate
+[strings: reportDetail]
+crumb = Reports
+status = Generated {date}
+counts = {students, plural, one {# student} other {# students}} · {subjects, plural, one {# subject} other {# subjects}} · Generated {date}
+published = This report is published and locked. Scores and remarks cannot be edited unless an administrator unlocks it.
+submitted = This report has been submitted and is awaiting approval from the principal.
+noData = No report data available.
+student = Student
+adm = Adm. No
+total = Total
+average = Average
+grade = Grade
+pos = Pos.
+classAverage = Class Average
+[strings: reportsPage]
+title = Reports
+help = Review results, generate broadsheets, and generate report cards.
+subtitle = View and manage all generated reports
+generate = Generate New Report
+archive = View Archive
+trash = View Trash
+total = Total Reports
+ready = Ready
+processing = Processing
+failed = Failed
+myReports = My Reports
+pending = Pending Approval
+allReports = All Reports
+count = {count, plural, one {# report} other {# reports}}
+awaitingCount = {count, plural, one {# report awaiting your review} other {# reports awaiting your review}}
+noReports = No reports to display.
+noPending = No reports currently awaiting your approval.
+createdBy = Created by {name}
+download = Download
+view = View
+status.ready = Ready
+status.processing = Processing
+status.failed = Failed
+status.pending = Pending
+reportStatus.draft = Draft
+reportStatus.submitted = Awaiting Approval
+reportStatus.approved = Approved — ready to lock
+reportStatus.published = Published
+reportStatus.archived = Archived
+[component: @/components/reports/ReportDownloadButtons]
+[strings: reportDl]
+csvOk = CSV downloaded!
+excelOk = Excel downloaded!
+pdfNoPlan = PDF export is not available on your current plan. Upgrade to unlock this feature.
+noStudents = No students to export
+generatingAll = Generating PDFs for {count} students…
+generatingOne = Generating PDF {i}/{n}…
+downloaded = {count, plural, one {Downloaded # report card} other {Downloaded # report cards}}
+failed = Failed to generate PDFs: {message}
+unknown = Unknown error
+pdfBtn = PDF (per student)
+generating = Generating…
+[component: @/components/reports/DeleteReportButton]
+[strings: comp]
+delete = Delete
+deleting = Deleting...
+needHelp = Need help?
+openGuide = Open Setup Guide ?
+allClasses = All classes
+selectClass = Select class…
+selectSubject = Select subject…
+class = Class
+subject = Subject
+yourSubject = (Your assigned subject)
+roleAdmin = Admin
+roleClassTeacher = Class Teacher
+roleSubjectTeacher = Subject Teacher
+roleSolo = Solo Teacher
+deleteClassConfirm = ?? Delete class "{name}"?
+
+This will permanently remove the class and all its subjects. Students enrolled in this class will need to be reassigned.
+deleteStudentConfirm = ?? Delete student "{name}"?
+
+This will permanently remove the student and all their scores. This action cannot be undone.
+reportPermConfirm = Are you sure you want to permanently delete the report for "{name}"? This action cannot be undone.
+reportTrashConfirm = Move the report for "{name}" to Trash? An administrator can restore it later.
+reportDeleteFailed = Failed to delete report
+reportDeletedPerm = Report permanently deleted
+reportTrashed = Report moved to Trash
+reportDeleteError = Failed to delete report. Please try again.
+approve = Approve
+approving = Approving...
+approved = Report approved successfully!
+approveFailed = Failed to approve report
+approveError = Something went wrong while approving this report
+[strings: reportErr]
+not_found = Report not found
+published_locked = This report is published and locked. Ask an administrator to unlock it.
+not_allowed = You are not allowed to do this.
+only_class_teacher = Only the class teacher can submit this report for approval.
+only_draft = Only draft reports can be submitted.
+only_principal = Only the principal/head teacher can approve this report.
+only_submitted = Only submitted reports can be approved.
+only_admin = Only administrators can do this.
+needs_approval = This report must be approved by the principal before it can be locked.
+no_permission = You may not have permission to update this report.
+failed = The action failed. Please try again.
+[component: @/components/reports/ReportLifecycleActions]
+[strings: lifecycle]
+submit = Submit for approval
+approve = Approve
+awaiting = Awaiting principal's approval
+publish = Publish & lock
+published = Published — locked for editing
+unlock = Unlock
+archive = Archive
+archived = This report is archived
+done = Done
+failed = Action failed
+confirmArchive = Archive this report? It will be hidden from the main list.
+[component: @/components/reports/RemarksEditor]
+[strings: remarksEd]
+title = Student Remarks
+save = Save remarks
+saving = Saving…
+saved = Remarks saved
+teacher = Teacher's remark
+signatory = {possessive} remark
+ai = Generate with AI
+generating = Generating…
+aiUpgrade = AI remarks: upgrade to unlock
+pick = Pick a suggested remark…
+custom = Or write a custom remark…
+customSig = Or write a custom {title} remark…
+gradeLine = {pct}% · Grade {grade}
+genFail = Failed to generate remark
+genOk = Remark generated — review before saving
+genSigFail = Failed to generate {title} remark
+genSigOk = {title} remark generated — review before saving
+saveFail = Failed to save remarks
+
+## ROUTE /reports/archive
+[strings: archive]
+crumb = Archive
+title = Archived Reports
+sub = Reports moved out of the active list. Restore any of these to bring them back.
+generated = Generated {date}
+restore = Restore
+none = No archived reports
+[strings: reportsPage]
+title = Reports
+help = Review results, generate broadsheets, and generate report cards.
+subtitle = View and manage all generated reports
+generate = Generate New Report
+archive = View Archive
+trash = View Trash
+total = Total Reports
+ready = Ready
+processing = Processing
+failed = Failed
+myReports = My Reports
+pending = Pending Approval
+allReports = All Reports
+count = {count, plural, one {# report} other {# reports}}
+awaitingCount = {count, plural, one {# report awaiting your review} other {# reports awaiting your review}}
+noReports = No reports to display.
+noPending = No reports currently awaiting your approval.
+createdBy = Created by {name}
+download = Download
+view = View
+status.ready = Ready
+status.processing = Processing
+status.failed = Failed
+status.pending = Pending
+reportStatus.draft = Draft
+reportStatus.submitted = Awaiting Approval
+reportStatus.approved = Approved — ready to lock
+reportStatus.published = Published
+reportStatus.archived = Archived
+
+## ROUTE /reports/generate
+Choose a planGenerate free preview
+[strings: genReport]
+loadingClasses = Loading classes...
+back = Back to reports
+title = Generate Report
+subtitle = Review scores and generate a class broadsheet
+generatingFor = Generating for term: <b>{term}</b>
+changeTerm = Change term
+noTermSet = No current term set. Ask your administrator to set one in <a>Settings ? Academic Periods</a>.
+term = Term
+noTerms = No terms set up yet. <a>Add one first</a>.
+selectTerm = Select a term…
+step1 = Step 1: Select Class
+noClassesAvail = No classes available to generate reports for
+onlyClassTeacher = Only classes where you are the class teacher are shown
+createClassFirst = Create a class first
+selectClassOpt = Select a class...
+step2 = Step 2: Review Scores
+studentsCount = {count, plural, one {# student} other {# students}}
+subjectsCount = {count, plural, one {# subject} other {# subjects}}
+completeCount = {count} complete
+loading = Loading...
+noSubjects = No subjects found
+addSubjects = Add subjects
+colSubject = Subject
+colTemplate = Template
+colScores = Scores
+colStudents = Students
+colStatus = Status
+assigned = ? Assigned
+missing = ? Missing
+complete = Complete
+partial = Partial
+noScoresStatus = No scores
+missingTemplates = Assign a template to {names} in <a>Settings ? Subjects</a> before generating.
+scoresFound = Scores found
+noScoresFound = No scores found
+generateNow = Generate Now
+generating = Generating...
+errSelectClass = Please select a class
+errTemplates = Assign a template to: {names}
+errSelectTerm = Please select a term
+generated = Report generated!
+genFail = Failed to generate report
+loadFail = Failed to load class data
+payChoose = Choose a plan
+payDismiss = Dismiss
+[strings: genErr]
+not_logged_in = You must be logged in to generate reports.
+class_required = Class is required.
+type_required = Report type is required.
+no_profile = User profile not found.
+not_class_teacher = Only the class teacher can generate a report for this class.
+own_classes_only = You can only generate reports for your own classes.
+no_term_inst = Your school has not set a current term yet. Ask your administrator to set one in Settings ? Academic Periods.
+no_term_solo = Please select a term, or set a default term in Settings ? Academic Periods.
+no_learners = No learners found in this class.
+no_subjects = No subjects found for this class.
+no_templates = These subjects have no assessment template assigned: {names}. Assign one in Settings ? Subjects first.
+no_components = No assessment components found for the assigned templates.
+failed = Failed to generate report.
+sub_expired = Your subscription has expired. Renew in Settings ? Billing to continue adding or editing data.
+
+## ROUTE /reports/lock
+[strings: lockPage]
+title = Academic Control Center
+subtitle = Review each class's readiness, then lock results to finalize the academic record.
+none = No classes found for your organization.
+noBroadsheet = No broadsheet generated yet
+locked = Locked
+lockedOn = Locked {date}
+finalized = Finalized
+notPublished = Not yet published
+[strings: reportsPage]
+title = Reports
+help = Review results, generate broadsheets, and generate report cards.
+subtitle = View and manage all generated reports
+generate = Generate New Report
+archive = View Archive
+trash = View Trash
+total = Total Reports
+ready = Ready
+processing = Processing
+failed = Failed
+myReports = My Reports
+pending = Pending Approval
+allReports = All Reports
+count = {count, plural, one {# report} other {# reports}}
+awaitingCount = {count, plural, one {# report awaiting your review} other {# reports awaiting your review}}
+noReports = No reports to display.
+noPending = No reports currently awaiting your approval.
+createdBy = Created by {name}
+download = Download
+view = View
+status.ready = Ready
+status.processing = Processing
+status.failed = Failed
+status.pending = Pending
+reportStatus.draft = Draft
+reportStatus.submitted = Awaiting Approval
+reportStatus.approved = Approved — ready to lock
+reportStatus.published = Published
+reportStatus.archived = Archived
+[component: @/components/reports/LockResultsButton]
+[strings: lockBtn]
+allPassed = All checks passed
+confirm = Confirm Lock
+locking = Locking...
+check = Check Readiness
+checking = Checking...
+checkFail = Could not check readiness. Please try again.
+lockFail = Failed to lock results.
+lockFailNet = Could not lock results. Please try again.
+[strings: lockProblem]
+missing_broadsheet = {count, plural, one {# active student is missing from the broadsheet} other {# active students are missing from the broadsheet}}: {names}
+no_attendance = {count, plural, one {# student has no attendance record for this term} other {# students have no attendance record for this term}}
+no_affective = {count, plural, one {# student has no affective domain rating for this term} other {# students have no affective domain rating for this term}}
+no_psychomotor = {count, plural, one {# student has no psychomotor domain rating for this term} other {# students have no psychomotor domain rating for this term}}
+incomplete = Cannot lock results — required data is incomplete
+
+## ROUTE /reports/requests
+Results ready for generation
+Classes whose teachers have submitted them. Teachers are never asked to pay. You choose which classes to unlock.
+Classes submitted
+Awaiting payment or credit
+Active students waiting
+Unlocked or generated
+Class teacher
+Active students
+Submitted
+No class has been submitted yet.
+Billing history
+Local amount
+Reference
+No billing activity yet.
+Submitted - awaiting payment or credit
+Invoice issued - awaiting payment
+Paid / covered - ready to generate
+Returned to teacher
+Paid / covered
+Invoice issued
+Payment confirmed
+Class unlocked
+
+## ROUTE /reports/trash
+[strings: trash]
+back = Back to Reports
+title = Trash
+sub = Reports in trash will be permanently deleted after 30 days.
+count = {count, plural, one {# report in trash} other {# reports in trash}}
+autoDelete = Auto-delete after 30 days
+daysLeft = {count, plural, one {# day left} other {# days left}}
+deleted = Deleted {date}
+restore = Restore
+emptyTitle = Trash is empty
+emptyBody = Reports deleted from the main list will appear here.
+[strings: reportsPage]
+title = Reports
+help = Review results, generate broadsheets, and generate report cards.
+subtitle = View and manage all generated reports
+generate = Generate New Report
+archive = View Archive
+trash = View Trash
+total = Total Reports
+ready = Ready
+processing = Processing
+failed = Failed
+myReports = My Reports
+pending = Pending Approval
+allReports = All Reports
+count = {count, plural, one {# report} other {# reports}}
+awaitingCount = {count, plural, one {# report awaiting your review} other {# reports awaiting your review}}
+noReports = No reports to display.
+noPending = No reports currently awaiting your approval.
+createdBy = Created by {name}
+download = Download
+view = View
+status.ready = Ready
+status.processing = Processing
+status.failed = Failed
+status.pending = Pending
+reportStatus.draft = Draft
+reportStatus.submitted = Awaiting Approval
+reportStatus.approved = Approved — ready to lock
+reportStatus.published = Published
+reportStatus.archived = Archived
+[component: @/components/reports/DeleteReportButton]
+[strings: comp]
+delete = Delete
+deleting = Deleting...
+needHelp = Need help?
+openGuide = Open Setup Guide ?
+allClasses = All classes
+selectClass = Select class…
+selectSubject = Select subject…
+class = Class
+subject = Subject
+yourSubject = (Your assigned subject)
+roleAdmin = Admin
+roleClassTeacher = Class Teacher
+roleSubjectTeacher = Subject Teacher
+roleSolo = Solo Teacher
+deleteClassConfirm = ?? Delete class "{name}"?
+
+This will permanently remove the class and all its subjects. Students enrolled in this class will need to be reassigned.
+deleteStudentConfirm = ?? Delete student "{name}"?
+
+This will permanently remove the student and all their scores. This action cannot be undone.
+reportPermConfirm = Are you sure you want to permanently delete the report for "{name}"? This action cannot be undone.
+reportTrashConfirm = Move the report for "{name}" to Trash? An administrator can restore it later.
+reportDeleteFailed = Failed to delete report
+reportDeletedPerm = Report permanently deleted
+reportTrashed = Report moved to Trash
+reportDeleteError = Failed to delete report. Please try again.
+approve = Approve
+approving = Approving...
+approved = Report approved successfully!
+approveFailed = Failed to approve report
+approveError = Something went wrong while approving this report
+[strings: reportErr]
+not_found = Report not found
+published_locked = This report is published and locked. Ask an administrator to unlock it.
+not_allowed = You are not allowed to do this.
+only_class_teacher = Only the class teacher can submit this report for approval.
+only_draft = Only draft reports can be submitted.
+only_principal = Only the principal/head teacher can approve this report.
+only_submitted = Only submitted reports can be approved.
+only_admin = Only administrators can do this.
+needs_approval = This report must be approved by the principal before it can be locked.
+no_permission = You may not have permission to update this report.
+failed = The action failed. Please try again.
+[component: @/components/reports/EmptyTrashButton]
+[strings: trashBtn]
+label = Empty Trash
+confirm = Permanently delete all reports in trash? This action cannot be undone.
+[component: @/components/ToastHandler]
+[strings: toastH]
+restored = ? Report restored successfully
+emptied = ??? Trash emptied successfully
+unauthorized = ?? You do not have permission to perform this action
+not_found = ?? Report not found
+failed = ? Operation failed. Please try again.
+missing_id = ?? Report ID is required
+
+## ROUTE /results/review
+Result Review
+Results awaiting your review or publication.
+Nothing awaiting your review right now.
+Reason for returning (required)
+A reason is required to return a result.
+Publish Result
+[strings: workflow]
+draft = Not submitted
+lecturer_submitted = Awaiting department review
+pending_faculty = Awaiting faculty review
+pending_registry = Awaiting registry review
+pending_senate = Awaiting Senate approval
+senate_approved = Senate approved — ready to publish
+
+## ROUTE /roles
+[strings: roles]
+title = Roles & Permissions
+sub = Create roles, choose what each can do, and assign them to your staff.
+noDesc = No description
+errLoad = Could not load roles
+errSeed = Could not set up suggested roles
+errCreate = Could not create the role
+errPerm = Could not update the permission
+errAssign = Could not assign the role
+errRemove = Could not remove the role
+loading = Loading…
+newRole = New role
+settingUp = Setting up…
+useSuggested = Use suggested roles
+rolePh = Role name
+descPh = Description (optional)
+create = Create role
+none = No roles yet.
+permissions = Permissions
+assignStaff = Assign to staff
+remove = Remove
+assign = Assign
+suggested = Suggested
+meta = {desc} · {staff, plural, =0 {no staff} one {# staff member} other {# staff members}} · {perms, plural, =0 {no permissions} one {# permission} other {# permissions}}
+perm.fees_view = View fees
+perm.fees_record_payment = Record payments
+perm.fees_manage_structures = Manage fee structures
+perm.fees_void_payment = Void payments
+perm.finance_issue_invoices = Issue invoices
+perm.finance_manual_allocation = Allocate payments manually
+perm.finance_override_duplicate_invoice = Override duplicate invoice warnings
+perm.results_view = View results
+perm.results_enter_scores = Enter scores
+perm.results_review_completeness = Review result completeness
+perm.results_lock = Lock results
+perm.results_generate_reports = Generate reports
+perm.promotion_view = View promotion
+perm.promotion_confirm = Confirm promotions
+perm.promotion_configure_rules = Configure promotion rules
+perm.attendance_view = View attendance
+perm.attendance_mark = Mark attendance
+perm.students_view = View students
+perm.students_manage = Manage students
+perm.students_admit = Admit students
+perm.staff_view = View staff
+perm.staff_manage = Manage staff
+perm.staff_manage_roles = Manage staff roles
+perm.parents_view = View parents
+perm.parents_manage_access = Manage parent access
+perm.announcements_view = View announcements
+perm.announcements_post = Post announcements
+cat.fees = Fees and finance
+cat.results = Results
+cat.promotion = Promotion
+cat.attendance = Attendance
+cat.students = Students
+cat.staff = Staff
+cat.parents = Parents
+cat.announcements = Announcements
+[component: @/components/roles/RolesManager]
+[strings: roles]
+title = Roles & Permissions
+sub = Create roles, choose what each can do, and assign them to your staff.
+noDesc = No description
+errLoad = Could not load roles
+errSeed = Could not set up suggested roles
+errCreate = Could not create the role
+errPerm = Could not update the permission
+errAssign = Could not assign the role
+errRemove = Could not remove the role
+loading = Loading…
+newRole = New role
+settingUp = Setting up…
+useSuggested = Use suggested roles
+rolePh = Role name
+descPh = Description (optional)
+create = Create role
+none = No roles yet.
+permissions = Permissions
+assignStaff = Assign to staff
+remove = Remove
+assign = Assign
+suggested = Suggested
+meta = {desc} · {staff, plural, =0 {no staff} one {# staff member} other {# staff members}} · {perms, plural, =0 {no permissions} one {# permission} other {# permissions}}
+perm.fees_view = View fees
+perm.fees_record_payment = Record payments
+perm.fees_manage_structures = Manage fee structures
+perm.fees_void_payment = Void payments
+perm.finance_issue_invoices = Issue invoices
+perm.finance_manual_allocation = Allocate payments manually
+perm.finance_override_duplicate_invoice = Override duplicate invoice warnings
+perm.results_view = View results
+perm.results_enter_scores = Enter scores
+perm.results_review_completeness = Review result completeness
+perm.results_lock = Lock results
+perm.results_generate_reports = Generate reports
+perm.promotion_view = View promotion
+perm.promotion_confirm = Confirm promotions
+perm.promotion_configure_rules = Configure promotion rules
+perm.attendance_view = View attendance
+perm.attendance_mark = Mark attendance
+perm.students_view = View students
+perm.students_manage = Manage students
+perm.students_admit = Admit students
+perm.staff_view = View staff
+perm.staff_manage = Manage staff
+perm.staff_manage_roles = Manage staff roles
+perm.parents_view = View parents
+perm.parents_manage_access = Manage parent access
+perm.announcements_view = View announcements
+perm.announcements_post = Post announcements
+cat.fees = Fees and finance
+cat.results = Results
+cat.promotion = Promotion
+cat.attendance = Attendance
+cat.students = Students
+cat.staff = Staff
+cat.parents = Parents
+cat.announcements = Announcements
+[component: @/components/setup-flow/MarkReviewedButton]
+Marked as reviewed. Your setup guide has been updated.
+Could not save that. Try again.
+I have reviewed the roles
+
+## ROUTE /school-team
+Your school has not switched on its team page yet.
+This page is for the school community. Please sign in to view it.
+Search by name or position
+Department or section
+No one matches your search.
+Our team page is being prepared. Please check back soon.
+[component: @/components/site/TeamCards]
+Contact the school office
+Leadership
+School leadership
+
+## ROUTE /school-team/[id]
+Back to the team
+[component: @/components/site/TeamCards]
+Contact the school office
+Leadership
+School leadership
+
+## ROUTE /scores
+No current term is set. Ask your administrator to set one in Settings, Academic Periods, then come back to enter scores.
+Entering scores for
+Edit this subject
+[strings: scoresPage]
+title = Score Entry
+subMixed = Enter scores for your assigned classes and subjects
+subSelect = Select a class and subject to start entering scores
+noStudents = No students enrolled in this class yet.
+enrol = Enrol students
+expired = Subscription expired — read-only mode
+colStudent = Student
+noSubjects = No subjects available to you in this class.
+selectClass = Select a class above to begin entering scores.
+[component: @/components/scores/ScoreGrid]
+Class or term is missing, so the file cannot be built.
+[strings: grid]
+allSaved = All saved
+saving = Saving…
+import = Import
+exportExcel = Export Excel
+student = Student
+total = Total
+classAverage = Class average
+saved = Saved
+error = Error
+autosave = Scores auto-save as you type • No save button needed
+exceeds = Score cannot exceed {max}
+saveFailed = Failed to save score
+excelDownloaded = Excel file downloaded
+processing = Processing import file...
+importFailed = Failed to import file
+imported = {count, plural, one {Imported scores for # entry} other {Imported scores for # entries}}
+unmatched = {count, plural, one {# student not matched} other {# students not matched}}
+invalid = {count, plural, one {# invalid score skipped} other {# invalid scores skipped}}
+[component: @/components/scores/ScoreSelectors]
+[strings: comp]
+delete = Delete
+deleting = Deleting...
+needHelp = Need help?
+openGuide = Open Setup Guide ?
+allClasses = All classes
+selectClass = Select class…
+selectSubject = Select subject…
+class = Class
+subject = Subject
+yourSubject = (Your assigned subject)
+roleAdmin = Admin
+roleClassTeacher = Class Teacher
+roleSubjectTeacher = Subject Teacher
+roleSolo = Solo Teacher
+deleteClassConfirm = ?? Delete class "{name}"?
+
+This will permanently remove the class and all its subjects. Students enrolled in this class will need to be reassigned.
+deleteStudentConfirm = ?? Delete student "{name}"?
+
+This will permanently remove the student and all their scores. This action cannot be undone.
+reportPermConfirm = Are you sure you want to permanently delete the report for "{name}"? This action cannot be undone.
+reportTrashConfirm = Move the report for "{name}" to Trash? An administrator can restore it later.
+reportDeleteFailed = Failed to delete report
+reportDeletedPerm = Report permanently deleted
+reportTrashed = Report moved to Trash
+reportDeleteError = Failed to delete report. Please try again.
+approve = Approve
+approving = Approving...
+approved = Report approved successfully!
+approveFailed = Failed to approve report
+approveError = Something went wrong while approving this report
+
+## ROUTE /staff/activate
+Your account is ready.
+Write this down. You will need it every time you sign in.
+Go to sign in
+Activate your staff account
+Enter the details from your invitation slip, then choose your own password.
+Invitation code
+Choose a password (8+ characters: small letter, capital letter, number and symbol)
+Repeat the password
+XXXXX-XXXXX
+The two passwords do not match.
+Something went wrong.
+ID (use it in the email box)
+Activating...
+Activate account
+
+## ROUTE /students
+Admission number already exists
+Failed to add student
+[strings: studentsPage]
+title = Students
+found = {count, plural, one {# student found} other {# students found}}
+importCsv = Import CSV
+addStudent = Add Student
+msgDeleted = Student deleted successfully!
+msgAdded = Student added successfully!
+msgDeleteFailed = Failed to delete student. Please try again.
+msgUnexpected = Something went wrong. Please try again.
+msgNoId = Student ID is required.
+msgNoClass = Please select a class.
+msgMissingName = First name and last name are required.
+msgAdmExists = Admission number already exists. Please use a unique admission number.
+msgAddFailed = Failed to add student. Please try again.
+colStudent = Student
+colAdm = Adm. No
+colClass = Class
+colGender = Gender
+colEnrolled = Enrolled
+male = Male
+female = Female
+other = Other
+view = View
+none = No students yet
+noneBody = Add students one by one or import them all at once using a CSV file.
+importShort = Import CSV
+addShort = Add student
+noneAssigned = You don't have any students assigned to you yet.
+[strings: actionErr]
+no_id = The item could not be identified.
+check_failed = Could not check the class. Please try again.
+delete_failed = Failed to delete. Please try again.
+has_students = Cannot delete class: students are still enrolled.
+unexpected = Something went wrong. Please try again.
+not_authorized = You are not allowed to do this.
+missing_name = Name is required.
+create_failed = Failed to create class.
+not_found = Not found.
+invalid_status = Invalid status.
+status_update_failed = Failed to update status.
+no_class = Please select a class.
+adm_exists = Admission number already exists. Please use a unique admission number.
+add_failed = Failed to add student. Please try again.
+[component: @/components/students/DeleteStudentButton]
+[strings: comp]
+delete = Delete
+deleting = Deleting...
+needHelp = Need help?
+openGuide = Open Setup Guide ?
+allClasses = All classes
+selectClass = Select class…
+selectSubject = Select subject…
+class = Class
+subject = Subject
+yourSubject = (Your assigned subject)
+roleAdmin = Admin
+roleClassTeacher = Class Teacher
+roleSubjectTeacher = Subject Teacher
+roleSolo = Solo Teacher
+deleteClassConfirm = ?? Delete class "{name}"?
+
+This will permanently remove the class and all its subjects. Students enrolled in this class will need to be reassigned.
+deleteStudentConfirm = ?? Delete student "{name}"?
+
+This will permanently remove the student and all their scores. This action cannot be undone.
+reportPermConfirm = Are you sure you want to permanently delete the report for "{name}"? This action cannot be undone.
+reportTrashConfirm = Move the report for "{name}" to Trash? An administrator can restore it later.
+reportDeleteFailed = Failed to delete report
+reportDeletedPerm = Report permanently deleted
+reportTrashed = Report moved to Trash
+reportDeleteError = Failed to delete report. Please try again.
+approve = Approve
+approving = Approving...
+approved = Report approved successfully!
+approveFailed = Failed to approve report
+approveError = Something went wrong while approving this report
+[component: @/components/students/ClassFilter]
+[strings: comp]
+delete = Delete
+deleting = Deleting...
+needHelp = Need help?
+openGuide = Open Setup Guide ?
+allClasses = All classes
+selectClass = Select class…
+selectSubject = Select subject…
+class = Class
+subject = Subject
+yourSubject = (Your assigned subject)
+roleAdmin = Admin
+roleClassTeacher = Class Teacher
+roleSubjectTeacher = Subject Teacher
+roleSolo = Solo Teacher
+deleteClassConfirm = ?? Delete class "{name}"?
+
+This will permanently remove the class and all its subjects. Students enrolled in this class will need to be reassigned.
+deleteStudentConfirm = ?? Delete student "{name}"?
+
+This will permanently remove the student and all their scores. This action cannot be undone.
+reportPermConfirm = Are you sure you want to permanently delete the report for "{name}"? This action cannot be undone.
+reportTrashConfirm = Move the report for "{name}" to Trash? An administrator can restore it later.
+reportDeleteFailed = Failed to delete report
+reportDeletedPerm = Report permanently deleted
+reportTrashed = Report moved to Trash
+reportDeleteError = Failed to delete report. Please try again.
+approve = Approve
+approving = Approving...
+approved = Report approved successfully!
+approveFailed = Failed to approve report
+approveError = Something went wrong while approving this report
+
+## ROUTE /students/[id]
+[strings: studentDetail]
+crumb = Students
+male = Male
+female = Female
+other = Other
+active = Active
+inactive = Inactive
+enterScores = Enter scores
+entries = Score entries
+avg = Avg score
+enrolled = Enrolled
+[component: @/components/students/StudentEditForm]
+M', 'F', 'Other
+[strings: stuEdit]
+title = Student details
+edit = Edit
+lastName = Last name
+firstName = First name
+otherNames = Other names
+adm = Admission no.
+gender = Gender
+notSpec = Not specified
+male = Male
+female = Female
+other = Other
+dob = Date of birth
+class = Class
+gName = Guardian name
+gPhone = Guardian phone
+email = Email
+active = Active student
+save = Save changes
+saving = Saving…
+cancel = Cancel
+updated = Student updated
+req = Required
+errEmail = Enter a valid email
+saveFail = Failed to save changes
+[component: @/components/students/StudentScoreHistory]
+[strings: scoreHist]
+title = Score history
+none = No scores recorded yet
+entries = {count, plural, one {# entry} other {# entries}}
+unknown = Unknown
+[component: @/components/students/DeleteStudentButton]
+[strings: comp]
+delete = Delete
+deleting = Deleting...
+needHelp = Need help?
+openGuide = Open Setup Guide ?
+allClasses = All classes
+selectClass = Select class…
+selectSubject = Select subject…
+class = Class
+subject = Subject
+yourSubject = (Your assigned subject)
+roleAdmin = Admin
+roleClassTeacher = Class Teacher
+roleSubjectTeacher = Subject Teacher
+roleSolo = Solo Teacher
+deleteClassConfirm = ?? Delete class "{name}"?
+
+This will permanently remove the class and all its subjects. Students enrolled in this class will need to be reassigned.
+deleteStudentConfirm = ?? Delete student "{name}"?
+
+This will permanently remove the student and all their scores. This action cannot be undone.
+reportPermConfirm = Are you sure you want to permanently delete the report for "{name}"? This action cannot be undone.
+reportTrashConfirm = Move the report for "{name}" to Trash? An administrator can restore it later.
+reportDeleteFailed = Failed to delete report
+reportDeletedPerm = Report permanently deleted
+reportTrashed = Report moved to Trash
+reportDeleteError = Failed to delete report. Please try again.
+approve = Approve
+approving = Approving...
+approved = Report approved successfully!
+approveFailed = Failed to approve report
+approveError = Something went wrong while approving this report
+[component: @/components/students/ParentGuardianCard]
+[strings: parentCard]
+title = Parent / Guardian
+none = No guardian information on file for this student.
+unnamed = Unnamed guardian
+active = Portal active
+linked = Linked, not yet activated
+link = Link Parent Portal Account
+linking = Linking…
+needInfo = Add a guardian name and phone/email on this student first
+linkedOk = Parent portal account linked
+linkFail = Failed to link parent
+linkBtn = Link a parent / guardian
+[component: @/components/students/StudentStatusForm]
+[strings: stuStatus]
+title = Student Status
+manage = Manage status
+newStatus = New status
+effDate = Effective date
+dest = Destination school
+destPh = School name
+reason = Reason / notes
+optional = Optional
+save = Save status
+cancel = Cancel
+effective = Effective {date}
+movedTo = moved to {school}
+status.active = Active
+status.withdrawn = Withdrawn
+status.transferred = Transferred
+status.graduated = Graduated / Completed
+status.suspended = Suspended
+
+## ROUTE /students/import
+Import students
+Upload a CSV or Excel file to enrol multiple students at once.
+Download the template
+Required columns:
+Download template
+Select destination class
+Select class…
+Upload your file
+Drop your file here or click to browse
+Importing…
+Last Name
+First Name
+Guardian Phone
+View students ?
+M', 'F', 'Other', 'male', 'female', 'm', 'f
+File is empty
+Maximum 500 students per import
+Failed to parse Excel file
+Failed to parse CSV file
+Please upload a .csv, .xlsx, or .xls file
+Select a class first
+No valid rows to import
+Import failed
+[strings: gate]
+expired = Your subscription has expired. Renew in Settings ? Billing to continue adding or editing data.
+limit = Your {plan} plan allows up to {limit} {what}. Upgrade in Settings ? Billing to add more.
+what.maxStudents = students
+what.maxTeachers = teachers
+what.maxClasses = classes
+what.maxSubjects = subjects
+what.maxCustomTemplates = templates
+payRequired = To generate results for {count} active students this term, please pay {amount}.
+foundingOffer = Founding 500 offer: pay {amount} to generate this term's results.
+pricingUnavailable = Payment is required to generate results, but pricing is temporarily unavailable. Please try again shortly.
+
+## ROUTE /students/import/finalise
+Import follow-up
+Historic numbers are read from a
+No import batches yet.
+Assign curricula
+Apply historic matriculation numbers
+Curriculum assignment
+Matriculation numbers
+
+## ROUTE /students/import/university
+[strings: import]
+title = Import admitted students
+subtitle = CSV or Excel. Faculty, department, programme and campus must already exist; campus is matched by code.
+template = Template
+chooseFile = Choose a .csv, .xlsx or .xls file
+rowsRead = {count, plural, one {# row read.} other {# rows read.}}
+validate = Validate {count} rows
+validating = Validating... {percent}%
+ready = {count} ready
+errors = {count} errors
+duplicates = {count} duplicates
+imported = {count} imported
+downloadErrors = Download error log
+importValid = Import {count} valid rows
+importing = Importing...
+finished = Finished
+errorCodes.required = A required value is missing
+errorCodes.too_long = Value is too long
+errorCodes.invalid_email = Invalid email address
+errorCodes.invalid_phone = Invalid phone number
+errorCodes.invalid_gender = Unrecognised gender
+errorCodes.invalid_date = Unreadable date (use YYYY-MM-DD or DD/MM/YYYY)
+errorCodes.out_of_range = Date out of range
+errorCodes.unknown_session = Unknown academic year
+errorCodes.unknown_faculty = Faculty not found (name or code)
+errorCodes.unknown_department = Department not found in this faculty
+errorCodes.unknown_programme = Programme not found in this department
+errorCodes.unknown_campus = Campus not found; use the campus code
+errorCodes.ambiguous_campus = More than one campus matches; use the campus code
+errorCodes.campus_required = Campus is required (use the campus code)
+errorCodes.programme_not_offered_at_campus = This programme is not offered at this campus
+errorCodes.duplicate_existing = This admission number already exists
+errorCodes.duplicate_in_file = This admission number appears earlier in the file
+errorCodes.import_failed = The row could not be imported
+crumb = Students
+headersNote = French or English column headers are accepted (matricule, nom, prénom, filière, campus...).
+rowsRange = Rows {from}-{to}: {message}
+rowN = Row {n}: {message}
+stalled = Import stalled; check the error log
+
+## ROUTE /students/new
+Okafor
+Amara
+SS1/2026/001
+Mr Okafor James
+08012345678
+student@example.com
+M', 'F', 'Other
+[strings: studentNew]
+crumb = Add student
+title = Add a student
+sub = Adding many students? <a>Import via CSV</a> instead.
+classAssign = Class assignment
+class = Class
+selectClass = Select class…
+personal = Personal information
+lastName = Last name
+firstName = First name
+otherNames = Other names
+otherPh = Middle name(s)
+admission = Admission number
+gender = Gender
+notSpecified = Not specified
+male = Male
+female = Female
+other = Other
+dob = Date of birth
+guardianTitle = Guardian / Parent contact
+guardianName = Guardian name
+guardianPhone = Guardian phone
+studentEmail = Student email (optional)
+submit = Add student
+adding = Adding...
+cancel = Cancel
+errFirst = First name is required
+errLast = Last name is required
+errClass = Please select a class
+errEmail = Enter a valid email
+[strings: actionErr]
+no_id = The item could not be identified.
+check_failed = Could not check the class. Please try again.
+delete_failed = Failed to delete. Please try again.
+has_students = Cannot delete class: students are still enrolled.
+unexpected = Something went wrong. Please try again.
+not_authorized = You are not allowed to do this.
+missing_name = Name is required.
+create_failed = Failed to create class.
+not_found = Not found.
+invalid_status = Invalid status.
+status_update_failed = Failed to update status.
+no_class = Please select a class.
+adm_exists = Admission number already exists. Please use a unique admission number.
+add_failed = Failed to add student. Please try again.
+[strings: studentDetail]
+crumb = Students
+male = Male
+female = Female
+other = Other
+active = Active
+inactive = Inactive
+enterScores = Enter scores
+entries = Score entries
+avg = Avg score
+enrolled = Enrolled
+
+## ROUTE /teacher
+My Classes
+Class Teacher
+No classes assigned yet
+My Subjects
+No subjects assigned yet
+Total Assignments
+Subject Teacher
+
+## ROUTE /term-closure
+PromiseLike
+Start date
+Reason (required when you change an existing end date)
+Save dates
+I have reviewed this setup
+Setup confirmed.
+No later term exists yet.
+Create it
+Term closure
+A guided checklist for closing the term, preserving its records and preparing what comes next. Nothing is closed until you confirm.
+Start term closure
+Starting creates a saved checklist. You can leave and return at any time and your progress is kept.
+START TERM CLOSURE WIZARD
+Academic transition progress
+This is the final term of the academic session
+Nothing to check yet.
+I have reviewed the readiness checks
+Review class results, subject results, report cards, teacher and principal remarks, and corrections before archiving.
+Open report cards
+Open result requests
+I have reviewed the results for this term and they are ready to be finalised.
+Confirm results review
+Results review confirmed.
+Reason for closing with incomplete records (at least 10 characters)
+This term has not reached its end date. Reason for closing early (at least 10 characters)
+I confirm that I want to close this term.
+CONFIRM AND CLOSE TERM
+The term&apos;s academic records have been preserved. Snapshot taken at closure:
+Active students
+Report cards (locked)
+Score records
+Attendance records
+Outstanding issues at closure
+Activating makes it your current term. The dashboard countdown moves to its end date and class submissions open for it.
+The next term is active. The wizard is complete.
+Students with scores in the final term
+Students with no scores (incomplete records)
+Terms in this session not yet closed
+I confirm that I want to close this academic session. Its records stay preserved.
+CONFIRM AND CLOSE SESSION
+The academic session is closed.
+Session name
+Opening date
+Closing date (if known)
+Terms follow the previous session. Rename them, or clear a name to skip it. Every term you keep needs an end date.
+Create new session
+The new academic session has been created.
+Open the promotion centre
+Activating makes it your current term and starts the new session. The dashboard countdown moves to its end date.
+The new session is active. The wizard is complete.
+e.g. 2027/2028
+Term name
+Academic readiness review
+Final results review
+Confirm and close the term
+Prepare the next term
+Close the academic session
+Create the new academic session
+Student promotion
+Prepare the first term
+Activate the new term
+Needs attention
+Not applicable
+Subject teachers
+Class teachers
+School administrator
+Term closure started
+This term has not reached its end date. Give a reason to close it early.
+Some records are incomplete. Give a reason to close the term anyway.
+The term could not be closed. Resolve the blockers and try again.
+Term closed and archived
+The session could not be closed.
+Academic session closed
+Could not create the session
+New academic session created
+The new term is now active. Your countdown has been updated.
+Yes, closed with a recorded reason
+Prepare the first term of the new session
+[component: @/components/term/TermCountdown]
+Your academic term dates are not set
+Set up the academic calendar
+TERM CLOSED
+Continue to next-term setup
+TERM ENDED
+START TERM CLOSURE WIZARD
+TIME REMAINING UNTIL THE END OF YOUR TERM
+Open the closure checklist
+This term has not started yet.
+Set your current term and its end date to start your countdown.
+Ask your school administrator to set the term dates.
+[component: @/components/promotion/PromotionBatchPanel]
+Graduation requirements for the graduating class
+Minimum average
+Maximum failed subjects
+Minimum attendance %
+Save requirements
+PromiseLike
+Loading promotion...
+Class order (where each class moves up to)
+No next class set
+Graduating class
+Suggest from class names
+Save class order
+Save the class order first.
+Not included in this batch:
+Apply without these classes (their students stay where they are)
+Promote all
+Repeat all
+Graduating
+Choose class
+Rebuild proposals
+Reason (required)
+Not enough data
+Graduation requirements saved
+Class order saved
+Could not build proposals
+Proposals ready
+Decision saved
+Decisions saved
+Promotion applied
+Build promotion proposals
+Apply promotion
+
+## ROUTE /term-overview
+Term overview
+Your term countdown, term-end readiness and academic calendar.
+Term dates
+The term end date is what the countdown counts down to. It is separate from payment dates and your results publication date.
+Start date
+Reason for the change (required when you change an existing end date)
+Save term dates
+You have not set a current term yet.
+Create your session and term, and make it current
+Term-end readiness
+Readiness appears once your current term is set.
+A countdown reaching zero does not mean your academic work is complete. These checks are calculated from your school records.
+Term-end reminders
+Send in-app reminders to school administrators
+Days before the term ends (comma separated; 0 is the end date)
+Save reminder settings
+Each reminder is sent once per term. If you change the end date, reminders that are still ahead are recalculated.
+Date change history
+Academic calendar
+No terms yet.
+Attention required
+Not applicable
+Term dates saved. Your countdown has been updated.
+Enter whole numbers separated by commas
+Reminder settings saved
+A school administrator
+[component: @/components/term/TermCountdown]
+Your academic term dates are not set
+Set up the academic calendar
+TERM CLOSED
+Continue to next-term setup
+TERM ENDED
+START TERM CLOSURE WIZARD
+TIME REMAINING UNTIL THE END OF YOUR TERM
+Open the closure checklist
+This term has not started yet.
+Set your current term and its end date to start your countdown.
+Ask your school administrator to set the term dates.
+
+## ROUTE /withdrawals
+Withdrawals
+Approve, reject, and record withdrawal payouts
+[component: @/components/super-admin/WithdrawalQueue]
+No withdrawals.
+Verify payout
+Mark Paid

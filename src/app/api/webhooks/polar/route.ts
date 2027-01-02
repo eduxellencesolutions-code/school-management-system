@@ -10,6 +10,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { applyWebhookPayment } from "@/lib/billing/engine";
+import { handlePolarOrderRefunded } from "@/lib/billing/refunds";
+import { createClient as createAdminClient } from "@supabase/supabase-js";
 
 export const runtime = "nodejs";
 
@@ -110,8 +112,22 @@ export async function POST(request: NextRequest) {
   }
 
   try {
+    if (event.type === "order.refunded") {
+      await handlePolarOrderRefunded({ id: event.data.id, refunded_amount: event.data.refunded_amount, currency: event.data.currency });
+      return NextResponse.json({ received: true });
+    }
     if (event.type === "order.paid") {
       const order = event.data;
+      if (order.metadata?.type === "gateway_test" && order.metadata.runReference) {
+        const testCents = Number(order.net_amount ?? order.subtotal_amount ?? order.amount);
+        const admin = createAdminClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { autoRefreshToken: false, persistSession: false } });
+        const { error: testError } = await admin.rpc("record_gateway_test_result", {
+          p_reference: order.metadata.runReference, p_verified_amount: testCents / 100, p_verified_currency: order.currency.toUpperCase(),
+          p_gateway_status: "successful", p_payer_country: null, p_channel: null, p_from_webhook: true,
+        });
+        if (testError) throw new Error(testError.message);
+        return NextResponse.json({ received: true, gateway_test: true });
+      }
       const webhookId = request.headers.get("webhook-id") ?? order.id;
       const cents = Number(order.net_amount ?? order.subtotal_amount ?? order.amount);
       if (!Number.isFinite(cents)) {

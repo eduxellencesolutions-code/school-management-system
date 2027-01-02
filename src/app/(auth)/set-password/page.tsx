@@ -6,8 +6,10 @@ import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import toast from 'react-hot-toast'
 import { Eye, EyeOff, Loader2 } from 'lucide-react'
+import { useTranslations as useTx } from 'next-intl'
 
 export default function SetPasswordPage() {
+  const tx = useTx('auto.authSetPasswordPage')
   const t = useTranslations('auth.setPassword')
   const router = useRouter()
   const supabase = createClient()
@@ -97,7 +99,7 @@ export default function SetPasswordPage() {
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <h1 className="text-2xl font-bold text-ink">
-            Eduxellence <span className="text-brand-500">Results</span>
+            {tx('eduxellence')} <span className="text-brand-500">{tx('results')}</span>
           </h1>
           <p className="text-sm text-ink-muted mt-1">{t('tagline')}</p>
         </div>

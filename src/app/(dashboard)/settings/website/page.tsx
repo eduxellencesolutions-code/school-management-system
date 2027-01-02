@@ -29,7 +29,7 @@ export default async function WebsiteSettingsPage() {
 
   const [siteRes, orgRes, versionsRes, domainRes] = await Promise.all([
     supabase.from('school_sites').select('template_key, draft_content, is_published').eq('organization_id', orgId).maybeSingle(),
-    supabase.from('organizations').select('name, motto, address, contact_email, contact_phone, logo_url').eq('id', orgId).single(),
+    supabase.from('organizations').select('name, school_name, motto, address, contact_email, contact_phone, phone, email, logo_url').eq('id', orgId).single(),
     supabase.from('school_site_versions').select('id, version_no, published_at').eq('organization_id', orgId).order('version_no', { ascending: false }).limit(10),
     supabase.from('organization_domains').select('hostname, is_primary').eq('organization_id', orgId)
       .eq('verification_status', 'verified').not('activated_at', 'is', null).is('deactivated_at', null)
@@ -41,11 +41,11 @@ export default async function WebsiteSettingsPage() {
   const initial: SiteContent = {
     ...draft,
     identity: {
-      name: org?.name ?? undefined,
+      name: org?.school_name ?? org?.name ?? undefined,
       motto: org?.motto ?? undefined,
       address: org?.address ?? undefined,
-      phone: org?.contact_phone ?? undefined,
-      email: org?.contact_email ?? undefined,
+      phone: org?.phone ?? org?.contact_phone ?? undefined,
+      email: org?.email ?? org?.contact_email ?? undefined,
       ...(draft.identity ?? {}),
     },
   }

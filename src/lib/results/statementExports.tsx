@@ -1,4 +1,6 @@
 // FILE: src/lib/results/statementExports.tsx
+import { loadPdfLabels } from '@/lib/pdf/pdfLabels'
+import { componentText } from './bundleTypes'
 import { saveAs } from 'file-saver'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { ResultsBundle } from './bundleTypes'
@@ -29,39 +31,40 @@ function fileStem(b: ResultsBundle): string {
 export async function downloadStatementPdf(bundle: ResultsBundle, exportId: string): Promise<void> {
   const [{ pdf }, { StatementDocument }] = await Promise.all([import('@react-pdf/renderer'), import('./statementPdf')])
   const blob = await pdf(
-    <StatementDocument bundle={bundle} reference={referenceCode(exportId)} generatedAt={new Date().toISOString()} />,
+    <StatementDocument bundle={bundle} reference={referenceCode(exportId)} generatedAt={new Date().toISOString()} labels={await loadPdfLabels()} />,
   ).toBlob()
   saveAs(blob, `${fileStem(bundle)}_Statement_of_Results_UNOFFICIAL.pdf`)
 }
 
 export async function downloadStatementXlsx(bundle: ResultsBundle, exportId: string): Promise<void> {
+  const L = await loadPdfLabels()
   const XLSX = await import('xlsx')
   const p = bundle.profile
   const t = bundle.totals
   const ref = referenceCode(exportId)
 
   const summary: (string | number | null)[][] = [
-    ['STATEMENT OF RESULTS - UNOFFICIAL'],
-    ['A personal copy generated from published results. It is not an official transcript.'],
-    ['Reference', ref],
-    ['Generated', new Date().toISOString()],
+    [L.statementTitle.toUpperCase()],
+    [L.xlPersonalCopy],
+    [L.reference, ref],
+    [L.xlGenerated, new Date().toISOString()],
     [],
-    ['Institution', bundle.institution.name],
-    ['Student', `${p.last_name} ${p.first_name}`],
-    ['Matriculation number', p.admission_number],
-    ['Programme', p.programme_name],
-    ['Department', p.department_name],
-    ['Faculty', p.faculty_name],
+    [L.xlInstitution, bundle.institution.name],
+    [L.student, `${p.last_name} ${p.first_name}`],
+    [L.matricNumber, (p.matriculation_number ?? p.admission_number)],
+    [L.programme, p.programme_name],
+    [L.department, p.department_name],
+    [L.faculty, p.faculty_name],
     ['Level', p.current_level],
     [],
-    ['Cumulative GPA', t.cgpa],
-    ['Grading scale maximum', t.cgpa_scale_max],
+    [L.xlCumulativeGpa, t.cgpa],
+    [L.xlScaleMax, t.cgpa_scale_max],
     ['Credits attempted', t.credits_attempted],
-    ['Credits earned', t.credits_earned],
-    ['Credits required', t.credits_required],
-    ['Credits remaining', t.credits_remaining],
-    ['Semesters with published results', t.semesters_with_results],
-    ['Semesters completed', t.semesters_completed],
+    [L.creditsEarned, t.credits_earned],
+    [L.xlCreditsRequired, t.credits_required],
+    [L.xlCreditsRemaining, t.credits_remaining],
+    [L.xlSemestersPublished, t.semesters_with_results],
+    [L.xlSemestersCompleted, t.semesters_completed],
     [],
     [bundle.rules.gpa_rule],
     [bundle.rules.earned_rule],
@@ -69,20 +72,20 @@ export async function downloadStatementXlsx(bundle: ResultsBundle, exportId: str
 
   const published = bundle.semesters.filter(x => x.published_courses > 0)
   const semesterRows: (string | number | null)[][] = [
-    ['Session', 'Semester', 'Semester GPA', 'Cumulative GPA', 'Credits attempted', 'Credits earned', 'Quality points', 'Status'],
+    [L.session, L.xlSemester, L.semesterGpa, L.xlCumulativeGpa, L.creditsAttempted, L.creditsEarned, L.xlQualityPoints, L.lvStatus],
     ...published.map(x => [x.session_name, x.term_name, x.gpa, x.cgpa_to_date, x.credits_attempted, x.credits_earned, x.quality_points, x.state]),
   ]
   const courseRows: (string | number | null)[][] = [
-    ['Session', 'Semester', 'Code', 'Course title', 'Credit units', 'Score', 'Grade', 'Grade point', 'Quality points', 'Outcome', 'Attempt', 'Credits earned'],
+    [L.session, L.xlSemester, L.code, L.courseTitle, L.lvCreditUnits, L.score, L.grade, L.lvGradePoint, L.xlQualityPoints, L.outcome, L.xlAttempt, L.creditsEarned, L.xlComponentBreakdown],
     ...published.flatMap(x =>
       x.courses.map(c => [x.session_name, x.term_name, c.code, c.name, c.credit_unit, c.total_score, c.grade_letter, c.grade_point, c.quality_points,
-        c.outcome ?? 'not configured', c.attempt_number, c.credits_earned])),
+        c.outcome ?? L.xlNotConfigured, c.attempt_number, c.credits_earned, componentText(c)])),
   ]
 
   const wb = XLSX.utils.book_new()
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(summary), 'Summary')
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(semesterRows), 'Semesters')
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(courseRows), 'Courses')
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(summary), L.xlSummary)
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(semesterRows), L.xlSemesters)
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(courseRows), L.xlCourses)
   const out = XLSX.write(wb, { bookType: 'xlsx', type: 'array' })
   saveAs(
     new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }),

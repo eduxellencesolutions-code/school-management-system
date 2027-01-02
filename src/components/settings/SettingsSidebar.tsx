@@ -11,11 +11,12 @@ import { createClient } from '@/lib/supabase/client'
 interface Props {
   isInstitution: boolean
   isAdmin: boolean
+  isTertiary?: boolean
 }
 
-type Item = { key: string; href: string; icon: any }
+type Item = { key: string; href: string; icon: any; label?: string }
 
-export default function SettingsSidebar({ isInstitution, isAdmin }: Props) {
+export default function SettingsSidebar({ isInstitution, isAdmin, isTertiary = false }: Props) {
   const t = useTranslations('settingsNav')
   const pathname = usePathname()
   const router = useRouter()
@@ -29,7 +30,7 @@ export default function SettingsSidebar({ isInstitution, isAdmin }: Props) {
 
   if (isInstitution && isAdmin) {
     items.push(
-      { key: 'institution', href: '/settings/institution', icon: Building },
+      { key: 'institution', href: '/settings/institution', icon: Building }, { key: 'schoolProfile', href: '/settings/school-profile', icon: Building, label: isTertiary ? 'Institution profile' : 'School profile' },
       { key: 'domains', href: '/settings/domains', icon: Globe },
       { key: 'branding', href: '/settings/branding', icon: Palette },
       { key: 'website', href: '/settings/website', icon: Newspaper },
@@ -42,10 +43,13 @@ export default function SettingsSidebar({ isInstitution, isAdmin }: Props) {
   items.push(
     { key: 'templates', href: '/settings/templates', icon: FileText },
     { key: 'subjects', href: '/settings/subjects', icon: BookOpen },
-    { key: 'academic', href: '/settings/academic', icon: Calendar },
-    { key: 'tertiaryGrading', href: '/settings/tertiary-grading', icon: Calendar },
-    { key: 'billing', href: '/settings#billing', icon: CreditCard },
-    { key: 'wallet', href: '/settings/wallet', icon: Wallet },
+    ...(isInstitution && !isAdmin ? [] : [
+      { key: 'academic', href: '/settings/academic', icon: Calendar },
+      ...(isTertiary ? [{ key: 'tertiaryGrading', href: '/settings/tertiary-grading', icon: Calendar }] : []),
+      { key: 'billing', href: '/settings#billing', icon: CreditCard },
+      ...(isInstitution ? [{ key: 'wallet', href: '/settings/wallet', icon: Wallet }] : []),
+        ...(isInstitution ? [{ key: 'senderIds', href: '/settings/sender-ids', icon: MessageSquare }] : []),
+    ]),
   )
 
   const handleLogout = async () => {
@@ -92,7 +96,7 @@ export default function SettingsSidebar({ isInstitution, isAdmin }: Props) {
                 }`}
               >
                 <item.icon size={16} className={isActive ? 'text-brand-500' : 'text-ink-faint'} />
-                {t(item.key)}
+                {item.label ?? t(item.key)}
               </Link>
             )
           })}

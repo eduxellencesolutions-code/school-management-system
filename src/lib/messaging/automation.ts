@@ -160,6 +160,54 @@ export async function runAutomations(opts: { orgId?: string; budgetMs?: number }
     })
   }
 
+  const handleInvoice = async (ev: any, o: Outcome) => {
+    const org = ev.organization_id as string
+    const s = await getSettings(org)
+    if (!s?.invoice_enabled) return skip(o, 'switched off')
+    const p = ev.payload ?? {}
+    const { data: inv } = await admin.from('invoices').select('id, status, student_fee_account_id').eq('id', p.invoice_id).maybeSingle()
+    if (!inv || inv.status !== 'issued') return skip(o, 'invoice no longer issued')
+    const { data: items } = await admin.from('invoice_line_items').select('amount, due_date').eq('invoice_id', inv.id)
+    const total = ((items ?? []) as any[]).reduce((n, i) => n + Number(i.amount ?? 0), 0)
+    if (!(total > 0)) return skip(o, 'no amount on invoice')
+    const dues = ((items ?? []) as any[]).map((i) => i.due_date).filter(Boolean).map((d) => String(d).slice(0, 10)).sort()
+    const { data: acct } = await admin.from('student_fee_accounts').select('learner_id, currency').eq('id', inv.student_fee_account_id).maybeSingle()
+    if (!acct) return skip(o, 'fee account not found')
+    const { data: learner } = await admin.from('learners').select('id, group_id, is_active').eq('id', acct.learner_id).maybeSingle()
+    if (!learner?.is_active || !learner.group_id) return skip(o, 'learner not active')
+    const { schoolName, currency } = await getOrg(org)
+    const rows = narrow(await rowsForGroup(org, learner.group_id), learner.id)
+    const tpl = templateFor(s.templates, 'invoice_issued')
+    await each(rows, async (r) => {
+      const vars = { ...mergeVars(r, [learner.group_id], schoolName), amount: money(String(acct.currency || currency), total), due_date: dues[0] ? fmtDate(dues[0]) : 'the due date' }
+      const { text, missing } = renderTemplate(tpl, vars, TEMPLATE_FIELDS.invoice_issued)
+      if (missing.length) return note(o, 'missing_merge_data')
+      await queueOne(org, r, text, 'fee_reminder', `auto:invoice:${ev.id}:${r.id}`, o)
+    })
+  }
+
+  const handleHomework = async (ev: any, o: Outcome) => {
+    const org = ev.organization_id as string
+    const s = await getSettings(org)
+    if (!s?.homework_enabled) return skip(o, 'switched off')
+    const p = ev.payload ?? {}
+    const { data: hw } = await admin.from('homework_assignments').select('id, title, due_date, group_id, subject_id').eq('id', p.assignment_id).maybeSingle()
+    if (!hw) return skip(o, 'homework no longer exists')
+    if (daysBetween(today, String(hw.due_date)) > 0) return skip(o, 'already past due')
+    const { data: subj } = await admin.from('subjects').select('name').eq('id', hw.subject_id).maybeSingle()
+    const subjectName = String(subj?.name ?? '').trim() || 'new'
+    const title = String(hw.title ?? '').trim().slice(0, 60)
+    const rows = await rowsForGroup(org, hw.group_id)
+    const { schoolName } = await getOrg(org)
+    const tpl = templateFor(s.templates, 'homework')
+    await each(rows, async (r) => {
+      const vars = { ...mergeVars(r, [hw.group_id], schoolName), subject: subjectName, title, due_date: fmtDate(String(hw.due_date)) }
+      const { text, missing } = renderTemplate(tpl, vars, TEMPLATE_FIELDS.homework)
+      if (missing.length) return note(o, 'missing_merge_data')
+      await queueOne(org, r, text, 'academic', `auto:homework:${ev.id}:${r.id}`, o)
+    })
+  }
+
   const handleAbsence = async (ev: any, o: Outcome) => {
     const org = ev.organization_id as string
     const p = ev.payload ?? {}
@@ -219,6 +267,8 @@ export async function runAutomations(opts: { orgId?: string; budgetMs?: number }
       if (ev.trigger_type === 'result_published') await handleResult(ev, o)
       else if (ev.trigger_type === 'absence') await handleAbsence(ev, o)
       else if (ev.trigger_type === 'fee_reminder') await handleFee(ev, o)
+      else if (ev.trigger_type === 'homework') await handleHomework(ev, o)
+      else if (ev.trigger_type === 'invoice') await handleInvoice(ev, o)
       else skip(o, 'unknown event')
     } catch (e) {
       console.error('[automation] event failed', ev.id, e)

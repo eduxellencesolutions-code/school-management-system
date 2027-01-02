@@ -2,14 +2,17 @@
 'use client'
 import { useState, useEffect } from 'react'
 import { Loader2, AlertTriangle, CheckCircle2 } from 'lucide-react'
+import { useTranslations as useTx } from 'next-intl'
 
-const TIERS = [
-  { key: 'consecutive_5plus', emoji: '🔴', label: 'Absent 5+ consecutive school days', color: 'text-red-600', bg: 'bg-red-50' },
-  { key: 'repeated_2weeks', emoji: '🟠', label: 'Absent repeatedly over the last 2 weeks', color: 'text-orange-600', bg: 'bg-orange-50' },
-  { key: 'below_80_percent', emoji: '🟡', label: 'Attendance below 80%', color: 'text-amber-600', bg: 'bg-amber-50' },
-] as const
+const buildTIERS = (tx: (key: any) => string) => ([
+  { key: 'consecutive_5plus', emoji: '🔴', label: tx('absent5ConsecutiveSchoolDays'), color: 'text-red-600', bg: 'bg-red-50' },
+  { key: 'repeated_2weeks', emoji: '🟠', label: tx('absentRepeatedlyOverTheLast'), color: 'text-orange-600', bg: 'bg-orange-50' },
+  { key: 'below_80_percent', emoji: '🟡', label: tx('attendanceBelow80'), color: 'text-amber-600', bg: 'bg-amber-50' },
+] as const)
 
 export default function AttendanceIntelligence() {
+  const tx = useTx('auto.componentsExecutiveAttendanceIntelligence')
+  const TIERS = buildTIERS(tx)
   const [data, setData] = useState<any>(null)
   const [loading, setLoading] = useState(true)
   const [expanded, setExpanded] = useState<string | null>(null)
@@ -40,8 +43,8 @@ export default function AttendanceIntelligence() {
     <div className="card p-5">
       <div className="flex items-center gap-2 mb-3">
         <AlertTriangle size={16} className="text-amber-500" />
-        <h2 className="font-semibold text-sm text-ink">Attendance Alerts</h2>
-        <span className="text-xs text-ink-faint ml-auto">{totalAlerts} student{totalAlerts !== 1 ? 's' : ''} flagged</span>
+        <h2 className="font-semibold text-sm text-ink">{tx('attendanceAlerts')}</h2>
+        <span className="text-xs text-ink-faint ml-auto">{totalAlerts} {tx('student')}{totalAlerts !== 1 ? 's' : ''} {tx('flagged')}</span>
       </div>
 
       <div className="flex flex-col gap-2">
@@ -54,8 +57,8 @@ export default function AttendanceIntelligence() {
                 onClick={() => setExpanded(expanded === tier.key ? null : tier.key)}
                 className={`w-full flex items-center justify-between px-3 py-2.5 text-sm ${tier.bg} rounded`}
               >
-                <span>{tier.emoji} <strong>{students.length}</strong> student{students.length !== 1 ? 's' : ''} — {tier.label}</span>
-                <span className="text-xs text-ink-faint">{expanded === tier.key ? 'Hide' : 'View'}</span>
+                <span>{tier.emoji} <strong>{students.length}</strong> {tx('student')}{students.length !== 1 ? 's' : ''} — {tier.label}</span>
+                <span className="text-xs text-ink-faint">{expanded === tier.key ? tx('hide') : tx('view')}</span>
               </button>
               {expanded === tier.key && (
                 <div className="divide-y divide-surface-100">
@@ -67,22 +70,22 @@ export default function AttendanceIntelligence() {
                         <div>
                           <p className="font-medium text-ink">{s.last_name} {s.first_name}</p>
                           <p className="text-xs text-ink-faint">
-                            {s.class_name ?? 'Unassigned'}
+                            {s.class_name ?? tx('unassigned')}
                             {tier.key === 'consecutive_5plus' && ` · ${s.consecutive_days} consecutive days`}
                             {tier.key === 'repeated_2weeks' && ` · ${s.absences_last_14_days} absences in 14 days`}
                             {tier.key === 'below_80_percent' && ` · ${s.attendance_percentage}% attendance`}
                           </p>
-                          <p className="text-xs text-ink-faint italic mt-0.5">Requires follow-up</p>
+                          <p className="text-xs text-ink-faint italic mt-0.5">{tx('requiresFollowUp')}</p>
                         </div>
                         {followedUp ? (
-                          <span className="text-xs text-green-600 flex items-center gap-1"><CheckCircle2 size={13} /> Followed up</span>
+                          <span className="text-xs text-green-600 flex items-center gap-1"><CheckCircle2 size={13} /> {tx('followedUp')}</span>
                         ) : (
                           <button
                             disabled={busy === s.learner_id}
                             onClick={() => markFollowedUp(s.learner_id, tier.key)}
                             className="btn-sm btn bg-surface-100 text-ink"
                           >
-                            Mark Followed Up
+                            {tx('markFollowedUp')}
                           </button>
                         )}
                       </div>
@@ -93,7 +96,7 @@ export default function AttendanceIntelligence() {
             </div>
           )
         })}
-        {totalAlerts === 0 && <p className="text-xs text-ink-faint text-center py-4">No attendance concerns right now.</p>}
+        {totalAlerts === 0 && <p className="text-xs text-ink-faint text-center py-4">{tx('noAttendanceConcernsRightNow')}</p>}
       </div>
     </div>
   )

@@ -1,3 +1,4 @@
+import { escapeHtml } from '@/lib/security/escapeHtml'
 import { createClient } from '@/lib/supabase/server';
 import { NextResponse } from 'next/server';
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
@@ -83,7 +84,7 @@ export async function POST(request: Request) {
         from: 'Eduxellence Results <notifications@eduxellence.org>',
         to: targetUserInfo.email,
         subject: 'New role assigned',
-        html: `<p>Hi ${targetUserInfo.name ?? ''},</p><p>You have been assigned the role of <strong>${roleInfo?.name ?? 'a new role'}</strong>.</p><p><a href="https://results.eduxellence.org/dashboard">View your dashboard</a></p>`,
+        html: `<p>Hi ${escapeHtml(targetUserInfo.name ?? '')},</p><p>You have been assigned the role of <strong>${escapeHtml(roleInfo?.name ?? 'a new role')}</strong>.</p><p><a href="https://results.eduxellence.org/dashboard">View your dashboard</a></p>`,
       });
     } catch (err) {
       console.error('Email send failed:', err);

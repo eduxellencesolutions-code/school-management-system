@@ -1,3 +1,4 @@
+import { rateLimit } from '@/lib/security/rateLimit'
 import { createAdminClient } from '@/lib/supabase/admin';
 import { NextResponse } from 'next/server';
 
@@ -6,6 +7,8 @@ import { NextResponse } from 'next/server';
 // Public endpoint — no auth required to call this, since this IS the login mechanism.
 // Must use the admin client: no one is authenticated yet, so RLS would block this lookup.
 export async function POST(request: Request) {
+  const __rl = await rateLimit(request, 'parents-access', 20, 900)
+  if (!__rl.ok) return __rl.response
   const admin = createAdminClient();
 
   const body = await request.json();

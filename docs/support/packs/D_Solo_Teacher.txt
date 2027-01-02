@@ -1,0 +1,16 @@
+
+## ROUTE /solo-teachers
+Solo Teachers
+Signed up
+
+## ROUTE /solo-teachers/[id]
+Solo Teachers
+Subscription & Status
+Signed up
+Last login
+Subscription start
+[component: @/components/super-admin/SoloTeacherStatusActions]
+Deactivate
+Set new expiry date
+Reactivate / extend
+Use this to manually reactivate a solo teacher or extend their subscription.

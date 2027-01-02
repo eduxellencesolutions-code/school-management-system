@@ -2,8 +2,10 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { Loader2, Building2, AlertTriangle, Clock, ArrowRight } from 'lucide-react'
+import { useTranslations as useTx } from 'next-intl'
 
 export default function SchoolPortfolioSummaryCard() {
+  const tx = useTx('auto.componentsRepresentativesSchoolPortfolioSummaryCard')
   const [summary, setSummary] = useState<any>(null)
   const [dueTasks, setDueTasks] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
@@ -46,10 +48,10 @@ export default function SchoolPortfolioSummaryCard() {
   if (!summary) return null
 
   const cards = [
-    { label: 'Total Schools', value: summary.total_schools },
-    { label: 'Active', value: summary.active_schools, className: 'text-green-600' },
-    { label: 'Needs Follow-up', value: summary.needs_attention + summary.followups_due_this_week, className: 'text-amber-600' },
-    { label: 'Open Issues', value: summary.open_escalations, className: 'text-red-600' },
+    { label: tx('totalSchools'), value: summary.total_schools },
+    { label: tx('active'), value: summary.active_schools, className: 'text-green-600' },
+    { label: tx('needsFollowUp'), value: summary.needs_attention + summary.followups_due_this_week, className: 'text-amber-600' },
+    { label: tx('openIssues'), value: summary.open_escalations, className: 'text-red-600' },
   ]
 
   return (
@@ -57,10 +59,10 @@ export default function SchoolPortfolioSummaryCard() {
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
           <Building2 size={14} className="text-brand-500" />
-          <p className="text-sm font-semibold text-ink">My School Portfolio</p>
+          <p className="text-sm font-semibold text-ink">{tx('mySchoolPortfolio')}</p>
         </div>
         <Link href="/rep/schools" className="text-xs text-brand-600 hover:underline flex items-center gap-1">
-          View all <ArrowRight size={12} />
+          {tx('viewAll')} <ArrowRight size={12} />
         </Link>
       </div>
 
@@ -75,13 +77,13 @@ export default function SchoolPortfolioSummaryCard() {
 
       {summary.followups_overdue > 0 && (
         <div className="flex items-center gap-2 text-xs text-red-600 bg-red-50 rounded px-2 py-1.5 mb-2">
-          <AlertTriangle size={12} /> {summary.followups_overdue} follow-up{summary.followups_overdue > 1 ? 's' : ''} overdue
+          <AlertTriangle size={12} /> {summary.followups_overdue} {tx('followUp')}{summary.followups_overdue > 1 ? 's' : ''} {tx('overdue')}
         </div>
       )}
 
       {dueTasks.length > 0 && (
         <div className="border-t border-surface-100 pt-2 mt-2">
-          <p className="text-xs font-medium text-ink-muted mb-1.5 flex items-center gap-1"><Clock size={12} /> Needs your attention</p>
+          <p className="text-xs font-medium text-ink-muted mb-1.5 flex items-center gap-1"><Clock size={12} /> {tx('needsYourAttention')}</p>
           <div className="flex flex-col gap-1">
             {dueTasks.map((t, i) => (
               <Link key={i} href={`/rep/schools/${t.organizationId}`} className="text-xs text-ink hover:text-brand-600 flex justify-between">

@@ -69,6 +69,7 @@ export async function GET() {
       max_failed_subjects: 2,
       min_attendance: 75,
       auto_promote_all: false,
+      fail_threshold: 40,
     },
   });
 }
@@ -124,17 +125,27 @@ export async function POST(request: Request) {
   }
 
   const body = await request.json();
-  const { minAverage, maxFailedSubjects, minAttendance, autoPromoteAll } = body;
+  const { minAverage, maxFailedSubjects, minAttendance, autoPromoteAll, failThreshold } = body;
+  const num = (v: unknown, d: number) => (v === undefined || v === null || v === '' ? d : Number(v));
+  const avg = num(minAverage, 50);
+  const fails = num(maxFailedSubjects, 2);
+  const att = num(minAttendance, 75);
+  const failMark = num(failThreshold, 40);
+  const pctOk = (n: number) => Number.isFinite(n) && n >= 0 && n <= 100;
+  if (!pctOk(avg) || !pctOk(att) || !pctOk(failMark) || !Number.isInteger(fails) || fails < 0 || fails > 50) {
+    return NextResponse.json({ error: 'Promotion rule values are out of range' }, { status: 400 });
+  }
 
-  const { error: upsertError } = await supabase
+  const { error: upsertError } = await (supabase as any)
     .from('promotion_rules')
     .upsert(
       {
         organization_id: userRow.organization_id,
-        min_average: minAverage ?? 50,
-        max_failed_subjects: maxFailedSubjects ?? 2,
-        min_attendance: minAttendance ?? 75,
-        auto_promote_all: autoPromoteAll ?? false,
+        min_average: avg,
+        max_failed_subjects: fails,
+        min_attendance: att,
+        auto_promote_all: Boolean(autoPromoteAll),
+        fail_threshold: failMark,
       },
       { onConflict: 'organization_id' }
     );

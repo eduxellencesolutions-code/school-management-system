@@ -1,10 +1,12 @@
 // src/app/(dashboard)/fees/issue-invoices/page.tsx
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
+import { getTranslations } from 'next-intl/server'
 import BulkInvoiceIssuer from '@/components/fees/BulkInvoiceIssuer'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 
 export default async function IssueInvoicesPage() {
+  const t = await getTranslations('feeIssueInvoicesPage')
   const supabase = await createClient()
   const { user: authUser } = await getAuthenticatedUser(supabase)
   if (!authUser) redirect('/login')
@@ -47,10 +49,10 @@ export default async function IssueInvoicesPage() {
     .select('id, name, term_id, group_id, groups(name)')
     .eq('organization_id', user.organization_id)
 
-  const formattedTerms = (terms ?? []).map((t: any) => ({
-    id: t.id,
-    name: t.name,
-    sessionName: t.academic_sessions?.name ?? '',
+  const formattedTerms = (terms ?? []).map((tm: any) => ({
+    id: tm.id,
+    name: tm.name,
+    sessionName: tm.academic_sessions?.name ?? '',
   }))
 
   const formattedStructures = (structures ?? []).map((s: any) => ({
@@ -64,14 +66,14 @@ export default async function IssueInvoicesPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="page-title">Issue Invoices</h1>
-        <p className="page-subtitle">Issue a fee structure to an entire class at once.</p>
+        <h1 className="page-title">{t('title')}</h1>
+        <p className="page-subtitle">{t('subtitle')}</p>
       </div>
 
       {!terms || terms.length === 0 ? (
-        <div className="card p-8 text-center text-sm text-ink-muted">No academic terms found.</div>
+        <div className="card p-8 text-center text-sm text-ink-muted">{t('noTerms')}</div>
       ) : !groups || groups.length === 0 ? (
-        <div className="card p-8 text-center text-sm text-ink-muted">No classes found.</div>
+        <div className="card p-8 text-center text-sm text-ink-muted">{t('noClasses')}</div>
       ) : (
         <BulkInvoiceIssuer
           terms={formattedTerms}

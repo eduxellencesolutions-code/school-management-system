@@ -49,7 +49,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     // RLS on learners restricts this to org-scoped staff normally, but this
     // route runs as the authenticated rep, so we go through a count-only
     // head request rather than pulling full rows (cheaper, no PII exposure).
-    supabase.from('learners').select('id', { count: 'exact', head: true }).eq('organization_id', id),
+    (supabase as any).rpc('rep_school_student_count', { p_org_id: id }).then(({ data }: { data: number | null }) => ({ count: data ?? 0 })),
   ]);
 
   const { error: viewLogError } = await supabase.rpc('log_school_profile_view', { p_organization_id: id });

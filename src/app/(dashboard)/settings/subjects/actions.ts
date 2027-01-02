@@ -21,7 +21,7 @@ export async function createSubject(formData: FormData) {
 
   const { data: group } = await supabase
     .from('groups')
-    .select('id, instructor_id, organization_id')
+    .select('id, instructor_id, organization_id, school_level')
     .eq('id', groupId)
     .single()
 
@@ -42,12 +42,25 @@ export async function createSubject(formData: FormData) {
     }
   }
 
+  let finalTemplateId: string | null = templateId || null
+  if (!profile?.organization_id) {
+    if (finalTemplateId) {
+      const { count } = await supabase.from('assessment_components').select('id', { count: 'exact', head: true }).eq('template_id', finalTemplateId)
+      if (!count) finalTemplateId = null
+    }
+    if (!finalTemplateId) {
+      const level = String((group as any).school_level ?? '').toLowerCase()
+      const wanted = /primary|nursery|creche|kindergarten/.test(level) ? 'Primary%' : 'Secondary%'
+      const { data: fallback } = await supabase.from('assessment_templates').select('id').is('organization_id', null).is('instructor_id', null).ilike('name', wanted).limit(1).maybeSingle()
+      finalTemplateId = fallback?.id ?? null
+    }
+  }
   const { error } = await supabase.from('subjects').insert({
     organization_id: profile?.organization_id ?? null,
     group_id:        groupId,
     name,
     code:            code || null,
-    template_id:     templateId || null,
+    template_id:     finalTemplateId,
     instructor_id:   profile?.organization_id ? null : user.id,
     is_active:       true,
   })

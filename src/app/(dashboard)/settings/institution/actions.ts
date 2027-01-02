@@ -18,6 +18,8 @@ export async function setInstitutionType(formData: FormData) {
   const { error } = await supabase.rpc('set_organization_type', { p_org_id: orgId, p_type: type })
   if (error) redirect('/settings/institution?error=' + encodeURIComponent(error.message))
 
+  await supabase.from('setup_flow_skips').upsert({ user_id: user!.id, flow: 'org', step_key: 'institution_type_confirmed' }, { onConflict: 'user_id,flow,step_key' })
+  await supabase.from('setup_flow_skips').upsert({ user_id: user!.id, flow: 'org', step_key: 'institution_type_confirmed' }, { onConflict: 'user_id,flow,step_key' })
   redirect('/settings/institution?success=' + encodeURIComponent('type_updated'))
 }
 

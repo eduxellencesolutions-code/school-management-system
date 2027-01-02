@@ -7,8 +7,10 @@ import { createClient } from '@/lib/supabase/client'
 import toast from 'react-hot-toast'
 import Link from 'next/link'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
+import { useTranslations as useTx } from 'next-intl'
 
 function NewModuleForm() {
+  const tx = useTx('auto.dashboardTrainingModulesNewPage')
   const supabase = createClient()
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -63,8 +65,8 @@ function NewModuleForm() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    if (!name.trim()) { toast.error('Module name is required'); return }
-    if (!programmeId) { toast.error('Select a training programme'); return }
+    if (!name.trim()) { toast.error(tx('moduleNameIsRequired')); return }
+    if (!programmeId) { toast.error(tx('selectATrainingProgramme')); return }
     setLoading(true)
 
     const { user } = await getAuthenticatedUser(supabase)
@@ -90,51 +92,51 @@ function NewModuleForm() {
   return (
     <div className="max-w-lg">
       <div className="flex items-center gap-2 mb-6">
-        <Link href="/training/modules" className="text-sm text-ink-muted hover:text-ink">Modules</Link>
+        <Link href="/training/modules" className="text-sm text-ink-muted hover:text-ink">{tx('modules')}</Link>
         <span className="text-ink-faint">/</span>
-        <span className="text-sm text-ink font-medium">New Module</span>
+        <span className="text-sm text-ink font-medium">{tx('newModule')}</span>
       </div>
-      <h1 className="page-title mb-1">Add a Module</h1>
-      <p className="page-subtitle mb-6">A unit within a training programme, assessed and delivered by a trainer.</p>
+      <h1 className="page-title mb-1">{tx('addAModule')}</h1>
+      <p className="page-subtitle mb-6">{tx('aUnitWithinATraining')}</p>
 
       <form onSubmit={handleSubmit} className="card p-6 flex flex-col gap-4">
         <div>
-          <label className="block text-xs font-medium text-ink mb-1">Training programme *</label>
+          <label className="block text-xs font-medium text-ink mb-1">{tx('trainingProgramme')}</label>
           <select className="input" value={programmeId} onChange={e => setProgrammeId(e.target.value)}>
-            <option value="">Select programme</option>
+            <option value="">{tx('selectProgramme')}</option>
             {programmes.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select>
         </div>
         <div>
-          <label className="block text-xs font-medium text-ink mb-1">Module name *</label>
+          <label className="block text-xs font-medium text-ink mb-1">{tx('moduleName')}</label>
           <input autoFocus type="text" className="input" placeholder="e.g. Data Cleaning Fundamentals" value={name} onChange={e => setName(e.target.value)} />
         </div>
         <div>
-          <label className="block text-xs font-medium text-ink mb-1">Sequence</label>
+          <label className="block text-xs font-medium text-ink mb-1">{tx('sequence')}</label>
           <input type="number" min={1} className="input" value={sequence} onChange={e => setSequence(e.target.value)} />
-          <p className="text-xs text-ink-muted mt-1">Order within the programme (1, 2, 3…)</p>
+          <p className="text-xs text-ink-muted mt-1">{tx('orderWithinTheProgramme1')}</p>
         </div>
         <div>
-          <label className="block text-xs font-medium text-ink mb-1">Assessment template</label>
+          <label className="block text-xs font-medium text-ink mb-1">{tx('assessmentTemplate')}</label>
           <select className="input" value={templateId} onChange={e => setTemplateId(e.target.value)}>
-            <option value="">No template (add later)</option>
+            <option value="">{tx('noTemplateAddLater')}</option>
             {templates.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
           </select>
         </div>
         <div>
-          <label className="block text-xs font-medium text-ink mb-1">Trainer</label>
+          <label className="block text-xs font-medium text-ink mb-1">{tx('trainer')}</label>
           <select className="input" value={trainerId} onChange={e => setTrainerId(e.target.value)}>
-            <option value="">Unassigned (assign later)</option>
+            <option value="">{tx('unassignedAssignLater')}</option>
             {trainers.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
           </select>
         </div>
         <div>
-          <label className="block text-xs font-medium text-ink mb-1">Description (optional)</label>
+          <label className="block text-xs font-medium text-ink mb-1">{tx('descriptionOptional')}</label>
           <textarea className="input" rows={3} value={description} onChange={e => setDescription(e.target.value)} />
         </div>
         <div className="flex gap-3">
-          <button type="submit" disabled={loading} className="btn-primary btn flex-1">{loading ? 'Creating…' : 'Create module'}</button>
-          <Link href="/training/modules" className="btn-secondary btn">Cancel</Link>
+          <button type="submit" disabled={loading} className="btn-primary btn flex-1">{loading ? tx('creating') : tx('createModule')}</button>
+          <Link href="/training/modules" className="btn-secondary btn">{tx('cancel')}</Link>
         </div>
       </form>
     </div>
@@ -142,8 +144,9 @@ function NewModuleForm() {
 }
 
 export default function NewTrainingModulePage() {
+  const tx = useTx('auto.dashboardTrainingModulesNewPage')
   return (
-    <Suspense fallback={<p className="text-sm text-ink-faint">Loading…</p>}>
+    <Suspense fallback={<p className="text-sm text-ink-faint">{tx('loading')}</p>}>
       <NewModuleForm />
     </Suspense>
   )

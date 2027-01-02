@@ -5,12 +5,14 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import toast from 'react-hot-toast'
 import { Plus, Trash2, ChevronDown, ChevronUp, Star } from 'lucide-react'
+import { useTranslations as useTx } from 'next-intl'
 
 interface Component { id: string; name: string; max_score: number; sequence: number; weight?: number }
 interface Template  { id: string; name: string; description?: string; is_default: boolean; components: Component[] }
 interface Props     { orgId: string; templates: Template[] }
 
 export default function TemplateManager({ orgId, templates }: Props) {
+  const tx = useTx('auto.componentsDashboardTemplateManager')
   const supabase = createClient()
   const router   = useRouter()
   const [expanded, setExpanded] = useState<string | null>(templates[0]?.id ?? null)
@@ -39,9 +41,9 @@ export default function TemplateManager({ orgId, templates }: Props) {
   const totalMax = components.reduce((sum, c) => sum + (Number(c.max_score) || 0), 0)
 
   async function saveTemplate() {
-    if (!tName.trim()) { toast.error('Template name is required'); return }
-    if (components.some(c => !c.name.trim())) { toast.error('All components need a name'); return }
-    if (totalMax === 0) { toast.error('Total max score cannot be zero'); return }
+    if (!tName.trim()) { toast.error(tx('templateNameIsRequired')); return }
+    if (components.some(c => !c.name.trim())) { toast.error(tx('allComponentsNeedAName')); return }
+    if (totalMax === 0) { toast.error(tx('totalMaxScoreCannotBe')); return }
 
     setLoading(true)
     const { data: tmpl, error: tErr } = await supabase
@@ -49,7 +51,7 @@ export default function TemplateManager({ orgId, templates }: Props) {
       .insert({ organization_id: orgId || null, name: tName.trim(), description: tDesc.trim() || null, is_default: templates.length === 0 })
       .select().single()
 
-    if (tErr || !tmpl) { toast.error('Failed to create template'); setLoading(false); return }
+    if (tErr || !tmpl) { toast.error(tx('failedToCreateTemplate')); setLoading(false); return }
 
     const { error: cErr } = await supabase.from('assessment_components').insert(
       components.map((c, i) => ({
@@ -60,7 +62,7 @@ export default function TemplateManager({ orgId, templates }: Props) {
       }))
     )
 
-    if (cErr) { toast.error('Failed to save components'); setLoading(false); return }
+    if (cErr) { toast.error(tx('failedToSaveComponents')); setLoading(false); return }
 
     toast.success(`Template "${tName}" created`)
     setAdding(false)
@@ -73,27 +75,27 @@ export default function TemplateManager({ orgId, templates }: Props) {
   async function setDefault(id: string) {
     await supabase.from('assessment_templates').update({ is_default: false }).eq('organization_id', orgId)
     await supabase.from('assessment_templates').update({ is_default: true }).eq('id', id)
-    toast.success('Default template updated')
+    toast.success(tx('defaultTemplateUpdated'))
     router.refresh()
   }
 
   async function deleteTemplate(id: string, name: string) {
     if (!confirm(`Delete template "${name}"? This cannot be undone.`)) return
     const { error } = await supabase.from('assessment_templates').delete().eq('id', id)
-    if (error) toast.error('Failed to delete template')
-    else { toast.success('Template deleted'); router.refresh() }
+    if (error) toast.error(tx('failedToDeleteTemplate'))
+    else { toast.success(tx('templateDeleted')); router.refresh() }
   }
 
   return (
     <div className="card">
       <div className="card-header flex items-center justify-between">
         <div>
-          <h2 className="font-semibold text-sm text-ink">Assessment Templates</h2>
-          <p className="text-xs text-ink-muted mt-0.5">Define components like CA 1, CA 2, and Exam for each subject</p>
+          <h2 className="font-semibold text-sm text-ink">{tx('assessmentTemplates')}</h2>
+          <p className="text-xs text-ink-muted mt-0.5">{tx('defineComponentsLikeCa1')}</p>
         </div>
         {!adding && (
           <button onClick={() => setAdding(true)} className="btn-primary btn-sm btn">
-            <Plus size={13} /> New template
+            <Plus size={13} /> {tx('newTemplate')}
           </button>
         )}
       </div>
@@ -101,24 +103,24 @@ export default function TemplateManager({ orgId, templates }: Props) {
       {/* Add form */}
       {adding && (
         <div className="border-b border-surface-200 p-5 bg-brand-50 flex flex-col gap-4">
-          <h3 className="text-sm font-semibold text-brand-700">New template</h3>
+          <h3 className="text-sm font-semibold text-brand-700">{tx('newTemplate')}</h3>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-ink mb-1">Template name *</label>
+              <label className="block text-xs font-medium text-ink mb-1">{tx('templateName')}</label>
               <input className="input" placeholder="e.g. Primary School" value={tName} onChange={e => setTName(e.target.value)} />
             </div>
             <div>
-              <label className="block text-xs font-medium text-ink mb-1">Description</label>
-              <input className="input" placeholder="Optional" value={tDesc} onChange={e => setTDesc(e.target.value)} />
+              <label className="block text-xs font-medium text-ink mb-1">{tx('description')}</label>
+              <input className="input" placeholder={tx('optional')} value={tDesc} onChange={e => setTDesc(e.target.value)} />
             </div>
           </div>
 
           {/* Components */}
           <div>
             <div className="flex items-center justify-between mb-2">
-              <label className="text-xs font-semibold text-ink">Components</label>
+              <label className="text-xs font-semibold text-ink">{tx('components')}</label>
               <span className={`text-xs font-mono font-semibold ${totalMax === 100 ? 'text-green-600' : 'text-amber-600'}`}>
-                Total: {totalMax}/100
+                {tx('total')} {totalMax}/100
               </span>
             </div>
             <div className="flex flex-col gap-2">
@@ -127,14 +129,14 @@ export default function TemplateManager({ orgId, templates }: Props) {
                   <span className="text-xs text-ink-muted w-4">{i + 1}.</span>
                   <input
                     className="input flex-1"
-                    placeholder="Component name"
+                    placeholder={tx('componentName')}
                     value={c.name}
                     onChange={e => updateComponent(i, 'name', e.target.value)}
                   />
                   <input
                     type="number"
                     className="input w-20 text-center font-mono"
-                    placeholder="Max"
+                    placeholder={tx('max')}
                     value={c.max_score}
                     onChange={e => updateComponent(i, 'max_score', e.target.value)}
                     min={1} max={100}
@@ -145,16 +147,16 @@ export default function TemplateManager({ orgId, templates }: Props) {
                 </div>
               ))}
               <button onClick={addComponent} className="btn-secondary btn-sm btn self-start">
-                <Plus size={12} /> Add component
+                <Plus size={12} /> {tx('addComponent')}
               </button>
             </div>
           </div>
 
           <div className="flex gap-2">
             <button onClick={saveTemplate} disabled={loading} className="btn-primary btn-sm btn">
-              {loading ? 'Saving…' : 'Save template'}
+              {loading ? tx('saving') : tx('saveTemplate')}
             </button>
-            <button onClick={() => setAdding(false)} className="btn-secondary btn-sm btn">Cancel</button>
+            <button onClick={() => setAdding(false)} className="btn-secondary btn-sm btn">{tx('cancel')}</button>
           </div>
         </div>
       )}
@@ -163,7 +165,7 @@ export default function TemplateManager({ orgId, templates }: Props) {
       <div className="divide-y divide-surface-200">
         {templates.length === 0 && !adding && (
           <div className="p-8 text-center text-sm text-ink-muted">
-            No templates yet. Create one to define CA and Exam components for your subjects.
+            {tx('noTemplatesYetCreateOne')}
           </div>
         )}
         {templates.map(t => (
@@ -177,7 +179,7 @@ export default function TemplateManager({ orgId, templates }: Props) {
                 <p className="text-sm font-medium text-ink">{t.name}</p>
                 {t.description && <p className="text-xs text-ink-muted">{t.description}</p>}
               </div>
-              <span className="text-xs text-ink-faint">{t.components.length} components</span>
+              <span className="text-xs text-ink-faint">{t.components.length} {tx('components2')}</span>
               {expanded === t.id ? <ChevronUp size={14} className="text-ink-faint" /> : <ChevronDown size={14} className="text-ink-faint" />}
             </div>
 
@@ -191,18 +193,18 @@ export default function TemplateManager({ orgId, templates }: Props) {
                     </div>
                   ))}
                   <div className="flex items-center justify-between text-sm pt-2 font-semibold">
-                    <span className="text-ink">Total</span>
+                    <span className="text-ink">{tx('total2')}</span>
                     <span className="font-mono text-ink">/{t.components.reduce((s, c) => s + c.max_score, 0)}</span>
                   </div>
                 </div>
                 <div className="flex gap-2 mt-3">
                   {!t.is_default && (
                     <button onClick={() => setDefault(t.id)} className="btn-secondary btn-sm btn">
-                      <Star size={12} /> Set as default
+                      <Star size={12} /> {tx('setAsDefault')}
                     </button>
                   )}
                   <button onClick={() => deleteTemplate(t.id, t.name)} className="btn-ghost btn-sm btn text-red-500 hover:bg-red-50">
-                    <Trash2 size={12} /> Delete
+                    <Trash2 size={12} /> {tx('delete')}
                   </button>
                 </div>
               </div>

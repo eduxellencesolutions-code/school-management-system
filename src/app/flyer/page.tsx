@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { QRCodeSVG } from 'qrcode.react'
 import { createClient } from '@/lib/supabase/client'
 import { CheckCircle2, Printer } from 'lucide-react'
+import { useTranslations as useTx } from 'next-intl'
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://eduxellence.org'
 
@@ -18,6 +19,7 @@ interface CampaignStatus {
 }
 
 function FlyerContent() {
+  const tx = useTx('auto.flyerPage')
   const searchParams = useSearchParams()
   const refCode = searchParams.get('ref')
   const [campaign, setCampaign] = useState<CampaignStatus | null>(null)
@@ -38,8 +40,7 @@ function FlyerContent() {
     return (
       <div className="max-w-md mx-auto mt-24 text-center px-4">
         <p className="text-ink-muted">
-          This flyer needs a representative referral code to display correctly.
-          Try the link again, or contact whoever shared it with you.
+          {tx('thisFlyerNeedsARepresentative')}
         </p>
       </div>
     )
@@ -51,87 +52,84 @@ function FlyerContent() {
     <div className="min-h-screen bg-white">
       <div className="print:hidden border-b border-surface-200 px-6 py-4 flex items-center justify-between">
         <Link href="/" className="font-bold text-xl text-ink">
-          Eduxellence <span className="text-brand-500">Results</span>
+          {tx('eduxellence')} <span className="text-brand-500">{tx('results')}</span>
         </Link>
         <button
           onClick={() => window.print()}
           className="btn-primary btn-sm btn inline-flex items-center gap-2"
         >
-          <Printer size={16} /> Print / Save as PDF
+          <Printer size={16} /> {tx('printSaveAsPdf')}
         </button>
       </div>
 
       <div className="max-w-2xl mx-auto px-8 py-12 print:py-4">
         <div className="text-center mb-10 print:mb-6">
-          <p className="text-sm font-semibold text-brand-600 uppercase tracking-wide">Eduxellence Results</p>
-          <h1 className="text-3xl font-bold text-ink mt-2">Founding 500 Campaign</h1>
+          <p className="text-sm font-semibold text-brand-600 uppercase tracking-wide">{tx('eduxellenceResults')}</p>
+          <h1 className="text-3xl font-bold text-ink mt-2">{tx('founding500Campaign')}</h1>
           <p className="text-ink-muted mt-3">
-            A complete academic operating system for African schools \u2014 results, attendance,
-            homework, fees, parent access, and staff permissions, all in one platform.
+            {tx('aCompleteAcademicOperatingSystem')}
           </p>
         </div>
 
         <div className="bg-brand-50 border border-brand-200 rounded-xl p-6 mb-8 text-center print:break-inside-avoid">
-          <p className="text-xs font-bold uppercase tracking-wide text-brand-700">The Founding 500 Offer</p>
+          <p className="text-xs font-bold uppercase tracking-wide text-brand-700">{tx('theFounding500Offer')}</p>
           <p className="text-2xl font-bold text-ink mt-2">
             {loading || !campaign ? '\u20a62,000' : `\u20a6${campaign.qualifying_price.toLocaleString()}`}
           </p>
-          <p className="text-sm text-ink-muted mt-1">Pay only when you generate your first term&apos;s results.</p>
+          <p className="text-sm text-ink-muted mt-1">{tx('payOnlyWhenYouGenerate')}</p>
           <div className="flex flex-col gap-2 mt-4 text-sm text-left max-w-sm mx-auto">
             <div className="flex items-start gap-2">
               <CheckCircle2 size={16} className="text-green-600 mt-0.5 flex-shrink-0" />
-              <span>Full Premium features for your school&apos;s current academic term</span>
+              <span>{tx('fullPremiumFeaturesForYour')}</span>
             </div>
             <div className="flex items-start gap-2">
               <CheckCircle2 size={16} className="text-green-600 mt-0.5 flex-shrink-0" />
-              <span>Recognized as a Founding School \u2014 one of the first 500 on the platform</span>
+              <span>{tx('recognizedAsAFoundingSchool')}</span>
             </div>
             <div className="flex items-start gap-2">
               <CheckCircle2 size={16} className="text-green-600 mt-0.5 flex-shrink-0" />
-              <span>Continue on a regular plan after your founding term ends, at no obligation</span>
+              <span>{tx('continueOnARegularPlan')}</span>
             </div>
           </div>
           {!loading && campaign && (
             <p className="text-xs text-ink-faint mt-4">
               {campaign.slots_remaining > 0
                 ? `${campaign.slots_remaining} of ${campaign.slots_max} founding slots remaining`
-                : 'All founding slots have been claimed'}
+                : tx('allFoundingSlotsHaveBeen')}
             </p>
           )}
         </div>
 
         <div className="text-center mb-8 print:break-inside-avoid">
-          <p className="text-sm font-semibold text-ink mb-4">Join through this referral code</p>
+          <p className="text-sm font-semibold text-ink mb-4">{tx('joinThroughThisReferralCode')}</p>
           <div className="inline-block p-4 bg-white border border-surface-200 rounded-lg">
             <QRCodeSVG value={signupUrl} size={160} />
           </div>
-          <p className="text-xs text-ink-faint mt-3">Scan to sign up</p>
+          <p className="text-xs text-ink-faint mt-3">{tx('scanToSignUp')}</p>
           <p className="text-sm font-mono font-bold text-ink mt-2">
-            Founding 500 Referral Code: {refCode}
+            {tx('founding500ReferralCode')} {refCode}
           </p>
           <p className="text-xs text-ink-faint mt-1 break-all">{signupUrl}</p>
         </div>
 
         <div className="border-t border-surface-200 pt-6 mb-8 print:break-inside-avoid">
-          <p className="text-sm font-semibold text-ink mb-2">After Your Founding Term</p>
+          <p className="text-sm font-semibold text-ink mb-2">{tx('afterYourFoundingTerm')}</p>
           <p className="text-sm text-ink-muted">
-            After your founding term, continue with our pay-as-you-grow pricing \u2014
-            you only pay for active students.
+            {tx('afterYourFoundingTermContinue')}
           </p>
         </div>
 
         <div className="border-t border-surface-200 pt-6 mb-8 print:break-inside-avoid">
-          <p className="text-sm font-semibold text-ink mb-2">Become a Representative</p>
+          <p className="text-sm font-semibold text-ink mb-2">{tx('becomeARepresentative')}</p>
           <p className="text-sm text-ink-muted">
-            Help schools in your community discover Eduxellence and earn commission for every
-            qualified referral. Visit <span className="font-medium">/representative-program</span> to learn more and apply.
+            {tx('helpSchoolsInYourCommunity')} <span className="font-medium">{tx('representativeProgram')}</span> {tx('toLearnMoreAndApply')}
           </p>
         </div>
 
         <div className="border-t border-surface-200 pt-6 text-center">
-          <p className="text-sm font-semibold text-ink mb-1">Need Help?</p>
+          <p className="text-sm font-semibold text-ink mb-1">{tx('needHelp')}</p>
           <p className="text-xs text-ink-faint">
-            Chat with us at eduxellence.org, or visit our Help Centre at eduxellence.org/help
+            {tx('chatWithUsAtEduxellence')}
           </p>
         </div>
       </div>

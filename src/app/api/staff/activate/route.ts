@@ -1,3 +1,4 @@
+import { rateLimit } from '@/lib/security/rateLimit'
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { timingSafeEqual } from 'crypto'
@@ -16,6 +17,8 @@ function fail(error: string, status = 400) {
 }
 
 export async function POST(req: Request) {
+  const __rl = await rateLimit(req, 'staff-activate', 30, 900)
+  if (!__rl.ok) return __rl.response
   let body: { staffNumber?: string; code?: string; password?: string }
   try { body = await req.json() } catch { return fail('Invalid request') }
 
@@ -122,6 +125,8 @@ export async function POST(req: Request) {
     if (assignErr) console.error('staff activation assignments failed:', assignErr.message)
   }
   await admin.from('staff_invitations').update({ redeemed_user_id: userId }).eq('id', match.id)
+  const { error: roleErr } = await admin.rpc('apply_invited_roles', { p_invitation_id: match.id })
+  if (roleErr) console.error('staff activation role assignment failed:', roleErr.message)
   await admin.from('audit_logs').insert({
     user_id: userId,
     action: 'staff_invitation_redeemed',

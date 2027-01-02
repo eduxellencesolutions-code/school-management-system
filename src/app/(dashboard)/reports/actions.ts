@@ -1,11 +1,33 @@
-﻿'use server'
+'use server'
 
 import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 import { checkResultGenerationAccess } from '@/lib/billing/resultGate'
+import { checkClassGenerationAccess } from '@/lib/billing/classGate'
 import { checkSoloGenerationAccess } from '@/lib/billing/soloGate'
+import { checkTertiaryGenerationAccess } from '@/lib/billing/tertiaryGate'
+
+export async function getReportAccess(groupId: string, termId: string | null = null): Promise<{ allowed: boolean; payUrl: string | null }> {
+  try {
+    const supabase = await createClient()
+    const { user } = await getAuthenticatedUser(supabase)
+    if (!user || !groupId) return { allowed: true, payUrl: null }
+    const { data: profile } = await supabase.from('users').select('organization_id').eq('id', user.id).single()
+    if (profile?.organization_id) {
+      const access: any = await checkClassGenerationAccess(supabase, profile.organization_id, groupId)
+      if (!access.allowed) return { allowed: false, payUrl: access.pay_url ?? '/reports/requests' }
+      const tertiary: any = await checkTertiaryGenerationAccess(supabase)
+      if (!tertiary.allowed) return { allowed: false, payUrl: tertiary.payUrl ?? '/settings/billing' }
+      return { allowed: true, payUrl: null }
+    }
+    const solo: any = await checkSoloGenerationAccess(supabase, user.id, termId)
+    return solo.allowed ? { allowed: true, payUrl: null } : { allowed: false, payUrl: '/settings/billing/solo' }
+  } catch {
+    return { allowed: true, payUrl: null }
+  }
+}
 
 class GenError extends Error {
   constructor(public code: string, public params: Record<string, string> = {}) {
@@ -22,6 +44,7 @@ export async function generateReport(formData: FormData) {
     const groupId = formData.get('group_id') as string
     const type = formData.get('type') as string
     const termIdOverride = formData.get('term_id') as string | null // solo teacher may override
+    let previewLimit = 0
 
     if (!groupId) throw new GenError('class_required')
     if (!type) throw new GenError('type_required')
@@ -32,8 +55,8 @@ export async function generateReport(formData: FormData) {
 
     // ✅ Payment & subscription gate — shows exact quote before blocking
     if (profile.organization_id) {
-      const access = await checkResultGenerationAccess(supabase, profile.organization_id)
-      if (!access.allowed) {
+      const access = await checkClassGenerationAccess(supabase, profile.organization_id, groupId)
+      if (!access.allowed && type === 'broadsheet') { previewLimit = 10 } else if (!access.allowed) {
         return {
           success: false as const,
           code: access.code,
@@ -43,16 +66,27 @@ export async function generateReport(formData: FormData) {
           payUrl: access.pay_url,
         }
       }
+      const tertiary = await checkTertiaryGenerationAccess(supabase)
+      if (!tertiary.allowed && type === 'broadsheet') { previewLimit = 10 } else if (!tertiary.allowed) {
+        return {
+          success: false as const,
+          code: 'payment_required',
+          params: {},
+          message: tertiary.message,
+          quote: null,
+          payUrl: tertiary.payUrl,
+        }
+      }
     } else {
-      const solo = await checkSoloGenerationAccess(supabase, user.id)
-      if (!solo.allowed) {
+      const solo = await checkSoloGenerationAccess(supabase, user.id, termIdOverride || null)
+      if (!solo.allowed && type === 'broadsheet') { previewLimit = 10 } else if (!solo.allowed) {
         return {
           success: false as const,
           code: 'payment_required',
           params: {},
           message: solo.message,
           quote: null,
-          payUrl: '/settings#billing',
+          payUrl: '/settings/billing/solo',
         }
       }
     }
@@ -81,13 +115,13 @@ export async function generateReport(formData: FormData) {
       if (!ownGroup) throw new GenError('own_classes_only')
     }
 
-    // Determine the term: institution uses org's current_term_id (no override),
+    // Determine the term: institution resolves via the class's own campus,
     // solo teacher uses their own current_term_id unless they picked a different one
     let termId: string | null = null
     if (profile.organization_id) {
-      const { data: org } = await supabase
-        .from('organizations').select('current_term_id').eq('id', profile.organization_id).single()
-      termId = org?.current_term_id ?? null
+      const { data: grp } = await supabase.from('groups').select('campus_id').eq('id', groupId).maybeSingle()
+      const { data: tid } = await (supabase as any).rpc('resolve_current_term', { p_campus: (grp as any)?.campus_id ?? null })
+      termId = tid ?? null
       if (!termId) throw new GenError('no_term_inst')
     } else {
       termId = termIdOverride || null
@@ -111,7 +145,7 @@ export async function generateReport(formData: FormData) {
     const sessionName = (termRow?.session as any)?.name ?? ''
 
     // ✅ FIX: Pass termName, sessionName, and termId to generateReportData
-    const reportData = await generateReportData(groupId, supabase, termName, sessionName, termId as string)
+    const reportData = await generateReportData(groupId, supabase, termName, sessionName, termId as string, previewLimit)
 
     const { data: report, error: insertError } = await supabase
       .from('reports')
@@ -156,7 +190,7 @@ export async function generateReport(formData: FormData) {
 }
 
 // ✅ FIX: Updated to accept termName, sessionName, and termId
-async function generateReportData(groupId: string, supabase: any, termName: string, sessionName: string, termId: string) {
+async function generateReportData(groupId: string, supabase: any, termName: string, sessionName: string, termId: string, previewLimit = 0) {
   const { data: learners } = await supabase
     .from('learners')
     .select('id, first_name, last_name, admission_number')
@@ -304,7 +338,8 @@ async function generateReportData(groupId: string, supabase: any, termName: stri
 
   // ✅ FIX: Return object now includes term_name and session_name
   return {
-    learners: sortedByPosition,
+    learners: previewLimit > 0 ? sortedByPosition.slice(0, previewLimit) : sortedByPosition,
+    preview: previewLimit > 0,
     subjects: subjects.map((s: any) => ({ id: s.id, name: s.name, code: s.code, template_id: s.template_id })),
     grading_system: grades,
     generated_at: new Date().toISOString(),

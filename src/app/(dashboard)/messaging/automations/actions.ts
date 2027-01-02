@@ -40,6 +40,8 @@ export async function saveAutomations(formData: FormData) {
       absence_parent_enabled: formData.get('absence_parent_enabled') === 'on',
       absence_staff_enabled: absenceStaff,
       fee_enabled: formData.get('fee_enabled') === 'on',
+      homework_enabled: formData.get('homework_enabled') === 'on',
+      invoice_enabled: formData.get('invoice_enabled') === 'on',
       absence_staff_roles: staffRoles,
       templates,
       updated_by: userId,

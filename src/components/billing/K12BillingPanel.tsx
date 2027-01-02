@@ -34,6 +34,7 @@ export default function K12BillingPanel() {
   const [cycle, setCycle] = useState<Cycle>("termly");
   const [quote, setQuote] = useState<Quote | null>(null);
   const [founding, setFounding] = useState(false);
+  const [paidAccess, setPaidAccess] = useState<{ paid_at: string | null; access_until: string | null } | null>(null);
   const [summary, setSummary] = useState<Summary | null>(null);
   const [ttl, setTtl] = useState(24);
   const [recommended, setRecommended] = useState<string | null>(null);
@@ -67,6 +68,22 @@ export default function K12BillingPanel() {
   }, [cycle, t]);
 
   useEffect(() => { loadQuote(); }, [loadQuote]);
+
+  const checkPaid = useCallback(async () => {
+    try {
+      const res = await fetch("/api/billing/payment-state", { cache: "no-store" });
+      if (!res.ok) return;
+      const d = await res.json();
+      setPaidAccess(d.paid_access ?? null);
+    } catch {}
+  }, []);
+
+  useEffect(() => {
+    checkPaid();
+    if (paidAccess) return;
+    const id = setInterval(checkPaid, 15000);
+    return () => clearInterval(id);
+  }, [checkPaid, paidAccess]);
 
   async function openList() {
     setListOpen(true);
@@ -128,12 +145,22 @@ export default function K12BillingPanel() {
   return (
     <div className="max-w-4xl mx-auto p-6 space-y-6">
       <PaymentReturnBanner />
+      {paidAccess && (
+        <div className="rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-900">
+          <p className="font-semibold">{t("paidTitle")}</p>
+          <p className="mt-1">
+            {paidAccess.access_until
+              ? t("paidUntilDate", { date: new Date(paidAccess.access_until).toLocaleDateString(locale) })
+              : t("paidGenerate")}
+          </p>
+        </div>
+      )}
       <div>
         <h1 className="text-2xl font-bold text-gray-900">{t("title")}</h1>
         <p className="text-gray-600 mt-1">{t("sub")}</p>
       </div>
 
-      {founding && (
+      {founding && !paidAccess && (
         <div className="bg-green-50 border border-green-200 rounded-lg p-4 text-sm text-green-900">
           {t("foundingBanner", { tokenAmount: fmt(2000, "NGN", locale) })}
         </div>
@@ -190,6 +217,8 @@ export default function K12BillingPanel() {
 
       <BillingQueryPanel />
 
+      {!paidAccess && (
+        <>
       <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 text-sm text-blue-900">
         <Info className="w-5 h-5 text-blue-600 inline mr-2" />
         {t("formulaNote", {
@@ -279,6 +308,8 @@ export default function K12BillingPanel() {
         <span><CheckCircle2 className="w-4 h-4 text-green-600 inline mr-1" />{t("trustLocked", { ttl })}</span>
         <span><CheckCircle2 className="w-4 h-4 text-green-600 inline mr-1" />{t("trustNoAutoRenew")}</span>
       </div>
+        </>
+      )}
 
       {listOpen && (
         <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" onClick={() => setListOpen(false)}>

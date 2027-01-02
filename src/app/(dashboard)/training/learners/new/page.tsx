@@ -7,8 +7,10 @@ import { createClient } from '@/lib/supabase/client'
 import toast from 'react-hot-toast'
 import Link from 'next/link'
 import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
+import { useTranslations as useTx } from 'next-intl'
 
 function NewTrainingLearnerForm() {
+  const tx = useTx('auto.dashboardTrainingLearnersNewPage')
   const supabase = createClient()
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -52,9 +54,9 @@ function NewTrainingLearnerForm() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    if (!firstName.trim() || !lastName.trim()) { toast.error('First and last name are required'); return }
-    if (!programmeId) { toast.error('Select a training programme'); return }
-    if (!batchId) { toast.error('Select a batch'); return }
+    if (!firstName.trim() || !lastName.trim()) { toast.error(tx('firstAndLastNameAre')); return }
+    if (!programmeId) { toast.error(tx('selectATrainingProgramme')); return }
+    if (!batchId) { toast.error(tx('selectABatch')); return }
     setLoading(true)
 
     const { user } = await getAuthenticatedUser(supabase)
@@ -81,7 +83,7 @@ function NewTrainingLearnerForm() {
 
     if (learnerError) {
       setLoading(false)
-      if (learnerError.code === '23505') { toast.error('Admission number already exists'); return }
+      if (learnerError.code === '23505') { toast.error(tx('admissionNumberAlreadyExists')); return }
       toast.error(learnerError.message)
       return
     }
@@ -110,68 +112,68 @@ function NewTrainingLearnerForm() {
   return (
     <div className="max-w-lg">
       <div className="flex items-center gap-2 mb-6">
-        <Link href="/training/enrolments" className="text-sm text-ink-muted hover:text-ink">Enrolments</Link>
+        <Link href="/training/enrolments" className="text-sm text-ink-muted hover:text-ink">{tx('enrolments')}</Link>
         <span className="text-ink-faint">/</span>
-        <span className="text-sm text-ink font-medium">New Learner</span>
+        <span className="text-sm text-ink font-medium">{tx('newLearner')}</span>
       </div>
-      <h1 className="page-title mb-1">Add a Learner</h1>
-      <p className="page-subtitle mb-6">Creates the learner and enrols them into a programme and batch in one step.</p>
+      <h1 className="page-title mb-1">{tx('addALearner')}</h1>
+      <p className="page-subtitle mb-6">{tx('createsTheLearnerAndEnrols')}</p>
 
       <form onSubmit={handleSubmit} className="card p-6 flex flex-col gap-4">
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-medium text-ink mb-1">Last name *</label>
+            <label className="block text-xs font-medium text-ink mb-1">{tx('lastName')}</label>
             <input autoFocus type="text" className="input" value={lastName} onChange={e => setLastName(e.target.value)} />
           </div>
           <div>
-            <label className="block text-xs font-medium text-ink mb-1">First name *</label>
+            <label className="block text-xs font-medium text-ink mb-1">{tx('firstName')}</label>
             <input type="text" className="input" value={firstName} onChange={e => setFirstName(e.target.value)} />
           </div>
         </div>
         <div>
-          <label className="block text-xs font-medium text-ink mb-1">Other names</label>
+          <label className="block text-xs font-medium text-ink mb-1">{tx('otherNames')}</label>
           <input type="text" className="input" value={otherNames} onChange={e => setOtherNames(e.target.value)} />
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-medium text-ink mb-1">Admission / ID number</label>
+            <label className="block text-xs font-medium text-ink mb-1">{tx('admissionIdNumber')}</label>
             <input type="text" className="input font-mono" value={admissionNumber} onChange={e => setAdmissionNumber(e.target.value)} />
           </div>
           <div>
-            <label className="block text-xs font-medium text-ink mb-1">Phone</label>
+            <label className="block text-xs font-medium text-ink mb-1">{tx('phone')}</label>
             <input type="tel" className="input" value={phone} onChange={e => setPhone(e.target.value)} />
           </div>
         </div>
         <div>
-          <label className="block text-xs font-medium text-ink mb-1">Email (optional)</label>
+          <label className="block text-xs font-medium text-ink mb-1">{tx('emailOptional')}</label>
           <input type="email" className="input" value={email} onChange={e => setEmail(e.target.value)} />
         </div>
 
         <hr className="border-surface-200" />
 
         <div>
-          <label className="block text-xs font-medium text-ink mb-1">Training programme *</label>
+          <label className="block text-xs font-medium text-ink mb-1">{tx('trainingProgramme')}</label>
           <select className="input" value={programmeId} onChange={e => { setProgrammeId(e.target.value); setBatchId('') }}>
-            <option value="">Select programme</option>
+            <option value="">{tx('selectProgramme')}</option>
             {programmes.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select>
         </div>
         <div>
-          <label className="block text-xs font-medium text-ink mb-1">Batch *</label>
+          <label className="block text-xs font-medium text-ink mb-1">{tx('batch')}</label>
           <select className="input" value={batchId} onChange={e => setBatchId(e.target.value)} disabled={!programmeId}>
-            <option value="">{programmeId ? 'Select batch' : 'Select a programme first'}</option>
+            <option value="">{programmeId ? tx('selectBatch') : tx('selectAProgrammeFirst')}</option>
             {batchesForProgramme.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
           </select>
           {programmeId && batchesForProgramme.length === 0 && (
             <p className="text-xs text-ink-faint mt-1">
-              No batches for this programme yet. <Link href={`/training/batches/new?programme_id=${programmeId}`} className="text-brand-500 hover:underline">Add one</Link>.
+              {tx('noBatchesForThisProgramme')} <Link href={`/training/batches/new?programme_id=${programmeId}`} className="text-brand-500 hover:underline">{tx('addOne')}</Link>.
             </p>
           )}
         </div>
 
         <div className="flex gap-3">
-          <button type="submit" disabled={loading} className="btn-primary btn flex-1">{loading ? 'Adding…' : 'Add & enrol learner'}</button>
-          <Link href="/training/enrolments" className="btn-secondary btn">Cancel</Link>
+          <button type="submit" disabled={loading} className="btn-primary btn flex-1">{loading ? tx('adding') : tx('addEnrolLearner')}</button>
+          <Link href="/training/enrolments" className="btn-secondary btn">{tx('cancel')}</Link>
         </div>
       </form>
     </div>
@@ -179,8 +181,9 @@ function NewTrainingLearnerForm() {
 }
 
 export default function NewTrainingLearnerPage() {
+  const tx = useTx('auto.dashboardTrainingLearnersNewPage')
   return (
-    <Suspense fallback={<p className="text-sm text-ink-faint">Loading…</p>}>
+    <Suspense fallback={<p className="text-sm text-ink-faint">{tx('loading')}</p>}>
       <NewTrainingLearnerForm />
     </Suspense>
   )

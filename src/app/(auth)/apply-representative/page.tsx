@@ -9,6 +9,7 @@ import { z } from 'zod'
 import toast from 'react-hot-toast'
 import { CountrySelect, StateSelect } from 'react-country-state-city'
 import 'react-country-state-city/dist/react-country-state-city.css'
+import { useTranslations as useTx } from 'next-intl'
 
 const schema = z.object({
   fullName: z.string().min(2, 'Enter your full name'),
@@ -19,6 +20,7 @@ const schema = z.object({
 type FormData = z.infer<typeof schema>
 
 export default function ApplyRepresentativePage() {
+  const tx = useTx('auto.authApplyRepresentativePage')
   const router = useRouter()
   const [loading, setLoading] = useState(false)
   const [submitted, setSubmitted] = useState<{ referralCode: string } | null>(null)
@@ -59,12 +61,12 @@ export default function ApplyRepresentativePage() {
 
       if (!res.ok) {
         if (res.status === 401) {
-          toast.error('Please sign in first, then apply.')
+          toast.error(tx('pleaseSignInFirstThen'))
           router.push('/login?redirect=/apply-representative')
           return
         }
         if (res.status === 409) {
-          toast.success("You're already a representative — redirecting to your dashboard.")
+          toast.success(tx('youReAlreadyARepresentative'))
           router.push('/rep')
           return
         }
@@ -72,10 +74,10 @@ export default function ApplyRepresentativePage() {
       }
 
       setSubmitted({ referralCode: result.referralCode })
-      toast.success('Application submitted!')
+      toast.success(tx('applicationSubmitted'))
     } catch (err: unknown) {
       console.error('Representative application error:', err)
-      toast.error(err instanceof Error ? err.message : 'Application failed')
+      toast.error(err instanceof Error ? err.message : tx('applicationFailed'))
     } finally {
       setLoading(false)
     }
@@ -84,25 +86,25 @@ export default function ApplyRepresentativePage() {
   if (submitted) {
     return (
       <div className="card p-8 max-w-md mx-auto">
-        <h2 className="text-lg font-semibold text-ink mb-1">You&apos;re in! 🎉</h2>
+        <h2 className="text-lg font-semibold text-ink mb-1">{tx('youReIn')}</h2>
         <p className="text-sm text-ink-muted mb-6">
-          Your representative account is ready. Share your referral link with schools and teachers to start earning commission.
+          {tx('yourRepresentativeAccountIsReady')}
         </p>
 
         <div className="bg-brand-50 border border-brand-200 rounded p-3 text-sm text-brand-700 mb-4">
-          <p className="font-semibold mb-1">Your referral code</p>
+          <p className="font-semibold mb-1">{tx('yourReferralCode')}</p>
           <p className="font-mono text-base">{submitted.referralCode}</p>
         </div>
 
         <div className="bg-surface-50 border border-surface-200 rounded p-3 text-xs text-ink-muted mb-6">
-          Share this link:{' '}
+          {tx('shareThisLink')}{' '}
           <span className="font-mono break-all">
-            https://results.eduxellence.org/signup?ref={submitted.referralCode}
+            {tx('httpsResultsEduxellenceOrgSignup')}{submitted.referralCode}
           </span>
         </div>
 
         <Link href="/rep" className="btn-primary btn w-full text-center">
-          Go to my dashboard →
+          {tx('goToMyDashboard')}
         </Link>
       </div>
     )
@@ -110,32 +112,32 @@ export default function ApplyRepresentativePage() {
 
   return (
     <div className="card p-8 max-w-md mx-auto">
-      <h2 className="text-lg font-semibold text-ink mb-1">Become a Representative</h2>
+      <h2 className="text-lg font-semibold text-ink mb-1">{tx('becomeARepresentative')}</h2>
       <p className="text-sm text-ink-muted mb-6">
-        Earn commission by referring schools and teachers to Eduxellence.
+        {tx('earnCommissionByReferringSchools')}
       </p>
 
       <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
         <div>
-          <label className="block text-sm font-medium text-ink mb-1">Full name</label>
-          <input type="text" placeholder="Amara Okafor" className="input" {...register('fullName')} />
+          <label className="block text-sm font-medium text-ink mb-1">{tx('fullName')}</label>
+          <input type="text" placeholder={tx('amaraOkafor')} className="input" {...register('fullName')} />
           {errors.fullName && <p className="text-xs text-red-500 mt-1">{errors.fullName.message}</p>}
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-ink mb-1">Email address</label>
+          <label className="block text-sm font-medium text-ink mb-1">{tx('emailAddress')}</label>
           <input type="email" placeholder="you@example.com" className="input" {...register('email')} />
           {errors.email && <p className="text-xs text-red-500 mt-1">{errors.email.message}</p>}
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-ink mb-1">Phone number</label>
+          <label className="block text-sm font-medium text-ink mb-1">{tx('phoneNumber')}</label>
           <input type="tel" placeholder="08012345678" className="input" {...register('phone')} />
           {errors.phone && <p className="text-xs text-red-500 mt-1">{errors.phone.message}</p>}
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-ink mb-1">Country</label>
+          <label className="block text-sm font-medium text-ink mb-1">{tx('country')}</label>
           <CountrySelect
             onChange={(e: any) => {
               setCountryId(e?.id ?? 0)
@@ -151,7 +153,7 @@ export default function ApplyRepresentativePage() {
 
         {countryId > 0 && (
           <div>
-            <label className="block text-sm font-medium text-ink mb-1">State / Province / Region</label>
+            <label className="block text-sm font-medium text-ink mb-1">{tx('stateProvinceRegion')}</label>
             <StateSelect
               countryid={countryId}
               onChange={(e: any) => {
@@ -169,7 +171,7 @@ export default function ApplyRepresentativePage() {
         {locationError && <p className="text-xs text-red-500">{locationError}</p>}
 
         <button type="submit" disabled={loading} className="btn-primary btn mt-2">
-          {loading ? 'Submitting…' : 'Apply now'}
+          {loading ? tx('submitting') : tx('applyNow')}
         </button>
       </form>
     </div>

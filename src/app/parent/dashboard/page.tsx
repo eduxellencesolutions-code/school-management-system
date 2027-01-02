@@ -10,8 +10,10 @@ import { getAuthenticatedUser } from '@/lib/supabase/authHelpers'
 import { getPortalContext } from '@/lib/domains/portalContext'
 import { comparePortalToParentSession } from '@/lib/domains/parentPortalContext'
 import WrongPortalNotice from '@/components/domains/WrongPortalNotice'
+import { getTranslations as getTx } from 'next-intl/server'
 
 export default async function ParentDashboardPage() {
+  const tx = await getTx('auto.parentDashboardPage')
   const t = await getTranslations('parentDash')
   const supabase = await createClient()
   const { user: authUser } = await getAuthenticatedUser(supabase)
@@ -52,6 +54,7 @@ export default async function ParentDashboardPage() {
             <LogoutButton redirectTo="/access" />
           </div>
         </div>
+        <p className="mb-4 text-sm"><a href="/parent/documents" className="text-brand-600 underline">{tx('certificatesAndDocuments')}</a></p>
         <ParentAnnouncements />
         <ParentDashboard />
       </div>
